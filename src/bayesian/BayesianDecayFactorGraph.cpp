@@ -3,6 +3,7 @@
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 #include <IMP/bff/bayesian/BayesianDecayFactorGraph.h>
+#include <IMP/bff/bayesian/BayesianPolarizedBasis.h>
 #include <IMP/bff/spectroscopy/States.h>
 
 #if __has_include("pocketfft/pocketfft_hdronly.h")
@@ -14,6 +15,7 @@
 #include <algorithm>
 #include <fstream>
 #include <cmath>
+#include <limits>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -376,6 +378,70 @@ std::vector<double> bayesian_decay_transfer_projection_error(const std::string& 
 #else
   (void)directory;
   throw std::domain_error("bayesian_decay_transfer_projection_error: no Bayesian decay code in this build");
+#endif
+}
+
+std::vector<double> bayesian_polarized_basis(const std::vector<double>& response_vv,
+                                             const std::vector<double>& response_vh, double dt, double period,
+                                             double shift_vv_ns, double shift_vh_ns, const std::vector<double>& tau,
+                                             const std::vector<double>& rho, double r0, double g, double l1,
+                                             double l2) {
+#ifdef IMPBFF_HAS_BAYESIAN_DECAY
+  const std::size_t n = response_vv.size();
+  if (n == 0 || response_vh.size() != n)
+    throw std::invalid_argument("bayesian_polarized_basis: the VV and VH responses differ in length");
+  if (tau.empty() || rho.empty()) throw std::invalid_argument("bayesian_polarized_basis: empty grid");
+  if (!(dt > 0.0) || !(period > 0.0) || !(g > 0.0))
+    throw std::invalid_argument("bayesian_polarized_basis: dt, period and g must be positive");
+  for (double t : tau)
+    if (!(t > 0.0)) throw std::invalid_argument("bayesian_polarized_basis: lifetimes must be positive");
+
+  // every lifetime the columns need: tau_i, then tau_ij for each finite positive rho_j
+  std::vector<double> life(tau);
+  std::vector<std::vector<int>> quenched(tau.size(), std::vector<int>(rho.size(), -1));
+  for (std::size_t i = 0; i < tau.size(); ++i)
+    for (std::size_t j = 0; j < rho.size(); ++j)
+      if (rho[j] > 0.0 && std::isfinite(rho[j])) {
+        quenched[i][j] = int(life.size());
+        life.push_back(1.0 / (1.0 / tau[i] + 1.0 / rho[j]));
+      }
+  const BayesianDecayAxis axis{n, dt, std::size_t(std::llround(period / dt))};
+  const BayesianPeriodicKernel kernel(axis, life);
+  BayesianResponseOptions opt;
+  opt.remove_background = false;
+  const BayesianResponseBasis bvv = bayesian_response_basis(kernel, response_vv, 0.0, shift_vv_ns / dt, false, opt);
+  const BayesianResponseBasis bvh = bayesian_response_basis(kernel, response_vh, 0.0, shift_vh_ns / dt, false, opt);
+  const std::size_t K = bvv.K;                   // response, the lifetimes, a flat column
+  auto e = [&](const BayesianResponseBasis& b, std::size_t row, std::size_t c) {
+    return b.B[row * K + 1 + c] * life[c];         // unit-sum column times its area
+  };
+
+  const std::size_t m = tau.size() * rho.size();
+  std::vector<double> A(2 * n * m, 0.0);
+  for (std::size_t i = 0; i < tau.size(); ++i)
+    for (std::size_t j = 0; j < rho.size(); ++j) {
+      const std::size_t col = i * rho.size() + j;
+      const int q = quenched[i][j];
+      const double r = rho[j] > 0.0 ? r0 : 0.0;    // inf: rigid (r = r0, the e(tau) term); <= 0: free
+      double total = 0.0;
+      for (std::size_t t = 0; t < n; ++t) {
+        const double fv = e(bvv, t, i), fh = e(bvh, t, i);
+        const double rv = q >= 0 ? e(bvv, t, std::size_t(q)) : (std::isinf(rho[j]) ? fv : 0.0);
+        const double rh = q >= 0 ? e(bvh, t, std::size_t(q)) : (std::isinf(rho[j]) ? fh : 0.0);
+        const double vv = fv + (2.0 - 3.0 * l1) * r * rv;
+        const double vh = (fh - (1.0 - 3.0 * l2) * r * rh) / g;
+        A[t * m + col] = vv;
+        A[(n + t) * m + col] = vh;
+        total += vv + 2.0 * g * vh;
+      }
+      if (!(total > 0.0)) throw std::invalid_argument("bayesian_polarized_basis: a column has no intensity");
+      for (std::size_t t = 0; t < 2 * n; ++t) A[t * m + col] /= total;
+    }
+  return A;
+#else
+  (void)response_vv; (void)response_vh; (void)dt; (void)period; (void)shift_vv_ns; (void)shift_vh_ns;
+  (void)tau; (void)rho; (void)r0; (void)g; (void)l1; (void)l2;
+  throw std::domain_error("bayesian_polarized_basis: this build has no pocketfft");
 #endif
 }
 

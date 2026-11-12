@@ -146,6 +146,7 @@ IMP_SWIG_DIRECTOR(IMP::bff, InferenceFactorScore);
 %include "IMP/bff/fit/InferenceFitting.h"
 %include "IMP/bff/fit/InferenceLaplace.h"
 %include "IMP/bff/bayesian/BayesianDecayFactorGraph.h"
+%include "IMP/bff/bayesian/BayesianPolarizedBasis.h"
 /* The fit statistic every fitted number has to carry (Poisson deviance per degree of
    freedom against its reference, runs test on the residual signs), for Python callers
    of inference_fitting. The raw-pointer runs_test stays C++. */
