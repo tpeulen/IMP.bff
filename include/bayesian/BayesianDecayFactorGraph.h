@@ -2,7 +2,6 @@
  *  \file IMP/bff/bayesian/BayesianDecayFactorGraph.h
  *  \brief The Bayesian decay model as an evaluable factor graph (PRD-155).
  *
- *  Written 2026-11-10 by claude-code/Opus 5.5 for tpeulen.
  *
  *  A Bayesian decay analysis turns time-resolved fluorescence decays -- photon
  *  counts per arrival-time bin after each laser pulse, one histogram per sample
@@ -66,7 +65,7 @@ IMPBFFEXPORT std::vector<double> bayesian_decay_distribution_at(const std::strin
 
 //! p(R) at many points with one load of the experiment: `thetas` row-major `n x dim`, result `n x n_R`.
 /*! What a caller needs for bands from draws of a posterior approximation: loading the experiment
-    costs seconds on CBM56, evaluating p(R) microseconds (2026-11-12). */
+    costs seconds on CBM56, evaluating p(R) microseconds */
 IMPBFFEXPORT std::vector<double> bayesian_decay_distributions_at(const std::string& directory,
                                                                  const std::vector<double>& thetas);
 

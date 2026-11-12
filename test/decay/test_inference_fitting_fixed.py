@@ -1,5 +1,4 @@
-"""PRD-156 step 2: `inference_fitting` holds named variables fixed. Written 2026-11-11 by
-claude-code/Opus 5.5 for tpeulen.
+"""`inference_fitting` holds named variables fixed.
 
 **Why.** A hyperparameter -- here the weight lambda of the P-spline roughness prior on the distance
 distribution p(R) -- is an ordinary variable of the factor graph. It must not be maximised with the

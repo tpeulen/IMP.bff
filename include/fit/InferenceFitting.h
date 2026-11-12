@@ -2,7 +2,6 @@
  *  \file IMP/bff/fit/InferenceFitting.h
  *  \brief One generic fit of an evaluable factor graph: the mode and its Laplace evidence (PRD-155).
  *
- *  Written 2026-11-10 by claude-code/Opus 5.5 for tpeulen.
  *
  *  The graph (InferenceFactorGraph with an InferenceFactorScore on every
  *  factor) is the log posterior: the sum of its factors. This finds its mode by
@@ -24,6 +23,7 @@
 
 #include <IMP/bff/bff_config.h>
 #include <IMP/bff/fit/InferenceFactorGraph.h>
+#include <IMP/bff/fit/InferenceReduction.h>
 
 #include <string>
 #include <vector>
@@ -42,13 +42,14 @@ struct IMPBFFEXPORT InferenceFit {
   bool laplace_ok = false;            //!< the information was positive definite there
   //! the variables held at their `theta0` values (`fixed`); the steps and the evidence ran over the rest
   std::vector<std::string> fixed;
+  //! `linked[k]` took the value of `linked_to[k]` (one fitted coordinate; InferenceReduction.h)
+  std::vector<std::string> linked, linked_to;
   //! why the fit stopped: "tolerance" (the decrement fell below the requested tolerance),
   //! "no_accepted_step" (the stepper found no improving step) or "max_iterations".
   /*! `converged` is also true for "no_accepted_step" and "max_iterations" when the last accepted
       decrement was below 1e-3 -- the rule `bayesian_decay_fit_node` used and the stored results
       were made with. That is a weaker statement than the requested tolerance: use
-      `converged_at_tolerance` and this field to tell them apart (PRD-156, drieger's review
-      question under ucfret F1, 2026-11-11). */
+      `converged_at_tolerance` and this field to tell them apart. */
   std::string stop_reason;
   //! the decrement fell below the requested tolerance (`stop_reason == "tolerance"`)
   bool converged_at_tolerance = false;
@@ -66,13 +67,22 @@ struct IMPBFFEXPORT InferenceFit {
     `at_mode` keeps the full gradient and information. With `fixed` empty the result is
     the one of a fit without the argument, bit for bit.
     \throws std::domain_error if the graph is not evaluable
-    \throws std::invalid_argument for an unknown variable in `fixed`, or if nothing is free */
+    `linked[k]` takes the value of `linked_to[k]` throughout: one fitted coordinate,
+    its gradient and information summed over the linked positions (the chain rule; exact). A
+    follower starts at its leader's value, whatever `theta0` holds for it (InferenceReduction.h).
+
+    \throws std::invalid_argument for an unknown variable in `fixed`, if nothing is free, or for a
+    link inference_reduction refuses */
 IMPBFFEXPORT InferenceFit inference_fitting(const InferenceFactorGraph& graph,
                                                   const std::vector<double>& theta0,
                                                   int max_iterations = 300,
                                                   double tolerance = 1e-6,
                                                   double line_search_below = 1.0,
                                                   const std::vector<std::string>& fixed =
+                                                      std::vector<std::string>(),
+                                                  const std::vector<std::string>& linked =
+                                                      std::vector<std::string>(),
+                                                  const std::vector<std::string>& linked_to =
                                                       std::vector<std::string>());
 
 IMPBFF_END_NAMESPACE

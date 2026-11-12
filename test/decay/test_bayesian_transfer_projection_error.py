@@ -1,6 +1,4 @@
-"""The convolution error of the transfer basis, reported per distance (2026-11-12).
-Written by claude-code/Opus 5.5 for tpeulen (ucfret GUI rebuild step 3: "the convolution error
-(basis projection residual) reported").
+"""The convolution error of the transfer basis, per distance.
 
 **What it is.** The donor decay under FRET is not convolved exactly: each basis lifetime's decay,
 shortened by the transfer rate k = (1/tau_ref)(R0/R)^6, is projected (ridge least squares) onto the

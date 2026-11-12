@@ -1,6 +1,4 @@
 """PRD-156 step 3: a factor graph saved with its data, as msgpack, and loaded evaluable again.
-Written 2026-11-11 by claude-code/Opus 5.5 for tpeulen ("improve save load, make date embedding
-option (default off, use msgpack for data)").
 
 **What a saved graph is.** `InferenceFactorGraph.save(path)` has always written the structure --
 which variables, which factors, which variables each factor reads -- as JSON. The numbers of a

@@ -1,6 +1,5 @@
 /**\file BayesianDecayFactorGraph.cpp
- * The Bayesian decay model as an evaluable factor graph (PRD-155). Written
- * 2026-11-10 by claude-code/Opus 5.5 for tpeulen.
+ * The Bayesian decay model as an evaluable factor graph.
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 #include <IMP/bff/bayesian/BayesianDecayFactorGraph.h>

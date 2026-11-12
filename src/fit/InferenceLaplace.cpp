@@ -1,7 +1,6 @@
 /**\file InferenceLaplace.cpp
  * Curvature, covariance, exact polish and evidence, and Tierney-Kadane moments of any evaluable
- * factor graph (PRD-156 step 4). Written 2026-11-11 by claude-code/Opus 5.5 for tpeulen; the
- * arithmetic is that of the decay-specific functions it replaces (BayesianDecayPosterior.h:
+ * factor graph. The arithmetic is that of the decay-specific functions it replaces (BayesianDecayPosterior.h:
  * bayesian_decay_hessian, _covariance, _polish_exact, _laplace_evidence_exact, _fit_node_tilted,
  * _tk_mean_rel), on the graph's sums.
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
@@ -63,19 +62,21 @@ std::vector<int> inference_free_coordinates(const InferenceFactorGraph& graph, c
 }
 
 std::vector<double> inference_hessian(const InferenceFactorGraph& graph, const std::vector<double>& theta,
-                                      const std::vector<std::string>& fixed, double rel) {
-  const std::vector<int> F = inference_free_coordinates(graph, fixed);
-  const std::size_t n = F.size();
+                                      const std::vector<std::string>& fixed, double rel,
+                                      const std::vector<std::string>& linked,
+                                      const std::vector<std::string>& linked_to) {
+  //: over the fitted coordinates x (theta = P x): a step in x_b moves every position of its group,
+  //: the gradient is P^T g; with nothing linked exactly the free-position differences as before
+  const InferenceReduction P = inference_reduction(graph, fixed, linked, linked_to);
+  const std::size_t n = P.size();
   std::vector<double> H(n * n, 0.0);
   for (std::size_t b = 0; b < n; ++b) {
-    const std::size_t j = std::size_t(F[b]);
-    const double h = rel * std::max(1.0, std::fabs(theta[j]));
+    const double h = rel * std::max(1.0, std::fabs(theta[std::size_t(P.groups[b][0])]));
     std::vector<double> tp = theta, tm = theta;
-    tp[j] += h;
-    tm[j] -= h;
-    const InferenceScore gp = graph.eval(tp, true), gm = graph.eval(tm, true);
-    for (std::size_t a = 0; a < n; ++a)
-      H[a * n + b] = -(gp.gradient[std::size_t(F[a])] - gm.gradient[std::size_t(F[a])]) / (2.0 * h);  // gradient of +log p
+    for (int j : P.groups[b]) { tp[std::size_t(j)] += h; tm[std::size_t(j)] -= h; }
+    const std::vector<double> gp = P.reduce_vector(graph.eval(tp, true).gradient),
+                              gm = P.reduce_vector(graph.eval(tm, true).gradient);
+    for (std::size_t a = 0; a < n; ++a) H[a * n + b] = -(gp[a] - gm[a]) / (2.0 * h);  // gradient of +log p
   }
   for (std::size_t a = 0; a < n; ++a)
     for (std::size_t b = a + 1; b < n; ++b) {
@@ -86,11 +87,13 @@ std::vector<double> inference_hessian(const InferenceFactorGraph& graph, const s
 }
 
 std::vector<double> inference_covariance(const InferenceFactorGraph& graph, const std::vector<double>& theta,
-                                         const std::vector<std::string>& fixed, bool exact) {
-  const std::vector<int> F = inference_free_coordinates(graph, fixed);
-  const std::size_t n = F.size(), dim = graph.get_parameter_dimension();
-  const std::vector<double> A =
-      exact ? inference_hessian(graph, theta, fixed) : reduce(graph.eval(theta, true).information, dim, F);
+                                         const std::vector<std::string>& fixed, bool exact,
+                                         const std::vector<std::string>& linked,
+                                         const std::vector<std::string>& linked_to) {
+  const InferenceReduction P = inference_reduction(graph, fixed, linked, linked_to);
+  const std::size_t n = P.size();
+  const std::vector<double> A = exact ? inference_hessian(graph, theta, fixed, 1e-5, linked, linked_to)
+                                      : P.reduce_matrix(graph.eval(theta, true).information);
   CholeskyFactor ch;
   if (!ch.factor(A.data(), n)) return std::vector<double>();
   std::vector<double> S(n * n, 0.0), e(n, 0.0), col(n);
@@ -104,18 +107,21 @@ std::vector<double> inference_covariance(const InferenceFactorGraph& graph, cons
 }
 
 double inference_laplace_evidence(const InferenceFactorGraph& graph, const std::vector<double>& theta,
-                                  const std::vector<std::string>& fixed, bool exact) {
-  const std::vector<int> F = inference_free_coordinates(graph, fixed);
+                                  const std::vector<std::string>& fixed, bool exact,
+                                  const std::vector<std::string>& linked,
+                                  const std::vector<std::string>& linked_to) {
+  const InferenceReduction P = inference_reduction(graph, fixed, linked, linked_to);
   const InferenceScore s = graph.eval(theta, true);
-  const std::vector<double> A =
-      exact ? inference_hessian(graph, theta, fixed) : reduce(s.information, graph.get_parameter_dimension(), F);
+  const std::vector<double> A = exact ? inference_hessian(graph, theta, fixed, 1e-5, linked, linked_to)
+                                      : P.reduce_matrix(s.information);
   double ev = 0.0;
-  return bayesian_laplace_log_evidence(s.log_density, A.data(), F.size(), &ev) ? ev
+  return bayesian_laplace_log_evidence(s.log_density, A.data(), P.size(), &ev) ? ev
                                                                                : -std::numeric_limits<double>::infinity();
 }
 
 InferenceFit inference_polish(const InferenceFactorGraph& graph, const InferenceFit& fit, int max_iterations,
                               double tolerance) {
+  if (!fit.linked.empty()) throw std::invalid_argument("inference_polish: a fit with linked variables is not supported yet");
   const std::vector<int> F = inference_free_coordinates(graph, fit.fixed);
   const std::size_t n = F.size();
   InferenceFit R = fit;
@@ -153,6 +159,7 @@ InferenceTierneyKadane inference_tierney_kadane(const InferenceFactorGraph& grap
                                                 const std::vector<std::string>& scope, double eps,
                                                 int max_iterations, bool exact_curvature) {
   if (functional == nullptr) throw std::invalid_argument("inference_tierney_kadane: no functional");
+  if (!mode.linked.empty()) throw std::invalid_argument("inference_tierney_kadane: a fit with linked variables is not supported yet");
   InferenceTierneyKadane out;
   out.shift.assign(2, std::nan(""));
   out.dlogdet.assign(2, std::nan(""));

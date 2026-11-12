@@ -1,7 +1,6 @@
 """PRD-156 step 4: curvature, covariance, exact polish and evidence, Tierney-Kadane moments and the
 sampling target on ANY factor graph -- each equal to the Bayesian-decay-specific function it
-replaces. Written 2026-11-11 by claude-code/Opus 5.5 for tpeulen ("BayesianDecayPosterior - I do
-not like it in bff, change make generic").
+replaces.
 
 **What these are.** At a fitted mode of the log posterior: the exact curvature (central
 differences of the gradient; the factors give Fisher's expected information, which differs where

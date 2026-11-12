@@ -1,5 +1,5 @@
 """PRD-155 steps 5-7: scored factors, one generic fitting of a factor graph, and the Bayesian decay
-model as factors. Written 2026-11-10 by claude-code/Opus 5.5 for tpeulen.
+model as factors.
 
 **The idea.** A posterior is a product of factors: each dataset's likelihood, each prior, each
 external measurement. `InferenceFactorGraph` already holds that structure; with a score on each

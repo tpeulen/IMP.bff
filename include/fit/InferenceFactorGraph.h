@@ -131,8 +131,7 @@ inline std::ostream& operator<<(std::ostream& out,
     without knowing the model. Both empty when the factor has no data (a prior).
 
     Subclass in C++, or in Python (a SWIG director), for any model; the graph
-    never knows which model a factor belongs to. Written 2026-11-10 by
-    claude-code/Opus 5.5 for tpeulen.
+    never knows which model a factor belongs to.
 */
 class IMPBFFEXPORT InferenceFactorScore : public IMP::Object {
  public:

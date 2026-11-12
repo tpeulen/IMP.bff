@@ -1,6 +1,5 @@
 """PRD-156 steps 2-3 from Python, on the wheel: a held variable, and a graph saved with its data in
-one process and loaded in another through bff's real registry. Written 2026-11-11 by
-claude-code/Opus 5.5 for tpeulen.
+one process and loaded in another through bff's real registry.
 
 The C++ drivers (`test_inference_factor_graph_save_data.py`) stand in for the registry; this runs
 the registered factory (`registry` capability `factor_score`, type `bayesian_decay_experiment`).

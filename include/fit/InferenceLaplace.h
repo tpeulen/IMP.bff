@@ -3,8 +3,7 @@
  *  \brief The curvature, covariance, exact-curvature polish and evidence, and Tierney-Kadane moments
  *         of any evaluable factor graph at a point (PRD-156 step 4).
  *
- *  Written 2026-11-11 by claude-code/Opus 5.5 for tpeulen ("BayesianDecayPosterior - I do not like
- *  it in bff, change make generic"). These were written for the Bayesian decay model only
+ * These were written for the Bayesian decay model only
  *  (`bayesian_decay_hessian`, `_covariance`, `_polish_exact`, `_laplace_evidence_exact`,
  *  `_fit_node_tilted`, `_tk_mean_rel`); here they take a graph, so they serve every model built as
  *  factors. Every function takes the `fixed` variables of `inference_fitting`: the curvature,
@@ -43,15 +42,25 @@ IMPBFFEXPORT std::vector<double> inference_hessian(const InferenceFactorGraph& g
                                                    const std::vector<double>& theta,
                                                    const std::vector<std::string>& fixed =
                                                        std::vector<std::string>(),
-                                                   double rel = 1e-5);
+                                                   double rel = 1e-5,
+                                                   const std::vector<std::string>& linked =
+                                                       std::vector<std::string>(),
+                                                   const std::vector<std::string>& linked_to =
+                                                       std::vector<std::string>());
 
 //! The Laplace covariance at theta: the inverse of the information (or, `exact`, of inference_hessian).
+//! Over the fitted coordinates: free variables, linked ones counted once (`linked[k]` follows
+//! `linked_to[k]`, InferenceReduction.h), in the order of InferenceReduction::groups.
 /*! Empty if the matrix is not positive definite. */
 IMPBFFEXPORT std::vector<double> inference_covariance(const InferenceFactorGraph& graph,
                                                       const std::vector<double>& theta,
                                                       const std::vector<std::string>& fixed =
                                                           std::vector<std::string>(),
-                                                      bool exact = false);
+                                                      bool exact = false,
+                                                      const std::vector<std::string>& linked =
+                                                          std::vector<std::string>(),
+                                                      const std::vector<std::string>& linked_to =
+                                                          std::vector<std::string>());
 
 //! The Laplace log evidence at theta: `log p(y, theta) + n/2 log 2 pi - 1/2 log det A` over the free coordinates.
 /*! `A` is the factors' summed information, or with `exact` inference_hessian. `-inf` if `A` is not
@@ -60,7 +69,11 @@ IMPBFFEXPORT double inference_laplace_evidence(const InferenceFactorGraph& graph
                                                const std::vector<double>& theta,
                                                const std::vector<std::string>& fixed =
                                                    std::vector<std::string>(),
-                                               bool exact = false);
+                                               bool exact = false,
+                                               const std::vector<std::string>& linked =
+                                                   std::vector<std::string>(),
+                                               const std::vector<std::string>& linked_to =
+                                                   std::vector<std::string>());
 
 //! Polish a fit with the exact curvature: damped Newton steps on inference_hessian.
 /*! A scoring fit stops where its Fisher decrement is small, which is not always a point where the

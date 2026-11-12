@@ -184,7 +184,7 @@ inline std::vector<double> bayesian_transfer_rate_maps(const BayesianTransferBas
  * `y` is the decay a basis lifetime becomes under the added rate (as in
  * `bayesian_transfer_rate_maps`) and `x` its ridge projection; the ratio is the fraction of
  * that decay's light the basis misplaces -- the error of convolving through the basis instead
- * of exactly. Added 2026-11-12 (ucfret GUI rebuild step 3: "the convolution error reported").
+ * of exactly.
  */
 inline std::vector<double> bayesian_transfer_rate_map_residuals(const BayesianTransferBasis& tb,
                                                                 const ::tttrlib::RidgeProjector& projector,
