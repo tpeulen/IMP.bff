@@ -317,6 +317,33 @@ std::vector<double> bayesian_decay_distribution_at(const std::string& directory,
 #endif
 }
 
+std::vector<double> bayesian_decay_distributions_at(const std::string& directory,
+                                                    const std::vector<double>& thetas) {
+#ifdef IMPBFF_HAS_BAYESIAN_DECAY
+  BayesianDecayExperiment ex;
+  bayesian_decay_experiment_load(directory, ex);
+  if (ex.dim == 0 || thetas.size() % ex.dim != 0)
+    throw std::invalid_argument("bayesian_decay_distributions_at: thetas is not a whole number of rows of dim");
+  const BayesianDecayArray& spl = ex["spl"];
+  const std::size_t nR = spl.shape[0], nc = spl.shape[1], rows = thetas.size() / ex.dim;
+  std::vector<double> out;
+  out.reserve(rows * nR);
+  for (std::size_t r = 0; r < rows; ++r) {
+    const std::vector<double> th(thetas.begin() + std::ptrdiff_t(r * ex.dim), thetas.begin() + std::ptrdiff_t((r + 1) * ex.dim));
+    const std::vector<double> c = bayesian_decay_unpack(ex, th).at("c");
+    std::vector<double> q(nR, 0.0);
+    for (std::size_t j = 0; j < nR; ++j)
+      for (std::size_t i = 0; i < nc; ++i) q[j] += spl.d[j * nc + i] * c[i];
+    bayesian_softmax_inplace(q);
+    out.insert(out.end(), q.begin(), q.end());
+  }
+  return out;
+#else
+  (void)directory; (void)thetas;
+  throw std::domain_error("bayesian_decay_distributions_at: no Bayesian decay code in this build");
+#endif
+}
+
 std::vector<double> bayesian_decay_distance_grid(const std::string& directory) {
 #ifdef IMPBFF_HAS_BAYESIAN_DECAY
   BayesianDecayExperiment ex;

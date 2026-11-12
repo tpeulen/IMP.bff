@@ -64,6 +64,12 @@ IMPBFFEXPORT InferenceFactorGraph bayesian_decay_factor_graph(const std::string&
 IMPBFFEXPORT std::vector<double> bayesian_decay_distribution_at(const std::string& directory,
                                                                 const std::vector<double>& theta);
 
+//! p(R) at many points with one load of the experiment: `thetas` row-major `n x dim`, result `n x n_R`.
+/*! What a caller needs for bands from draws of a posterior approximation: loading the experiment
+    costs seconds on CBM56, evaluating p(R) microseconds (2026-11-12). */
+IMPBFFEXPORT std::vector<double> bayesian_decay_distributions_at(const std::string& directory,
+                                                                 const std::vector<double>& thetas);
+
 //! The experiment's distance grid, R/R0.
 IMPBFFEXPORT std::vector<double> bayesian_decay_distance_grid(const std::string& directory);
 

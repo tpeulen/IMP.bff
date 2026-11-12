@@ -135,6 +135,10 @@ int main(int, char** argv) {
       //: 2026-11-12: distribution_at computes p from the spline basis alone (no tensors) -- same numbers
       const std::vector<double> p_at = bayesian_decay_distribution_at(dir, truth);
       for (std::size_t j = 0; j < p.size(); ++j) if (p_at[j] != p[j]) throw std::runtime_error("distribution_at differs");
+      std::vector<double> two(truth); two.insert(two.end(), truth.begin(), truth.end());
+      const std::vector<double> p_batch = bayesian_decay_distributions_at(dir, two);
+      for (std::size_t j = 0; j < p.size(); ++j)
+        if (p_batch[j] != p[j] || p_batch[p.size() + j] != p[j]) throw std::runtime_error("distributions_at differs");
       std::vector<double> R(ex["rel"].size());
       const double R0 = std::atof(argv[2]);
       for (std::size_t j = 0; j < R.size(); ++j) R[j] = ex["rel"].d[j] * R0;
