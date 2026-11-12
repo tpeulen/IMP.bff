@@ -13,6 +13,7 @@
 #endif
 
 #include <algorithm>
+#include <fstream>
 #include <cmath>
 #include <map>
 #include <memory>
@@ -352,6 +353,30 @@ std::vector<double> bayesian_decay_distance_grid(const std::string& directory) {
 #else
   (void)directory;
   throw std::domain_error("bayesian_decay_distance_grid: no Bayesian decay code in this build");
+#endif
+}
+
+std::vector<double> bayesian_decay_transfer_projection_error(const std::string& directory) {
+#ifdef IMPBFF_HAS_BAYESIAN_DECAY
+  std::ifstream mi(directory + "/manifest.json");
+  if (!mi) throw std::runtime_error("cannot open " + directory + "/manifest.json");
+  nlohmann::json m;
+  mi >> m;
+  if (!m.count("transfer")) throw std::invalid_argument("bayesian_decay_transfer_projection_error: the manifest has no transfer block");
+  const nlohmann::json& t = m["transfer"];
+  const std::size_t n = m["axis"]["n"].get<std::size_t>();
+  const double dt = m["axis"]["dt"].get<double>(), period = m["axis"]["period"].get<double>();
+  const BayesianDecayAxis axis{n, dt, std::size_t(std::llround(period / dt))};
+  const BayesianTransferBasis tb = bayesian_transfer_basis(bayesian_transfer_spec_from_json(t, axis));
+  const ::tttrlib::RidgeProjector P = bayesian_transfer_projector(tb.basis);
+  const auto rel = t["rel"].get<std::vector<double>>();
+  const double tau_ref = t["tau_ref"].get<double>();
+  std::vector<double> k(rel.size());
+  for (std::size_t j = 0; j < rel.size(); ++j) k[j] = std::pow(1.0 / rel[j], 6) / tau_ref;
+  return bayesian_transfer_rate_map_residuals(tb, P, k);
+#else
+  (void)directory;
+  throw std::domain_error("bayesian_decay_transfer_projection_error: no Bayesian decay code in this build");
 #endif
 }
 

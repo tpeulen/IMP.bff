@@ -73,6 +73,11 @@ IMPBFFEXPORT std::vector<double> bayesian_decay_distributions_at(const std::stri
 //! The experiment's distance grid, R/R0.
 IMPBFFEXPORT std::vector<double> bayesian_decay_distance_grid(const std::string& directory);
 
+//! The convolution error of the experiment's transfer basis: for each distance on the grid, the
+//! largest fraction of a quenched decay's light the basis misplaces (|B x - y|_1 / |y|_1,
+//! `bayesian_transfer_rate_map_residuals`). Reads the manifest only; no data, no tensors.
+IMPBFFEXPORT std::vector<double> bayesian_decay_transfer_projection_error(const std::string& directory);
+
 IMPBFF_END_NAMESPACE
 
 #endif /* IMPBFF_BAYESIANDECAYFACTORGRAPH_H */

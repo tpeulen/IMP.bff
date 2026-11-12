@@ -177,6 +177,47 @@ inline std::vector<double> bayesian_transfer_rate_maps(const BayesianTransferBas
   return S;
 }
 
+/**
+ * \brief How well the basis represents the quenched decays the rate maps are built from:
+ *        for each rate, the largest over the basis lifetimes of `|B x - y|_1 / |y|_1`.
+ *
+ * `y` is the decay a basis lifetime becomes under the added rate (as in
+ * `bayesian_transfer_rate_maps`) and `x` its ridge projection; the ratio is the fraction of
+ * that decay's light the basis misplaces -- the error of convolving through the basis instead
+ * of exactly. Added 2026-11-12 (ucfret GUI rebuild step 3: "the convolution error reported").
+ */
+inline std::vector<double> bayesian_transfer_rate_map_residuals(const BayesianTransferBasis& tb,
+                                                                const ::tttrlib::RidgeProjector& projector,
+                                                                const std::vector<double>& rates) {
+  const BayesianResponseBasis& B = tb.basis;
+  const std::size_t n = B.n, K = B.K;
+  const std::vector<double>& tau = tb.kernel->tau();
+  const std::size_t nt = tau.size();
+  BayesianResponseOptions opt;
+  opt.remove_background = false;
+  std::vector<double> worst(rates.size(), 0.0);
+  internal::bayesian_parallel_for(rates.size(), [&](std::size_t j) {
+    std::vector<double> y(n), x(K), tau_s(nt);
+    for (std::size_t c = 0; c < nt; ++c) tau_s[c] = 1.0 / (1.0 / tau[c] + rates[j]);
+    const BayesianPeriodicKernel kernel_s(tb.kernel->axis(), tau_s);
+    const BayesianResponseBasis cols = bayesian_response_basis(kernel_s, tb.response, 0.0, 0.0, false, opt);
+    for (std::size_t c = 0; c < nt; ++c) {
+      const double area = tau_s[c] / tau[c];
+      double norm = 0.0, res = 0.0;
+      for (std::size_t i = 0; i < n; ++i) { y[i] = cols.B[i * K + 1 + c] * area; norm += std::abs(y[i]); }
+      if (!projector.project(y.data(), x.data()))
+        throw std::runtime_error("bayesian_transfer_rate_map_residuals: projection failed");
+      for (std::size_t i = 0; i < n; ++i) {
+        double f = 0.0;
+        for (std::size_t k = 0; k < K; ++k) f += B.B[i * K + k] * x[k];
+        res += std::abs(f - y[i]);
+      }
+      if (norm > 0.0) worst[j] = std::max(worst[j], res / norm);
+    }
+  });
+  return worst;
+}
+
 namespace internal {
 /**
  * \brief `dt (sum_{j<=i} x[j] h[i-j] - h[i] x[0] / 2)`, clamped at zero, for one

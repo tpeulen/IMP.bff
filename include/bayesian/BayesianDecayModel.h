@@ -175,6 +175,18 @@ struct BayesianDecayExperiment {
   const BayesianPeriodicKernel& kernel() const { return *kernel_ptr; }
 };
 
+//! The basis spec of a manifest's `transfer` block on `axis` (the block's keys are listed below).
+inline BayesianTransferBasisSpec bayesian_transfer_spec_from_json(const nlohmann::json& t, const BayesianDecayAxis& axis) {
+  BayesianTransferBasisSpec spec;
+  spec.axis = axis;
+  spec.response_sigma = t["response_sigma"].get<double>();
+  if (t.count("response_position")) spec.response_position = t["response_position"].get<double>();
+  spec.log10_tau_lo = t["log10_tau_lo"].get<double>();
+  if (t.count("log10_tau_hi")) spec.log10_tau_hi = t["log10_tau_hi"].get<double>();
+  spec.per_decade = t["per_decade"].get<int>();
+  return spec;
+}
+
 /**
  * \brief Build the transfer tensors an experiment's model reads, from its manifest's
  *        `transfer` block, instead of reading them as arrays (PRD-143 #18e).
@@ -193,13 +205,7 @@ struct BayesianDecayExperiment {
 inline void bayesian_decay_build_transfer_tensors(const nlohmann::json& t, BayesianDecayExperiment& ex) {
   for (const char* name : {"tau_c", "E_base", "E_S_R", "E_S_rho", "E_S_Ag", "E_S_Ag_rot_r", "E_A_dir", "E_A_dir_rot_r"})
     if (ex.arrays.count(name)) throw std::runtime_error(std::string("transfer block and array ") + name + " both given");
-  BayesianTransferBasisSpec spec;
-  spec.axis = ex.axis();
-  spec.response_sigma = t["response_sigma"].get<double>();
-  if (t.count("response_position")) spec.response_position = t["response_position"].get<double>();
-  spec.log10_tau_lo = t["log10_tau_lo"].get<double>();
-  if (t.count("log10_tau_hi")) spec.log10_tau_hi = t["log10_tau_hi"].get<double>();
-  spec.per_decade = t["per_decade"].get<int>();
+  const BayesianTransferBasisSpec spec = bayesian_transfer_spec_from_json(t, ex.axis());
   const double R0 = t["R0"].get<double>(), tau_ref = t["tau_ref"].get<double>();
   const auto rel = t["rel"].get<std::vector<double>>(), rho = t["rho"].get<std::vector<double>>();
   const auto tau_a = t["tau_a"].get<std::vector<double>>(), rho_a = t["rho_a"].get<std::vector<double>>();
