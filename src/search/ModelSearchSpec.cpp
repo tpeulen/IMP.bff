@@ -295,7 +295,9 @@ std::vector<SpecJson> expand_repeat(const SpecJson& spec,
   if (count_it == spec.end()) refuse(where + " repeat needs a 'count'");
   const int count = repeat_count(*count_it, bindings, where + " repeat count");
   int from = 0;
-  if (spec.contains("from")) from = spec["from"].get<int>();
+  if (spec.contains("from")) {
+    from = repeat_count(spec["from"], bindings, where + " repeat from");
+  }
   const SpecJson::const_iterator body = spec.find("body");
   if (body == spec.end()) refuse(where + " repeat needs a 'body'");
 
@@ -304,11 +306,14 @@ std::vector<SpecJson> expand_repeat(const SpecJson& spec,
     std::map<std::string, int> inner = bindings;
     inner[index] = i;
     if (body->is_object() && keys != nullptr) {
-      // Merged into the surrounding object: remember the keys in order.
-      for (SpecJson::const_iterator it = body->begin(); it != body->end();
+      // Merged into the surrounding object: remember the keys in order. The
+      // body is expanded as a whole first, so a repeat inside it -- one
+      // block per construct, inside it one per condition -- merges too.
+      const SpecJson merged = expand(*body, inner);
+      for (SpecJson::const_iterator it = merged.begin(); it != merged.end();
            ++it) {
-        keys->push_back(substitute_text(it.key(), inner));
-        out.push_back(expand(*it, inner));
+        keys->push_back(it.key());
+        out.push_back(*it);
       }
     } else {
       out.push_back(expand(*body, inner));
@@ -341,7 +346,18 @@ SpecJson expand(const SpecJson& node,
       if (it->is_object() && it->contains("each") && it->size() == 1) {
         const std::vector<SpecJson> many =
             expand_repeat((*it)["each"], bindings, "array", nullptr);
-        for (std::size_t k = 0; k < many.size(); ++k) out.push_back(many[k]);
+        // A body that is itself a list contributes its elements, so `each`
+        // nests: every condition of every construct, as one flat list.
+        for (std::size_t k = 0; k < many.size(); ++k) {
+          if (many[k].is_array()) {
+            for (SpecJson::const_iterator e = many[k].begin();
+                 e != many[k].end(); ++e) {
+              out.push_back(*e);
+            }
+          } else {
+            out.push_back(many[k]);
+          }
+        }
       } else {
         out.push_back(expand(*it, bindings));
       }
@@ -468,6 +484,15 @@ void expand_template(SpecJson& document,
   // Alongside each axis, its bounds: a registry has to cover the widest
   // topology the family admits, not just the one being expanded.
   std::map<std::string, int> bounds;
+  // A scalar with an integer value is a count a repeat may run over -- how
+  // many constructs, how many conditions -- so the number of measurements a
+  // family takes is the caller's, as the widest axis already is.
+  for (std::map<std::string, double>::const_iterator it = values.begin();
+       it != values.end(); ++it) {
+    if (it->second == std::floor(it->second) && std::fabs(it->second) < 1e9) {
+      bounds[it->first] = static_cast<int>(it->second);
+    }
+  }
   for (std::size_t a = 0; a < names.size(); ++a) {
     bounds[names[a] + "_min"] = lows[a];
     bounds[names[a] + "_max"] = highs[a];
@@ -479,6 +504,10 @@ void expand_template(SpecJson& document,
   }
   if (document.contains("ports")) {
     document["ports"] = expand(document["ports"], widest);
+  }
+  // The measurements repeat with the counts too.
+  for (const char* key : {"datasets", "optional_datasets", "dataset_kinds"}) {
+    if (document.contains(key)) document[key] = expand(document[key], widest);
   }
 
   std::vector<std::vector<int> > combinations(1, std::vector<int>());
@@ -854,8 +883,17 @@ const std::string& ModelSearchSpec::get_family() const {
 
 std::vector<std::string> ModelSearchSpec::get_dataset_names() const {
   std::vector<std::string> names;
-  SpecJson::const_iterator found = impl_->document.find("datasets");
-  if (found != impl_->document.end() && found->is_array()) {
+  // A family whose measurements repeat over a count names them only once
+  // the caller's count is known.
+  SpecJson document = impl_->document;
+  if (!impl_->source.is_null()) {
+    try {
+      document = impl_->expanded();
+    } catch (const std::exception&) {
+    }
+  }
+  SpecJson::const_iterator found = document.find("datasets");
+  if (found != document.end() && found->is_array()) {
     for (SpecJson::const_iterator it = found->begin(); it != found->end();
          ++it) {
       names.push_back(it->get<std::string>());
@@ -1841,7 +1879,16 @@ std::shared_ptr<FittingModelSearchProblem> ModelSearchSpec::build_over(
                      "richest topology");
     }
     if (ess_it != structure.end()) {
-      const double ess = evaluate_rule(*ess_it, where + " 'ess'", scope);
+      // A list is summed: one term per measurement of a family whose
+      // measurements repeat.
+      double ess = 0.0;
+      if (ess_it->is_array()) {
+        for (SpecJson::const_iterator t = ess_it->begin(); t != ess_it->end(); ++t) {
+          ess += evaluate_rule(*t, where + " 'ess'", scope);
+        }
+      } else {
+        ess = evaluate_rule(*ess_it, where + " 'ess'", scope);
+      }
       if (!(ess > 0.0)) {
         refuse(where + " has a non-positive effective sample size");
       }

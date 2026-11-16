@@ -13,6 +13,7 @@
 #include <IMP/bff/spectroscopy/AcceptorDensityDecay.h>
 #include <IMP/bff/fret/DiscreteDistances.h>
 #include <IMP/bff/fret/FRETSpectrumNode.h>
+#include <IMP/bff/fret/PDAHistogram.h>
 #include <IMP/bff/fit/FitChiSquared.h>
 #include <IMP/bff/fit/FitJointChiSquared.h>
 #include <IMP/bff/fret/GaussianDistances.h>
@@ -82,6 +83,7 @@ void install_builtin_types(FactoryMap& factories) {
   factories["FCSMdfCurve"] = with_ports<FCSMdfCurve>;
   factories["FCSSaturationCurve"] = with_ports<FCSSaturationCurve>;
   factories["FRETSpectrumNode"] = with_ports<FRETSpectrumNode>;
+  factories["PDAHistogram"] = with_ports<PDAHistogram>;
 }
 
 // The node types, as registry entries (category `graph_node`), beside the factories that build them.
@@ -111,6 +113,7 @@ const int registered_graph_nodes = [] {
     {"FCSMdfCurve", R"JSON({"label": "FCS curve, MDF shape", "summary": "An FCS correlation curve for a molecule detection function beyond the closed forms.", "description": "", "params_schema": {}, "api": ["FCSMdfCurve"], "factory": "GraphNodeRegistry.create"})JSON"},
     {"FCSSaturationCurve", R"JSON({"label": "FCS curve, saturated excitation", "summary": "An FCS correlation curve under saturated excitation.", "description": "", "params_schema": {}, "api": ["FCSSaturationCurve"], "factory": "GraphNodeRegistry.create"})JSON"},
     {"FRETSpectrumNode", R"JSON({"label": "FRET lifetime spectrum", "summary": "A donor lifetime spectrum quenched by FRET over a distance distribution, with kappa-squared handling.", "description": "", "params_schema": {}, "api": ["FRETSpectrumNode"], "factory": "GraphNodeRegistry.create"})JSON"},
+    {"PDAHistogram", R"JSON({"label": "Two-colour PDA histogram", "summary": "The photon distribution (PDA) of a FRET distance distribution: an S1S2 matrix from P(N), detection factors and backgrounds, or its 1D projection.", "description": "", "params_schema": {}, "api": ["PDAHistogram"], "factory": "GraphNodeRegistry.create"})JSON"},
   };
   for (const auto& e : entries) register_algorithm_json("graph_node", e[0], e[1]);
   return 0;

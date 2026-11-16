@@ -791,6 +791,7 @@ def get_session():
 %include "IMP_bff.discretedistances.i"
 %include "IMP_bff.tabulateddistances.i"
 %include "IMP_bff.fretspectrumnode.i"
+%include "IMP_bff.pdahistogram.i"
 
 /*
  * A model equation compiled once and evaluated in C++, so ChiSurf's parse

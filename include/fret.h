@@ -26,6 +26,7 @@
 #include <IMP/bff/fret/LabelizerFeatures.h>
 #include <IMP/bff/fret/LabelizerIO.h>
 #include <IMP/bff/fret/LabelizerScore.h>
+#include <IMP/bff/fret/PDAHistogram.h>
 #include <IMP/bff/fret/PolymerChain.h>
 #include <IMP/bff/fret/PolymerDistances.h>
 #include <IMP/bff/fret/TabulatedDistances.h>

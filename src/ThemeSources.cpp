@@ -99,6 +99,7 @@
 #include "probe/OccupancyGrid.cpp"
 #include "util/Odeint.cpp"
 #include "util/OpenMP.cpp"
+#include "fret/PDAHistogram.cpp"
 #include "probe/PathMap.cpp"
 #include "search/PhotonExperiment.cpp"
 #include "spectroscopy/PhotophysicsAnisotropySpectrumNode.cpp"

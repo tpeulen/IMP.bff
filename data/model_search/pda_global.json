@@ -1,0 +1,436 @@
+{
+ "schema": "bff.model_search.v1",
+ "family": "pda_global",
+ "title": "Global two-colour PDA: structural states over constructs and conditions",
+ "_comment": "One global representation of n structural states measured by two-colour PDA on many datasets. A dataset is one labelling construct c (one donor-acceptor distance per state) in one condition k (one population per state). Distances R.c.s and widths sigma.c belong to the construct, populations x.k.s to the condition, shared by every construct measured in it -- the ensemble depends on the condition, not on where the dyes sit. Per dataset: the PDA fit histogram (pda_c_k, counts), its photon-number distribution P(N) (pn_c_k), fixed backgrounds and accurate-FRET detection factors (gR = gamma, cRD = alpha/gamma, ExAG = delta*beta) and a free donor-only fraction. Datasets repeat over the scalars n_constructs x n_conditions; a combination nobody measured is left unbound and drops out of every topology alike. The objective is the joint Poisson deviance of all histograms; the search adds or removes states.",
+ "presentation": {
+  "_comment": "How an application presents this family. Read by applications, ignored by the engine.",
+  "groups": {
+   "states": "Distances",
+   "populations": "Populations",
+   "nuisance": "Dataset nuisance",
+   "fret": "FRET"
+  },
+  "datasets": {
+   "pda_0_0": {
+    "label": "PDA histogram (construct 0, condition 0)",
+    "primary": true,
+    "noise": "poisson"
+   }
+  },
+  "scalars": {
+   "n_constructs": {
+    "label": "Labelling constructs"
+   },
+   "n_conditions": {
+    "label": "Conditions"
+   },
+   "max_states": {
+    "label": "Most structural states"
+   },
+   "rda_min": {
+    "label": "Distance axis from [Å]"
+   },
+   "rda_max": {
+    "label": "Distance axis to [Å]"
+   },
+   "rda_points": {
+    "label": "Distance axis points"
+   },
+   "x_min": {
+    "label": "Histogram from"
+   },
+   "x_max": {
+    "label": "Histogram to"
+   },
+   "log_x": {
+    "label": "Logarithmic histogram axis",
+    "kind": "flag"
+   },
+   "n_min": {
+    "label": "Fewest photons per window"
+   },
+   "projection": {
+    "label": "Histogram axis (0 S1/(S1+S2), 1 S2/(S1+S2), 2 S2/S1)"
+   }
+  }
+ },
+ "datasets": [
+  "pda_0_0",
+  "pn_0_0"
+ ],
+ "optional_datasets": [
+  {
+   "each": {
+    "index": "c",
+    "count": "n_constructs",
+    "body": [
+     {
+      "each": {
+       "index": "k",
+       "count": "n_conditions",
+       "body": [
+        "pda_{c}_{k}",
+        "pn_{c}_{k}"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "scalars": [],
+ "optional_scalars": {
+  "n_constructs": 1,
+  "n_conditions": 1,
+  "max_states": 4,
+  "rda_min": 10.0,
+  "rda_max": 150.0,
+  "rda_points": 141,
+  "x_min": 0.0,
+  "x_max": 1.0,
+  "log_x": 0,
+  "n_min": 10,
+  "projection": 0
+ },
+ "axes": {
+  "n": {
+   "from": 1,
+   "to": "max_states"
+  }
+ },
+ "parameters": {
+  "forster_radius": {
+   "name": "R0",
+   "initial": 52.0,
+   "lower": 10.0,
+   "upper": 150.0,
+   "group": "fret"
+  },
+  "repeat": [
+   {
+    "index": "c",
+    "count": "n_constructs",
+    "body": {
+     "sigma.{c}": {
+      "name": "sigma(c{c})",
+      "initial": 6.0,
+      "lower": 0.5,
+      "upper": 30.0,
+      "group": "states"
+     },
+     "repeat": {
+      "index": "s",
+      "count": "n_max",
+      "body": {
+       "R.{c}.{s}": {
+        "name": "R(c{c},s{s})",
+        "initial": "40+15*{s}",
+        "lower": "rda_min",
+        "upper": "rda_max",
+        "group": "states"
+       }
+      }
+     }
+    }
+   },
+   {
+    "index": "k",
+    "count": "n_conditions",
+    "body": {
+     "repeat": {
+      "index": "s",
+      "count": "n_max",
+      "body": {
+       "x.{k}.{s}": {
+        "name": "x(k{k},s{s})",
+        "initial": "1/({s}+1)",
+        "lower": 0.0,
+        "upper": 1000.0,
+        "group": "populations"
+       }
+      }
+     }
+    }
+   },
+   {
+    "index": "c",
+    "count": "n_constructs",
+    "body": {
+     "repeat": {
+      "index": "k",
+      "count": "n_conditions",
+      "body": {
+       "x_donly.{c}.{k}": {
+        "name": "xD0(c{c},k{k})",
+        "initial": 0.02,
+        "lower": 0.0,
+        "upper": 1.0,
+        "group": "nuisance"
+       },
+       "bg_ch1.{c}.{k}": {
+        "name": "BG(c{c},k{k})",
+        "initial": 0.0,
+        "lower": 0.0,
+        "upper": 1000.0,
+        "group": "nuisance"
+       },
+       "bg_ch2.{c}.{k}": {
+        "name": "BR(c{c},k{k})",
+        "initial": 0.0,
+        "lower": 0.0,
+        "upper": 1000.0,
+        "group": "nuisance"
+       },
+       "gR.{c}.{k}": {
+        "name": "gR(c{c},k{k})",
+        "initial": 1.0,
+        "lower": 0.0,
+        "upper": 100.0,
+        "group": "nuisance"
+       },
+       "cRD.{c}.{k}": {
+        "name": "cRD(c{c},k{k})",
+        "initial": 0.0,
+        "lower": 0.0,
+        "upper": 100.0,
+        "group": "nuisance"
+       },
+       "ExAG.{c}.{k}": {
+        "name": "ExAG(c{c},k{k})",
+        "initial": 0.0,
+        "lower": 0.0,
+        "upper": 100.0,
+        "group": "nuisance"
+       }
+      }
+     }
+    }
+   }
+  ]
+ },
+ "initial_axes": {
+  "n": 1
+ },
+ "template": {
+  "key": "pda_global.states.{n}",
+  "nodes": {
+   "repeat": {
+    "index": "c",
+    "count": "n_constructs",
+    "body": {
+     "repeat": {
+      "index": "k",
+      "count": "n_conditions",
+      "body": {
+       "dist_{c}_{k}": {
+        "type": "GaussianDistances",
+        "when_bound": "pda_{c}_{k}",
+        "config": {
+         "number_of_components": "{n}",
+         "axis_scale": "linear"
+        },
+        "config_rules": {
+         "axis_range": [
+          "rda_min",
+          "rda_max",
+          "rda_points"
+         ]
+        },
+        "inputs": {
+         "repeat": {
+          "index": "s",
+          "count": "n",
+          "body": {
+           "mean{s}": "#R.{c}.{s}",
+           "sigma{s}": "#sigma.{c}",
+           "amplitude{s}": "#x.{k}.{s}"
+          }
+         }
+        },
+        "outputs": {
+         "@name": "float_vector"
+        }
+       },
+       "hist_{c}_{k}": {
+        "type": "PDAHistogram",
+        "when_bound": "pda_{c}_{k}",
+        "config_rules": {
+         "n_bins": "pda_{c}_{k}_size",
+         "x_min": "x_min",
+         "x_max": "x_max",
+         "log_x": "log_x",
+         "n_min": "n_min",
+         "projection": {
+          "options": [
+           "ch1_fraction",
+           "ch2_fraction",
+           "ch2_over_ch1"
+          ],
+          "index": "projection"
+         }
+        },
+        "bind": {
+         "photon_numbers": "pn_{c}_{k}",
+         "data": "pda_{c}_{k}"
+        },
+        "inputs": {
+         "distance_distribution": "dist_{c}_{k}",
+         "forster_radius": "#forster_radius",
+         "x_donly": "#x_donly.{c}.{k}",
+         "background_ch1": "#bg_ch1.{c}.{k}",
+         "background_ch2": "#bg_ch2.{c}.{k}",
+         "gR": "#gR.{c}.{k}",
+         "cRD": "#cRD.{c}.{k}",
+         "ExAG": "#ExAG.{c}.{k}"
+        },
+        "outputs": {
+         "@name": "float_vector"
+        }
+       },
+       "fit_{c}_{k}": {
+        "type": "FitChiSquared",
+        "when_bound": "pda_{c}_{k}",
+        "bind": {
+         "data": "pda_{c}_{k}"
+        },
+        "inputs": {
+         "model": "hist_{c}_{k}"
+        },
+        "outputs": {
+         "@name": "float",
+         "residuals": "float_vector"
+        }
+       }
+      }
+     }
+    }
+   },
+   "joint": {
+    "type": "FitJointChiSquared",
+    "members": [
+     {
+      "each": {
+       "index": "c",
+       "count": "n_constructs",
+       "body": [
+        {
+         "each": {
+          "index": "k",
+          "count": "n_conditions",
+          "body": {
+           "member": "fit_{c}_{k}",
+           "when_bound": "pda_{c}_{k}"
+          }
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "outputs": {
+     "@name": "float",
+     "residuals": "float_vector"
+    }
+   }
+  },
+  "objective": "joint",
+  "free": [
+   {
+    "each": {
+     "index": "c",
+     "count": "n_constructs",
+     "body": [
+      {
+       "each": {
+        "index": "s",
+        "count": "n",
+        "body": "R.{c}.{s}"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "each": {
+     "index": "c",
+     "count": "n_constructs",
+     "body": "sigma.{c}"
+    }
+   },
+   {
+    "each": {
+     "index": "k",
+     "count": "n_conditions",
+     "body": [
+      {
+       "each": {
+        "index": "s",
+        "count": "n",
+        "body": "x.{k}.{s}",
+        "from": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "each": {
+     "index": "c",
+     "count": "n_constructs",
+     "body": [
+      {
+       "each": {
+        "index": "k",
+        "count": "n_conditions",
+        "body": {
+         "parameter": "x_donly.{c}.{k}",
+         "when_bound": "pda_{c}_{k}"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "ess": [
+   {
+    "each": {
+     "index": "c",
+     "count": "n_constructs",
+     "body": [
+      {
+       "each": {
+        "index": "k",
+        "count": "n_conditions",
+        "body": "pda_{c}_{k}_size"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "selection": "bic",
+  "acceptable_above": 0.001,
+  "label": "{n} structural states"
+ },
+ "moves": [
+  {
+   "action": "stop",
+   "prior": 0.3,
+   "terminal": true
+  },
+  {
+   "action": "add-state",
+   "axis": "n",
+   "delta": 1,
+   "prior": 0.45
+  },
+  {
+   "action": "remove-state",
+   "axis": "n",
+   "delta": -1,
+   "prior": 0.25
+  }
+ ]
+}
