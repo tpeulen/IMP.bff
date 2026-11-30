@@ -349,8 +349,8 @@ the factor graph is the object saved with data and handed to inference.
    - **What `BurstML` is.** tttrlib's `BurstML` is the Gopich–Szabo
      maximum-likelihood burst model: diffusion through the focus on a radial
      grid, kinetics between states, and photon colours with per-colour
-     background. Its own header credits Hoffmann et al.; that attribution
-     needs correcting in tttrlib. It is already C++, validated to 1e-12
+     background. (Gopich, Kim & Chung, J. Chem. Phys. 159(2), 2023; tttrlib's header
+     credited Hoffmann et al. until 2026-11-30, now corrected). It is already C++, validated to 1e-12
      against the original MEX, and it makes the burst definition (gap t_th,
      minimum n_th photons) part of the likelihood.
    - **Test on the notebook's tttrlib simulation** (two states, k = 0.3 ms⁻¹
