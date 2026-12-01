@@ -147,29 +147,27 @@ package deliberately does not carry IMP. `examples/spectroscopy/bayesian_decays`
 is a research log rather than a tutorial: it needs `torch` and a prototype
 directory that is not part of this repository (point `UCFRET_S88` at it).
 
-## Coming from LabelLib
+## One accessible volume, centred on its anchor
 
-`IMP.bff.labellib` is [LabelLib](https://github.com/Fluorescence-Tools/LabelLib)'s
-interface, name for name — the same functions, the same argument order, the
-same array conventions — so a script moves over by changing its import:
+`IMP.bff.get_av_grid` computes one accessible volume on a grid centred on the
+anchor: one linker path search, one dye exclusion, nothing kept between calls
+-- the lean mode for a single volume. `IMP.bff.get_av` is the grid-aligned
+door (an absolute lattice, rasters shared between volumes of one structure).
 
 ```python
-# import LabelLib as ll
-from IMP.bff import labellib as ll
+import IMP.bff
 
-av = ll.dyeDensityAV1(atoms_xyzr, source_xyz, 20.0, 2.0, 3.5, 0.9)
-d = ll.meanDistance(av1, av2)
+# atoms (N, 4): x, y, z, radius; one dye radius (AV1) or three (AV3)
+g1 = IMP.bff.get_av_grid(atoms_xyzr, anchor1_xyz, 20.0, 4.5, [3.5], 0.9)
+g2 = IMP.bff.get_av_grid(atoms_xyzr, anchor2_xyz, 20.0, 4.5, [5.0, 4.5, 1.5], 0.9)
+cloud = g1.get_points()                                  # (4, n): x, y, z, weight
+d = IMP.bff.get_av_grid_mean_distance(g1, g2)
+e = IMP.bff.get_av_grid_mean_efficiency(g1, g2, 52.0)
+paths = IMP.bff.get_av_grid_path_lengths(atoms_xyzr, anchor1_xyz, 20.0, 4.5, 3.5, 0.9)
 ```
 
-`dyeDensityAV1`, `dyeDensityAV3`, `minLinkerLength`, `addWeights`,
-`meanDistance`, `meanEfficiency`, `sampleDistanceDistInv` and `Grid3D` are all
-there, with their `_arr` twins. The numbers are bff's own lattice search, so
-they agree with LabelLib to within the discretisation rather than bit for bit;
-`test/test_labellib_interface.py` measures that against LabelLib itself
-wherever it is installed. bff's own spelling of the same computation is
-`IMP.bff.get_av` (arrays) and `IMP.bff.get_av_from_pdb` (a structure file),
-which return an `AccessibleVolume` carrying the cloud, the density and the
-grid.
+`anchor_clearance` (the last argument) frees the cells that close to the anchor
+for the linker whatever the atoms say, so that a buried anchor is not walled in.
 
 ## A first volume
 

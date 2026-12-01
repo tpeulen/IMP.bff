@@ -1586,9 +1586,6 @@ IMP_SWIG_VALUE(IMP::bff, PhotonExperimentResult, PhotonExperimentResults);
 /* where the large data lives, for both builds (PRD-137 6d) */
 %include "IMP_bff.data.i"
 
-/* LabelLib's API, name for name (PRD-137 6d) */
-%include "IMP_bff.labellib.i"
-
 /*
  * The command line, compiled. command_line_main runs one sub of the compiled bin --
  * the bin/ scripts whose subject is the IMP-free core, callable from a
