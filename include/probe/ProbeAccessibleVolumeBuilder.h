@@ -473,6 +473,101 @@ IMPBFFEXPORT FPSScreening screen_fps_network(
         const std::string& trajectory_path = "", int n_samples = 50000,
         int max_frames = -1);
 
+//! A FRET network chosen from an ensemble: which pairs (or sites) to measure.
+/*! What #design_fret_network returns. Matrices are flat, row-major, and their
+    getters return `(rows, cols)` numpy arrays. */
+class IMPBFFEXPORT FRETNetworkDesign {
+public:
+    std::string method;                      //!< "olga", "sites" or "network"
+    std::string measure;                     //!< what is predicted per frame and candidate
+    std::vector<std::string> frame_names;
+    std::vector<std::string> position_names;  //!< the sites (fps.json positions)
+    std::vector<std::string> pair_names;     //!< the candidates
+    std::vector<int> pair_position1, pair_position2;  //!< indices into position_names
+    std::vector<double> predictions;         //!< frames x candidates, NaN filled (Olga), dropped columns NaN
+    std::vector<double> rmsd;                //!< frames x frames
+    std::vector<int> dropped;                //!< candidates with too many NaN (not eligible)
+    std::vector<int> selected;               //!< candidates measured, in the order they joined
+    std::vector<int> selected_sites;         //!< sites in selection order (site greedy)
+    std::vector<double> expected_rmsd;       //!< after each step, Angstrom (NaN without the resolution term)
+    double initial_rmsd = 0.0;               //!< before any measurement
+    std::vector<std::string> term_names;     //!< network: the terms
+    std::vector<double> term_losses;         //!< steps x terms
+    std::vector<std::string> notes;
+    std::string fps_json;                    //!< the chosen network as an fps.json
+
+    int get_n_frames() const { return (int) frame_names.size(); }
+    int get_n_candidates() const { return (int) pair_names.size(); }
+    std::vector<std::string> get_frame_names() const { return frame_names; }
+    std::vector<std::string> get_position_names() const { return position_names; }
+    std::vector<std::string> get_pair_names() const { return pair_names; }
+    std::vector<int> get_pair_position1() const { return pair_position1; }
+    std::vector<int> get_pair_position2() const { return pair_position2; }
+    std::vector<int> get_dropped() const { return dropped; }
+    std::vector<int> get_selected() const { return selected; }
+    std::vector<int> get_selected_sites() const { return selected_sites; }
+    std::vector<double> get_expected_rmsd() const { return expected_rmsd; }
+    double get_initial_rmsd() const { return initial_rmsd; }
+    std::vector<std::string> get_term_names() const { return term_names; }
+    std::vector<std::string> get_notes() const { return notes; }
+    std::string get_method() const { return method; }
+    std::string get_measure() const { return measure; }
+    std::string get_fps_json() const { return fps_json; }
+    void get_predictions(double** out_view, int* n_rows, int* n_cols) const;
+    void get_rmsd(double** out_view, int* n_rows, int* n_cols) const;
+    void get_term_losses(double** out_view, int* n_rows, int* n_cols) const;
+    IMP_SHOWABLE_INLINE(FRETNetworkDesign,
+                        out << "FRETNetworkDesign(" << method << ", " << selected.size()
+                            << " of " << pair_names.size() << " pairs, "
+                            << frame_names.size() << " frames)");
+};
+IMP_VALUES(FRETNetworkDesign, FRETNetworkDesigns);
+
+//! Choose a FRET network: which pairs to measure to tell an ensemble apart.
+/*! One door for every selector IMP.bff has, on an fps.json's positions and an
+    ensemble (PDB files and their models, or a topology and a DCD/XTC
+    trajectory, read as #screen_fps_network reads them).
+
+    Per frame, every position's volume is built from its fps.json fields
+    (geometry, strip mask, contact volume, grid, link search) and every
+    candidate pair predicted as `options.measure`:
+    - `"E"` (default): the volume-averaged efficiency <E> (Olga's),
+    - `"Emp"`: the efficiency at the distance between mean positions,
+    - `"RDAMean"`, `"RDAMeanE"`, `"Rmp"`: distances in Angstrom.
+    The frames' pairwise RMSD is over the CA atoms every frame has (Kabsch).
+    NaN handling is Olga's: a candidate with more than `max_nan_fraction`
+    NaN frames is dropped, the other NaNs take the value of the nearest frame
+    (by RMSD) that has one.
+
+    `options.method`:
+    - `"olga"`: Olga's greedy over pairs (Dimura et al.; #select_probe_pairs),
+    - `"sites"`: greedy over labelling sites, every pair the chosen sites
+      imply measured (#select_probe_positions; homo-oligomers),
+    - `"network"` (default): #ProbeNetworkSelection with the terms
+      `options.weights` switches on -- `resolution` (Olga's expected RMSD),
+      `labelling` (`label_scores` by position name), `confidence` (pLDDT of
+      the attachment residue from the B-factor, `min_confidence`),
+      `benefit` (`pair_benefits` by pair name), `kinetics` (2-4 frames as
+      states, uniform exchange `exchange_ms`); `unit` "pairs" or "sites".
+
+    Candidates: `options.candidates` "auto" (the document's `Mean FRET
+    Efficiencies`, else its `Distances` when they are placeholders, else all
+    position pairs -- chisurf's rule), "distances" or "all". Further options:
+    `error` (in the measure's units; 0.05 for E, 2 A for distances),
+    `forster_radius` (52; a candidate's own wins), `max_pairs` (10),
+    `max_sites`, `unique_only` (true), `diag_weight` (0.99), `n_samples`
+    (20000), `max_frames`, `stride` (every n-th frame), `max_nan_fraction`
+    (0.2), `superpose` (true).
+
+    The result's `fps_json` is the document with `Distances` the chosen pairs
+    (distance from the first frame, errors -1: to be measured) and a score set
+    `selected` -- ready for #screen_fps_network once measured.
+    \throw ValueException on an unknown option value or fewer than two frames
+*/
+IMPBFFEXPORT FRETNetworkDesign design_fret_network(
+        const std::string& fps_json, const std::vector<std::string>& structure_paths,
+        const std::string& trajectory_path = "", const std::string& options_json = "{}");
+
 IMPBFF_END_NAMESPACE
 
 #endif //IMPBFF_PROBEACCESSIBLEVOLUMEBUILDER_H

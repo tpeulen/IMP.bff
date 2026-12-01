@@ -18,11 +18,18 @@
 #include <IMP/bff/structure/TrajectoryIO.h>
 #include <IMP/bff/internal/AVLatticeKernel.h>
 #include <IMP/bff/internal/json.h>
+#include <IMP/bff/probe/ProbePairSelection.h>
+#include <IMP/bff/probe/ProbeNetworkSelection.h>
+#include <IMP/bff/structure/Clustering.h>
+#include <IMP/bff/fret/FRETNetwork.h>
+#include <IMP/bff/fret/FRETNetworkSimulation.h>
+#include <IMP/bff/spectroscopy/PhotophysicsCrosstalkMatrix.h>
 
 #include <IMP/algebra/Vector3D.h>
 #include <IMP/bff/util/IMPCompatibility.h>
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cmath>
 #include <cstdint>
@@ -1133,6 +1140,91 @@ std::string fps_screening_base(const std::string& path) {
     const std::size_t s = path.find_last_of("/\\");
     return s == std::string::npos ? path : path.substr(s + 1);
 }
+
+//! The frames of a screen: every MODEL of every PDB, or a topology's atoms
+//! with each trajectory frame's coordinates; (name, PDB lines ending "\n").
+typedef std::vector<std::pair<std::string, std::vector<std::string> > > FPSFrames;
+
+FPSFrames fps_frames(const std::vector<std::string>& structure_paths,
+                     const std::string& trajectory_path, int max_frames) {
+    FPSFrames frames;
+    if (!trajectory_path.empty()) {
+        const std::vector<std::vector<std::string> > top = fps_screening_models(structure_paths[0]);
+        if (top.empty()) IMP_THROW(structure_paths[0] << " has no atoms", ValueException);
+        const std::vector<std::string>& lines = top[0];
+        const int n_atoms = static_cast<int>(lines.size());
+        double* xyz = nullptr; int n_xyz = 0;
+        const std::string ext = trajectory_path.size() > 4
+                ? trajectory_path.substr(trajectory_path.size() - 4) : "";
+        if (ext == ".xtc") read_xtc(trajectory_path, max_frames, &xyz, &n_xyz);
+        else read_trajectory(trajectory_path, n_atoms, max_frames, &xyz, &n_xyz);
+        std::unique_ptr<double, void (*)(void*)> owned(xyz, std::free);
+        if (n_xyz % (3 * n_atoms) != 0)
+            IMP_THROW("the trajectory's frames have " << n_xyz << " coordinates, not a multiple of "
+                              << 3 * n_atoms << " (the topology's " << n_atoms << " atoms)",
+                      ValueException);
+        const int nf = n_xyz / (3 * n_atoms);
+        const std::string base = fps_screening_base(trajectory_path);
+        for (int f = 0; f < nf; ++f) {
+            std::vector<std::string> out(lines);
+            for (int a = 0; a < n_atoms; ++a) {
+                std::string& l = out[a];
+                if (l.size() < 54) l.resize(54, ' ');
+                char c[32];
+                for (int k = 0; k < 3; ++k) {
+                    std::snprintf(c, sizeof(c), "%8.3f", xyz[(static_cast<std::size_t>(f) * n_atoms + a) * 3 + k]);
+                    l.replace(30 + 8 * k, 8, c, 8);
+                }
+            }
+            for (std::string& l : out) l += "\n";
+            frames.emplace_back(base + " #" + std::to_string(f + 1), out);
+        }
+    } else {
+        for (const std::string& path : structure_paths) {
+            const std::string base = fps_screening_base(path);
+            const std::vector<std::vector<std::string> > models = fps_screening_models(path);
+            if (models.empty()) IMP_THROW(path << " has no ATOM/HETATM records", ValueException);
+            for (std::size_t m = 0; m < models.size(); ++m) {
+                std::vector<std::string> lines(models[m]);
+                for (std::string& l : lines) l += "\n";
+                frames.emplace_back(models.size() == 1 ? base : base + " #" + std::to_string(m + 1), lines);
+            }
+            if (max_frames >= 0 && static_cast<int>(frames.size()) >= max_frames) break;
+        }
+        if (max_frames >= 0 && static_cast<int>(frames.size()) > max_frames) frames.resize(max_frames);
+    }
+    return frames;
+}
+
+//! A position's volume in one frame, from its fps.json fields; null when the
+//! position has no volume there (no attachment atom, or no point left).
+std::unique_ptr<ProbeAccessibleVolume> fps_frame_av(
+        const std::vector<std::string>& lines, const std::string& frame_name,
+        const nlohmann::json& pos) {
+    std::unique_ptr<ProbeAccessibleVolume> av;
+    try {
+        const double step = pos.value("simulation_grid_resolution",
+                                      AV_DEFAULT_SIMULATION_GRID_RESOLUTION);
+        const AVPositionFields p = av_position_fields(pos.dump(), step);
+        // stripped as stripped_pdb_for strips, in memory
+        const std::string mask = p.strip_mask.empty()
+                ? default_strip_mask(p.chain, p.resseq, p.atom) : p.strip_mask;
+        const std::vector<std::string> kept =
+                strip_pdb_lines(lines, mask, p.chain, p.resseq, p.atom);
+        std::string text;
+        for (const std::string& l : kept) text += l;
+        std::istringstream in(text);
+        av.reset(new ProbeAccessibleVolume(av_from_structure_records(
+                avb::parse_pdb_stream(in, frame_name), p.chain, p.resseq, p.atom,
+                p.linker_length, p.linker_width, p.r1, p.r2, p.r3, p.step,
+                p.allowed, p.cv_thickness, p.cv_fraction, p.radius_scale,
+                p.stencil)));
+        if (av->get_n_points() == 0) av.reset();
+    } catch (const IMP::ValueException&) {
+        av.reset();
+    }
+    return av;
+}
 }  // namespace
 
 void FPSScreening::get_model(double** out_view, int* n_rows, int* n_cols) const {
@@ -1236,52 +1328,7 @@ FPSScreening screen_fps_network(const std::string& fps_json,
     }
 
     // the frames, each a PDB file
-    std::vector<std::pair<std::string, std::vector<std::string> > > frames;   // (name, PDB lines)
-    if (!trajectory_path.empty()) {
-        const std::vector<std::vector<std::string> > top = fps_screening_models(structure_paths[0]);
-        if (top.empty()) IMP_THROW(structure_paths[0] << " has no atoms", ValueException);
-        const std::vector<std::string>& lines = top[0];
-        const int n_atoms = static_cast<int>(lines.size());
-        double* xyz = nullptr; int n_xyz = 0;
-        const std::string ext = trajectory_path.size() > 4
-                ? trajectory_path.substr(trajectory_path.size() - 4) : "";
-        if (ext == ".xtc") read_xtc(trajectory_path, max_frames, &xyz, &n_xyz);
-        else read_trajectory(trajectory_path, n_atoms, max_frames, &xyz, &n_xyz);
-        std::unique_ptr<double, void (*)(void*)> owned(xyz, std::free);
-        if (n_xyz % (3 * n_atoms) != 0)
-            IMP_THROW("the trajectory's frames have " << n_xyz << " coordinates, not a multiple of "
-                              << 3 * n_atoms << " (the topology's " << n_atoms << " atoms)",
-                      ValueException);
-        const int nf = n_xyz / (3 * n_atoms);
-        const std::string base = fps_screening_base(trajectory_path);
-        for (int f = 0; f < nf; ++f) {
-            std::vector<std::string> out(lines);
-            for (int a = 0; a < n_atoms; ++a) {
-                std::string& l = out[a];
-                if (l.size() < 54) l.resize(54, ' ');
-                char c[32];
-                for (int k = 0; k < 3; ++k) {
-                    std::snprintf(c, sizeof(c), "%8.3f", xyz[(static_cast<std::size_t>(f) * n_atoms + a) * 3 + k]);
-                    l.replace(30 + 8 * k, 8, c, 8);
-                }
-            }
-            for (std::string& l : out) l += "\n";
-            frames.emplace_back(base + " #" + std::to_string(f + 1), out);
-        }
-    } else {
-        for (const std::string& path : structure_paths) {
-            const std::string base = fps_screening_base(path);
-            const std::vector<std::vector<std::string> > models = fps_screening_models(path);
-            if (models.empty()) IMP_THROW(path << " has no ATOM/HETATM records", ValueException);
-            for (std::size_t m = 0; m < models.size(); ++m) {
-                std::vector<std::string> lines(models[m]);
-                for (std::string& l : lines) l += "\n";
-                frames.emplace_back(models.size() == 1 ? base : base + " #" + std::to_string(m + 1), lines);
-            }
-            if (max_frames >= 0 && static_cast<int>(frames.size()) >= max_frames) break;
-        }
-        if (max_frames >= 0 && static_cast<int>(frames.size()) > max_frames) frames.resize(max_frames);
-    }
+    const FPSFrames frames = fps_frames(structure_paths, trajectory_path, max_frames);
 
     for (const Dist& d : dist) { out.distance_names.push_back(d.name); out.distance_types.push_back(d.type); }
     for (const Set& st : sets) out.set_names.push_back(st.name);
@@ -1294,28 +1341,7 @@ FPSScreening screen_fps_network(const std::string& fps_json,
             auto it = avs.find(name);
             if (it != avs.end()) return it->second.get();
             std::unique_ptr<ProbeAccessibleVolume> av;
-            try {
-                const nlohmann::json& pos = positions.at(name);
-                const double step = pos.value("simulation_grid_resolution",
-                                              AV_DEFAULT_SIMULATION_GRID_RESOLUTION);
-                const AVPositionFields p = av_position_fields(pos.dump(), step);
-                // stripped as stripped_pdb_for strips, in memory
-                const std::string mask = p.strip_mask.empty()
-                        ? default_strip_mask(p.chain, p.resseq, p.atom) : p.strip_mask;
-                const std::vector<std::string> kept =
-                        strip_pdb_lines(fr.second, mask, p.chain, p.resseq, p.atom);
-                std::string text;
-                for (const std::string& l : kept) text += l;
-                std::istringstream in(text);
-                av.reset(new ProbeAccessibleVolume(av_from_structure_records(
-                        avb::parse_pdb_stream(in, fr.first), p.chain, p.resseq, p.atom,
-                        p.linker_length, p.linker_width, p.r1, p.r2, p.r3, p.step,
-                        p.allowed, p.cv_thickness, p.cv_fraction, p.radius_scale,
-                        p.stencil)));
-                if (av->get_n_points() == 0) av.reset();
-            } catch (const IMP::ValueException&) {
-                av.reset();
-            }
+            if (positions.contains(name)) av = fps_frame_av(fr.second, fr.first, positions.at(name));
             if (!av) failed += (failed.empty() ? "" : ";") + name;
             return (avs[name] = std::move(av)).get();
         };
@@ -1348,6 +1374,410 @@ FPSScreening screen_fps_network(const std::string& fps_json,
         }
         out.failed.push_back(failed);
     }
+    return out;
+}
+
+/* ------------------------------------------------------------------------
+ * design_fret_network: every network selector on fps.json positions
+ * ------------------------------------------------------------------------ */
+
+void FRETNetworkDesign::get_predictions(double** out_view, int* n_rows, int* n_cols) const {
+    fps_screening_view(predictions, (int) frame_names.size(), (int) pair_names.size(),
+                       out_view, n_rows, n_cols);
+}
+void FRETNetworkDesign::get_rmsd(double** out_view, int* n_rows, int* n_cols) const {
+    fps_screening_view(rmsd, (int) frame_names.size(), (int) frame_names.size(),
+                       out_view, n_rows, n_cols);
+}
+void FRETNetworkDesign::get_term_losses(double** out_view, int* n_rows, int* n_cols) const {
+    const int nt = (int) term_names.size();
+    fps_screening_view(term_losses, nt ? (int) (term_losses.size() / nt) : 0, nt,
+                       out_view, n_rows, n_cols);
+}
+
+namespace {
+double network_efficiency(double r, double r0) {
+    if (!std::isfinite(r)) return std::numeric_limits<double>::quiet_NaN();
+    return 1.0 / (1.0 + std::pow(r / r0, 6.0));
+}
+
+//! (chain, resseq) -> CA coordinates of one frame's lines.
+std::map<std::pair<char, int>, std::array<double, 3> > frame_calpha(
+        const std::vector<std::string>& lines) {
+    std::map<std::pair<char, int>, std::array<double, 3> > out;
+    for (const std::string& l : lines) {
+        if (l.size() < 54 || l.compare(12, 4, " CA ") != 0) continue;
+        if (l[16] != ' ' && l[16] != 'A') continue;   // first alternate location
+        try {
+            const int seq = std::stoi(l.substr(22, 4));
+            out[std::make_pair(l[21], seq)] = {std::stod(l.substr(30, 8)),
+                                               std::stod(l.substr(38, 8)),
+                                               std::stod(l.substr(46, 8))};
+        } catch (const std::exception&) {
+        }
+    }
+    return out;
+}
+
+//! The B-factor (pLDDT on a predicted model) of an atom, NaN when absent.
+double frame_bfactor(const std::vector<std::string>& lines, const std::string& chain,
+                     int resseq, const std::string& atom) {
+    for (const std::string& l : lines) {
+        if (l.size() < 66 || (l.compare(0, 4, "ATOM") != 0 && l.compare(0, 6, "HETATM") != 0))
+            continue;
+        if (!chain.empty() && l[21] != chain[0]) continue;
+        int seq;
+        try { seq = std::stoi(l.substr(22, 4)); } catch (const std::exception&) { continue; }
+        if (seq != resseq) continue;
+        std::string name = l.substr(12, 4);
+        name.erase(0, name.find_first_not_of(' '));
+        name.erase(name.find_last_not_of(' ') + 1);
+        if (name != atom) continue;
+        try { return std::stod(l.substr(60, 6)); } catch (const std::exception&) { break; }
+    }
+    return std::numeric_limits<double>::quiet_NaN();
+}
+
+template <class T>
+std::vector<T> take_view(T* p, int n) {
+    std::vector<T> v(p, p + (p ? n : 0));
+    std::free(p);
+    return v;
+}
+}  // namespace
+
+FRETNetworkDesign design_fret_network(const std::string& fps_json,
+                                    const std::vector<std::string>& structure_paths,
+                                    const std::string& trajectory_path,
+                                    const std::string& options_json) {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const nlohmann::json doc = nlohmann::json::parse(fps_json);
+    const nlohmann::json opt = nlohmann::json::parse(options_json.empty() ? "{}" : options_json);
+    FRETNetworkDesign out;
+    out.method = opt.value("method", std::string("network"));
+    out.measure = opt.value("measure", std::string("E"));
+    if (out.method != "olga" && out.method != "sites" && out.method != "network")
+        IMP_THROW("method " << out.method << " is not olga, sites or network", ValueException);
+    const std::string& ms = out.measure;
+    if (ms != "E" && ms != "Emp" && ms != "RDAMean" && ms != "RDAMeanE" && ms != "Rmp")
+        IMP_THROW("measure " << ms << " is not E, Emp, RDAMean, RDAMeanE or Rmp", ValueException);
+    const bool efficiency = ms == "E" || ms == "Emp";
+    const double error = opt.value("error", efficiency ? 0.05 : 2.0);
+    const double r0_default = opt.value("forster_radius", 52.0);
+    const int n_samples = opt.value("n_samples", 20000);
+    const int max_frames = opt.value("max_frames", -1);
+    const double max_nan_fraction = opt.value("max_nan_fraction", 0.2);
+    const double diag_weight = opt.value("diag_weight", 0.99);
+    const int max_pairs = opt.value("max_pairs", 10);
+    const bool unique_only = opt.value("unique_only", true);
+    if (!(error > 0.0)) IMP_THROW("error must be > 0", ValueException);
+
+    // the sites
+    const nlohmann::json positions = doc.value("Positions", nlohmann::json::object());
+    if (positions.empty()) IMP_THROW("the document has no Positions", ValueException);
+    std::map<std::string, int> pindex;
+    for (auto it = positions.begin(); it != positions.end(); ++it) {
+        pindex[it.key()] = (int) out.position_names.size();
+        out.position_names.push_back(it.key());
+    }
+    const int n_sites = (int) out.position_names.size();
+    const int max_sites = opt.value("max_sites", std::min(n_sites, std::max(2, max_pairs)));
+
+    // the candidates
+    struct Cand { std::string name; int a, b; double r0; };
+    std::vector<Cand> cands;
+    auto from_section = [&](const nlohmann::json& sec) {
+        for (auto it = sec.begin(); it != sec.end(); ++it) {
+            const std::string p1 = it.value().value("position1_name", std::string());
+            const std::string p2 = it.value().value("position2_name", std::string());
+            if (!pindex.count(p1) || !pindex.count(p2) || p1 == p2) {
+                out.notes.push_back("candidate " + it.key() + ": its positions are not in Positions, left out");
+                continue;
+            }
+            cands.push_back({it.key(), pindex[p1], pindex[p2],
+                             it.value().value("Forster_radius", r0_default)});
+        }
+    };
+    auto all_pairs = [&]() {
+        for (int a = 0; a < n_sites; ++a)
+            for (int b = a + 1; b < n_sites; ++b)
+                cands.push_back({out.position_names[a] + "-" + out.position_names[b], a, b, r0_default});
+    };
+    const std::string which = opt.value("candidates", std::string("auto"));
+    const nlohmann::json mfe = doc.value("Mean FRET Efficiencies", nlohmann::json::object());
+    const nlohmann::json dists = doc.value("Distances", nlohmann::json::object());
+    if (which == "all") {
+        all_pairs();
+    } else if (which == "distances") {
+        if (dists.empty()) IMP_THROW("candidates 'distances': the document has none", ValueException);
+        from_section(dists);
+    } else if (which == "auto") {
+        bool placeholders = !dists.empty();
+        for (auto it = dists.begin(); it != dists.end(); ++it)
+            if (it.value().value("distance", -1.0) >= 0.0 && it.value().value("error_neg", -1.0) >= 0.0
+                && it.value().value("error_pos", -1.0) >= 0.0)
+                placeholders = false;
+        if (!mfe.empty()) from_section(mfe);
+        else if (placeholders) from_section(dists);
+        else all_pairs();
+    } else {
+        IMP_THROW("candidates " << which << " is not auto, distances or all", ValueException);
+    }
+    if (cands.empty()) IMP_THROW("no candidate pair", ValueException);
+    const int nc = (int) cands.size();
+    for (const Cand& c : cands) {
+        out.pair_names.push_back(c.name);
+        out.pair_position1.push_back(c.a);
+        out.pair_position2.push_back(c.b);
+    }
+
+    // the frames and the predictions
+    FPSFrames frames = fps_frames(structure_paths, trajectory_path, max_frames);
+    const int stride = std::max(1, opt.value("stride", 1));
+    if (stride > 1) {
+        FPSFrames every;
+        for (std::size_t f = 0; f < frames.size(); f += stride) every.push_back(frames[f]);
+        frames.swap(every);
+    }
+    const int nf = (int) frames.size();
+    if (nf < 2) IMP_THROW("a network needs an ensemble: at least two frames, got " << nf, ValueException);
+    out.predictions.assign((std::size_t) nf * nc, nan);
+    std::vector<double> state_distance((std::size_t) nf * nc, nan);   // for the kinetics term
+    for (int f = 0; f < nf; ++f) {
+        out.frame_names.push_back(frames[f].first);
+        std::map<int, std::unique_ptr<ProbeAccessibleVolume> > avs;
+        auto av_of = [&](int site) -> const ProbeAccessibleVolume* {
+            auto it = avs.find(site);
+            if (it != avs.end()) return it->second.get();
+            return (avs[site] = fps_frame_av(frames[f].second, frames[f].first,
+                                             positions.at(out.position_names[site]))).get();
+        };
+        for (int c = 0; c < nc; ++c) {
+            const ProbeAccessibleVolume* a = av_of(cands[c].a);
+            const ProbeAccessibleVolume* b = av_of(cands[c].b);
+            if (!a || !b) continue;
+            const double r0 = cands[c].r0;
+            double v = nan, r = nan;
+            if (ms == "E") { r = a->dRDAE(*b, r0, n_samples); v = network_efficiency(r, r0); }
+            else if (ms == "Emp") { r = a->dRmp(*b); v = network_efficiency(r, r0); }
+            else if (ms == "RDAMean") { r = v = a->dRDA(*b, n_samples); }
+            else if (ms == "RDAMeanE") { r = v = a->dRDAE(*b, r0, n_samples); }
+            else { r = v = a->dRmp(*b); }
+            out.predictions[(std::size_t) f * nc + c] = v;
+            state_distance[(std::size_t) f * nc + c] = r;
+        }
+    }
+
+    // the frames' RMSD over the CA atoms every frame has
+    {
+        std::vector<std::map<std::pair<char, int>, std::array<double, 3> > > ca;
+        for (const auto& fr : frames) ca.push_back(frame_calpha(fr.second));
+        std::vector<std::pair<char, int> > keys;
+        for (const auto& kv : ca[0]) {
+            bool everywhere = true;
+            for (int f = 1; f < nf && everywhere; ++f) everywhere = ca[f].count(kv.first) > 0;
+            if (everywhere) keys.push_back(kv.first);
+        }
+        if (keys.size() < 3) IMP_THROW("the frames share fewer than three CA atoms", ValueException);
+        std::vector<double> xyz;
+        xyz.reserve((std::size_t) nf * keys.size() * 3);
+        for (int f = 0; f < nf; ++f)
+            for (const auto& k : keys)
+                for (int d = 0; d < 3; ++d) xyz.push_back(ca[f].at(k)[d]);
+        double* m = nullptr; int r1 = 0, r2 = 0;
+        pairwise_rmsd(xyz.data(), nf, (int) keys.size(), 3, opt.value("superpose", true), &m, &r1, &r2);
+        out.rmsd = take_view(m, r1 * r2);
+    }
+
+    // Olga's NaN handling: drop a candidate NaN in too many frames, fill the
+    // rest from the nearest frame (by RMSD) that has a value
+    std::vector<int> kept;
+    for (int c = 0; c < nc; ++c) {
+        int n_nan = 0;
+        for (int f = 0; f < nf; ++f) n_nan += std::isnan(out.predictions[(std::size_t) f * nc + c]);
+        if (n_nan == nf || (double) n_nan / nf > max_nan_fraction) {
+            out.dropped.push_back(c);
+            for (int f = 0; f < nf; ++f) out.predictions[(std::size_t) f * nc + c] = nan;
+            continue;
+        }
+        kept.push_back(c);
+        for (int f = 0; f < nf; ++f) {
+            double& v = out.predictions[(std::size_t) f * nc + c];
+            if (!std::isnan(v)) continue;
+            int best = -1;
+            for (int g = 0; g < nf; ++g) {
+                if (std::isnan(out.predictions[(std::size_t) g * nc + c])) continue;
+                if (best < 0 || out.rmsd[(std::size_t) f * nf + g] < out.rmsd[(std::size_t) f * nf + best])
+                    best = g;
+            }
+            v = out.predictions[(std::size_t) best * nc + c];
+            state_distance[(std::size_t) f * nc + c] = state_distance[(std::size_t) best * nc + c];
+        }
+    }
+    if (!out.dropped.empty())
+        out.notes.push_back(std::to_string(out.dropped.size()) + " candidate(s) without a volume in too "
+                            "many frames left out");
+    const int nk = (int) kept.size();
+    if (nk == 0) IMP_THROW("no candidate has a prediction in enough frames", ValueException);
+    std::vector<double> pred((std::size_t) nf * nk), dist_k((std::size_t) nf * nk);
+    std::vector<int> pair_sites((std::size_t) nk * 2);
+    for (int k = 0; k < nk; ++k) {
+        for (int f = 0; f < nf; ++f) {
+            pred[(std::size_t) f * nk + k] = out.predictions[(std::size_t) f * nc + kept[k]];
+            dist_k[(std::size_t) f * nk + k] = state_distance[(std::size_t) f * nc + kept[k]];
+        }
+        pair_sites[2 * k] = cands[kept[k]].a;
+        pair_sites[2 * k + 1] = cands[kept[k]].b;
+    }
+    std::vector<double> rmsd(out.rmsd);
+    IMP::Pointer<ProbeResolutionTerm> resolution =
+            new ProbeResolutionTerm(pred.data(), nf, nk, rmsd.data(), nf, nf, error, diag_weight);
+    out.initial_rmsd = resolution->get_initial_rmsd();
+
+    auto pairs_of_sites = [&](const std::vector<int>& sites) {
+        std::vector<int> chosen, order;
+        std::vector<bool> taken(nk, false);
+        for (int s : sites) {
+            chosen.push_back(s);
+            for (int k = 0; k < nk; ++k) {
+                if (taken[k]) continue;
+                const bool a = std::find(chosen.begin(), chosen.end(), pair_sites[2 * k]) != chosen.end();
+                const bool b = std::find(chosen.begin(), chosen.end(), pair_sites[2 * k + 1]) != chosen.end();
+                if (a && b) { taken[k] = true; order.push_back(kept[k]); }
+            }
+        }
+        return order;
+    };
+
+    if (out.method == "olga") {
+        int* op = nullptr; int nop = 0; double* od = nullptr; int nod = 0;
+        select_probe_pairs(pred.data(), nf, nk, rmsd.data(), nf, nf, error, max_pairs, unique_only,
+                           diag_weight, &op, &nop, &od, &nod);
+        for (int k : take_view(op, nop)) out.selected.push_back(kept[k]);
+        out.expected_rmsd = take_view(od, nod);
+    } else if (out.method == "sites") {
+        int* os = nullptr; int nos = 0; double* od = nullptr; int nod = 0;
+        select_probe_positions(pred.data(), nf, nk, rmsd.data(), nf, nf, pair_sites.data(), nk, 2,
+                               error, max_sites, diag_weight, &os, &nos, &od, &nod);
+        out.selected_sites = take_view(os, nos);
+        out.expected_rmsd = take_view(od, nod);
+        out.selected = pairs_of_sites(out.selected_sites);
+    } else {
+        const nlohmann::json w = opt.value("weights", nlohmann::json::object());
+        const bool by_sites = opt.value("unit", std::string("pairs")) == "sites";
+        IMP::Pointer<ProbeNetworkSelection> sel = new ProbeNetworkSelection(nk);
+        sel->set_pair_sites(pair_sites.data(), nk, 2);
+        int i_res = -1;
+        if (w.value("resolution", 1.0) > 0.0) {
+            i_res = (int) out.term_names.size();
+            sel->add_term(resolution, w.value("resolution", 1.0));
+            out.term_names.push_back("resolution");
+        }
+        if (w.value("labelling", 0.0) > 0.0) {
+            std::map<std::string, double> scores;
+            const nlohmann::json ls = opt.value("label_scores", nlohmann::json::object());
+            for (auto it = ls.begin(); it != ls.end(); ++it) scores[it.key()] = it.value().get<double>();
+            if (scores.empty()) IMP_THROW("weights.labelling needs label_scores (by position name)", ValueException);
+            IMP::Pointer<ProbeLabellingTerm> t = new ProbeLabellingTerm(
+                    scores, out.position_names, opt.value("mutation_cost", 1.0));
+            sel->add_term(t, w.value("labelling", 0.0));
+            out.term_names.push_back("labelling");
+        }
+        if (w.value("confidence", 0.0) > 0.0) {
+            std::vector<double> conf;
+            for (const std::string& name : out.position_names) {
+                const nlohmann::json& pos = positions.at(name);
+                conf.push_back(frame_bfactor(frames[0].second, pos.value("chain_identifier", std::string()),
+                                             pos.value("residue_seq_number", -1),
+                                             pos.value("atom_name", std::string("CA"))));
+            }
+            IMP::Pointer<ProbePairCostTerm> t = new ProbePairCostTerm(probe_pair_confidence_costs(
+                    conf, pair_sites.data(), nk, 2, opt.value("min_confidence", 70.0)));
+            sel->add_term(t, w.value("confidence", 0.0));
+            out.term_names.push_back("confidence");
+        }
+        if (w.value("benefit", 0.0) > 0.0) {
+            const nlohmann::json pb = opt.value("pair_benefits", nlohmann::json::object());
+            std::vector<double> p(nk, 0.0);
+            for (int k = 0; k < nk; ++k)
+                if (pb.contains(cands[kept[k]].name)) p[k] = pb.at(cands[kept[k]].name).get<double>();
+            IMP::Pointer<ProbePairBenefitTerm> t = new ProbePairBenefitTerm(p);
+            sel->add_term(t, w.value("benefit", 0.0));
+            out.term_names.push_back("benefit");
+        }
+        if (w.value("kinetics", 0.0) > 0.0) {
+            if (nf < 2 || nf > 4) {
+                out.notes.push_back("kinetics needs 2-4 frames as states; the ensemble has " +
+                                    std::to_string(nf) + ", so it was left out");
+            } else {
+                FRETHiddenProcess process(nf);
+                const double rate = 1.0 / std::max(opt.value("exchange_ms", 1.0), 1e-6);
+                for (int a = 0; a < nf; ++a)
+                    for (int b = 0; b < nf; ++b)
+                        if (a != b) process.set_rate(a, b, rate);
+                FRETDye donor("donor"), acceptor("acceptor");
+                donor.add_state("bright", 1.0, 0.8, 4.0);
+                acceptor.add_state("bright", 1.0, 0.6, 3.0, 1.0);
+                FRETMeasurement m("pair", donor, acceptor, r0_default);
+                FRETInstrument instrument(
+                        PhotophysicsCrosstalkMatrix({"p"}, {"donor", "acceptor"}, {60.0, 1.0}),
+                        PhotophysicsCrosstalkMatrix({"donor", "acceptor"}, {"g", "r"},
+                                                    {0.4, 0.03, 0.05, 0.45}), 1, 0.25);
+                instrument.set_background(0, 0.5);
+                instrument.set_background(1, 0.5);
+                m.set_instrument(instrument);
+                FRETSimulationOptions so;
+                so.n_molecules = opt.value("kinetics_molecules", 200);
+                so.duration = 2.0;
+                so.seed = opt.value("seed", 11);
+                IMP::Pointer<ProbeKineticsTerm> t = new ProbeKineticsTerm(process, m, so, 0.0, 1, 1000.0);
+                std::vector<double> d(dist_k);
+                for (double& x : d) if (!std::isfinite(x)) x = 1000.0;
+                t->add_pairs(d.data(), nf, nk);
+                sel->add_term(t, w.value("kinetics", 0.0));
+                out.term_names.push_back("kinetics");
+            }
+        }
+        if (out.term_names.empty()) IMP_THROW("every term has weight 0", ValueException);
+        int* ou = nullptr; int nou = 0; double* ol = nullptr; int nol = 0;
+        sel->select(by_sites ? max_sites : max_pairs, by_sites, &ou, &nou, &ol, &nol);
+        const std::vector<int> units = take_view(ou, nou);
+        take_view(ol, nol);
+        if (by_sites) out.selected_sites = units;
+        for (int k : sel->get_selected_pairs()) out.selected.push_back(kept[k]);
+        double* tl = nullptr; int tr = 0, tc = 0;
+        sel->get_term_losses(&tl, &tr, &tc);
+        out.term_losses = take_view(tl, tr * tc);
+        const int nt = (int) out.term_names.size();
+        for (int step = 0; nt && step < (int) out.term_losses.size() / nt; ++step)
+            out.expected_rmsd.push_back(i_res >= 0 ? out.term_losses[(std::size_t) step * nt + i_res] *
+                                                     out.initial_rmsd : nan);
+    }
+
+    // the chosen network as an fps.json: to measure, then to screen
+    nlohmann::json plan = doc;
+    nlohmann::json used = nlohmann::json::object(), distances = nlohmann::json::object();
+    nlohmann::json names = nlohmann::json::array();
+    const std::string type = (ms == "E" || ms == "RDAMeanE") ? "RDAMeanE" : (ms == "RDAMean" ? "RDAMean" : "Rmp");
+    for (int c : out.selected) {
+        const Cand& cd = cands[c];
+        const std::string& p1 = out.position_names[cd.a];
+        const std::string& p2 = out.position_names[cd.b];
+        used[p1] = positions.at(p1);
+        used[p2] = positions.at(p2);
+        double d0 = state_distance[c];   // frame 0
+        distances[cd.name] = {{"position1_name", p1}, {"position2_name", p2},
+                              {"distance_type", type}, {"Forster_radius", cd.r0},
+                              {"distance", std::isfinite(d0) ? d0 : -1.0},
+                              {"error_neg", -1.0}, {"error_pos", -1.0}};
+        names.push_back(cd.name);
+    }
+    plan["Positions"] = used;
+    plan["Distances"] = distances;
+    plan.erase("Mean FRET Efficiencies");
+    plan["\xcf\x87\xc2\xb2"] = {{"selected", {{"distances", names}, {"maximum_NaNs_allowed", 0},
+                                              {"penalty_NaN", 0.0}}}};
+    out.fps_json = plan.dump(1);
     return out;
 }
 
