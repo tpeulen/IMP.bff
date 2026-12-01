@@ -269,7 +269,8 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av_from_structure(
         double allowed_sphere_radius = IMP::bff::AV_DEFAULT_ALLOWED_SPHERE,
         double contact_volume_thickness = 0.0,
         double contact_volume_trapped_fraction = -1.0,
-        double radius_scale = IMP::bff::AV_DEFAULT_RADIUS_SCALE);
+        double radius_scale = IMP::bff::AV_DEFAULT_RADIUS_SCALE,
+        int search_stencil = 0);
 
 //! The same front door, from an fps.json `Positions` entry.
 /*!
@@ -277,10 +278,12 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av_from_structure(
     keywords. The entry's fields -- chain_identifier, residue_seq_number,
     atom_name, linker_length, linker_width, radius1..radius3 (an AV3 position's
     absent radii are FPS's three, #av_position_radii), strip_mask,
-    allowed_sphere_radius, contact_volume_*, radius_scale and
-    simulation_grid_resolution -- are read the way the fps dictionary states
-    them, and a declared `simulation_grid_resolution` that disagrees with
-    \p disc_step raises: that field would otherwise be silently overridden.
+    allowed_sphere_radius, contact_volume_*, radius_scale, link_search (absent:
+    #av_default_link_search) and simulation_grid_resolution -- are read the way
+    the fps dictionary states them, and a declared `simulation_grid_resolution`
+    that disagrees with \p disc_step raises: that field would otherwise be
+    silently overridden. `radii_source: "olga"` is refused (this door builds
+    the obstacles from IMP's radii).
 
     \param[in] disc_step the voxel spacing, A; `<= 0` derives it from the
                entry's `simulation_grid_resolution` and then refuses a declared
@@ -407,6 +410,68 @@ IMPBFFEXPORT double get_av_grid_mean_efficiency(
 IMPBFFEXPORT void get_av_grid_distance_samples(
         const AVGrid& g1, const AVGrid& g2, int nsamples,
         double** out_view, int* n_out_view);
+
+//! A set of structures or a trajectory screened against an fps.json network.
+/*! What #screen_fps_network returns: for every frame the model value of every
+    distance (in its `distance_type`: RDAMean, RDAMeanE or Rmp, A), its
+    weighted residual against the measured value (`error_neg` below it,
+    `error_pos` above; NaN where nothing is measured or the model is NaN), and
+    the chi-square and reduced chi-square of every score set. Arrays are
+    frames x distances and frames x sets, row-major. */
+class IMPBFFEXPORT FPSScreening {
+public:
+    std::vector<std::string> frame_names, distance_names, distance_types, set_names;
+    std::vector<double> model, residual;   //!< frames x distances
+    std::vector<double> chi2, chi2r;       //!< frames x sets
+    std::vector<std::string> failed;       //!< per frame: positions without a volume, ";"-joined
+    std::vector<std::string> warnings;     //!< notes on the input, frame independent
+
+    FPSScreening() {}
+    int get_n_frames() const { return static_cast<int>(frame_names.size()); }
+    std::vector<std::string> get_frame_names() const { return frame_names; }
+    std::vector<std::string> get_distance_names() const { return distance_names; }
+    std::vector<std::string> get_distance_types() const { return distance_types; }
+    std::vector<std::string> get_set_names() const { return set_names; }
+    std::vector<std::string> get_failed() const { return failed; }
+    //! Notes on the input, e.g. a score set naming a distance that does not exist.
+    std::vector<std::string> get_warnings() const { return warnings; }
+    void get_model(double** out_view, int* n_rows, int* n_cols) const;
+    void get_residual(double** out_view, int* n_rows, int* n_cols) const;
+    void get_chi2(double** out_view, int* n_rows, int* n_cols) const;
+    void get_chi2r(double** out_view, int* n_rows, int* n_cols) const;
+    //! One row per frame: name, chi2 and chi2r of every set, every model distance.
+    std::string get_table(const std::string& separator = "\t") const;
+    IMP_SHOWABLE_INLINE(FPSScreening, out << "FPSScreening(" << frame_names.size()
+                        << " frames, " << distance_names.size() << " distances)");
+};
+IMP_VALUES(FPSScreening, FPSScreenings);
+
+//! Screen structures, or the frames of a trajectory, against an fps.json network.
+/*! Olga's screening on IMP.bff's volumes. Every position a distance names is
+    built per frame through #get_av_from_structure's fps.json door (the
+    position's geometry, strip mask, contact volume, radius scale, grid and
+    link search); the model distance is the type the distance declares --
+    RDAMean (#States::dRDA), RDAMeanE (#States::dRDAE with its
+    `Forster_radius`, 52 A when absent) or Rmp -- sampled with a fixed seed.
+    Score sets are the document's `χ²` section (`distances`,
+    `maximum_NaNs_allowed`, `penalty_NaN`; Olga's rules: a NaN adds the
+    penalty while there are at most that many, else the set is NaN); without
+    one, a single set `chi2` of every distance with a measured value. chi2r is
+    chi2 over the set's distances, NaN when any is NaN.
+
+    \param[in] fps_json the document as JSON text
+    \param[in] structure_paths PDB or mmCIF files; every model of a
+               multi-model PDB is a frame
+    \param[in] trajectory_path optional DCD, XTC or BinaryCIF trajectory; its
+               frames are the coordinates of \p structure_paths[0] (the
+               topology, atoms in file order), which is then not a frame itself
+    \param[in] n_samples point pairs per sampled distance
+    \param[in] max_frames stop after this many frames (negative: all)
+    \throw ValueException for a distance whose position is not in the document */
+IMPBFFEXPORT FPSScreening screen_fps_network(
+        const std::string& fps_json, const std::vector<std::string>& structure_paths,
+        const std::string& trajectory_path = "", int n_samples = 50000,
+        int max_frames = -1);
 
 IMPBFF_END_NAMESPACE
 

@@ -15,6 +15,7 @@
 #include <IMP/bff/fit/StripMask.h>
 #include <IMP/bff/structure/VdwRadii.h>
 #include <IMP/bff/internal/OutputView.h>
+#include <IMP/bff/structure/TrajectoryIO.h>
 #include <IMP/bff/internal/AVLatticeKernel.h>
 #include <IMP/bff/internal/json.h>
 
@@ -119,10 +120,7 @@ std::map<CacheKey, std::vector<PDBAtomRecord> >& record_cache() {
     return cache;
 }
 
-std::vector<PDBAtomRecord> parse_pdb(const std::string& path) {
-    std::ifstream in(path.c_str());
-    if (!in) IMP_THROW("cannot open " << path, IOException);
-
+std::vector<PDBAtomRecord> parse_pdb_stream(std::istream& in, const std::string& path) {
     const std::map<int, double> radii = vdw_radii();
     const std::map<std::string, int>& numbers = element_numbers();
 
@@ -187,6 +185,12 @@ std::vector<PDBAtomRecord> parse_pdb(const std::string& path) {
                   IOException);
     }
     return rows;
+}
+
+std::vector<PDBAtomRecord> parse_pdb(const std::string& path) {
+    std::ifstream in(path.c_str());
+    if (!in) IMP_THROW("cannot open " << path, IOException);
+    return parse_pdb_stream(in, path);
 }
 
 }  // namespace avb
@@ -765,20 +769,15 @@ IMP::algebra::Vector3D av_position_radii(const std::string& position_json) {
             j.value("radius3", av3 ? AV_DEFAULT_AV3_RADIUS3 : 0.0));
 }
 
-ProbeAccessibleVolume get_av_from_structure(
-        const std::string& pdb_path, const std::string& chain, int resseq,
+//! The structure door's volume from records already read and stripped: the
+//! obstacles at IMP's radii times the scale, the attachment atom found, the
+//! lattice search. Shared by #get_av_from_structure and #screen_fps_network.
+ProbeAccessibleVolume av_from_structure_records(
+        const std::vector<PDBAtomRecord>& rows, const std::string& chain, int resseq,
         const std::string& atom_name, double linker_length, double linker_width,
-        double r1, double r2, double r3, double disc_step,
-        const std::string& strip_mask, double allowed_sphere_radius,
-        double contact_volume_thickness,
-        double contact_volume_trapped_fraction, double radius_scale) {
-    if (!(radius_scale > 0.0)) {
-        IMP_THROW("get_av_from_structure: radius_scale must be positive, got "
-                          << radius_scale, ValueException);
-    }
-    const std::string stripped =
-            stripped_pdb_for(pdb_path, chain, resseq, atom_name, strip_mask);
-    const std::vector<PDBAtomRecord> rows = read_pdb_records(stripped);
+        double r1, double r2, double r3, double disc_step, double allowed_sphere_radius,
+        double contact_volume_thickness, double contact_volume_trapped_fraction,
+        double radius_scale, int search_stencil) {
 
     // The obstacles in file order, each at IMP's radius times the one scale
     // (#imp_atom_radius is read_pdb's radius); the attachment atom is the first
@@ -812,7 +811,8 @@ ProbeAccessibleVolume get_av_from_structure(
 
     ProbeAccessibleVolume av = get_av_lattice(
             spheres, source, source_radius, linker_length, linker_width, r1, r2, r3,
-            disc_step, allowed_sphere_radius, av_default_search_stencil(),
+            disc_step, allowed_sphere_radius,
+            search_stencil ? search_stencil : av_default_search_stencil(),
             contact_volume_thickness, contact_volume_trapped_fraction);
     std::vector<double> attachment(3);
     attachment[0] = source[0];
@@ -839,26 +839,56 @@ ProbeAccessibleVolume get_av_from_structure(
     return av;
 }
 
+
 ProbeAccessibleVolume get_av_from_structure(
-        const std::string& pdb_path, const std::string& position_json,
-        double disc_step) {
+        const std::string& pdb_path, const std::string& chain, int resseq,
+        const std::string& atom_name, double linker_length, double linker_width,
+        double r1, double r2, double r3, double disc_step,
+        const std::string& strip_mask, double allowed_sphere_radius,
+        double contact_volume_thickness,
+        double contact_volume_trapped_fraction, double radius_scale,
+        int search_stencil) {
+    if (!(radius_scale > 0.0)) {
+        IMP_THROW("get_av_from_structure: radius_scale must be positive, got "
+                          << radius_scale, ValueException);
+    }
+    const std::string stripped =
+            stripped_pdb_for(pdb_path, chain, resseq, atom_name, strip_mask);
+    return av_from_structure_records(
+            read_pdb_records(stripped), chain, resseq, atom_name, linker_length,
+            linker_width, r1, r2, r3, disc_step, allowed_sphere_radius,
+            contact_volume_thickness, contact_volume_trapped_fraction, radius_scale,
+            search_stencil);
+}
+
+//! An fps.json position's AV fields, read the way the dictionary states them.
+struct AVPositionFields {
+    std::string chain, atom, strip_mask;
+    int resseq = 0, stencil = 0;
+    double linker_length = 0, linker_width = 0, r1 = 0, r2 = 0, r3 = 0, step = 0;
+    double allowed = 0, cv_thickness = 0, cv_fraction = -1, radius_scale = 1;
+};
+
+AVPositionFields av_position_fields(const std::string& position_json, double disc_step) {
     const nlohmann::json position = nlohmann::json::parse(position_json);
-    const std::string chain = position.value("chain_identifier", "");
-    const int resseq = position.value("residue_seq_number", 0);
-    const std::string atom = position.value("atom_name", "CA");
-    const double linker_length = position.value("linker_length", AV_DEFAULT_LINKER_LENGTH);
-    const double linker_width = position.value("linker_width", AV_DEFAULT_LINKER_WIDTH);
+    AVPositionFields f;
+    f.chain = position.value("chain_identifier", "");
+    f.resseq = position.value("residue_seq_number", 0);
+    f.atom = position.value("atom_name", "CA");
+    f.linker_length = position.value("linker_length", AV_DEFAULT_LINKER_LENGTH);
+    f.linker_width = position.value("linker_width", AV_DEFAULT_LINKER_WIDTH);
     const IMP::algebra::Vector3D radii = av_position_radii(position_json);
+    f.r1 = radii[0]; f.r2 = radii[1]; f.r3 = radii[2];
     const double declared = position.contains("simulation_grid_resolution")
                                     ? position.at("simulation_grid_resolution").get<double>()
                                     : 0.0;
-    double step = AV_DEFAULT_SIMULATION_GRID_RESOLUTION;
+    f.step = AV_DEFAULT_SIMULATION_GRID_RESOLUTION;
     if (disc_step > 0.0) {
-        step = disc_step;
+        f.step = disc_step;
         if (position.contains("simulation_grid_resolution") &&
-            std::abs(declared - step) > 1e-9) {
+            std::abs(declared - f.step) > 1e-9) {
             IMP_THROW("simulation_grid_resolution=" << declared
-                              << " in the position disagrees with disc_step=" << step,
+                              << " in the position disagrees with disc_step=" << f.step,
                       ValueException);
         }
     } else if (position.contains("simulation_grid_resolution")) {
@@ -867,16 +897,32 @@ ProbeAccessibleVolume get_av_from_structure(
                              "built at the default disc_step",
                   ValueException);
     }
+    if (position.value("radii_source", std::string("imp")) == "olga") {
+        IMP_THROW("radii_source \"olga\" is not read by this door: it builds the "
+                  "obstacles from IMP's radii (radius_scale)", ValueException);
+    }
+    f.strip_mask = position.value("strip_mask", "");
+    // absent: FPS's allowed sphere for this position's own width
+    f.allowed = position.contains("allowed_sphere_radius")
+                        ? position.at("allowed_sphere_radius").get<double>()
+                        : av_derived_allowed_sphere_radius(f.linker_width);
+    f.cv_thickness = position.value("contact_volume_thickness", 0.0);
+    f.cv_fraction = position.value("contact_volume_trapped_fraction", -1.0);
+    f.radius_scale = position.value("radius_scale", AV_DEFAULT_RADIUS_SCALE);
+    // the position's link search, else the process default
+    f.stencil = av_link_search_stencil(
+            position.value("link_search", av_default_link_search()));
+    return f;
+}
+
+ProbeAccessibleVolume get_av_from_structure(
+        const std::string& pdb_path, const std::string& position_json,
+        double disc_step) {
+    const AVPositionFields f = av_position_fields(position_json, disc_step);
     return get_av_from_structure(
-            pdb_path, chain, resseq, atom, linker_length, linker_width, radii[0],
-            radii[1], radii[2], step, position.value("strip_mask", ""),
-            // absent: FPS's allowed sphere for this position's own width
-            position.contains("allowed_sphere_radius")
-                    ? position.at("allowed_sphere_radius").get<double>()
-                    : av_derived_allowed_sphere_radius(linker_width),
-            position.value("contact_volume_thickness", 0.0),
-            position.value("contact_volume_trapped_fraction", -1.0),
-            position.value("radius_scale", AV_DEFAULT_RADIUS_SCALE));
+            pdb_path, f.chain, f.resseq, f.atom, f.linker_length, f.linker_width, f.r1,
+            f.r2, f.r3, f.step, f.strip_mask, f.allowed, f.cv_thickness, f.cv_fraction,
+            f.radius_scale, f.stencil);
 }
 
 // -- the anchor-centred mode (PRD-158): one grid centred on the anchor, one
@@ -1046,6 +1092,263 @@ void get_av_grid_distance_samples(const AVGrid& g1, const AVGrid& g2,
     double* out = internal::new_double_view(d.size(), out_view, n_out_view);
     if (out == nullptr) return;
     for (std::size_t i = 0; i < d.size(); ++i) out[i] = d[i];
+}
+
+// -- screening against an fps.json network (Olga's screening) --------------
+
+namespace {
+//! A view of `rows x cols` doubles, copied from \p v.
+void fps_screening_view(const std::vector<double>& v, int rows, int cols,
+                        double** out_view, int* n_rows, int* n_cols) {
+    int n = 0;
+    double* out = internal::new_double_view(v.size(), out_view, &n);
+    if (n_rows) *n_rows = rows;
+    if (n_cols) *n_cols = cols;
+    if (out != nullptr && !v.empty()) std::memcpy(out, v.data(), v.size() * sizeof(double));
+}
+
+//! The ATOM/HETATM lines of every model of a PDB (one entry when it has no MODEL record).
+std::vector<std::vector<std::string> > fps_screening_models(const std::string& path) {
+    std::ifstream in(path);
+    if (!in) IMP_THROW("cannot read " << path, IOException);
+    std::vector<std::vector<std::string> > models(1);
+    bool in_model = false;
+    std::string line;
+    while (std::getline(in, line)) {
+        const std::string rec = line.substr(0, 6);
+        if (rec == "MODEL ") {
+            if (in_model || !models.back().empty()) models.emplace_back();
+            in_model = true;
+        } else if (rec == "ENDMDL") {
+            in_model = false;
+        } else if (rec == "ATOM  " || rec == "HETATM") {
+            models.back().push_back(line);
+        }
+    }
+    while (!models.empty() && models.back().empty()) models.pop_back();
+    return models;
+}
+
+std::string fps_screening_base(const std::string& path) {
+    const std::size_t s = path.find_last_of("/\\");
+    return s == std::string::npos ? path : path.substr(s + 1);
+}
+}  // namespace
+
+void FPSScreening::get_model(double** out_view, int* n_rows, int* n_cols) const {
+    fps_screening_view(model, (int) frame_names.size(), (int) distance_names.size(), out_view, n_rows, n_cols);
+}
+void FPSScreening::get_residual(double** out_view, int* n_rows, int* n_cols) const {
+    fps_screening_view(residual, (int) frame_names.size(), (int) distance_names.size(), out_view, n_rows, n_cols);
+}
+void FPSScreening::get_chi2(double** out_view, int* n_rows, int* n_cols) const {
+    fps_screening_view(chi2, (int) frame_names.size(), (int) set_names.size(), out_view, n_rows, n_cols);
+}
+void FPSScreening::get_chi2r(double** out_view, int* n_rows, int* n_cols) const {
+    fps_screening_view(chi2r, (int) frame_names.size(), (int) set_names.size(), out_view, n_rows, n_cols);
+}
+
+std::string FPSScreening::get_table(const std::string& sep) const {
+    std::ostringstream o;
+    o.precision(6);
+    o << "structure";
+    for (const std::string& n : set_names) o << sep << "chi2 " << n;
+    for (const std::string& n : set_names) o << sep << "chi2r " << n;
+    for (std::size_t d = 0; d < distance_names.size(); ++d)
+        o << sep << distance_names[d] << " (" << distance_types[d] << ")";
+    o << "\n";
+    const std::size_t nd = distance_names.size(), ns = set_names.size();
+    for (std::size_t f = 0; f < frame_names.size(); ++f) {
+        o << frame_names[f];
+        for (std::size_t k = 0; k < ns; ++k) o << sep << chi2[f * ns + k];
+        for (std::size_t k = 0; k < ns; ++k) o << sep << chi2r[f * ns + k];
+        for (std::size_t d = 0; d < nd; ++d) o << sep << model[f * nd + d];
+        o << "\n";
+    }
+    return o.str();
+}
+
+FPSScreening screen_fps_network(const std::string& fps_json,
+                                const std::vector<std::string>& structure_paths,
+                                const std::string& trajectory_path, int n_samples,
+                                int max_frames) {
+    const nlohmann::json doc = nlohmann::json::parse(fps_json);
+    const nlohmann::json positions = doc.value("Positions", nlohmann::json::object());
+    const nlohmann::json distances = doc.value("Distances", nlohmann::json::object());
+    if (distances.empty()) IMP_THROW("the document has no Distances", ValueException);
+    if (structure_paths.empty()) IMP_THROW("no structure to screen", ValueException);
+    FPSScreening out;
+
+    struct Dist { std::string name, p1, p2, type; double value, eneg, epos, r0; bool measured; };
+    std::vector<Dist> dist;
+    for (auto it = distances.begin(); it != distances.end(); ++it) {
+        const nlohmann::json& d = it.value();
+        Dist x;
+        x.name = it.key();
+        x.p1 = d.value("position1_name", std::string());
+        x.p2 = d.value("position2_name", std::string());
+        for (const std::string& p : {x.p1, x.p2}) {
+            if (!positions.contains(p))
+                IMP_THROW("distance " << x.name << ": position '" << p << "' is not in Positions",
+                          ValueException);
+        }
+        x.type = d.value("distance_type", std::string("RDAMean"));
+        if (x.type != "RDAMean" && x.type != "RDAMeanE" && x.type != "Rmp")
+            IMP_THROW("distance " << x.name << ": distance_type " << x.type
+                              << " is not RDAMean, RDAMeanE or Rmp", ValueException);
+        x.value = d.value("distance", -1.0);
+        x.eneg = d.value("error_neg", -1.0);
+        x.epos = d.value("error_pos", -1.0);
+        x.r0 = d.value("Forster_radius", 52.0);
+        x.measured = x.value > 0.0 && x.eneg > 0.0 && x.epos > 0.0;
+        dist.push_back(x);
+    }
+    std::map<std::string, std::size_t> dindex;
+    for (std::size_t i = 0; i < dist.size(); ++i) dindex[dist[i].name] = i;
+
+    struct Set { std::string name; std::vector<std::size_t> d; int max_nan; double penalty; };
+    std::vector<Set> sets;
+    const std::string chi2_key = "\xcf\x87\xc2\xb2";   // "χ²"
+    const nlohmann::json score_sets = doc.contains(chi2_key) ? doc.at(chi2_key)
+                                    : doc.value("chi2", nlohmann::json::object());
+    for (auto it = score_sets.begin(); it != score_sets.end(); ++it) {
+        Set st;
+        st.name = it.key();
+        for (const auto& n : it.value().value("distances", nlohmann::json::array())) {
+            const std::string dn = n.get<std::string>();
+            if (!dindex.count(dn)) {
+                // a stale entry (the distance was renamed or removed): left
+                // out of the set and said so, as Olga's screening skips it
+                out.warnings.push_back("score set " + st.name +
+                                       ": unknown distance " + dn + " left out");
+                continue;
+            }
+            st.d.push_back(dindex[dn]);
+        }
+        st.max_nan = it.value().value("maximum_NaNs_allowed", 0);
+        st.penalty = it.value().value("penalty_NaN", 0.0);
+        sets.push_back(st);
+    }
+    if (sets.empty()) {
+        Set st; st.name = "chi2"; st.max_nan = 0; st.penalty = 0.0;
+        for (std::size_t i = 0; i < dist.size(); ++i) if (dist[i].measured) st.d.push_back(i);
+        if (!st.d.empty()) sets.push_back(st);
+    }
+
+    // the frames, each a PDB file
+    std::vector<std::pair<std::string, std::vector<std::string> > > frames;   // (name, PDB lines)
+    if (!trajectory_path.empty()) {
+        const std::vector<std::vector<std::string> > top = fps_screening_models(structure_paths[0]);
+        if (top.empty()) IMP_THROW(structure_paths[0] << " has no atoms", ValueException);
+        const std::vector<std::string>& lines = top[0];
+        const int n_atoms = static_cast<int>(lines.size());
+        double* xyz = nullptr; int n_xyz = 0;
+        const std::string ext = trajectory_path.size() > 4
+                ? trajectory_path.substr(trajectory_path.size() - 4) : "";
+        if (ext == ".xtc") read_xtc(trajectory_path, max_frames, &xyz, &n_xyz);
+        else read_trajectory(trajectory_path, n_atoms, max_frames, &xyz, &n_xyz);
+        std::unique_ptr<double, void (*)(void*)> owned(xyz, std::free);
+        if (n_xyz % (3 * n_atoms) != 0)
+            IMP_THROW("the trajectory's frames have " << n_xyz << " coordinates, not a multiple of "
+                              << 3 * n_atoms << " (the topology's " << n_atoms << " atoms)",
+                      ValueException);
+        const int nf = n_xyz / (3 * n_atoms);
+        const std::string base = fps_screening_base(trajectory_path);
+        for (int f = 0; f < nf; ++f) {
+            std::vector<std::string> out(lines);
+            for (int a = 0; a < n_atoms; ++a) {
+                std::string& l = out[a];
+                if (l.size() < 54) l.resize(54, ' ');
+                char c[32];
+                for (int k = 0; k < 3; ++k) {
+                    std::snprintf(c, sizeof(c), "%8.3f", xyz[(static_cast<std::size_t>(f) * n_atoms + a) * 3 + k]);
+                    l.replace(30 + 8 * k, 8, c, 8);
+                }
+            }
+            for (std::string& l : out) l += "\n";
+            frames.emplace_back(base + " #" + std::to_string(f + 1), out);
+        }
+    } else {
+        for (const std::string& path : structure_paths) {
+            const std::string base = fps_screening_base(path);
+            const std::vector<std::vector<std::string> > models = fps_screening_models(path);
+            if (models.empty()) IMP_THROW(path << " has no ATOM/HETATM records", ValueException);
+            for (std::size_t m = 0; m < models.size(); ++m) {
+                std::vector<std::string> lines(models[m]);
+                for (std::string& l : lines) l += "\n";
+                frames.emplace_back(models.size() == 1 ? base : base + " #" + std::to_string(m + 1), lines);
+            }
+            if (max_frames >= 0 && static_cast<int>(frames.size()) >= max_frames) break;
+        }
+        if (max_frames >= 0 && static_cast<int>(frames.size()) > max_frames) frames.resize(max_frames);
+    }
+
+    for (const Dist& d : dist) { out.distance_names.push_back(d.name); out.distance_types.push_back(d.type); }
+    for (const Set& st : sets) out.set_names.push_back(st.name);
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    for (const auto& fr : frames) {
+        out.frame_names.push_back(fr.first);
+        std::map<std::string, std::unique_ptr<ProbeAccessibleVolume> > avs;
+        std::string failed;
+        auto av_of = [&](const std::string& name) -> const ProbeAccessibleVolume* {
+            auto it = avs.find(name);
+            if (it != avs.end()) return it->second.get();
+            std::unique_ptr<ProbeAccessibleVolume> av;
+            try {
+                const nlohmann::json& pos = positions.at(name);
+                const double step = pos.value("simulation_grid_resolution",
+                                              AV_DEFAULT_SIMULATION_GRID_RESOLUTION);
+                const AVPositionFields p = av_position_fields(pos.dump(), step);
+                // stripped as stripped_pdb_for strips, in memory
+                const std::string mask = p.strip_mask.empty()
+                        ? default_strip_mask(p.chain, p.resseq, p.atom) : p.strip_mask;
+                const std::vector<std::string> kept =
+                        strip_pdb_lines(fr.second, mask, p.chain, p.resseq, p.atom);
+                std::string text;
+                for (const std::string& l : kept) text += l;
+                std::istringstream in(text);
+                av.reset(new ProbeAccessibleVolume(av_from_structure_records(
+                        avb::parse_pdb_stream(in, fr.first), p.chain, p.resseq, p.atom,
+                        p.linker_length, p.linker_width, p.r1, p.r2, p.r3, p.step,
+                        p.allowed, p.cv_thickness, p.cv_fraction, p.radius_scale,
+                        p.stencil)));
+                if (av->get_n_points() == 0) av.reset();
+            } catch (const IMP::ValueException&) {
+                av.reset();
+            }
+            if (!av) failed += (failed.empty() ? "" : ";") + name;
+            return (avs[name] = std::move(av)).get();
+        };
+        std::vector<double> contrib(dist.size(), nan);
+        for (std::size_t i = 0; i < dist.size(); ++i) {
+            const Dist& d = dist[i];
+            const ProbeAccessibleVolume* a = av_of(d.p1);
+            const ProbeAccessibleVolume* b = av_of(d.p2);
+            double m = nan;
+            if (a && b) {
+                if (d.type == "Rmp") m = a->dRmp(*b);
+                else if (d.type == "RDAMean") m = a->dRDA(*b, n_samples);
+                else m = a->dRDAE(*b, d.r0, n_samples);
+            }
+            out.model.push_back(m);
+            double r = nan;
+            if (d.measured && !std::isnan(m)) {
+                r = (m - d.value) / (m < d.value ? d.eneg : d.epos);
+                contrib[i] = r * r;
+            }
+            out.residual.push_back(r);
+        }
+        for (const Set& st : sets) {
+            int nans = 0; double total = 0.0;
+            for (std::size_t i : st.d) {
+                if (std::isnan(contrib[i])) ++nans; else total += contrib[i];
+            }
+            out.chi2.push_back(nans <= st.max_nan ? total + st.penalty * nans : nan);
+            out.chi2r.push_back(nans == 0 && !st.d.empty() ? total / st.d.size() : nan);
+        }
+        out.failed.push_back(failed);
+    }
+    return out;
 }
 
 IMPBFF_END_NAMESPACE
