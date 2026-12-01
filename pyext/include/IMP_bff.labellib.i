@@ -13,10 +13,12 @@
  *
  *     import LabelLib as ll        ->    from IMP.bff import labellib as ll
  *
- * The numbers are bff's own -- the same lattice search `IMP.bff.get_av` runs
- * -- so they agree with LabelLib to within the discretisation, not bit for
- * bit; `test/test_labellib_interface.py` measures that against the real
- * LabelLib wherever it is installed.
+ * The numbers are LabelLib's, cell for cell: since PRD-158 (2026-12-01) this
+ * is IMP.bff's LabelLib mode, a port of LabelLib's algorithm in the core
+ * (`internal/AVLatticeKernel.h`, `get_av_grid` & co. in
+ * ProbeAccessibleVolumeBuilder.h) -- one grid centred on the anchor, no path
+ * map, no occupancy raster -- at least as fast as LabelLib itself. IMP.bff does
+ * not depend on LabelLib. `IMP.bff.get_av` stays the grid-aligned door.
  */
 %pythoncode %{
 import sys as _ll_sys
@@ -27,8 +29,9 @@ _labellib = _ll_types.ModuleType(
     """LabelLib's API, computed by bff.
 
 Drop-in for `import LabelLib`: same names, same signatures, same array
-conventions. See IMP.bff's documentation for what differs (nothing in the
-interface; the volumes are bff's lattice search).
+conventions, and LabelLib's volumes cell for cell -- IMP.bff's own port of
+LabelLib's algorithm (internal/AVLatticeKernel.h, PRD-158); IMP.bff does not
+depend on LabelLib.
 """)
 
 
@@ -58,90 +61,88 @@ def _ll_vec3(v, name):
 class Grid3D(object):
     """LabelLib's Grid3D: a scalar cube with an origin and a spacing.
 
-    `grid` is flat with **x fastest** (LabelLib's order, numpy's "F"), so
-    `numpy.array(g.grid).reshape(g.shape, order="F")` indexes as [ix, iy, iz].
+    Backed by IMP.bff's `AVGrid` (C++). `grid` is flat with **x
+    fastest** (LabelLib's order, numpy's "F"), so
+    `numpy.array(g.grid).reshape(g.shape, order="F")` indexes as [ix, iy, iz];
+    it can be assigned, as LabelLib's can.
     """
 
-    def __init__(self, shape, originXYZ, discStep, grid=None):
-        self.shape = [int(s) for s in shape]
-        self.originXYZ = [float(o) for o in originXYZ]
-        self.discStep = float(discStep)
-        n = self.shape[0] * self.shape[1] * self.shape[2]
-        self.grid = [0.0] * n if grid is None else list(grid)
+    def __init__(self, shape, originXYZ, discStep, grid=None, _grid=None):
+        if _grid is None:
+            _grid = AVGrid([int(s) for s in shape],
+                                 [float(o) for o in originXYZ], float(discStep))
+            if grid is not None:
+                _grid.set_grid([float(v) for v in grid])
+        self._g = _grid
+
+    @property
+    def shape(self):
+        return list(self._g.get_shape())
+
+    @property
+    def originXYZ(self):
+        return list(self._g.get_origin())
+
+    @property
+    def discStep(self):
+        return self._g.get_disc_step()
+
+    @property
+    def grid(self):
+        return self._g.get_grid()
+
+    @grid.setter
+    def grid(self, values):
+        import numpy as np
+        self._g.set_grid([float(v) for v in np.asarray(values, dtype=np.float64).ravel()])
+
+    def grid_arr(self):
+        """The cube as a numpy array (LabelLib 1!1.1's `grid_arr`)."""
+        return self._g.get_grid()
 
     def points(self):
         """The occupied voxels as (4, n): x, y, z, weight."""
-        import numpy as np
-        g = np.asarray(self.grid, dtype=np.float64).reshape(self.shape, order="F")
-        idx = np.argwhere(g > 0.0)
-        if idx.size == 0:
-            return np.zeros((4, 0), dtype=np.float64)
-        xyz = np.asarray(self.originXYZ) + idx * self.discStep
-        w = g[idx[:, 0], idx[:, 1], idx[:, 2]]
-        return np.vstack([xyz.T, w[None, :]])
+        return self._g.get_points()
 
     def __repr__(self):
         return "Grid3D(shape=%r, originXYZ=%r, discStep=%r)" % (
             self.shape, self.originXYZ, self.discStep)
 
 
-def _ll_grid_from_av(av):
-    """An IMP.bff AccessibleVolume as a LabelLib Grid3D. bff writes its cube
-    in (x, y, z) order (x slowest); LabelLib's is x fastest."""
-    import numpy as np
-    d = np.asarray(av.get_density(), dtype=np.float64)
-    o = list(np.asarray(av.get_grid_origin(), dtype=np.float64).ravel())
-    step = av.get_grid_step()
-    n = int(round(len(d) ** (1.0 / 3.0)))
-    while n * n * n < len(d):
-        n += 1
-    shape = [n, n, n]
-    return Grid3D(shape, o, step, d.reshape(shape).ravel(order="F"))
+def _ll_wrap(g):
+    return Grid3D(None, None, None, _grid=g)
 
 
 def dyeDensityAV1(atomsXyzr, sourceXyz, linkerLength, linkerDiameter,
-                  dyeRadius, discStep):
+                  dyeRadius, discStep, sourceClearRadius=0.0):
     """Accessible volume of a spherical probe (LabelLib's AV1)."""
-    atoms = _ll_atoms(atomsXyzr)
-    av = get_av(atoms, _ll_vec3(sourceXyz, "sourceXyz"),
-                float(linkerLength), float(linkerDiameter),
-                float(dyeRadius), 0.0, 0.0, float(discStep))
-    return _ll_grid_from_av(av)
+    return _ll_wrap(get_av_grid(
+        _ll_atoms(atomsXyzr), _ll_vec3(sourceXyz, "sourceXyz"),
+        float(linkerLength), float(linkerDiameter), [float(dyeRadius)],
+        float(discStep), float(sourceClearRadius)))
 
 
 def dyeDensityAV3(atomsXyzr, sourceXyz, linkerLength, linkerDiameter,
-                  dyeRadii, discStep):
+                  dyeRadii, discStep, sourceClearRadius=0.0):
     """Accessible volume of a three-radius probe (LabelLib's AV3)."""
     import numpy as np
     r = np.asarray(dyeRadii, dtype=np.float64).ravel()
     if r.size != 3:
         raise ValueError("dyeRadii must have three components")
-    atoms = _ll_atoms(atomsXyzr)
-    av = get_av(atoms, _ll_vec3(sourceXyz, "sourceXyz"),
-                float(linkerLength), float(linkerDiameter),
-                float(r[0]), float(r[1]), float(r[2]), float(discStep))
-    return _ll_grid_from_av(av)
+    return _ll_wrap(get_av_grid(
+        _ll_atoms(atomsXyzr), _ll_vec3(sourceXyz, "sourceXyz"),
+        float(linkerLength), float(linkerDiameter), [float(v) for v in r],
+        float(discStep), float(sourceClearRadius)))
 
 
 def minLinkerLength(atomsXyzr, sourceXyz, linkerLength, linkerDiameter,
-                    dyeRadius, discStep):
+                    dyeRadius, discStep, sourceClearRadius=0.0):
     """The shortest obstacle-free linker path to every voxel; unreachable
     voxels are negative."""
-    import numpy as np
-    # the array door, which reads the obstacles and the attachment site the
-    # way get_av does, so that this grid and the volume above are two
-    # read-outs of one search rather than two searches
-    atoms = _ll_atoms(atomsXyzr)
-    grid = get_linker_path_lengths(
-        atoms, _ll_vec3(sourceXyz, "sourceXyz"),
+    return _ll_wrap(get_av_grid_path_lengths(
+        _ll_atoms(atomsXyzr), _ll_vec3(sourceXyz, "sourceXyz"),
         float(linkerLength), float(linkerDiameter), float(dyeRadius),
-        float(discStep))
-    h = grid.get_header()
-    shape = [h.get_nx(), h.get_ny(), h.get_nz()]
-    d = np.asarray([grid.get_value(i) for i in range(shape[0] * shape[1] * shape[2])],
-                   dtype=np.float64)
-    origin = list(grid.get_origin())
-    return Grid3D(shape, origin, grid.get_spacing(), d.reshape(shape).ravel(order="F"))
+        float(discStep), float(sourceClearRadius)))
 
 
 def addWeights(grid, xyzRQ):
@@ -153,43 +154,25 @@ def addWeights(grid, xyzRQ):
     if a.ndim != 2:
         raise ValueError("xyzRQ must be 2-dimensional, (5, N) or (N, 5)")
     if a.shape[0] == 5:
-        a = a.T
+        a = np.ascontiguousarray(a.T)
     elif a.shape[1] != 5:
         raise ValueError("xyzRQ must be (5, N) or (N, 5), got %r" % (a.shape,))
-    g = np.asarray(grid.grid, dtype=np.float64).reshape(grid.shape, order="F")
-    o = np.asarray(grid.originXYZ)
-    step = grid.discStep
-    ii = np.indices(grid.shape).reshape(3, -1).T
-    xyz = o + ii * step
-    flat = g.ravel(order="F").copy()
-    occupied = flat > 0.0
-    for x, y, z, r, q in a:
-        d2 = ((xyz - np.array([x, y, z])) ** 2).sum(axis=1)
-        flat[occupied & (d2 <= r * r)] += q
-    return Grid3D(grid.shape, grid.originXYZ, step, flat)
+    return _ll_wrap(add_av_grid_weights(grid._g, a))
 
 
 def meanDistance(g1, g2, nsamples=100000):
     """The mean distance between two clouds."""
-    return average_distance(list(g1.points().T.ravel()),
-                            list(g2.points().T.ravel()), int(nsamples), 0)
+    return get_av_grid_mean_distance(g1._g, g2._g, int(nsamples))
 
 
 def meanEfficiency(g1, g2, R0, nsamples=100000):
     """The mean FRET efficiency between two clouds."""
-    r = mean_fret_distance(list(g1.points().T.ravel()),
-                           list(g2.points().T.ravel()), float(R0),
-                           int(nsamples), 0)
-    return fret_efficiency(r, float(R0))
+    return get_av_grid_mean_efficiency(g1._g, g2._g, float(R0), int(nsamples))
 
 
 def sampleDistanceDistInv(g1, g2, nsamples=1000000):
     """Distance samples drawn from the two clouds."""
-    import numpy as np
-    p1 = np.ascontiguousarray(g1.points().T, dtype=np.float64)
-    p2 = np.ascontiguousarray(g2.points().T, dtype=np.float64)
-    out = np.asarray(random_distances(p1, p2, int(nsamples), 0))
-    return out[:, 0] if out.ndim == 2 else out
+    return get_av_grid_distance_samples(g1._g, g2._g, int(nsamples))
 
 
 # LabelLib's `_arr` twins take the same arrays either way round, which the

@@ -15,6 +15,7 @@
 #include <IMP/bff/fit/StripMask.h>
 #include <IMP/bff/structure/VdwRadii.h>
 #include <IMP/bff/internal/OutputView.h>
+#include <IMP/bff/internal/AVLatticeKernel.h>
 #include <IMP/bff/internal/json.h>
 
 #include <IMP/algebra/Vector3D.h>
@@ -741,6 +742,175 @@ ProbeAccessibleVolume get_av_from_structure(
             position.value("contact_volume_thickness", 0.0),
             position.value("contact_volume_trapped_fraction", -1.0),
             position.value("radius_scale", AV_DEFAULT_RADIUS_SCALE));
+}
+
+// -- the anchor-centred mode (PRD-158): one grid centred on the anchor, one
+// search, one dye exclusion (internal/AVLatticeKernel.h) --------------------
+
+namespace {
+//! (N, 4) doubles as the kernel's (4, N) floats.
+Eigen::Matrix4Xf av_grid_atoms(double* atoms_xyzr, int n_atoms, int n_cols) {
+    if (n_cols != 4) {
+        IMP_THROW("obstacles must be (N, 4) of x, y, z, radius, not (" << n_atoms
+                          << ", " << n_cols << ")",
+                  ValueException);
+    }
+    Eigen::Matrix4Xf a(4, n_atoms);
+    for (int i = 0; i < n_atoms; ++i)
+        for (int k = 0; k < 4; ++k)
+            a(k, i) = static_cast<float>(atoms_xyzr[static_cast<std::size_t>(i) * 4 + k]);
+    return a;
+}
+
+Eigen::Vector3f av_grid_anchor(const std::vector<double>& s) {
+    if (s.size() != 3) {
+        IMP_THROW("the anchor is three coordinates, not " << s.size(), ValueException);
+    }
+    return Eigen::Vector3f(static_cast<float>(s[0]), static_cast<float>(s[1]),
+                           static_cast<float>(s[2]));
+}
+
+AVGrid av_grid_from_kernel(internal::avk::Grid3D&& g) {
+    std::vector<double> origin(g.originXYZ.begin(), g.originXYZ.end());
+    std::vector<int> shape(g.shape.begin(), g.shape.end());
+    return AVGrid(std::move(g.grid), origin, shape, g.discStep);
+}
+
+internal::avk::Grid3D av_grid_to_kernel(const AVGrid& g) {
+    const std::vector<int> sh = g.get_shape();
+    const std::vector<double> o = g.get_origin();
+    internal::avk::Grid3D k({static_cast<uint32_t>(sh[0]), static_cast<uint32_t>(sh[1]),
+                             static_cast<uint32_t>(sh[2])},
+                            {static_cast<float>(o[0]), static_cast<float>(o[1]),
+                             static_cast<float>(o[2])},
+                            static_cast<float>(g.get_disc_step()));
+    k.grid = g.get_grid_vector();
+    return k;
+}
+}  // namespace
+
+AVGrid::AVGrid(const std::vector<int>& shape,
+                           const std::vector<double>& origin, double disc_step)
+        : origin_(origin), shape_(shape), disc_step_(disc_step) {
+    if (shape_.size() != 3 || origin_.size() != 3) {
+        IMP_THROW("a grid has a shape and an origin of three values each",
+                  ValueException);
+    }
+    grid_.assign(static_cast<std::size_t>(std::max(0, shape_[0])) *
+                         std::max(0, shape_[1]) * std::max(0, shape_[2]),
+                 0.0f);
+}
+
+void AVGrid::get_grid(double** out_view, int* n_out_view) const {
+    double* out = internal::new_double_view(grid_.size(), out_view, n_out_view);
+    if (out == nullptr) return;
+    for (std::size_t i = 0; i < grid_.size(); ++i) out[i] = grid_[i];
+}
+
+void AVGrid::set_grid(const std::vector<double>& values) {
+    if (values.size() != grid_.size()) {
+        IMP_THROW("the grid has " << grid_.size() << " cells, not " << values.size(),
+                  ValueException);
+    }
+    for (std::size_t i = 0; i < values.size(); ++i) grid_[i] = static_cast<float>(values[i]);
+}
+
+void AVGrid::get_points(double** out_view, int* n_rows, int* n_cols) const {
+    // Grid3D::points(): the cells above zero, x fastest, as (4, n)
+    std::size_t n = 0;
+    for (float v : grid_) if (v > 0.0f) ++n;
+    int n_out = 0;
+    double* out = internal::new_double_view(4 * n, out_view, &n_out);
+    if (n_rows) *n_rows = 4;
+    if (n_cols) *n_cols = static_cast<int>(n);
+    if (out == nullptr) return;
+    const int nx = shape_[0], ny = shape_[1];
+    const float step = static_cast<float>(disc_step_);
+    const float o[3] = {static_cast<float>(origin_[0]), static_cast<float>(origin_[1]),
+                        static_cast<float>(origin_[2])};
+    std::size_t c = 0;
+    for (std::size_t i = 0; i < grid_.size(); ++i) {
+        if (!(grid_[i] > 0.0f)) continue;
+        const int ix = static_cast<int>(i % nx), iy = static_cast<int>((i / nx) % ny),
+                  iz = static_cast<int>(i / (static_cast<std::size_t>(nx) * ny));
+        // the kernel's xyz(): float(ijk) * step + origin, in float
+        out[0 * n + c] = static_cast<float>(ix) * step + o[0];
+        out[1 * n + c] = static_cast<float>(iy) * step + o[1];
+        out[2 * n + c] = static_cast<float>(iz) * step + o[2];
+        out[3 * n + c] = grid_[i];
+        ++c;
+    }
+}
+
+AVGrid get_av_grid(double* atoms_xyzr, int n_atoms, int n_cols,
+                                  const std::vector<double>& source_xyz,
+                                  double linker_length, double linker_width,
+                                  const std::vector<double>& dye_radii,
+                                  double disc_step, double anchor_clearance) {
+    const Eigen::Matrix4Xf atoms = av_grid_atoms(atoms_xyzr, n_atoms, n_cols);
+    const Eigen::Vector3f source = av_grid_anchor(source_xyz);
+    if (dye_radii.size() == 1) {
+        return av_grid_from_kernel(internal::avk::dyeDensity(
+                atoms, source, static_cast<float>(linker_length),
+                static_cast<float>(linker_width), static_cast<float>(dye_radii[0]),
+                static_cast<float>(disc_step), static_cast<float>(anchor_clearance)));
+    }
+    if (dye_radii.size() != 3) {
+        IMP_THROW("one dye radius (AV1) or three (AV3), not " << dye_radii.size(),
+                  ValueException);
+    }
+    const Eigen::Vector3f r(static_cast<float>(dye_radii[0]), static_cast<float>(dye_radii[1]),
+                            static_cast<float>(dye_radii[2]));
+    return av_grid_from_kernel(internal::avk::dyeDensity(
+            atoms, source, static_cast<float>(linker_length),
+            static_cast<float>(linker_width), r, static_cast<float>(disc_step),
+            static_cast<float>(anchor_clearance)));
+}
+
+AVGrid get_av_grid_path_lengths(double* atoms_xyzr, int n_atoms, int n_cols,
+                                        const std::vector<double>& source_xyz,
+                                        double linker_length, double linker_width,
+                                        double dye_radius, double disc_step,
+                                        double anchor_clearance) {
+    return av_grid_from_kernel(internal::avk::minLinkerLength(
+            av_grid_atoms(atoms_xyzr, n_atoms, n_cols), av_grid_anchor(source_xyz),
+            static_cast<float>(linker_length), static_cast<float>(linker_width),
+            static_cast<float>(dye_radius), static_cast<float>(disc_step),
+            static_cast<float>(anchor_clearance)));
+}
+
+AVGrid add_av_grid_weights(const AVGrid& grid, double* xyzrq,
+                                  int n_rows, int n_cols) {
+    if (n_cols != 5) {
+        IMP_THROW("weights must be (N, 5) of x, y, z, radius, weight", ValueException);
+    }
+    Eigen::Matrix<float, 5, Eigen::Dynamic> w(5, n_rows);
+    for (int i = 0; i < n_rows; ++i)
+        for (int k = 0; k < 5; ++k)
+            w(k, i) = static_cast<float>(xyzrq[static_cast<std::size_t>(i) * 5 + k]);
+    return av_grid_from_kernel(internal::avk::addWeights(av_grid_to_kernel(grid), w));
+}
+
+double get_av_grid_mean_distance(const AVGrid& g1, const AVGrid& g2,
+                              int nsamples) {
+    return internal::avk::meanDistance(av_grid_to_kernel(g1), av_grid_to_kernel(g2),
+                                       static_cast<unsigned>(nsamples));
+}
+
+double get_av_grid_mean_efficiency(const AVGrid& g1, const AVGrid& g2,
+                                double R0, int nsamples) {
+    return internal::avk::meanEfficiency(av_grid_to_kernel(g1), av_grid_to_kernel(g2),
+                                         static_cast<float>(R0),
+                                         static_cast<unsigned>(nsamples));
+}
+
+void get_av_grid_distance_samples(const AVGrid& g1, const AVGrid& g2,
+                               int nsamples, double** out_view, int* n_out_view) {
+    const std::vector<float> d = internal::avk::sampleDistanceDistInv(
+            av_grid_to_kernel(g1), av_grid_to_kernel(g2), static_cast<unsigned>(nsamples));
+    double* out = internal::new_double_view(d.size(), out_view, n_out_view);
+    if (out == nullptr) return;
+    for (std::size_t i = 0; i < d.size(); ++i) out[i] = d[i];
 }
 
 IMPBFF_END_NAMESPACE

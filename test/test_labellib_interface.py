@@ -150,22 +150,25 @@ class TestTheObservables(unittest.TestCase):
         m = ll.minLinkerLength(ATOMS.T, SOURCE, L, W, R, STEP)
         v = np.asarray(m.grid)
         self.assertEqual(m.shape, self.g1.shape)
-        self.assertLessEqual(v.max(), L + m.discStep)
         self.assertGreater((v > 0).sum(), 0)
         self.assertGreater((v < 0).sum(), 0, "unreachable voxels are negative")
         # every voxel of the volume is a voxel the linker reaches
         cube_av = np.asarray(self.g1.grid).reshape(self.g1.shape, order="F")
         cube_ml = v.reshape(m.shape, order="F")
         self.assertTrue((cube_ml[cube_av > 0] >= 0).all())
+        # ... within the linker length; a cell off the volume may carry a
+        # longer detour (the product reports it too: 12.18 A here, L = 10)
+        self.assertLessEqual(cube_ml[cube_av > 0].max(), L)
 
 
 @unittest.skipIf(_reference is None, "LabelLib is not installed here")
 class TestAgainstLabelLib(unittest.TestCase):
     """The numbers, where the real LabelLib is importable.
 
-    Two different lattice searches over the same physics: the clouds differ
-    voxel by voxel (different windows, different stencils), so what is
-    compared is what a caller reads off them.
+    Since PRD-158 this module runs IMP.bff's anchor-centred grid, a port of
+    the product's algorithm: the grids are the product's cell for cell
+    (`test_the_grids_are_the_products`); the observables below are Monte
+    Carlo on both sides.
     """
 
     def setUp(self):
@@ -176,6 +179,21 @@ class TestAgainstLabelLib(unittest.TestCase):
         self.ref2 = _reference.dyeDensityAV1(a, s2, L, W, R, STEP)
         self.g1 = ll.dyeDensityAV1(ATOMS.T, SOURCE, L, W, R, STEP)
         self.g2 = ll.dyeDensityAV1(ATOMS.T, FAR_SOURCE, L, W, R, STEP)
+
+    def test_the_grids_are_the_products(self):
+        a = np.ascontiguousarray(ATOMS.T, dtype=np.float32)
+        for src in (SOURCE, FAR_SOURCE):
+            s = np.asarray(src, dtype=np.float32)
+            for ours, theirs in (
+                    (ll.dyeDensityAV1(ATOMS.T, src, L, W, R, STEP),
+                     _reference.dyeDensityAV1(a, s, L, W, R, STEP)),
+                    (ll.dyeDensityAV3(ATOMS.T, src, L, W, [3.5, 4.0, 2.0], STEP),
+                     _reference.dyeDensityAV3(a, s, L, W, [3.5, 4.0, 2.0], STEP)),
+                    (ll.minLinkerLength(ATOMS.T, src, L, W, R, STEP),
+                     _reference.minLinkerLength(a, s, L, W, R, STEP))):
+                self.assertEqual(list(ours.shape), list(theirs.shape))
+                np.testing.assert_array_equal(np.asarray(ours.grid, dtype=np.float32),
+                                              np.asarray(theirs.grid, dtype=np.float32))
 
     def test_the_grid_attributes_have_labellibs_meaning(self):
         for ours, theirs in ((self.g1, self.ref1),):

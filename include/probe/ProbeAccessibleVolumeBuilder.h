@@ -334,6 +334,80 @@ IMPBFFEXPORT DensityGrid* get_linker_path_lengths(
         double grid_resolution = IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION,
         double allowed_sphere_radius = IMP::bff::AV_DEFAULT_ALLOWED_SPHERE, int search_stencil = 0);
 
+//! An accessible volume on a grid centred on its anchor.
+/*! A scalar cube, x fastest. For an accessible volume the occupied cells
+    carry the dye's weight; for #get_av_grid_path_lengths they carry the
+    shortest linker path, negative where the linker cannot go. The
+    anchor-centred mode of PRD-158 -- one grid, one search, no path map or
+    occupancy raster; #get_av is the grid-aligned door. */
+class IMPBFFEXPORT AVGrid {
+    std::vector<float> grid_;
+    std::vector<double> origin_;
+    std::vector<int> shape_;
+    double disc_step_;
+
+public:
+    //! An empty cube of `shape` cells from `origin` in steps of `disc_step`.
+    AVGrid(const std::vector<int>& shape = std::vector<int>(3, 0),
+                 const std::vector<double>& origin = std::vector<double>(3, 0.0),
+                 double disc_step = 1.0);
+#ifndef SWIG
+    AVGrid(std::vector<float>&& grid, const std::vector<double>& origin,
+                 const std::vector<int>& shape, double disc_step)
+        : grid_(std::move(grid)), origin_(origin), shape_(shape), disc_step_(disc_step) {}
+    const std::vector<float>& get_grid_vector() const { return grid_; }
+#endif
+    std::vector<int> get_shape() const { return shape_; }
+    std::vector<double> get_origin() const { return origin_; }
+    double get_disc_step() const { return disc_step_; }
+    //! The cube, flat, x fastest.
+    void get_grid(double** out_view, int* n_out_view) const;
+    //! Replace the cube (flat, x fastest; as many values as cells).
+    void set_grid(const std::vector<double>& values);
+    //! The occupied cells as (4, n): x, y, z, value.
+    void get_points(double** out_view, int* n_rows, int* n_cols) const;
+    IMP_SHOWABLE_INLINE(AVGrid, out << "AVGrid(" << shape_[0] << "x"
+                        << shape_[1] << "x" << shape_[2] << ", step " << disc_step_ << ")");
+};
+IMP_VALUES(AVGrid, AVGrids);
+
+//! An accessible volume on a grid centred on its anchor.
+/*! \param[in] atoms_xyzr obstacles, (N, 4): x, y, z, radius
+    \param[in] source_xyz the anchor
+    \param[in] dye_radii one radius (AV1) or three (AV3)
+    \param[in] anchor_clearance cells this close to the anchor are free for
+               the linker whatever the atoms say (Olga's clearance; 0: off) */
+IMPBFFEXPORT AVGrid get_av_grid(
+        double* atoms_xyzr, int n_atoms, int n_cols,
+        const std::vector<double>& source_xyz, double linker_length,
+        double linker_width, const std::vector<double>& dye_radii,
+        double disc_step, double anchor_clearance = 0.0);
+
+//! The shortest linker path to every cell of the anchor-centred grid.
+IMPBFFEXPORT AVGrid get_av_grid_path_lengths(
+        double* atoms_xyzr, int n_atoms, int n_cols,
+        const std::vector<double>& source_xyz, double linker_length,
+        double linker_width, double dye_radius, double disc_step,
+        double anchor_clearance = 0.0);
+
+//! `xyzrq` (N, 5) adds q to the occupied cells within r of (x, y, z).
+IMPBFFEXPORT AVGrid add_av_grid_weights(
+        const AVGrid& grid, double* xyzrq, int n_rows, int n_cols);
+
+//! The mean distance between two grids' clouds (Monte Carlo).
+IMPBFFEXPORT double get_av_grid_mean_distance(
+        const AVGrid& g1, const AVGrid& g2, int nsamples = 100000);
+
+//! The mean FRET efficiency between two grids' clouds (Monte Carlo).
+IMPBFFEXPORT double get_av_grid_mean_efficiency(
+        const AVGrid& g1, const AVGrid& g2, double R0,
+        int nsamples = 100000);
+
+//! Distances drawn from the two grids' clouds by their weights.
+IMPBFFEXPORT void get_av_grid_distance_samples(
+        const AVGrid& g1, const AVGrid& g2, int nsamples,
+        double** out_view, int* n_out_view);
+
 IMPBFF_END_NAMESPACE
 
 #endif //IMPBFF_PROBEACCESSIBLEVOLUMEBUILDER_H

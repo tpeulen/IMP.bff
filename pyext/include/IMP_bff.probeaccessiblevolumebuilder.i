@@ -10,10 +10,15 @@
 
 IMP_SWIG_VALUE(IMP::bff, PDBAtomRecord, PDBAtomRecords);
 IMP_SWIG_VALUE(IMP::bff, StripReport, StripReports);
+IMP_SWIG_VALUE(IMP::bff, AVGrid, AVGrids);
 
 %apply(double* IN_ARRAY2, int DIM1, int DIM2) {
-    (double* atoms_xyzr, int n_atoms, int n_cols)
+    (double* atoms_xyzr, int n_atoms, int n_cols),
+    (double* xyzrq, int n_rows, int n_cols)
 };
+// the anchor-centred grid (AVGrid): the cube and the cloud as numpy arrays
+%apply(double** ARGOUTVIEWM_ARRAY1, int* DIM1) {(double** out_view, int* n_out_view)};
+%apply(double** ARGOUTVIEWM_ARRAY2, int* DIM1, int* DIM2) {(double** out_view, int* n_rows, int* n_cols)};
 
 %template(PDBAtomRecordVector) std::vector<IMP::bff::PDBAtomRecord>;
 %template(MapIntDouble) std::map<int, double>;
