@@ -160,12 +160,24 @@ _os.environ["IMP_BFF_DATA"] = _os.pathsep.join(
 # C++ callers reach the registry through get_data_path()'s fetcher (standalone
 # build: the IMP build's get_data_path is IMP's own and reads an installed data/).
 if hasattr(_IMP_bff, "set_data_fetcher"):
+    import threading as _threading
+    _fetching = _threading.local()
+
     class _RegistryFetcher(DataFetcher):
         def fetch(self, file_name):
+            # Re-entrancy guard: looking the registry up goes through
+            # get_data_path, whose miss calls this fetcher again -- without the
+            # guard that recursed until the stack ran out (a browser worker's
+            # stack does run out: RecursionError in labelizer_score_structure).
+            if getattr(_fetching, "active", False):
+                return False
+            _fetching.active = True
             try:
                 return _fetch_into_cache(file_name)
             except Exception:  # noqa: BLE001 - the C++ caller reports its own miss
                 return False
+            finally:
+                _fetching.active = False
 
     _registry_fetcher = _RegistryFetcher()   # the C++ side does not own it
     set_data_fetcher(_registry_fetcher)
