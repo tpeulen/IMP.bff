@@ -715,9 +715,23 @@ private:
         return cube_stencil_ > box ? cube_stencil_ : box;
     }
 
+    //! Create the tiles if they are not there (they are made on first use).
+    /*! resize() no longer builds one PathMapTile per voxel: a tile carries a
+        map and a vector, and the lattice searches (get_av, the decorator)
+        work in the SoA arrays and never read them -- building them was a
+        fifth of get_av (2026-12-01). Every reader of `tiles` calls this
+        first; what it builds is exactly what resize() used to. */
+    void ensure_tiles(){
+        if((long) tiles.size() == tiles_nvox_) return;
+        tiles.clear();
+        tiles.reserve(static_cast<std::size_t>(tiles_nvox_));
+        for(long i = 0; i < tiles_nvox_; i++) tiles.emplace_back(static_cast<int>(i));
+    }
+
 protected:
 
     std::vector<PathMapTile> tiles;
+    long tiles_nvox_ = 0;   //!< the voxel count the tiles are made for
     PathMapHeader pathMapHeader_;
     //! Per-particle radii used instead of the model's; 0 = transparent.
     std::vector<double> obstacle_radii_;

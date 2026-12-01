@@ -61,8 +61,7 @@ void PathMap::set_path_map_header(const PathMapHeader &av_header, float resoluti
     // The location arrays must match the new shape: calc_all_voxel2loc()
     // alone is a no-op when locations were computed for the old shape (and
     // the lattice path then wrote nvox entries into arrays of the old size).
-    reset_all_voxel2loc();
-    calc_all_voxel2loc();
+    reset_all_voxel2loc();   // rebuilt on first read (get_location_by_voxel)
 }
 
 LinkerWeighting::LinkerWeighting(double x_min, double x_max,
@@ -175,6 +174,7 @@ void PathMap::find_path_impl(
         const long path_end_idx,
         Cmp cmp
 ) {
+    ensure_tiles();
     long n_voxel = get_number_of_voxels();
 
     // Set default initial values for path search
@@ -337,6 +337,7 @@ void PathMap::update_tiles(
     float obstacle_penalty,
     bool reset_tile_edges
 ){
+    ensure_tiles();
     // Connection between tiles are computed when needed
     // Thus, it is enough to set edge_computed to false for
     // all edges.
@@ -366,6 +367,7 @@ void PathMap::update_tiles(
 }
 
 std::vector<PathMapTileEdge>& PathMap::get_edges(int tile_idx){
+    ensure_tiles();
     auto tile = &tiles[tile_idx];
     if(!edge_computed[tile_idx]){
         if(offsets_.empty()){
@@ -449,6 +451,7 @@ std::vector<int> PathMap::dijkstra_bounded_core(
         const float *penalty,
         const bool record_previous
 ){
+    if(record_previous) ensure_tiles();
     long n_voxel = get_number_of_voxels();
     cost.assign(n_voxel, TILE_COST_DEFAULT);
     visited.assign(n_voxel, false);
@@ -694,11 +697,17 @@ void PathMap::dijkstra_lattice(long source_idx, float max_cost){
     }
     const float32x4_t vmax = vdupq_n_f32(max_cost);
 #endif
-    std::vector<std::vector<int> > &buckets = bucket_scratch_;
+    // The buckets keep their capacity across searches *and* across maps:
+    // get_av builds a new PathMap per volume, and growing fresh buckets by
+    // doubling (and freeing them) was a tenth of its time (2026-12-01).
+    // Cleared below before use; the search is not re-entrant.
+    static thread_local std::vector<std::vector<int> > tl_buckets;
+    std::vector<std::vector<int> > &buckets = tl_buckets;
     for(auto &b : buckets) b.clear();
-    if(queued_scratch_.size() != (size_t) n_voxel) queued_scratch_.assign(n_voxel, -1);
-    else std::fill(queued_scratch_.begin(), queued_scratch_.end(), (int16_t) -1);
-    int16_t *queued_in = queued_scratch_.data();
+    static thread_local std::vector<int16_t> tl_queued;
+    if(tl_queued.size() < (size_t) n_voxel) tl_queued.resize(n_voxel);
+    std::fill(tl_queued.begin(), tl_queued.begin() + n_voxel, (int16_t) -1);
+    int16_t *queued_in = tl_queued.data();
     auto push = [&](float c, long idx){
         int b = (int) c;
         if(queued_in[idx] == (int16_t) b) return;
@@ -833,6 +842,7 @@ void PathMap::find_path_dijkstra_exact(
         const float max_cost,
         const bool keep_source_cost_default
 ){
+    ensure_tiles();
     long n_voxel = get_number_of_voxels();
     IMP_USAGE_CHECK(
         path_begin_idx >= 0 &&
@@ -1302,6 +1312,7 @@ void PathMap::set_origin_fast(const IMP::algebra::Vector3D &origin){
 }
 
 void PathMap::sync_tiles_from_soa(){
+    ensure_tiles();
     if(!soa_valid_) return;
     long n_voxel = get_number_of_voxels();
     calc_all_voxel2loc();
@@ -1492,6 +1503,7 @@ std::vector<IMP::algebra::Vector4D> PathMap::get_xyz_density(){
         }
         return v;
     }
+    ensure_tiles();   // the tile path; the SoA path above needs none
     auto emit = [&](long i){
         float density = tiles[i].get_value(
                 PM_TILE_ACCESSIBLE_DENSITY,
@@ -1574,6 +1586,7 @@ void PathMap::get_xyz_density_soa(std::vector<float> &vx, std::vector<float> &vy
 }
 
 void PathMap::get_xyz_density(double** output, int* n_output1, int* n_output2){
+    ensure_tiles();
     sync_tiles_from_soa();
     long n_voxel = get_number_of_voxels();
     float linker_length = pathMapHeader_.get_max_path_length();
@@ -1634,6 +1647,25 @@ std::vector<float> PathMap::get_tile_values(
         std::pair<float, float> bounds,
         const std::string &feature_name
 ){
+    // While the SoA arrays are current they are what the tiles would be
+    // synced from; read them directly (the same values as
+    // sync_tiles_from_soa() + PathMapTile::get_value), without making tiles.
+    if(soa_valid_ && value_type != PM_TILE_FEATURE &&
+       value_type != PM_TILE_ACCESSIBLE_FEATURE){
+        const long n_voxel = get_number_of_voxels();
+        const bool have_pen = penalty_soa_.size() == (size_t) n_voxel;
+        const float grid_spacing = get_spacing();
+        std::vector<float> data(static_cast<std::size_t>(n_voxel));
+        PathMapTile t(0);
+        for(long i = 0; i < n_voxel; i++){
+            t.penalty = have_pen ? penalty_soa_[i]
+                                 : ((cost[i] < 0.0f) ? TILE_PENALTY_DEFAULT : 0.0f);
+            t.cost = (cost[i] < 0.0f) ? TILE_COST_DEFAULT : cost[i];
+            t.density = density_soa_[i] * path_weight(i);
+            data[i] = t.get_value(value_type, bounds, feature_name, grid_spacing);
+        }
+        return data;
+    }
     sync_tiles_from_soa();
     size_t size = tiles.size();
     std::vector<float> data;
@@ -1683,15 +1715,15 @@ void PathMap::resize(long nvox){
     edge_computed.resize(0);
     edge_computed.resize(nvox, false);
 
-    tiles.resize(0);
-    for(long i = 0; i < nvox; i++){
-        auto tile = PathMapTile(static_cast<int>(i));
-        tiles.emplace_back(tile);
-    }
+    // the tiles are made on first use (ensure_tiles), fresh as before
+    tiles.clear();
+    tiles.shrink_to_fit();
+    tiles_nvox_ = nvox;
 
 }
 
 std::vector<PathMapTile>& PathMap::get_tiles(){
+    ensure_tiles();
     sync_tiles_from_soa();
     return tiles;
 }

@@ -723,6 +723,7 @@ void ProbeAccessibleVolumeDecorator::resample_legacy(bool shift_xyz){
     map->sample_obstacles(r);
     auto obstacle = map->get_data();
     long nvox = map->get_number_of_voxels();
+    map->ensure_tiles();
     for(long i=0; i<nvox; i++){
         // Tile density is by default 1. Setting it to zero removes the tile.
         // (Was `*= 0.0` on obstacle tiles only, which never restored a tile

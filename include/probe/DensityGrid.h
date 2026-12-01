@@ -255,11 +255,18 @@ class IMPBFFEXPORT DensityGrid : public IMP::Object {
         loc_calculated_ = true;
     }
 
+    // The caches are built on first read (2026-12-01: PathMap's constructor
+    // no longer builds them -- the AV lattice path computes locations inline,
+    // and filling three arrays per voxel for nothing was ~3 % of get_av).
+    // Same numbers; a read after an origin move recomputes instead of
+    // dereferencing a dropped cache.
     double get_location_in_dim_by_voxel(long i, int dim) const {
+        if (!loc_calculated_) const_cast<DensityGrid*>(this)->calc_all_voxel2loc();
         return dim == 0 ? x_loc_[i] : (dim == 1 ? y_loc_[i] : z_loc_[i]);
     }
 
     IMP::algebra::Vector3D get_location_by_voxel(long i) const {
+        if (!loc_calculated_) const_cast<DensityGrid*>(this)->calc_all_voxel2loc();
         return IMP::algebra::Vector3D(x_loc_[i], y_loc_[i], z_loc_[i]);
     }
 
