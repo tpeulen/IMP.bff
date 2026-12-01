@@ -473,10 +473,10 @@ IMPBFFEXPORT FPSScreening screen_fps_network(
         const std::string& trajectory_path = "", int n_samples = 50000,
         int max_frames = -1);
 
-//! A FRET network chosen from an ensemble: which pairs (or sites) to measure.
-/*! What #design_fret_network returns. Matrices are flat, row-major, and their
+//! A probe network chosen from an ensemble: which label pairs (or sites) to measure (FRET, EPR/DEER).
+/*! What #design_probe_network returns. Matrices are flat, row-major, and their
     getters return `(rows, cols)` numpy arrays. */
-class IMPBFFEXPORT FRETNetworkDesign {
+class IMPBFFEXPORT ProbeNetworkDesign {
 public:
     std::string method;                      //!< "olga", "sites" or "network"
     std::string measure;                     //!< what is predicted per frame and candidate
@@ -516,15 +516,16 @@ public:
     void get_predictions(double** out_view, int* n_rows, int* n_cols) const;
     void get_rmsd(double** out_view, int* n_rows, int* n_cols) const;
     void get_term_losses(double** out_view, int* n_rows, int* n_cols) const;
-    IMP_SHOWABLE_INLINE(FRETNetworkDesign,
-                        out << "FRETNetworkDesign(" << method << ", " << selected.size()
+    IMP_SHOWABLE_INLINE(ProbeNetworkDesign,
+                        out << "ProbeNetworkDesign(" << method << ", " << selected.size()
                             << " of " << pair_names.size() << " pairs, "
                             << frame_names.size() << " frames)");
 };
-IMP_VALUES(FRETNetworkDesign, FRETNetworkDesigns);
+IMP_VALUES(ProbeNetworkDesign, ProbeNetworkDesigns);
 
-//! Choose a FRET network: which pairs to measure to tell an ensemble apart.
-/*! One door for every selector IMP.bff has, on an fps.json's positions and an
+//! Choose a probe network: which label pairs to measure to tell an ensemble apart.
+/*! One door for every probe-network selector IMP.bff has (FRET, or EPR/DEER
+    with a distance measure), on an fps.json's positions and an
     ensemble (PDB files and their models, or a topology and a DCD/XTC
     trajectory, read as #screen_fps_network reads them).
 
@@ -564,7 +565,7 @@ IMP_VALUES(FRETNetworkDesign, FRETNetworkDesigns);
     `selected` -- ready for #screen_fps_network once measured.
     \throw ValueException on an unknown option value or fewer than two frames
 */
-IMPBFFEXPORT FRETNetworkDesign design_fret_network(
+IMPBFFEXPORT ProbeNetworkDesign design_probe_network(
         const std::string& fps_json, const std::vector<std::string>& structure_paths,
         const std::string& trajectory_path = "", const std::string& options_json = "{}");
 

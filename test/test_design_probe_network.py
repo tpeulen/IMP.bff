@@ -1,4 +1,4 @@
-"""design_fret_network: one door to every FRET-network selector (Olga's pair
+"""design_probe_network: one door to every probe-network selector (Olga's pair
 greedy, the site greedy, ProbeNetworkSelection's terms) on fps.json positions
 and an ensemble, checked against the selectors called directly."""
 from __future__ import annotations
@@ -39,7 +39,7 @@ def _ensemble(tmp_path, n=4):
 
 def _design(path, **options):
     options.setdefault("n_samples", 4000)
-    return IMP.bff.design_fret_network(FPS.read_text(), [path], "", json.dumps(options))
+    return IMP.bff.design_probe_network(FPS.read_text(), [path], "", json.dumps(options))
 
 
 def _kept(d):
@@ -135,4 +135,15 @@ def test_bad_options(tmp_path):
     with pytest.raises(Exception):
         _design(path, measure="E2")
     with pytest.raises(Exception):
-        IMP.bff.design_fret_network(FPS.read_text(), [str(PDB)], "", "{}")   # one frame
+        IMP.bff.design_probe_network(FPS.read_text(), [str(PDB)], "", "{}")   # one frame
+
+
+def test_epr_deer_on_distances(tmp_path):
+    """A probe network for EPR/DEER: the spin-label volumes' mean distance,
+    the error in Angstrom; the plan declares RDAMean distances."""
+    d = _design(_ensemble(tmp_path), method="network", measure="RDAMean", error=1.5, max_pairs=3)
+    p = np.asarray(d.get_predictions())
+    assert np.nanmin(p) > 5.0   # Angstrom, not efficiencies
+    assert len(d.get_selected()) == 3 and d.get_expected_rmsd()[-1] < d.get_initial_rmsd()
+    plan = json.loads(d.get_fps_json())
+    assert {v["distance_type"] for v in plan["Distances"].values()} == {"RDAMean"}

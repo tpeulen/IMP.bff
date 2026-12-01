@@ -12,7 +12,7 @@ IMP_SWIG_VALUE(IMP::bff, PDBAtomRecord, PDBAtomRecords);
 IMP_SWIG_VALUE(IMP::bff, StripReport, StripReports);
 IMP_SWIG_VALUE(IMP::bff, AVGrid, AVGrids);
 IMP_SWIG_VALUE(IMP::bff, FPSScreening, FPSScreenings);
-IMP_SWIG_VALUE(IMP::bff, FRETNetworkDesign, FRETNetworkDesigns);
+IMP_SWIG_VALUE(IMP::bff, ProbeNetworkDesign, ProbeNetworkDesigns);
 
 %apply(double* IN_ARRAY2, int DIM1, int DIM2) {
     (double* atoms_xyzr, int n_atoms, int n_cols),

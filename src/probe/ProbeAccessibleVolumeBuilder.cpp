@@ -1378,18 +1378,18 @@ FPSScreening screen_fps_network(const std::string& fps_json,
 }
 
 /* ------------------------------------------------------------------------
- * design_fret_network: every network selector on fps.json positions
+ * design_probe_network: every probe-network selector on fps.json positions
  * ------------------------------------------------------------------------ */
 
-void FRETNetworkDesign::get_predictions(double** out_view, int* n_rows, int* n_cols) const {
+void ProbeNetworkDesign::get_predictions(double** out_view, int* n_rows, int* n_cols) const {
     fps_screening_view(predictions, (int) frame_names.size(), (int) pair_names.size(),
                        out_view, n_rows, n_cols);
 }
-void FRETNetworkDesign::get_rmsd(double** out_view, int* n_rows, int* n_cols) const {
+void ProbeNetworkDesign::get_rmsd(double** out_view, int* n_rows, int* n_cols) const {
     fps_screening_view(rmsd, (int) frame_names.size(), (int) frame_names.size(),
                        out_view, n_rows, n_cols);
 }
-void FRETNetworkDesign::get_term_losses(double** out_view, int* n_rows, int* n_cols) const {
+void ProbeNetworkDesign::get_term_losses(double** out_view, int* n_rows, int* n_cols) const {
     const int nt = (int) term_names.size();
     fps_screening_view(term_losses, nt ? (int) (term_losses.size() / nt) : 0, nt,
                        out_view, n_rows, n_cols);
@@ -1446,14 +1446,14 @@ std::vector<T> take_view(T* p, int n) {
 }
 }  // namespace
 
-FRETNetworkDesign design_fret_network(const std::string& fps_json,
+ProbeNetworkDesign design_probe_network(const std::string& fps_json,
                                     const std::vector<std::string>& structure_paths,
                                     const std::string& trajectory_path,
                                     const std::string& options_json) {
     const double nan = std::numeric_limits<double>::quiet_NaN();
     const nlohmann::json doc = nlohmann::json::parse(fps_json);
     const nlohmann::json opt = nlohmann::json::parse(options_json.empty() ? "{}" : options_json);
-    FRETNetworkDesign out;
+    ProbeNetworkDesign out;
     out.method = opt.value("method", std::string("network"));
     out.measure = opt.value("measure", std::string("E"));
     if (out.method != "olga" && out.method != "sites" && out.method != "network")
