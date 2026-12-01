@@ -45,6 +45,22 @@ int av_link_search_stencil(const std::string &link_search) {
               "not \"" << link_search << "\"", IMP::ValueException);
 }
 
+std::string av_default_link_search() {
+    const char *e = std::getenv("IMP_BFF_AV_LINK_SEARCH");
+    if (e == nullptr || *e == '\0') return AV_DEFAULT_LINK_SEARCH;
+    const std::string v(e);
+    if (v != "fps" && v != "fast") {
+        IMP_THROW("IMP_BFF_AV_LINK_SEARCH must be \"fps\" or \"fast\", not \""
+                          << v << "\"",
+                  IMP::ValueException);
+    }
+    return v;
+}
+
+int av_default_search_stencil() {
+    return av_link_search_stencil(av_default_link_search());
+}
+
 std::string av_link_search_name(int search_stencil) {
     return search_stencil == AV_SEARCH_STENCIL_FPS ? "fps" : "fast";
 }
@@ -301,6 +317,24 @@ namespace {
     linker path lengths (#get_linker_path_lengths, LabelLib's
     `minLinkerLength`) are two read-outs of one search rather than two
     searches. */
+//! What run_lattice_search() keeps between volumes on one thread.
+struct LatticeScratch {
+    IMP::Pointer<PathMap> map;
+    IMP::Pointer<OccupancyGrid> occ1;
+    std::vector<IMP::Pointer<OccupancyGrid> > occ_dye;
+    int n = -1, stencil = -1;
+    double h = -1.0, extra1 = -1.0;
+    std::vector<double> dye;
+    std::vector<int32_t> counts;
+    std::vector<std::vector<int32_t> > more;
+};
+//! One per thread, never destroyed: freeing IMP objects during static
+//! destruction at exit is not safe, and the memory is the point.
+LatticeScratch &lattice_scratch() {
+    static thread_local LatticeScratch *s = new LatticeScratch();
+    return *s;
+}
+
 IMP::Pointer<PathMap> run_lattice_search(
         const std::vector<IMP::algebra::Vector4D>& spheres,
         const IMP::algebra::Vector3D& source, double source_radius,
@@ -309,6 +343,8 @@ IMP::Pointer<PathMap> run_lattice_search(
         double allowed_sphere_radius, int search_stencil,
         double contact_volume_thickness,
         double contact_volume_trapped_fraction) {
+    // 0 names no search: the process default (IMP_BFF_AV_LINK_SEARCH, else "fast")
+    if (search_stencil == 0) search_stencil = av_default_search_stencil();
     // the effective parameters, as ProbeAccessibleVolumeDecorator::get_effective_* derive them
     const double ll = linker_length;   // stencil compensation is opt-in and off
     const double allowed = allowed_sphere_radius >= 0.0
@@ -331,32 +367,67 @@ IMP::Pointer<PathMap> run_lattice_search(
     }
     const IMP::algebra::Vector3D grid_origin(k0[0] * h, k0[1] * h, k0[2] * h);
     header.set_path_origin(source, grid_origin);
-    IMP_NEW(PathMap, map, (header, "PathMap%1%"));
-    if (search_stencil == 26 || search_stencil == 74) map->set_symmetric_stencil(true);
-    if (search_stencil == AV_SEARCH_STENCIL_FPS) map->set_cube_stencil(AV_DEFAULT_LINK_SEARCH_NODES);
-    map->set_euclidean_search(false);
+    // The map and the rasters are reused from the last volume this thread
+    // built when the window has the same size and the search the same
+    // parameters: building and freeing a few MB per volume (allocation, page
+    // release) was a tenth of get_av (2026-12-01). Every array a search
+    // reads is set again below, so the volume is the same as from new ones.
+    const double extra1 = linker_width * 0.5;
+    LatticeScratch &sc = lattice_scratch();
+    const bool same = sc.map && sc.n == n && sc.h == h && sc.extra1 == extra1 &&
+                      sc.stencil == search_stencil && sc.dye == dye_radii;
+    if (!same) {
+        IMP_NEW(PathMap, fresh, (header, "PathMap%1%"));
+        if (search_stencil == 26 || search_stencil == 74) fresh->set_symmetric_stencil(true);
+        if (search_stencil == AV_SEARCH_STENCIL_FPS) fresh->set_cube_stencil(AV_DEFAULT_LINK_SEARCH_NODES);
+        fresh->set_euclidean_search(false);
+        sc.map = fresh;
+        sc.occ1 = nullptr;
+        sc.occ_dye.clear();
+        sc.n = n; sc.h = h; sc.extra1 = extra1; sc.stencil = search_stencil; sc.dye = dye_radii;
+    } else {
+        sc.map->set_path_map_header(header);
+    }
+    IMP::Pointer<PathMap> map = sc.map;
     map->set_origin_fast(grid_origin);
 
     // 1. the two occupancy rasters: half the linker width, and the dye radius
     std::shared_ptr<const std::vector<IMP::algebra::Vector4D> > snap =
             std::make_shared<const std::vector<IMP::algebra::Vector4D> >(spheres);
-    const double extra1 = linker_width * 0.5;
-    IMP_NEW(OccupancyGrid, occ1, (h, extra1, snap));
-    occ1->set_was_used(true);
+    if (!sc.occ1) {
+        sc.occ1 = new OccupancyGrid(h, extra1, snap);
+        sc.occ1->set_was_used(true);
+        for (std::size_t i = 0; i < dye_radii.size(); ++i) {
+            IMP::Pointer<OccupancyGrid> o = new OccupancyGrid(h, dye_radii[i], snap);
+            o->set_was_used(true);
+            sc.occ_dye.push_back(o);
+        }
+    }
+    OccupancyGrid *occ1 = sc.occ1;
+    std::vector<IMP::Pointer<OccupancyGrid> > &occ_dye = sc.occ_dye;
+    // only counts inside the linker sphere are read (beyond it the search
+    // blocks every cell; the carve reads reached cells); the contact volume
+    // also reads cells within its thickness of them
+    const bool acv = contact_volume_thickness > 0.0 && contact_volume_trapped_fraction >= 0.0;
+    // (1e-3 A: the search places cells in float, the raster in double)
+    const double clip = ll + (acv ? contact_volume_thickness + 2.0 * h : 0.0) + 1e-3;
+    occ1->set_clip_sphere(source, clip);
+    for (std::size_t i = 0; i < dye_radii.size(); ++i) occ_dye[i]->set_clip_sphere(source, clip);
+    occ1->set_coordinate_snapshot(snap);
+    occ1->request_full_raster();
     occ1->set_window(k0[0], k0[1], k0[2], n, n, n);
     occ1->update(true);
-    std::vector<IMP::Pointer<OccupancyGrid> > occ_dye;
     for (std::size_t i = 0; i < dye_radii.size(); ++i) {
-        IMP_NEW(OccupancyGrid, o, (h, dye_radii[i], snap));
-        o->set_was_used(true);
-        o->set_window(k0[0], k0[1], k0[2], n, n, n);
-        o->update(true);
-        occ_dye.push_back(o);
+        occ_dye[i]->set_coordinate_snapshot(snap);
+        occ_dye[i]->request_full_raster();
+        occ_dye[i]->set_window(k0[0], k0[1], k0[2], n, n, n);
+        occ_dye[i]->update(true);
     }
 
     // 3. obstacles inflated by half the linker width, the attachment atom dropped
     const long nvox = map->get_number_of_voxels();
-    std::vector<int32_t> counts(nvox);
+    std::vector<int32_t> &counts = sc.counts;
+    counts.resize(nvox);
     occ1->read_window_counts(k0[0], k0[1], k0[2], n, n, n, counts.data());
     drop_source_obstruction(counts.data(), grid_origin, n, h, source,
                             source_radius, extra1);
@@ -379,8 +450,9 @@ IMP::Pointer<PathMap> run_lattice_search(
     if (dye_radii.size() <= 1) {
         map->carve_lattice(counts.data());
     } else {
-        std::vector<std::vector<int32_t> > more(dye_radii.size() - 1,
-                                                std::vector<int32_t>(nvox));
+        std::vector<std::vector<int32_t> > &more = sc.more;
+        more.resize(dye_radii.size() - 1);
+        for (std::vector<int32_t> &m : more) m.resize(nvox);
         std::vector<const int32_t*> src(dye_radii.size());
         src[0] = counts.data();
         for (std::size_t i = 1; i < dye_radii.size(); ++i) {
@@ -482,7 +554,7 @@ DensityGrid* get_linker_path_lengths(
     return get_linker_path_lengths(spheres, source, source_radius, linker_length,
                                    linker_width, dye_radius, grid_resolution,
                                    allowed_sphere_radius,
-                                   search_stencil ? search_stencil : AV_DEFAULT_SEARCH_STENCIL);
+                                   search_stencil ? search_stencil : av_default_search_stencil());
 }
 
 DensityGrid* get_linker_path_lengths(
@@ -555,7 +627,7 @@ ProbeAccessibleVolume get_av(double* atoms_xyzr, int n_atoms, int n_cols,
     ProbeAccessibleVolume av = get_av_lattice(
             spheres, source, source_radius, linker_length, linker_width,
             r1, r2, r3, grid_resolution, allowed_sphere_radius,
-            search_stencil ? search_stencil : AV_DEFAULT_SEARCH_STENCIL, 0.0, -1.0);
+            search_stencil ? search_stencil : av_default_search_stencil(), 0.0, -1.0);
     // This door's convention: the attachment coordinate is the one the caller
     // handed in, not the one the solver snapped to a lattice.
     av.set_attachment_point(source_xyz);
@@ -570,7 +642,7 @@ ProbeAccessibleVolume get_av(double* atoms_xyzr, int n_atoms, int n_cols,
     s.str(""); s << grid_resolution;  params["grid_resolution"] = s.str();
     s.str(""); s << allowed_sphere_radius;
     params["allowed_sphere_radius"] = s.str();
-    s.str(""); s << (search_stencil ? search_stencil : AV_DEFAULT_SEARCH_STENCIL);
+    s.str(""); s << (search_stencil ? search_stencil : av_default_search_stencil());
     params["search_stencil"] = s.str();
     av.set_params(params);
     return av;
@@ -677,7 +749,7 @@ ProbeAccessibleVolume get_av_from_structure(
 
     ProbeAccessibleVolume av = get_av_lattice(
             spheres, source, source_radius, linker_length, linker_width, r1, r2, r3,
-            disc_step, allowed_sphere_radius, AV_DEFAULT_SEARCH_STENCIL,
+            disc_step, allowed_sphere_radius, av_default_search_stencil(),
             contact_volume_thickness, contact_volume_trapped_fraction);
     std::vector<double> attachment(3);
     attachment[0] = source[0];

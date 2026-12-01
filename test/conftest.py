@@ -1,9 +1,17 @@
 """Shared fixtures."""
 
 import importlib.util
+import os
 import re
 
 import pytest
+
+# The tests pin volumes computed with FPS's link search. Since 2026-12-01 the
+# default is the fast search unless IMP_BFF_AV_LINK_SEARCH says otherwise
+# (owner: "fps compat not really needed, ctrl via ENV read by BFF"); the suite
+# keeps FPS's so its pins keep their meaning. test_av_link_search.py checks
+# the default itself with the variable cleared.
+os.environ.setdefault("IMP_BFF_AV_LINK_SEARCH", "fps")
 
 
 # --- the standalone lane -----------------------------------------------------

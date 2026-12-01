@@ -190,6 +190,10 @@ void OccupancyGrid::add_sphere(
         const IMP::algebra::Vector3D &c, double radius, int sign,
         const int lo[3], const int hi[3]) {
     if (radius <= 0) return;
+    if (clip_radius_ >= 0.0) {   // set_clip_sphere(): no cell it covers is read
+        const double reach = clip_radius_ + radius;
+        if (IMP::algebra::get_squared_distance(c, clip_center_) >= reach * reach) return;
+    }
     const double R2 = radius * radius;
     int a[3], b[3];
     for (int d = 0; d < 3; d++) {

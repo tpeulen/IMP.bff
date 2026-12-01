@@ -286,7 +286,9 @@ int ProbeAccessibleVolumeDecorator::get_search_stencil() const{
     // thinner than ~2.5 voxels is not safe with either. `test_empty_av_gives_nan`
     // records a concrete instance at 1.5 A spacing with `linker_width` 0.5.
     // FPS's cube tunnels further still (3 voxels along an axis), by design.
-    return AV_DEFAULT_SEARCH_STENCIL;
+    // Which one applies when the position names none: IMP_BFF_AV_LINK_SEARCH,
+    // else the compiled-in "fast" (owner, 2026-12-01).
+    return av_default_search_stencil();
 }
 
 void ProbeAccessibleVolumeDecorator::set_search_stencil(int stencil){
@@ -1318,7 +1320,7 @@ void ProbeAccessibleVolumeDecorator::set_av_parameter(const std::string &json_te
     set_radii_source(j.value("radii_source",
                              av_radii_source_to_string(AV_RADII_IMP)));
     // FPS's link search unless the position asks for the seed-only one.
-    set_link_search(j.value("link_search", std::string(AV_DEFAULT_LINK_SEARCH)));
+    set_link_search(j.value("link_search", av_default_link_search()));
     // The one factor on IMP's radii that matches FPS's (schema 1.9); absent
     // is the declared default, the same at every door.
     set_radius_scale(j.value("radius_scale", AV_DEFAULT_RADIUS_SCALE));
@@ -1648,6 +1650,16 @@ IMP::ParticleIndex search_labeling_site(
                   << " residues match", ValueException);
     }
     auto p = p_residue[0];
+    if(p_atom.empty() && !IMP::core::XYZ::get_is_setup(p)){
+        /* An atomic residue without the atom (a glycine has no CB): its
+           residue particle has no coordinates to attach at, and attaching
+           there put the anchor outside every window (2026-12-01: an abort
+           from a worker thread). Reported like a missing residue, so
+           screen_structures records a NaN for the structure. */
+        IMP_THROW("labelling site " << (chain_id.empty() ? "*" : chain_id) << ":"
+                  << residue_seq_number << " has no atom " << atom_name
+                  << " (a glycine has no CB)", ValueException);
+    }
     if(p_atom.empty()){
         IMP_WARN("labelling site " << chain_id << ":" << residue_seq_number
                  << " has no atom " << atom_name

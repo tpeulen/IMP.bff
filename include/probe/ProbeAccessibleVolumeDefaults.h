@@ -110,12 +110,24 @@ constexpr int AV_SEARCH_STENCIL_FPS =
 //! The stencil the seed-only ("fast") search walks after its first step:
 //! LabelLib's 74 reference metric.
 constexpr int AV_SEARCH_STENCIL_FAST = 74;
-//! The default search stencil: FPS's link search.
-constexpr int AV_DEFAULT_SEARCH_STENCIL = AV_SEARCH_STENCIL_FPS;
-//! The default link search, by name: "fps" (the cube hop from every node,
-//! #AV_SEARCH_STENCIL_FPS) or "fast" (the hop out of the seed only, then the
-//! #AV_SEARCH_STENCIL_FAST stencil).
-constexpr const char *AV_DEFAULT_LINK_SEARCH = "fps";
+//! The compiled-in default search stencil: the "fast" search.
+/*! Owner, 2026-12-01: "fps compat not really needed, ctrl via ENV read by
+    BFF", default fast. What a volume uses when nothing names a search is
+    #av_default_search_stencil(): this, unless `IMP_BFF_AV_LINK_SEARCH`
+    says otherwise. */
+constexpr int AV_DEFAULT_SEARCH_STENCIL = AV_SEARCH_STENCIL_FAST;
+//! The compiled-in default link search, by name: "fast" (the hop out of the
+//! seed only, then the #AV_SEARCH_STENCIL_FAST stencil); "fps" is FPS's cube
+//! hop from every node (#AV_SEARCH_STENCIL_FPS). See #av_default_link_search.
+constexpr const char *AV_DEFAULT_LINK_SEARCH = "fast";
+
+//! The link search a volume uses when nothing names one.
+/*! `IMP_BFF_AV_LINK_SEARCH` ("fps" or "fast"), read at every call so a
+    process (or a test) can change it; #AV_DEFAULT_LINK_SEARCH when it is not
+    set or empty. Any other value throws. */
+IMPBFFEXPORT std::string av_default_link_search();
+//! The stencil of #av_default_link_search.
+IMPBFFEXPORT int av_default_search_stencil();
 
 //! The stencil a link-search name selects ("fps" or "fast"); throws otherwise.
 IMPBFFEXPORT int av_link_search_stencil(const std::string &link_search);

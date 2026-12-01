@@ -439,7 +439,9 @@ std::vector<FPSField> fps_position_fields() {
     // 1.8: the link search, on the position like the radii it searches past.
     f.push_back(field("link_search", FPS_STRING,
                       "\"" + std::string(AV_DEFAULT_LINK_SEARCH) + "\"", "",
-                      "How the linker is routed. 'fps' (the default) is FPS's "
+                      "How the linker is routed. Without the field: the "
+                      "process default, IMP_BFF_AV_LINK_SEARCH ('fps' or "
+                      "'fast'), else 'fast'. 'fps' is FPS's "
                       "own search: the linker hops up to LinkSearchNodes = 3 "
                       "voxels along every axis at once from every voxel it "
                       "reaches, landing on any free voxel of the 7x7x7 cube. "

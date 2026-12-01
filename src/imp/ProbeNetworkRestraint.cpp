@@ -51,7 +51,8 @@ ProbeNetworkRestraint::ProbeNetworkRestraint(
     if(search_stencil != 0 && search_stencil != 26 && search_stencil != 30
        && search_stencil != 74 && search_stencil != AV_SEARCH_STENCIL_FPS){
         IMP_THROW("ProbeNetworkRestraint: search_stencil must be 0 (each "
-                  "position's own link search, FPS's by default), 342, 74, 26 "
+                  "position's own link search; IMP_BFF_AV_LINK_SEARCH, else "
+                  "\"fast\", by default), 342, 74, 26 "
                   "or 30", IMP::ValueException);
     }
     if(search_grid_factor < 1){

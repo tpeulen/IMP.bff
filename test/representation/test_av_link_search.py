@@ -34,10 +34,11 @@ import IMP.core
 PDB = IMP.bff.get_example_path("structure/T4L/3GUN.pdb")
 
 
-def test_the_default_is_fps_link_search():
-    assert IMP.bff.AV_DEFAULT_LINK_SEARCH == "fps"
+def test_the_compiled_default_is_the_fast_search():
+    # owner, 2026-12-01: default fast, FPS's search via IMP_BFF_AV_LINK_SEARCH
+    assert IMP.bff.AV_DEFAULT_LINK_SEARCH == "fast"
     assert IMP.bff.AV_SEARCH_STENCIL_FPS == 7 ** 3 - 1
-    assert IMP.bff.AV_DEFAULT_SEARCH_STENCIL == IMP.bff.AV_SEARCH_STENCIL_FPS
+    assert IMP.bff.AV_DEFAULT_SEARCH_STENCIL == IMP.bff.AV_SEARCH_STENCIL_FAST
     assert IMP.bff.AV_SEARCH_STENCIL_FAST == 74
     assert IMP.bff.av_link_search_stencil("fps") == 342
     assert IMP.bff.av_link_search_stencil("fast") == 74
@@ -195,11 +196,12 @@ def test_fps_json_position_selects_the_link_search():
     site = _Site(44, 0.9)
     site.av.set_av_parameter(json.dumps({"link_search": "fast"}))
     assert site.av.get_link_search() == "fast"
+    # no field: the process default, IMP_BFF_AV_LINK_SEARCH ("fps" in this suite)
     site.av.set_av_parameter(json.dumps({}))
-    assert site.av.get_link_search() == "fps"
+    assert site.av.get_link_search() == IMP.bff.av_default_link_search()
     schema = json.loads(IMP.bff.fps_json_schema())
     field = schema["$defs"]["position"]["properties"]["link_search"]
-    assert field["default"] == "fps"
+    assert field["default"] == "fast"   # the compiled-in default the schema documents
     assert field["enum"] == ["fps", "fast"]
 
 
@@ -212,3 +214,37 @@ def test_docking_scores_the_positions_own_link_search():
     assert restraint.get_search_stencil() == 0
     stencils = {av.get_search_stencil() for av in restraint.get_used_avs()}
     assert stencils == {342}
+
+
+def test_the_environment_chooses_the_default(monkeypatch):
+    """IMP_BFF_AV_LINK_SEARCH is read at every call; unset or empty means the
+    compiled-in "fast", anything but "fps"/"fast" is refused."""
+    monkeypatch.delenv("IMP_BFF_AV_LINK_SEARCH", raising=False)
+    assert IMP.bff.av_default_link_search() == "fast"
+    assert IMP.bff.av_default_search_stencil() == 74
+    monkeypatch.setenv("IMP_BFF_AV_LINK_SEARCH", "")
+    assert IMP.bff.av_default_link_search() == "fast"
+    monkeypatch.setenv("IMP_BFF_AV_LINK_SEARCH", "fps")
+    assert IMP.bff.av_default_link_search() == "fps"
+    assert IMP.bff.av_default_search_stencil() == 342
+    monkeypatch.setenv("IMP_BFF_AV_LINK_SEARCH", "olga")
+    import pytest
+    with pytest.raises(ValueError):
+        IMP.bff.av_default_link_search()
+
+
+def test_the_environment_decides_an_unnamed_search(monkeypatch):
+    """A volume that names no search follows the variable; one that names a
+    search keeps it whatever the variable says."""
+    import numpy as np
+    atoms = np.array([[0.0, 0.0, 0.0, 1.7], [4.0, 0.0, 0.0, 1.7], [0.0, 4.0, 0.0, 1.7]])
+    src = [0.0, 0.0, 2.5]
+    def n(stencil=0):
+        return len(IMP.bff.get_av(atoms, src, 12.0, 4.5, 3.5, 0.0, 0.0, 0.9, -1.0, stencil).get_points())
+    monkeypatch.setenv("IMP_BFF_AV_LINK_SEARCH", "fps")
+    fps_default, fps_named = n(), n(342)
+    monkeypatch.setenv("IMP_BFF_AV_LINK_SEARCH", "fast")
+    fast_default, fast_named = n(), n(74)
+    assert fps_default == fps_named
+    assert fast_default == fast_named
+    assert n(342) == fps_named  # a named search ignores the variable

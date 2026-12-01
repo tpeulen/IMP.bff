@@ -15,6 +15,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <functional>
+#include <exception>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -75,11 +76,26 @@ class ThreadPool {
             }
         }
     }
+    // An exception in a task -- a worker's or the caller's -- is kept (the
+    // first one), the remaining tasks are skipped, and run() rethrows it on
+    // the calling thread. Before 2026-12-01 a worker's exception reached
+    // std::terminate: a labelling site whose attachment atom does not exist
+    // aborted the whole Python process from inside ProbeNetworkRestraint.
+    std::exception_ptr error_;
+    std::mutex error_mutex_;
     void work() {
         for (;;) {
             size_t i = next_++;
             if (i >= n_tasks_) return;
-            (*fn_)(i);
+            try {
+                (*fn_)(i);
+            } catch (...) {
+                {
+                    std::lock_guard<std::mutex> lk(error_mutex_);
+                    if (!error_) error_ = std::current_exception();
+                }
+                next_ = n_tasks_;   // the others stop at their next task
+            }
         }
     }
 
@@ -108,6 +124,7 @@ public:
 
     void run(size_t n, const std::function<void(size_t)> &fn) {
         if (n == 0) return;
+        error_ = nullptr;
         fn_ = &fn;
         n_tasks_ = n;
         next_ = 0;
@@ -128,6 +145,11 @@ public:
             done_.wait(lk, [&] { return active_ == 0; });
         }
         fn_ = nullptr;
+        if (error_) {
+            std::exception_ptr e = error_;
+            error_ = nullptr;
+            std::rethrow_exception(e);
+        }
     }
 };
 

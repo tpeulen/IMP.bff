@@ -171,7 +171,7 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av_lattice(
         const IMP::algebra::Vector3D& source, double source_radius,
         double linker_length, double linker_width,
         double r1, double r2, double r3, double grid_resolution,
-        double allowed_sphere_radius = IMP::bff::AV_DEFAULT_ALLOWED_SPHERE, int search_stencil = IMP::bff::AV_DEFAULT_SEARCH_STENCIL,
+        double allowed_sphere_radius = IMP::bff::AV_DEFAULT_ALLOWED_SPHERE, int search_stencil = 0,
         double contact_volume_thickness = 0.0,
         double contact_volume_trapped_fraction = -1.0);
 
@@ -320,7 +320,7 @@ IMPBFFEXPORT DensityGrid* get_linker_path_lengths(
         const std::vector<IMP::algebra::Vector4D>& spheres,
         const IMP::algebra::Vector3D& source, double source_radius,
         double linker_length, double linker_width, double dye_radius, double h,
-        double allowed_sphere_radius = IMP::bff::AV_DEFAULT_ALLOWED_SPHERE, int search_stencil = IMP::bff::AV_DEFAULT_SEARCH_STENCIL);
+        double allowed_sphere_radius = IMP::bff::AV_DEFAULT_ALLOWED_SPHERE, int search_stencil = 0);
 
 //! The same, over a caller's `(N, 4)` array -- the twin of #get_av.
 /*! Reads the obstacles and the attachment site exactly as #get_av does, so

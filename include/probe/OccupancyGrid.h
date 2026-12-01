@@ -118,6 +118,8 @@ class IMPBFFEXPORT OccupancyGrid : public IMP::Object {
 
     void add_sphere(const IMP::algebra::Vector3D &c, double radius, int sign,
                     const int lo[3], const int hi[3]);
+    IMP::algebra::Vector3D clip_center_ = IMP::algebra::Vector3D(0.0, 0.0, 0.0);
+    double clip_radius_ = -1.0;
     void full_raster();
     void set_extent(const int k0[3], const int n[3]);
     bool covers(const int lo[3], const int hi[3]) const;
@@ -164,6 +166,26 @@ public:
         exposed slab is rasterised on the next update.
      */
     void set_window(int kx, int ky, int kz, int nx, int ny, int nz);
+
+    //! The next set_window()/update() rasterises everything afresh.
+    /*! For a grid reused for an unrelated volume (new coordinates, a window
+        elsewhere): skips the integer-voxel roll, whose work a full raster
+        would overwrite anyway. */
+    void request_full_raster() { force_full_ = true; }
+
+    //! Leave out atoms that cannot touch the sphere `radius` around `center`.
+    /*! For a volume that reads the counts only inside that sphere (one
+        accessible volume: cells beyond the linker length are blocked anyway,
+        the carve reads reached cells): an atom whose inflated sphere ends
+        before it -- centre distance >= radius + inflated radius -- changes
+        no count that is read. About half a window cube lies outside its
+        inscribed sphere (2026-12-01). radius < 0 (the default) turns it off;
+        it applies to every raster after it is set, adding and removing
+        alike. */
+    void set_clip_sphere(const IMP::algebra::Vector3D &center, double radius) {
+        clip_center_ = center;
+        clip_radius_ = radius;
+    }
 
     //! Read particle coordinates from `snapshot` (x, y, z, r per particle,
     //! same order as the particles) instead of the Model; empty = Model.

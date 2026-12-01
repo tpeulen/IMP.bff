@@ -271,8 +271,8 @@
           ]
         },
         "link_search": {
-          "default": "fps",
-          "description": "How the linker is routed. 'fps' (the default) is FPS's own search: the linker hops up to LinkSearchNodes = 3 voxels along every axis at once from every voxel it reaches, landing on any free voxel of the 7x7x7 cube. 'fast' takes that hop out of the seed sphere only and walks the 74-neighbour stencil after it: ~10 % cheaper, and ~7 % less volume than FPS's own routine (T4L 148L CB sites, FPS's radii).",
+          "default": "fast",
+          "description": "How the linker is routed. Without the field: the process default, IMP_BFF_AV_LINK_SEARCH ('fps' or 'fast'), else 'fast'. 'fps' is FPS's own search: the linker hops up to LinkSearchNodes = 3 voxels along every axis at once from every voxel it reaches, landing on any free voxel of the 7x7x7 cube. 'fast' takes that hop out of the seed sphere only and walks the 74-neighbour stencil after it: ~10 % cheaper, and ~7 % less volume than FPS's own routine (T4L 148L CB sites, FPS's radii).",
           "enum": [
             "fps",
             "fast"
@@ -1020,8 +1020,8 @@
             ]
           },
           "link_search": {
-            "default": "fps",
-            "description": "How the linker is routed. 'fps' (the default) is FPS's own search: the linker hops up to LinkSearchNodes = 3 voxels along every axis at once from every voxel it reaches, landing on any free voxel of the 7x7x7 cube. 'fast' takes that hop out of the seed sphere only and walks the 74-neighbour stencil after it: ~10 % cheaper, and ~7 % less volume than FPS's own routine (T4L 148L CB sites, FPS's radii).",
+            "default": "fast",
+            "description": "How the linker is routed. Without the field: the process default, IMP_BFF_AV_LINK_SEARCH ('fps' or 'fast'), else 'fast'. 'fps' is FPS's own search: the linker hops up to LinkSearchNodes = 3 voxels along every axis at once from every voxel it reaches, landing on any free voxel of the 7x7x7 cube. 'fast' takes that hop out of the seed sphere only and walks the 74-neighbour stencil after it: ~10 % cheaper, and ~7 % less volume than FPS's own routine (T4L 148L CB sites, FPS's radii).",
             "enum": [
               "fps",
               "fast"
