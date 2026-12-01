@@ -1665,6 +1665,9 @@ ProbeNetworkDesign design_probe_network(const std::string& fps_json,
     } else {
         const nlohmann::json w = opt.value("weights", nlohmann::json::object());
         const bool by_sites = opt.value("unit", std::string("pairs")) == "sites";
+        // the likelihood weighting by default: Olga's chi-squared tail stops a
+        // network on a one-coordinate ensemble after a pair or two
+        resolution->set_weighting(opt.value("weighting", std::string("likelihood")));
         IMP::Pointer<ProbeNetworkSelection> sel = new ProbeNetworkSelection(nk);
         sel->set_pair_sites(pair_sites.data(), nk, 2);
         int i_res = -1;

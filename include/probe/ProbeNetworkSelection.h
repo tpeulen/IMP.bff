@@ -129,6 +129,14 @@ IMP_OBJECTS(ProbeNetworkTerm, ProbeNetworkTerms);
     added by the candidate; for the loss of what was chosen, `max(n, 1)`.
     Those are the conventions of #IMP::bff::select_probe_pairs and
     #IMP::bff::select_probe_positions, so this term alone reproduces them.
+
+    #set_weighting("likelihood") replaces Olga's chi-squared right tail by the
+    likelihood `exp(-chi2 / 2)` of frame l when frame k is true: the loss is
+    then the expected posterior RMSD, which has no degrees of freedom and so
+    never rises when a pair is added. Olga's tail counts a pair that adds
+    little as a degree of freedom bought, so on an ensemble that varies along
+    one coordinate (two structures and the path between them) its expected
+    RMSD rises after the first pair or two and a network stops there.
 */
 class IMPBFFEXPORT ProbeResolutionTerm : public ProbeNetworkTerm {
 public:
@@ -149,6 +157,9 @@ public:
 
     //! Expected mean RMSD before any measurement, the loss's unit.
     double get_initial_rmsd() const { return initial_; }
+    //! "olga" (default, the chi-squared right tail) or "likelihood" (exp(-chi2/2)).
+    void set_weighting(const std::string& weighting);
+    std::string get_weighting() const { return likelihood_ ? "likelihood" : "olga"; }
     //! Expected mean RMSD of the committed set (`get_loss() * get_initial_rmsd()`).
     double get_expected_rmsd() const;
 
@@ -161,6 +172,7 @@ protected:
 
 private:
     int n_frames_, n_pairs_, n_measurements_ = 0;
+    bool likelihood_ = false;
     double inv_err_sq_, diag_weight_, initial_ = 0.0;
     std::vector<double> e_t_;    // candidate-major predictions, n_pairs x n_frames
     std::vector<double> rmsds_;  // n_frames x n_frames

@@ -95,6 +95,12 @@ ProbeResolutionTerm::ProbeResolutionTerm(
     }
 }
 
+void ProbeResolutionTerm::set_weighting(const std::string& weighting) {
+    if (weighting != "olga" && weighting != "likelihood")
+        IMP_THROW("weighting " << weighting << " is not olga or likelihood", ValueException);
+    likelihood_ = weighting == "likelihood";
+}
+
 void ProbeResolutionTerm::do_reset() {
     std::fill(chi2_.begin(), chi2_.end(), 0.0);
     n_measurements_ = 0;
@@ -113,7 +119,7 @@ void ProbeResolutionTerm::do_commit(const std::vector<int>& pairs,
 double ProbeResolutionTerm::get_expected_rmsd() const {
     if (n_frames_ <= 0) return 0.0;
     return internal::weighted_column_mean(rmsds_.data(), chi2_.data(),
-                                          std::max(n_measurements_, 1), diag_weight_,
+                                          likelihood_ ? 0 : std::max(n_measurements_, 1), diag_weight_,
                                           static_cast<std::size_t>(n_frames_));
 }
 
@@ -129,7 +135,7 @@ double ProbeResolutionTerm::get_loss_with(const std::vector<int>& pairs,
     // The selector's clamped ndof: two below the measurement count it is
     // heading for (select_probe_pairs: step - 1; select_probe_positions:
     // n + n_new - 2).
-    const int ndof = std::max(n_measurements_ + n_new - 2, 1);
+    const int ndof = likelihood_ ? 0 : std::max(n_measurements_ + n_new - 2, 1);
     double value = 0.0;
     if (n_new == 1) {
         // One pair: the candidate scorer adds it on the fly, no copy.

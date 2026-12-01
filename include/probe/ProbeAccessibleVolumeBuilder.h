@@ -549,7 +549,9 @@ IMP_VALUES(ProbeNetworkDesign, ProbeNetworkDesigns);
       `labelling` (`label_scores` by position name), `confidence` (pLDDT of
       the attachment residue from the B-factor, `min_confidence`),
       `benefit` (`pair_benefits` by pair name), `kinetics` (2-4 frames as
-      states, uniform exchange `exchange_ms`); `unit` "pairs" or "sites".
+      states, uniform exchange `exchange_ms`); `unit` "pairs" or "sites";
+      `weighting` of the resolution "likelihood" (default: the expected
+      posterior RMSD, exp(-chi2/2)) or "olga" (Olga's chi-squared tail).
 
     Candidates: `options.candidates` "auto" (the document's `Mean FRET
     Efficiencies`, else its `Distances` when they are placeholders, else all

@@ -121,7 +121,8 @@ inline void score_candidates(const double* rmsds, const double* chi2,
             for (std::size_t j = 0; j < n; ++j) {
                 const double de = ei - e[j];
                 const double c = chi2_row[j] + de * de * inv_err_sq;
-                const double w = c <= 0.0 ? 1.0 : chi2_tail_one(0.5 * c, ndof);
+                const double w = c <= 0.0 ? 1.0 : (ndof <= 0 ? std::exp(-0.5 * c)
+                                                              : chi2_tail_one(0.5 * c, ndof));
                 sum_w[j] += w;
                 prod[j] += w * rmsd_row[j];
             }
@@ -143,7 +144,8 @@ inline double weighted_column_mean(const double* rmsds, const double* chi2, int 
         const double* rmsd_row = rmsds + i * n;
         for (std::size_t j = 0; j < n; ++j) {
             const double c = chi2_row[j];
-            const double w = c <= 0.0 ? 1.0 : chi2_tail_one(0.5 * c, ndof);
+            const double w = c <= 0.0 ? 1.0 : (ndof <= 0 ? std::exp(-0.5 * c)
+                                                          : chi2_tail_one(0.5 * c, ndof));
             sum_w[j] += w;
             prod[j] += w * rmsd_row[j];
         }

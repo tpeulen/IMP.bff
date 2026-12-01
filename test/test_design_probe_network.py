@@ -84,7 +84,8 @@ def test_sites_is_select_probe_positions(tmp_path):
 def test_network_resolution_alone_is_olga(tmp_path):
     path = _ensemble(tmp_path)
     olga = _design(path, method="olga", max_pairs=4, error=0.03)
-    net = _design(path, method="network", max_pairs=4, error=0.03, weights={"resolution": 1.0})
+    net = _design(path, method="network", max_pairs=4, error=0.03, weights={"resolution": 1.0},
+                  weighting="olga")
     assert list(net.get_selected()) == list(olga.get_selected())
     assert list(net.get_term_names()) == ["resolution"]
     assert np.allclose(net.get_expected_rmsd(), olga.get_expected_rmsd(), rtol=1e-6)
@@ -147,3 +148,17 @@ def test_epr_deer_on_distances(tmp_path):
     assert len(d.get_selected()) == 3 and d.get_expected_rmsd()[-1] < d.get_initial_rmsd()
     plan = json.loads(d.get_fps_json())
     assert {v["distance_type"] for v in plan["Distances"].values()} == {"RDAMean"}
+
+
+def test_likelihood_weighting_never_rises(tmp_path):
+    """On a one-coordinate ensemble (one domain moving along a line) Olga's
+    chi-squared tail buys a degree of freedom with every pair and its expected
+    RMSD rises again after the first pairs -- a network stops at one pair. The
+    likelihood weighting (the expected posterior RMSD) does not rise."""
+    path = _ensemble(tmp_path, n=8)
+    olga = _design(path, method="olga", max_pairs=6, error=0.05)
+    like = _design(path, method="network", max_pairs=6, error=0.05, weights={"resolution": 1.0})
+    o, l = np.asarray(olga.get_expected_rmsd()), np.asarray(like.get_expected_rmsd())
+    assert np.all(np.diff(l) <= 1e-12), l
+    assert l[-1] <= o.min() + 1e-9
+    assert like.get_initial_rmsd() == pytest.approx(olga.get_initial_rmsd())
