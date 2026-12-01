@@ -45,6 +45,24 @@ ProbeAccessibleVolume::ProbeAccessibleVolume(
     }
 }
 
+ProbeAccessibleVolume::ProbeAccessibleVolume(
+        std::vector<double>&& points, std::vector<double>&& density,
+        const std::vector<double>& grid_origin, double grid_step,
+        const std::string& position_name,
+        const std::vector<double>& attachment_point)
+        : States(std::move(points), attachment_point, position_name),
+          density_(std::move(density)), grid_origin_(grid_origin), grid_step_(grid_step),
+          ng_(internal::cube_side(density_.size())) {
+    if (!density_.empty() && ng_ == 0) {
+        IMP_THROW("a density grid must be cubic; " << density_.size()
+                          << " values are not a whole cube",
+                  IMP::ValueException);
+    }
+    if (points_.empty() && !density_.empty() && grid_origin_.size() == 3) {
+        update_points();
+    }
+}
+
 void ProbeAccessibleVolume::get_density(double** out_view, int* n_out_view) const {
     internal::copy_to_view(density_, out_view, n_out_view);
 }

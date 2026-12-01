@@ -1432,13 +1432,14 @@ void PathMap::sample_obstacles(double extra_radius){
     }
 }
 
-std::vector<IMP::algebra::Vector4D> PathMap::get_xyz_density(){
+template<class Emit, class Reserve>
+void PathMap::for_each_accessible_soa(Emit emit, Reserve reserve){
+    // The reached, accessible tiles in the order get_xyz_density() has always
+    // listed them, with its arithmetic (PathMapTile::get_value,
+    // PM_TILE_ACCESSIBLE_DENSITY); shared by it and get_xyz_density_flat().
     long n_voxel = get_number_of_voxels();
     float linker_length = pathMapHeader_.get_max_path_length();
     float grid_spacing = pathMapHeader_.get_simulation_grid_resolution();
-
-    std::vector<IMP::algebra::Vector4D> v;
-    if(soa_valid_){
         // same arithmetic as PathMapTile::get_value(PM_TILE_ACCESSIBLE_DENSITY);
         // reached tiles carry a real cost (blocked ones BLOCKED_COST, open
         // unreached ones TILE_COST_DEFAULT) and lie among the ball candidates
@@ -1447,7 +1448,7 @@ std::vector<IMP::algebra::Vector4D> PathMap::get_xyz_density(){
         const bool have_cand = ballc_source_ >= 0 && ballc_nx_ == header_.get_nx() &&
                                ballc_ny_ == header_.get_ny() && ballc_nz_ == header_.get_nz();
         if(have_cand){
-            v.reserve(ball_cand_.size() / 4 + 16);
+            reserve(ball_cand_.size() / 4 + 16);
             const float *cp = cost.data();
             for(const BallRun &run : ball_runs_){
                 // contiguous run: a reached tile has 0 <= cost < default
@@ -1469,7 +1470,7 @@ std::vector<IMP::algebra::Vector4D> PathMap::get_xyz_density(){
                         density *= density_soa_[i] * path_weight(i);
                         if(density > 0){
                             const float xf = (run.ix0 + q) * sp + ox, yf = run.iy * sp + oy, zf = run.iz * sp + oz;
-                            v.emplace_back((double) xf, (double) yf, (double) zf, (double) density);
+                            emit(xf, yf, zf, density);
                         }
                     }
                 }
@@ -1482,11 +1483,11 @@ std::vector<IMP::algebra::Vector4D> PathMap::get_xyz_density(){
                     density *= density_soa_[i] * path_weight(i);
                     if(density > 0){
                         const float xf = (run.ix0 + k) * sp + ox, yf = run.iy * sp + oy, zf = run.iz * sp + oz;
-                        v.emplace_back((double) xf, (double) yf, (double) zf, (double) density);
+                        emit(xf, yf, zf, density);
                     }
                 }
             }
-            return v;
+            return;
         }
         calc_all_voxel2loc();
         const float *xl = x_loc_.get();
@@ -1498,9 +1499,63 @@ std::vector<IMP::algebra::Vector4D> PathMap::get_xyz_density(){
             float density = (c >= 0.0f && c < linker_length) ? 1.0 : 0.0f;
             density *= density_soa_[i] * path_weight(i);
             if(density > 0){
-                v.emplace_back((double) xl[i], (double) yl[i], (double) zl[i], (double) density);
+                emit(xl[i], yl[i], zl[i], density);
             }
         }
+}
+
+std::vector<double> PathMap::get_xyz_density_flat(){
+    std::vector<double> out;
+    if(!soa_valid_){
+        for(const IMP::algebra::Vector4D &p : get_xyz_density())
+            for(int c = 0; c < 4; ++c) out.push_back(p[c]);
+        return out;
+    }
+    for_each_accessible_soa([&](float xf, float yf, float zf, float density){
+        out.push_back((double) xf); out.push_back((double) yf);
+        out.push_back((double) zf); out.push_back((double) density);
+    }, [&](std::size_t n){ out.reserve(4 * n); });
+    return out;
+}
+
+std::vector<double> PathMap::get_accessible_density_xmajor(std::pair<float, float> bounds){
+    // get_tile_values(PM_TILE_ACCESSIBLE_DENSITY, bounds) reordered from the
+    // map's (z, y, x) to (x, y, z) and widened to double, as get_av_lattice
+    // did in two steps; one pass, no float cube.
+    const int nx = header_.get_nx(), ny = header_.get_ny(), nz = header_.get_nz();
+    std::vector<double> out(static_cast<std::size_t>(nx) * ny * nz, 0.0);
+    if(!soa_valid_){
+        const std::vector<float> values = get_tile_values(PM_TILE_ACCESSIBLE_DENSITY, bounds);
+        for(int iz = 0; iz < nz; ++iz) for(int iy = 0; iy < ny; ++iy) for(int ix = 0; ix < nx; ++ix){
+            const std::size_t flat = static_cast<std::size_t>(iz) * ny * nx + iy * nx + ix;
+            if(flat < values.size()) out[(static_cast<std::size_t>(ix) * ny + iy) * nz + iz] = values[flat];
+        }
+        return out;
+    }
+    const float grid_spacing = get_spacing();
+    PathMapTile t(0);
+    for(int iz = 0; iz < nz; ++iz) for(int iy = 0; iy < ny; ++iy) for(int ix = 0; ix < nx; ++ix){
+        const long i = (static_cast<long>(iz) * ny + iy) * nx + ix;
+        const float c = cost[i];
+        if(!(c >= 0.0f && c < TILE_COST_DEFAULT)) continue;   // value 0, as get_value gives
+        t.cost = c;
+        t.density = density_soa_[i] * path_weight(i);
+        const float value = t.get_value(PM_TILE_ACCESSIBLE_DENSITY, bounds, "", grid_spacing);
+        out[(static_cast<std::size_t>(ix) * ny + iy) * nz + iz] = value;
+    }
+    return out;
+}
+
+std::vector<IMP::algebra::Vector4D> PathMap::get_xyz_density(){
+    long n_voxel = get_number_of_voxels();
+    float linker_length = pathMapHeader_.get_max_path_length();
+    float grid_spacing = pathMapHeader_.get_simulation_grid_resolution();
+
+    std::vector<IMP::algebra::Vector4D> v;
+    if(soa_valid_){
+        for_each_accessible_soa([&](float xf, float yf, float zf, float density){
+            v.emplace_back((double) xf, (double) yf, (double) zf, (double) density);
+        }, [&](std::size_t n){ v.reserve(n); });
         return v;
     }
     ensure_tiles();   // the tile path; the SoA path above needs none

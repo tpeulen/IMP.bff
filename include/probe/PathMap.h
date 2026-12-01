@@ -721,7 +721,10 @@ private:
         work in the SoA arrays and never read them -- building them was a
         fifth of get_av (2026-12-01). Every reader of `tiles` calls this
         first; what it builds is exactly what resize() used to. */
-    void ensure_tiles(){
+    template<class Emit, class Reserve>
+    void for_each_accessible_soa(Emit emit, Reserve reserve);
+
+        void ensure_tiles(){
         if((long) tiles.size() == tiles_nvox_) return;
         tiles.clear();
         tiles.reserve(static_cast<std::size_t>(tiles_nvox_));
@@ -1302,6 +1305,13 @@ public:
     @return std::vector The XYZ density of the path map.
     */
     std::vector<IMP::algebra::Vector4D> get_xyz_density();
+#ifndef SWIG
+    //! get_xyz_density() flat (x, y, z, density per point), for builders.
+    std::vector<double> get_xyz_density_flat();
+    //! get_tile_values(PM_TILE_ACCESSIBLE_DENSITY, bounds) in (x, y, z)
+    //! order as doubles, the layout ProbeAccessibleVolume carries.
+    std::vector<double> get_accessible_density_xmajor(std::pair<float, float> bounds);
+#endif
     
     /**
 

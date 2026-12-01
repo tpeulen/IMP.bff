@@ -88,6 +88,16 @@ public:
             const std::map<std::string, std::string>& params =
                     std::map<std::string, std::string>());
 
+#ifndef SWIG
+    //! The same, taking the cloud and the grid over instead of copying them.
+    /*! C++ only, for builders (get_av_lattice): the grid is ng^3 doubles,
+        4 MB at 0.5 A, and its copy was ~4 % of get_av (2026-12-01). */
+    ProbeAccessibleVolume(std::vector<double>&& points, std::vector<double>&& density,
+                          const std::vector<double>& grid_origin, double grid_step,
+                          const std::string& position_name,
+                          const std::vector<double>& attachment_point);
+#endif
+
     //! The density grid; a zero-length view when none is carried.
     void get_density(double** out_view, int* n_out_view) const;
     void get_grid_origin(double** out_view, int* n_out_view) const;

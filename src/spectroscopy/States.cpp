@@ -646,6 +646,19 @@ States::States(const std::vector<double>& points,
     }
 }
 
+States::States(std::vector<double>&& points,
+               const std::vector<double>& attachment_point,
+               const std::string& position_name)
+        : points_(std::move(points)), attachment_point_(attachment_point),
+          position_name_(position_name) {
+    check_cloud(points_);
+    if (!attachment_point_.empty() && attachment_point_.size() != 3) {
+        IMP_THROW("an attachment point is three coordinates, not "
+                          << attachment_point_.size(),
+                  IMP::ValueException);
+    }
+}
+
 void States::get_points(double** out_view, int* n_out_view) const {
     internal::copy_to_view(points_, out_view, n_out_view);
 }

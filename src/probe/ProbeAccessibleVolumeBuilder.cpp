@@ -440,27 +440,14 @@ ProbeAccessibleVolume get_av_lattice(
                               r1, r2, r3, h, allowed_sphere_radius, search_stencil,
                               contact_volume_thickness, contact_volume_trapped_fraction);
     // the read-out: the density cube in (x, y, z) order, the cloud, the frame
+    // -- straight from the search's arrays into what ProbeAccessibleVolume
+    // keeps, and handed over without a copy (2026-12-01: the float cube, its
+    // reordered double copy, the Vector4D list and the copies into the volume
+    // were ~10 % of get_av; same values, same order)
     const GridHeader* gh = map->get_header();
-    const int nx = gh->get_nx(), ny = gh->get_ny(), nz = gh->get_nz();
-    const std::vector<float> values = map->get_tile_values(
-            PM_TILE_ACCESSIBLE_DENSITY,
-            std::pair<double, double>(0.0, map->get_path_map_header().get_max_path_length()));
-    std::vector<double> density(static_cast<std::size_t>(nx) * ny * nz, 0.0);
-    for (int iz = 0; iz < nz; ++iz) {
-        for (int iy = 0; iy < ny; ++iy) {
-            for (int ix = 0; ix < nx; ++ix) {
-                const std::size_t flat = static_cast<std::size_t>(iz) * ny * nx + iy * nx + ix;
-                const std::size_t out = (static_cast<std::size_t>(ix) * ny + iy) * nz + iz;
-                if (flat < values.size()) density[out] = values[flat];
-            }
-        }
-    }
-    const std::vector<IMP::algebra::Vector4D> xyz_density = map->get_xyz_density();
-    std::vector<double> points;
-    points.reserve(xyz_density.size() * 4);
-    for (std::size_t i = 0; i < xyz_density.size(); ++i) {
-        for (int c = 0; c < 4; ++c) points.push_back(xyz_density[i][c]);
-    }
+    std::vector<double> density = map->get_accessible_density_xmajor(
+            std::pair<float, float>(0.0f, (float) map->get_path_map_header().get_max_path_length()));
+    std::vector<double> points = map->get_xyz_density_flat();
     std::vector<double> origin(3);
     origin[0] = gh->get_xorigin();
     origin[1] = gh->get_yorigin();
@@ -469,7 +456,7 @@ ProbeAccessibleVolume get_av_lattice(
     attachment[0] = source[0];
     attachment[1] = source[1];
     attachment[2] = source[2];
-    return ProbeAccessibleVolume(points, density, origin, gh->get_spacing(), "", attachment);
+    return ProbeAccessibleVolume(std::move(points), std::move(density), origin, gh->get_spacing(), "", attachment);
 }
 
 DensityGrid* get_linker_path_lengths(

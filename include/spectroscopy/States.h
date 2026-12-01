@@ -469,6 +469,15 @@ public:
            const std::string& position_name = "",
            const std::map<std::string, std::string>& params =
                    std::map<std::string, std::string>());
+#ifndef SWIG
+    //! The same, taking the cloud over instead of copying it (C++ only).
+    /*! For builders that made the cloud only to hand it over (get_av):
+        the copy of a few MB was a measurable part of an accessible volume
+        (2026-12-01). Validated exactly as the constructor above. */
+    States(std::vector<double>&& points,
+           const std::vector<double>& attachment_point,
+           const std::string& position_name);
+#endif
 
     //! The cloud, as a numpy view over this object's own buffer.
     void get_points(double** out_view, int* n_out_view) const;
