@@ -26,6 +26,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <limits>
 #include <memory>
 #include <fstream>
@@ -327,7 +328,34 @@ struct LatticeScratch {
     std::vector<double> dye;
     std::vector<int32_t> counts;
     std::vector<std::vector<int32_t> > more;
+    // the structure's rasters (whole extent), for every volume of it
+    IMP::Pointer<OccupancyGrid> s_occ1;
+    std::vector<IMP::Pointer<OccupancyGrid> > s_occ_dye;
+    std::uint64_t s_key = 0;
+    double s_h = -1.0, s_extra1 = -1.0;
+    std::vector<double> s_dye;
 };
+
+//! FNV-1a over the obstacles that block (radius > 0): which structure this is.
+std::uint64_t lattice_structure_key(const std::vector<IMP::algebra::Vector4D>& spheres) {
+    std::uint64_t h = 1469598103934665603ULL;
+    std::uint64_t n = 0;
+    for (const IMP::algebra::Vector4D &v : spheres) {
+        if (!(v[3] > 0.0)) continue;
+        for (int k = 0; k < 4; ++k) {
+            const double d = v[k];
+            unsigned char b[sizeof(double)];
+            std::memcpy(b, &d, sizeof(double));
+            for (unsigned char c : b) { h ^= c; h *= 1099511628211ULL; }
+        }
+        ++n;
+    }
+    return h ^ n;
+}
+
+//! Whole-structure rasters up to this many voxels each (256 MB of counts);
+//! beyond, the volume's own window is rasterised.
+const long LATTICE_STRUCTURE_RASTER_MAX = 64L * 1024 * 1024;
 //! One per thread, never destroyed: freeing IMP objects during static
 //! destruction at exit is not safe, and the memory is the point.
 LatticeScratch &lattice_scratch() {
@@ -382,7 +410,7 @@ IMP::Pointer<PathMap> run_lattice_search(
         if (search_stencil == AV_SEARCH_STENCIL_FPS) fresh->set_cube_stencil(AV_DEFAULT_LINK_SEARCH_NODES);
         fresh->set_euclidean_search(false);
         sc.map = fresh;
-        sc.occ1 = nullptr;
+        sc.occ1 = nullptr;          // the window rasters belong to these parameters
         sc.occ_dye.clear();
         sc.n = n; sc.h = h; sc.extra1 = extra1; sc.stencil = search_stencil; sc.dye = dye_radii;
     } else {
@@ -391,37 +419,72 @@ IMP::Pointer<PathMap> run_lattice_search(
     IMP::Pointer<PathMap> map = sc.map;
     map->set_origin_fast(grid_origin);
 
-    // 1. the two occupancy rasters: half the linker width, and the dye radius
+    // 1. the two occupancy rasters: half the linker width, and the dye radius.
+    // Grid-aligned: the counts on the absolute lattice do not depend on the
+    // window, so one raster of the whole structure serves every volume of it
+    // (the next position, the next pair) -- a window is read out of it. The
+    // structure is recognised by its obstacles; a new structure, spacing or
+    // radius rasterises afresh. Exact: a cell's count is the same however
+    // large the raster around it (2026-12-01: half of a volume's time was its
+    // own raster).
     std::shared_ptr<const std::vector<IMP::algebra::Vector4D> > snap =
             std::make_shared<const std::vector<IMP::algebra::Vector4D> >(spheres);
-    if (!sc.occ1) {
-        sc.occ1 = new OccupancyGrid(h, extra1, snap);
-        sc.occ1->set_was_used(true);
-        for (std::size_t i = 0; i < dye_radii.size(); ++i) {
-            IMP::Pointer<OccupancyGrid> o = new OccupancyGrid(h, dye_radii[i], snap);
-            o->set_was_used(true);
-            sc.occ_dye.push_back(o);
+    const std::uint64_t key = lattice_structure_key(spheres);
+    const bool same_structure = sc.s_occ1 && sc.s_key == key && sc.s_h == h &&
+                                sc.s_extra1 == extra1 && sc.s_dye == dye_radii;
+    if (!same_structure) {
+        sc.s_occ1 = nullptr;
+        sc.s_occ_dye.clear();
+        IMP::Pointer<OccupancyGrid> o1 = new OccupancyGrid(h, extra1, snap);
+        o1->set_was_used(true);
+        o1->update(true);   // extent: the reach of every atom
+        if (o1->get_number_of_voxels() <= LATTICE_STRUCTURE_RASTER_MAX) {
+            sc.s_occ1 = o1;
+            for (std::size_t i = 0; i < dye_radii.size(); ++i) {
+                IMP::Pointer<OccupancyGrid> o = new OccupancyGrid(h, dye_radii[i], snap);
+                o->set_was_used(true);
+                o->update(true);
+                sc.s_occ_dye.push_back(o);
+            }
+            sc.s_key = key; sc.s_h = h; sc.s_extra1 = extra1; sc.s_dye = dye_radii;
         }
     }
-    OccupancyGrid *occ1 = sc.occ1;
-    std::vector<IMP::Pointer<OccupancyGrid> > &occ_dye = sc.occ_dye;
-    // only counts inside the linker sphere are read (beyond it the search
-    // blocks every cell; the carve reads reached cells); the contact volume
-    // also reads cells within its thickness of them
-    const bool acv = contact_volume_thickness > 0.0 && contact_volume_trapped_fraction >= 0.0;
-    // (1e-3 A: the search places cells in float, the raster in double)
-    const double clip = ll + (acv ? contact_volume_thickness + 2.0 * h : 0.0) + 1e-3;
-    occ1->set_clip_sphere(source, clip);
-    for (std::size_t i = 0; i < dye_radii.size(); ++i) occ_dye[i]->set_clip_sphere(source, clip);
-    occ1->set_coordinate_snapshot(snap);
-    occ1->request_full_raster();
-    occ1->set_window(k0[0], k0[1], k0[2], n, n, n);
-    occ1->update(true);
-    for (std::size_t i = 0; i < dye_radii.size(); ++i) {
-        occ_dye[i]->set_coordinate_snapshot(snap);
-        occ_dye[i]->request_full_raster();
-        occ_dye[i]->set_window(k0[0], k0[1], k0[2], n, n, n);
-        occ_dye[i]->update(true);
+    OccupancyGrid *occ1 = nullptr;
+    std::vector<OccupancyGrid*> occ_dye;
+    if (sc.s_occ1) {
+        occ1 = sc.s_occ1;
+        for (auto &o : sc.s_occ_dye) occ_dye.push_back(o);
+    } else {
+        // a structure too large to rasterise whole: this volume's window
+        if (!sc.occ1) {
+            sc.occ1 = new OccupancyGrid(h, extra1, snap);
+            sc.occ1->set_was_used(true);
+            for (std::size_t i = 0; i < dye_radii.size(); ++i) {
+                IMP::Pointer<OccupancyGrid> o = new OccupancyGrid(h, dye_radii[i], snap);
+                o->set_was_used(true);
+                sc.occ_dye.push_back(o);
+            }
+        }
+        occ1 = sc.occ1;
+        for (auto &o : sc.occ_dye) occ_dye.push_back(o);
+        // only counts inside the linker sphere are read (beyond it the search
+        // blocks every cell; the carve reads reached cells); the contact
+        // volume also reads cells within its thickness of them (1e-3 A: the
+        // search places cells in float, the raster in double)
+        const bool acv = contact_volume_thickness > 0.0 && contact_volume_trapped_fraction >= 0.0;
+        const double clip = ll + (acv ? contact_volume_thickness + 2.0 * h : 0.0) + 1e-3;
+        occ1->set_clip_sphere(source, clip);
+        for (OccupancyGrid *o : occ_dye) o->set_clip_sphere(source, clip);
+        occ1->set_coordinate_snapshot(snap);
+        occ1->request_full_raster();
+        occ1->set_window(k0[0], k0[1], k0[2], n, n, n);
+        occ1->update(true);
+        for (OccupancyGrid *o : occ_dye) {
+            o->set_coordinate_snapshot(snap);
+            o->request_full_raster();
+            o->set_window(k0[0], k0[1], k0[2], n, n, n);
+            o->update(true);
+        }
     }
 
     // 3. obstacles inflated by half the linker width, the attachment atom dropped

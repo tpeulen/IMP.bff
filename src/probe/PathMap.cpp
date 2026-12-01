@@ -695,6 +695,44 @@ void PathMap::dijkstra_lattice(long source_idx, float max_cost){
             crow_ring_end[k] = (int) crow_base.size();
         }
     }
+    // Row form of any other symmetric radius stencil that stays within two
+    // voxels along every axis -- the "fast" search's (all offsets with
+    // d^2 <= 6) above all, now the default (2026-12-01). The rows are built
+    // from the stencil table itself, so the edge lengths are its floats; two
+    // 4-lane loads per (dz, dy) row: `a` the lanes dx = -2..1 from mid - 2,
+    // `b` from mid - 1, of which only its last lane (dx = +2) is live. A lane
+    // the stencil does not have carries an infinite length. Interior tiles
+    // are at least the neighbour box (2) from every face, so no load leaves
+    // +-2 voxels. Same edge lengths and float arithmetic as the table;
+    // relaxation order does not change costs.
+    bool rows_r2 = !plain && symmetric_stencil_ && cube_stencil_ == 0 && !rows26 && nnb > 0;
+    for(size_t j = 0; j < nnb && rows_r2; j++){
+        if(std::abs(nb_dz[j]) > 2 || std::abs(nb_dy[j]) > 2 || std::abs(nb_dx[j]) > 2) rows_r2 = false;
+    }
+    std::vector<long> r2_base;
+    std::vector<float32x4_t> r2_a, r2_b;
+    std::vector<char> r2_has_b;
+    if(rows_r2){
+        const float inf = std::numeric_limits<float>::infinity();
+        for(int dz = -2; dz <= 2; dz++){
+            for(int dy = -2; dy <= 2; dy++){
+                float a[4] = {inf, inf, inf, inf}, b[4] = {inf, inf, inf, inf};
+                bool any = false, has_b = false;
+                for(size_t j = 0; j < nnb; j++){
+                    if(nb_dz[j] != dz || nb_dy[j] != dy) continue;
+                    const int dx = nb_dx[j];
+                    if(dx <= 1) a[dx + 2] = nb_len[j];
+                    else { b[3] = nb_len[j]; has_b = true; }
+                    any = true;
+                }
+                if(!any) continue;
+                r2_base.push_back((long) dz * nxy + (long) dy * nx);
+                r2_a.push_back(vld1q_f32(a));
+                r2_b.push_back(vld1q_f32(b));
+                r2_has_b.push_back(has_b ? 1 : 0);
+            }
+        }
+    }
     const float32x4_t vmax = vdupq_n_f32(max_cost);
 #endif
     // The buckets keep their capacity across searches *and* across maps:
@@ -777,6 +815,40 @@ void PathMap::dijkstra_lattice(long source_idx, float max_cost){
                             cost_ptr[nidx] = hv[k];
                             push(hv[k], nidx);
                         }
+                    }
+                }
+                continue;
+            }
+            if(interior && rows_r2){
+                const float32x4_t vc = vdupq_n_f32(ccost);
+                const size_t nrows = r2_base.size();
+                for(size_t r = 0; r < nrows; r++){
+                    const long mid = cidx + r2_base[r];
+                    const float32x4_t a_cur = vld1q_f32(cost_ptr + mid - 2);
+                    const float32x4_t a_nw = vaddq_f32(vc, r2_a[r]);
+                    uint32x4_t a_b = vandq_u32(vcltq_f32(a_nw, a_cur), vcltq_f32(a_nw, vmax));
+                    uint32x4_t b_b = vdupq_n_u32(0);
+                    float32x4_t b_nw = vc;
+                    if(r2_has_b[r]){
+                        const float32x4_t b_cur = vld1q_f32(cost_ptr + mid - 1);
+                        b_nw = vaddq_f32(vc, r2_b[r]);
+                        b_b = vandq_u32(vcltq_f32(b_nw, b_cur), vcltq_f32(b_nw, vmax));
+                    }
+                    if(__builtin_expect(vmaxvq_u32(vorrq_u32(a_b, b_b)) == 0, 1)) continue;
+                    float av[4], bv[4]; uint32_t ab[4], bb[4];
+                    vst1q_f32(av, a_nw); vst1q_f32(bv, b_nw);
+                    vst1q_u32(ab, a_b); vst1q_u32(bb, b_b);
+                    for(int k = 0; k < 4; k++){
+                        if(ab[k]){
+                            const long nidx = mid - 2 + k;
+                            cost_ptr[nidx] = av[k];
+                            push(av[k], nidx);
+                        }
+                    }
+                    if(bb[3]){
+                        const long nidx = mid + 2;
+                        cost_ptr[nidx] = bv[3];
+                        push(bv[3], nidx);
                     }
                 }
                 continue;
