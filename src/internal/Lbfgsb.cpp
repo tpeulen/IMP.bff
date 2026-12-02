@@ -162,6 +162,116 @@ static void blas_dtrtrs(const char* /*uplo*/, const char* trans,
 
 
 
+// Windows SDK / IMP headers may define short uppercase macros; these are our enum names.
+#ifdef START
+#undef START
+#endif
+#ifdef NEW_X
+#undef NEW_X
+#endif
+#ifdef RESTART
+#undef RESTART
+#endif
+#ifdef FG
+#undef FG
+#endif
+#ifdef CONVERGENCE
+#undef CONVERGENCE
+#endif
+#ifdef STOP
+#undef STOP
+#endif
+#ifdef WARNING
+#undef WARNING
+#endif
+#ifdef LBFGSB_ERROR
+#undef LBFGSB_ERROR
+#endif
+#ifdef ABNORMAL
+#undef ABNORMAL
+#endif
+#ifdef NO_MSG
+#undef NO_MSG
+#endif
+#ifdef FG_START
+#undef FG_START
+#endif
+#ifdef FG_LNSRCH
+#undef FG_LNSRCH
+#endif
+#ifdef CONV_GRAD
+#undef CONV_GRAD
+#endif
+#ifdef CONV_F
+#undef CONV_F
+#endif
+#ifdef STOP_CPU
+#undef STOP_CPU
+#endif
+#ifdef STOP_ITER
+#undef STOP_ITER
+#endif
+#ifdef STOP_GRAD
+#undef STOP_GRAD
+#endif
+#ifdef STOP_ITERC
+#undef STOP_ITERC
+#endif
+#ifdef STOP_CALLB
+#undef STOP_CALLB
+#endif
+#ifdef WARN_ROUND
+#undef WARN_ROUND
+#endif
+#ifdef WARN_STPMAX
+#undef WARN_STPMAX
+#endif
+#ifdef WARN_STPMIN
+#undef WARN_STPMIN
+#endif
+#ifdef WARN_XTOL
+#undef WARN_XTOL
+#endif
+#ifdef ERROR_NOFEAS
+#undef ERROR_NOFEAS
+#endif
+#ifdef ERROR_FACTR
+#undef ERROR_FACTR
+#endif
+#ifdef ERROR_FTOL
+#undef ERROR_FTOL
+#endif
+#ifdef ERROR_GTOL
+#undef ERROR_GTOL
+#endif
+#ifdef ERROR_XTOL
+#undef ERROR_XTOL
+#endif
+#ifdef ERROR_STP1
+#undef ERROR_STP1
+#endif
+#ifdef ERROR_STP2
+#undef ERROR_STP2
+#endif
+#ifdef ERROR_STPMIN
+#undef ERROR_STPMIN
+#endif
+#ifdef ERROR_STPMAX
+#undef ERROR_STPMAX
+#endif
+#ifdef ERROR_INITG
+#undef ERROR_INITG
+#endif
+#ifdef ERROR_M
+#undef ERROR_M
+#endif
+#ifdef ERROR_N
+#undef ERROR_N
+#endif
+#ifdef ERROR_NBD
+#undef ERROR_NBD
+#endif
+
 enum Status {
     START        = 0,
     NEW_X        = 1,
@@ -170,8 +280,8 @@ enum Status {
     CONVERGENCE  = 4,
     STOP         = 5,
     WARNING      = 6,
-    ERROR        = 7,
-    ABNORMAL     = 8       // ABNORMAL TERMINATION IN LINE SEARCH (WHY NOT AN ERROR?)
+    LBFGSB_ERROR        = 7,
+    ABNORMAL     = 8       // ABNORMAL TERMINATION IN LINE SEARCH (WHY NOT AN LBFGSB_ERROR?)
 };
 
 
@@ -846,7 +956,7 @@ mainlb(int n, int m, double* x, double* l, double* u,
 
         // Check the input arguments for errors
         errclb(n, m, factr, l, u, nbd, task, task_msg, &info, &k);
-        if (*task == ERROR) { return; }
+        if (*task == LBFGSB_ERROR) { return; }
 
         // Initialize iwhere & project x onto the feasible set
         active(n, l, u, nbd, x, iwhere, &prjctd, &cnstnd, &boxed);
@@ -2008,16 +2118,16 @@ errclb(int n, int m, double factr, double* l,
     int i;
 
     // Check the input arguments for errors.
-    if (n <= 0) { *task = ERROR; *task_msg = ERROR_N; }
-    if (m <= 0) { *task = ERROR; *task_msg = ERROR_M; }
-    if (factr < 0) { *task = ERROR; *task_msg = ERROR_FACTR; }
+    if (n <= 0) { *task = LBFGSB_ERROR; *task_msg = ERROR_N; }
+    if (m <= 0) { *task = LBFGSB_ERROR; *task_msg = ERROR_M; }
+    if (factr < 0) { *task = LBFGSB_ERROR; *task_msg = ERROR_FACTR; }
 
     // Check the validity of the arrays nbd(i), u(i), and l(i).
     for (i = 0; i < n; i++)
     {
         if ((nbd[i] < 0) || (nbd[i] > 3))
         {
-            *task = ERROR;
+            *task = LBFGSB_ERROR;
             *task_msg = ERROR_NBD;
             *info = -6;
             *k = i;
@@ -2027,7 +2137,7 @@ errclb(int n, int m, double factr, double* l,
             if (l[i] > u[i])
             {
                 // Return
-                *task = ERROR;
+                *task = LBFGSB_ERROR;
                 *task_msg = ERROR_NOFEAS;
                 *info = -7;
                 *k = i;
@@ -3436,7 +3546,7 @@ dcsrch(double f, double g, double* stp, double ftol, double gtol,
     //            to satisfy the convergence conditions. The exit value of
     //            stp contains the best point found during the search.
     //
-    //            If task = 'ERROR' then there is an error in the
+    //            If task = 'LBFGSB_ERROR' then there is an error in the
     //            input arguments.
     //
     //         On exit with convergence, a warning or an error, the
@@ -3469,17 +3579,17 @@ dcsrch(double f, double g, double* stp, double ftol, double gtol,
     if (*task == START)
     {
         // Check the input arguments for errors.
-        if (*stp < stpmin) { *task = ERROR; *task_msg = ERROR_STP1; }
-        if (*stp > stpmax) { *task = ERROR; *task_msg = ERROR_STP2; }
-        if (g >= 0.0) { *task = ERROR; *task_msg = ERROR_INITG; }
-        if (ftol < 0.0) { *task = ERROR; *task_msg = ERROR_FTOL; }
-        if (gtol < 0.0) { *task = ERROR; *task_msg = ERROR_GTOL; }
-        if (xtol < 0.0) { *task = ERROR; *task_msg = ERROR_XTOL; }
-        if (stpmin < 0.0) { *task = ERROR; *task_msg = ERROR_STPMIN; }
-        if (stpmax < stpmin) { *task = ERROR; *task_msg = ERROR_STPMAX; }
+        if (*stp < stpmin) { *task = LBFGSB_ERROR; *task_msg = ERROR_STP1; }
+        if (*stp > stpmax) { *task = LBFGSB_ERROR; *task_msg = ERROR_STP2; }
+        if (g >= 0.0) { *task = LBFGSB_ERROR; *task_msg = ERROR_INITG; }
+        if (ftol < 0.0) { *task = LBFGSB_ERROR; *task_msg = ERROR_FTOL; }
+        if (gtol < 0.0) { *task = LBFGSB_ERROR; *task_msg = ERROR_GTOL; }
+        if (xtol < 0.0) { *task = LBFGSB_ERROR; *task_msg = ERROR_XTOL; }
+        if (stpmin < 0.0) { *task = LBFGSB_ERROR; *task_msg = ERROR_STPMIN; }
+        if (stpmax < stpmin) { *task = LBFGSB_ERROR; *task_msg = ERROR_STPMAX; }
 
         // Exit if there are errors on input.
-        if (*task == ERROR) { return; }
+        if (*task == LBFGSB_ERROR) { return; }
 
         // Initialize local variables.
         brackt = 0;

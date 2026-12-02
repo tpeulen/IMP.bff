@@ -63,6 +63,10 @@ namespace lsoda {
 // A pointer to a temporary that lives until the end of the full expression
 // -- the enclosing LAPACK call -- standing in for C99's `&(int){x}`.
 static inline int* lsoda_tmp(int&& v) { return &v; }
+// MSVC parses functional casts such as int(S->n) as lvalues here; a const-ref
+// overload keeps the same full-expression lifetime without losing the rvalue
+// fast path on compilers that bind the prvalue to int&&.
+static inline int* lsoda_tmp(const int& v) { return const_cast<int*>(&v); }
 
 // LU factorisation with partial pivoting, column major (LAPACK dgetf2
 // order). ipiv is 1-based; info = j + 1 for the first exactly-zero pivot.
