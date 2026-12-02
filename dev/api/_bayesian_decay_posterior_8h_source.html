@@ -797,10 +797,10 @@ $(function() {
 <div class="line"><a id="l00953" name="l00953"></a><span class="lineno">  953</span>            <span class="keywordflow">if</span> (<span class="keywordtype">int</span>(wanted.size()) &gt; opt.max_refine) wanted.resize(std::size_t(opt.max_refine));</div>
 <div class="line"><a id="l00954" name="l00954"></a><span class="lineno">  954</span>            <span class="keywordflow">for</span> (<span class="keywordtype">double</span> x : wanted) {</div>
 <div class="line"><a id="l00955" name="l00955"></a><span class="lineno">  955</span>                <span class="comment">//: warm start from the nearest node already fitted</span></div>
-<div class="line"><a id="l00956" name="l00956"></a><span class="lineno">  956</span>                std::size_t near = 0;</div>
+<div class="line"><a id="l00956" name="l00956"></a><span class="lineno">  956</span>                std::size_t nearest = 0;  <span class="comment">// not `near`: windows.h defines it empty</span></div>
 <div class="line"><a id="l00957" name="l00957"></a><span class="lineno">  957</span>                <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; G.nodes.size(); ++i)</div>
-<div class="line"><a id="l00958" name="l00958"></a><span class="lineno">  958</span>                    <span class="keywordflow">if</span> (std::fabs(G.nodes[i].log10_lam - x) &lt; std::fabs(G.nodes[near].log10_lam - x)) near = i;</div>
-<div class="line"><a id="l00959" name="l00959"></a><span class="lineno">  959</span>                fit_into(x, G.nodes[near].fit.theta);</div>
+<div class="line"><a id="l00958" name="l00958"></a><span class="lineno">  958</span>                    <span class="keywordflow">if</span> (std::fabs(G.nodes[i].log10_lam - x) &lt; std::fabs(G.nodes[nearest].log10_lam - x)) nearest = i;</div>
+<div class="line"><a id="l00959" name="l00959"></a><span class="lineno">  959</span>                fit_into(x, G.nodes[nearest].fit.theta);</div>
 <div class="line"><a id="l00960" name="l00960"></a><span class="lineno">  960</span>            }</div>
 <div class="line"><a id="l00961" name="l00961"></a><span class="lineno">  961</span>        }</div>
 <div class="line"><a id="l00962" name="l00962"></a><span class="lineno">  962</span>    }</div>
