@@ -24,6 +24,7 @@
 #include <IMP/bff/fit/InferenceFitting.h>
 #include <IMP/bff/fit/InferenceGaussianElimination.h>
 #include <IMP/bff/fit/InferenceLaplace.h>
+#include <IMP/bff/fit/InferenceReduction.h>
 #include <IMP/bff/fit/LinearLeastSquares.h>
 #include <IMP/bff/fit/MaxEnt.h>
 #include <IMP/bff/fit/MaxEntSpectrum.h>

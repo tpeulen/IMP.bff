@@ -69,6 +69,9 @@ def test_cmake_regeneration_scopes_hook_and_registers_dependencies(tmp_path):
     (module / "CMakeLists.txt").write_text((ROOT / "CMakeLists.txt").read_text())
     (module / "cmake").symlink_to(ROOT / "cmake", target_is_directory=True)
     (module / "tools").symlink_to(ROOT / "tools", target_is_directory=True)
+    # The theme-header step reads src/Themes.cmake and links include/<theme>/.
+    (module / "src").symlink_to(ROOT / "src", target_is_directory=True)
+    (module / "include").symlink_to(ROOT / "include", target_is_directory=True)
     (module / "ModuleBuild.cmake").write_text("# Parent IMP creates pyext later, as a sibling directory.\n")
     (module / "pyext").mkdir()
     other = source / "other/pyext"

@@ -11,7 +11,6 @@
 #define IMPBFF_THEME_BAYESIAN_H
 
 #include <IMP/bff/bayesian/BayesianDecayFactorGraph.h>
-#include <IMP/bff/bayesian/BayesianPolarizedBasis.h>
 #include <IMP/bff/bayesian/BayesianDecayModel.h>
 #include <IMP/bff/bayesian/BayesianDecayPosterior.h>
 #include <IMP/bff/bayesian/BayesianDecaySampling.h>
@@ -20,6 +19,7 @@
 #include <IMP/bff/bayesian/BayesianLaplace.h>
 #include <IMP/bff/bayesian/BayesianMeasuredResponse.h>
 #include <IMP/bff/bayesian/BayesianPSpline.h>
+#include <IMP/bff/bayesian/BayesianPolarizedBasis.h>
 #include <IMP/bff/bayesian/BayesianTransferTensors.h>
 #include <IMP/bff/bayesian/BayesianTransformedGaussianPrior.h>
 #include <IMP/bff/bayesian/BayesianTransforms.h>
@@ -27,6 +27,7 @@
 #include <IMP/bff/bayesian/CounterfactualDistanceNetwork.h>
 #include <IMP/bff/bayesian/CounterfactualMarkovChain.h>
 #include <IMP/bff/bayesian/Distributions.h>
+#include <IMP/bff/bayesian/InferenceSampling.h>
 #include <IMP/bff/bayesian/MCMCSampler.h>
 #include <IMP/bff/bayesian/NutsKernel.h>
 #include <IMP/bff/bayesian/SamplerDiagnostics.h>
