@@ -57,6 +57,8 @@ NUMPY_INCLUDE="$(${PREFIX}/bin/python -c 'import numpy; print(numpy.get_include(
 cmake "${SCCACHE_ARGS[@]}" -DCMAKE_BUILD_TYPE=Release -DIMP_DISABLED_MODULES=${DISABLED} \
       -G Ninja \
       -DPYTHON_EXECUTABLE="${PREFIX}/bin/python" \
+      -DPython3_EXECUTABLE="${PREFIX}/bin/python" \
+      -DPython3_FIND_STRATEGY=LOCATION \
       -DPYTHON_NUMPY_FOUND=TRUE \
       -DPYTHON_NUMPY_INCLUDE_DIR="${NUMPY_INCLUDE}" \
       -DIMP_USE_SYSTEM_RMF=off \
