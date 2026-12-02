@@ -87,6 +87,11 @@ requirements:
     - ninja
   host:
     - python
+    # IMP's FindPython3 asks for Development (Module + Embed), which needs the
+    # shared libpython; conda-forge ships it as a separate package that python
+    # 3.15 no longer pulls in (Windows' python carries its own import lib).
+    - if: unix
+      then: libpython
     - numpy
     - libboost-devel 1.90.*
     - hdf5
