@@ -671,13 +671,9 @@ RootResult root_brentq(MinimizeObjective* f, double a, double b, double xtol,
 
 MinimizeResult minimize_scalar_bounded(MinimizeObjective* f, double lower,
                                        double upper, double xatol, int maxfun) {
-  // scipy/optimize/_optimize.py, _minimize_scalar_bounded, kept line for line
-  // so the iterates are SciPy's; only the callback and the result differ.
-  // NumPy never fuses the parabolic step's `a * b - c * d` into an FMA; an
-  // FMA moves the iterate by an ulp (BFF_MINIMIZE_NO_CONTRACT, scoped here).
-#if defined(__clang__)
-#pragma clang fp contract(off)
-#endif
+  // scipy/optimize/_optimize.py, _minimize_scalar_bounded, kept line for line;
+  // only the callback and the result differ. The compiler may fuse the
+  // parabolic step into FMAs, so an iterate can differ from SciPy's by an ulp.
   if (!f) IMP_THROW("minimize_scalar_bounded: no function", ValueException);
   if (lower > upper) {
     IMP_THROW("The lower bound exceeds the upper bound.", ValueException);

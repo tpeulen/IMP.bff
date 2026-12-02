@@ -156,8 +156,8 @@ IMPBFFEXPORT RootResult root_brentq(MinimizeObjective* f, double a, double b,
 
 //! Minimise the scalar `f` over `[lower, upper]` by Brent's bounded method.
 /*! SciPy's `_minimize_scalar_bounded` (`fminbound`): golden-section search
-    with parabolic steps, step for step, so `x`, `fun` and `nfev` are
-    SciPy's. `f` is a MinimizeObjective evaluated at the one-element vector
+    with parabolic steps, step for step: `x` and `fun` agree with SciPy's to
+    rounding (FMAs may differ by an ulp). `f` is a MinimizeObjective evaluated at the one-element vector
     `[x]`. The result's `x` has one element; `nit == nfev` as in SciPy;
     `status` 0 converged, 1 the evaluation limit `maxfun`, 2 a NaN.
     Throws ValueException when `lower > upper`.
