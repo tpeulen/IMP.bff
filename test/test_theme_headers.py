@@ -104,7 +104,7 @@ def test_themes_do_not_reach_upward():
     owners = _owners()
     for theme, banned in FORBIDDEN.items():
         for path in sorted((SRC / theme).glob("*.cpp")) + sorted((INCLUDE / theme).glob("*.h")):
-            rel = str(path.relative_to(ROOT))
+            rel = path.relative_to(ROOT).as_posix()
             for inc in _INCLUDE.findall(path.read_text()):
                 if (rel, inc) in KNOWN:
                     continue

@@ -59,31 +59,36 @@ inline double canonical(G& g) {
   return static_cast<double>(bits64(g) >> 11) * (1.0 / 9007199254740992.0);
 }
 
-//! Uniform integer in [0, n) without bias (Lemire's multiply-shift with rejection).
+//! The full 128-bit product x * n as (high, low) 64-bit halves. Where the
+//! compiler has no 128-bit integer (MSVC), from 32-bit halves: the same bits,
+//! so below() draws the same numbers on every platform.
+inline void mul_64x64(std::uint64_t x, std::uint64_t n, std::uint64_t& hi, std::uint64_t& lo) {
+#if defined(__SIZEOF_INT128__)
+  const unsigned __int128 m = static_cast<unsigned __int128>(x) * n;
+  hi = static_cast<std::uint64_t>(m >> 64);
+  lo = static_cast<std::uint64_t>(m);
+#else
+  const std::uint64_t x0 = x & 0xFFFFFFFFull, x1 = x >> 32;
+  const std::uint64_t n0 = n & 0xFFFFFFFFull, n1 = n >> 32;
+  const std::uint64_t p00 = x0 * n0, p01 = x0 * n1, p10 = x1 * n0, p11 = x1 * n1;
+  const std::uint64_t mid = (p00 >> 32) + (p01 & 0xFFFFFFFFull) + (p10 & 0xFFFFFFFFull);
+  hi = p11 + (p01 >> 32) + (p10 >> 32) + (mid >> 32);
+  lo = (mid << 32) | (p00 & 0xFFFFFFFFull);
+#endif
+}
+
+//! Uniform integer in [0, n) without bias (Lemire's multiply-shift with
+//! rejection), the same algorithm on every platform.
 template <class G>
 inline std::uint64_t below(G& g, std::uint64_t n) {
   if (n == 0) return 0;
-  std::uint64_t x = bits64(g);
-#if defined(__SIZEOF_INT128__)
-  unsigned __int128 m = static_cast<unsigned __int128>(x) * n;
-  std::uint64_t low = static_cast<std::uint64_t>(m);
+  std::uint64_t hi, low;
+  mul_64x64(bits64(g), n, hi, low);
   if (low < n) {
     const std::uint64_t threshold = (0 - n) % n;
-    while (low < threshold) {
-      x = bits64(g);
-      m = static_cast<unsigned __int128>(x) * n;
-      low = static_cast<std::uint64_t>(m);
-    }
+    while (low < threshold) mul_64x64(bits64(g), n, hi, low);
   }
-  return static_cast<std::uint64_t>(m >> 64);
-#else
-  // Rejection on the remainder: the same values wherever 128-bit products are missing
-  // would need the same algorithm, so this branch is for completeness only (MSVC).
-  const std::uint64_t limit = std::numeric_limits<std::uint64_t>::max() -
-                              std::numeric_limits<std::uint64_t>::max() % n;
-  while (x >= limit) x = bits64(g);
-  return x % n;
-#endif
+  return hi;
 }
 
 //! `std::uniform_int_distribution` with a fixed algorithm: integers in [a, b].
