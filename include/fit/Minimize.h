@@ -15,6 +15,8 @@
  *   gradients -- and therefore the iterates -- are SciPy's.
  * - root_brentq(): `scipy.optimize.brentq` (what `root_scalar` with a
  *   bracket runs), ported from SciPy's C.
+ * - minimize_scalar_bounded(): `scipy.optimize.fminbound` (what
+ *   `minimize_scalar(method="bounded")` runs), ported line for line.
  * - minimize_nelder_mead(): the downhill simplex of
  *   `scipy.optimize._minimize_neldermead`, step for step: the same initial
  *   simplex (5 % / 0.00025 perturbations), reflection, expansion,
@@ -151,6 +153,19 @@ IMPBFFEXPORT RootResult root_brentq(MinimizeObjective* f, double a, double b,
                                     double xtol = 2e-12,
                                     double rtol = 8.881784197001252e-16,
                                     int maxiter = 100);
+
+//! Minimise the scalar `f` over `[lower, upper]` by Brent's bounded method.
+/*! SciPy's `_minimize_scalar_bounded` (`fminbound`): golden-section search
+    with parabolic steps, step for step, so `x`, `fun` and `nfev` are
+    SciPy's. `f` is a MinimizeObjective evaluated at the one-element vector
+    `[x]`. The result's `x` has one element; `nit == nfev` as in SciPy;
+    `status` 0 converged, 1 the evaluation limit `maxfun`, 2 a NaN.
+    Throws ValueException when `lower > upper`.
+*/
+IMPBFFEXPORT MinimizeResult minimize_scalar_bounded(MinimizeObjective* f,
+                                                    double lower, double upper,
+                                                    double xatol = 1e-5,
+                                                    int maxfun = 500);
 
 IMPBFF_END_NAMESPACE
 

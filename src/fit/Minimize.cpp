@@ -669,4 +669,109 @@ RootResult root_brentq(MinimizeObjective* f, double a, double b, double xtol,
   return r;
 }
 
+MinimizeResult minimize_scalar_bounded(MinimizeObjective* f, double lower,
+                                       double upper, double xatol, int maxfun) {
+  // scipy/optimize/_optimize.py, _minimize_scalar_bounded, kept line for line
+  // so the iterates are SciPy's; only the callback and the result differ.
+  // NumPy never fuses the parabolic step's `a * b - c * d` into an FMA; an
+  // FMA moves the iterate by an ulp (BFF_MINIMIZE_NO_CONTRACT, scoped here).
+#if defined(__clang__)
+#pragma clang fp contract(off)
+#endif
+  if (!f) IMP_THROW("minimize_scalar_bounded: no function", ValueException);
+  if (lower > upper) {
+    IMP_THROW("The lower bound exceeds the upper bound.", ValueException);
+  }
+  std::vector<double> xv(1);
+  auto eval = [&](double x) {
+    xv[0] = x;
+    return f->evaluate(xv);
+  };
+  auto sign = [](double v) { return v > 0 ? 1.0 : (v < 0 ? -1.0 : 0.0); };
+  const double sqrt_eps = std::sqrt(2.2e-16);
+  const double golden_mean = 0.5 * (3.0 - std::sqrt(5.0));
+  double a = lower, b = upper;
+  double fulc = a + golden_mean * (b - a);
+  double nfc = fulc, xf = fulc;
+  double rat = 0.0, e = 0.0;
+  double x = xf;
+  double fx = eval(x);
+  int num = 1;
+  double fu = std::numeric_limits<double>::infinity();
+  double ffulc = fx, fnfc = fx;
+  double xm = 0.5 * (a + b);
+  double tol1 = sqrt_eps * std::fabs(xf) + xatol / 3.0;
+  double tol2 = 2.0 * tol1;
+  int flag = 0;
+
+  while (std::fabs(xf - xm) > (tol2 - 0.5 * (b - a))) {
+    bool golden = true;
+    if (std::fabs(e) > tol1) {  // a parabolic step
+      golden = false;
+      double r = (xf - nfc) * (fx - ffulc);
+      double q = (xf - fulc) * (fx - fnfc);
+      double p = (xf - fulc) * q - (xf - nfc) * r;
+      q = 2.0 * (q - r);
+      if (q > 0.0) p = -p;
+      q = std::fabs(q);
+      r = e;
+      e = rat;
+      if ((std::fabs(p) < std::fabs(0.5 * q * r)) && (p > q * (a - xf)) &&
+          (p < q * (b - xf))) {
+        rat = (p + 0.0) / q;
+        x = xf + rat;
+        if (((x - a) < tol2) || ((b - x) < tol2)) {
+          double si = sign(xm - xf) + ((xm - xf) == 0 ? 1.0 : 0.0);
+          rat = tol1 * si;
+        }
+      } else {
+        golden = true;
+      }
+    }
+    if (golden) {  // a golden-section step
+      e = (xf >= xm) ? (a - xf) : (b - xf);
+      rat = golden_mean * e;
+    }
+    double si = sign(rat) + (rat == 0 ? 1.0 : 0.0);
+    x = xf + si * std::max(std::fabs(rat), tol1);
+    fu = eval(x);
+    num += 1;
+
+    if (fu <= fx) {
+      if (x >= xf) a = xf; else b = xf;
+      fulc = nfc; ffulc = fnfc;
+      nfc = xf; fnfc = fx;
+      xf = x; fx = fu;
+    } else {
+      if (x < xf) a = x; else b = x;
+      if ((fu <= fnfc) || (nfc == xf)) {
+        fulc = nfc; ffulc = fnfc;
+        nfc = x; fnfc = fu;
+      } else if ((fu <= ffulc) || (fulc == xf) || (fulc == nfc)) {
+        fulc = x; ffulc = fu;
+      }
+    }
+    xm = 0.5 * (a + b);
+    tol1 = sqrt_eps * std::fabs(xf) + xatol / 3.0;
+    tol2 = 2.0 * tol1;
+    if (num >= maxfun) {
+      flag = 1;
+      break;
+    }
+  }
+  if (std::isnan(xf) || std::isnan(fx) || std::isnan(fu)) flag = 2;
+
+  MinimizeResult res;
+  res.x = {xf};
+  res.fun = fx;
+  res.nfev = num;
+  res.nit = num;
+  res.status = flag;
+  res.success = (flag == 0);
+  res.message = flag == 0 ? "Solution found."
+              : flag == 1 ? "Maximum number of function calls reached."
+                          : "NaN result encountered.";
+  return res;
+}
+
 IMPBFF_END_NAMESPACE
