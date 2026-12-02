@@ -89,7 +89,9 @@ jobs:
           # MlpMath.h (the vectorised tanh): the same flags, plus the x86-64 baseline (SSE2)
           m=test/cpp_snippets/test_mlp_math.cpp
           g++ -std=c++17 -O2 -DIMPBFF_FP4_NO_SIMD -I "$RUNNER_TEMP/inc" $m -o math_generic
-          g++ -std=c++17 -O2 -I "$RUNNER_TEMP/inc" $m -o math_sse2
+          # -march=x86-64 pins the SSE2 baseline: ubuntu-26.04's g++ defaults to a
+          # newer ISA level, and without it this build came out as the AVX2 variant.
+          g++ -std=c++17 -O2 -march=x86-64 -mtune=generic -I "$RUNNER_TEMP/inc" $m -o math_sse2
           g++ -std=c++17 -O2 -mavx2 -mfma -I "$RUNNER_TEMP/inc" $m -o math_avx2
           g++ -std=c++17 -O2 -mavx512f -mavx512bw -mavx512vl -mavx512vnni -I "$RUNNER_TEMP/inc" $m -o math_avx512
           # MlpTernary.h (BitNet b1.58 ternary x int8 kernels): the FP4 flags
