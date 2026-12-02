@@ -953,10 +953,10 @@ inline BayesianDecayLambdaGrid bayesian_decay_fit_lambda_grid(const BayesianDeca
             if (int(wanted.size()) > opt.max_refine) wanted.resize(std::size_t(opt.max_refine));
             for (double x : wanted) {
                 //: warm start from the nearest node already fitted
-                std::size_t near = 0;
+                std::size_t nearest = 0;  // not `near`: windows.h defines it empty
                 for (std::size_t i = 0; i < G.nodes.size(); ++i)
-                    if (std::fabs(G.nodes[i].log10_lam - x) < std::fabs(G.nodes[near].log10_lam - x)) near = i;
-                fit_into(x, G.nodes[near].fit.theta);
+                    if (std::fabs(G.nodes[i].log10_lam - x) < std::fabs(G.nodes[nearest].log10_lam - x)) nearest = i;
+                fit_into(x, G.nodes[nearest].fit.theta);
             }
         }
     }
