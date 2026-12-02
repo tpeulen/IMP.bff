@@ -95,11 +95,11 @@ Collaboration diagram for GridLifetime:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a537ac5f9bb4fe9080ec4c95254d7741a" id="r_a537ac5f9bb4fe9080ec4c95254d7741a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a537ac5f9bb4fe9080ec4c95254d7741a">GridLifetime</a> (double tau_x=0.0, double tau_f=0.0, double quantum_yield=0.0, int iterations=0, double residual=0.0, const std::string &amp;method=&quot;&quot;)</td></tr>
 <tr class="memitem:ad2060e2e139c1db21c4b2eb637fe9770" id="r_ad2060e2e139c1db21c4b2eb637fe9770"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2060e2e139c1db21c4b2eb637fe9770">get_tau_x</a> () const</td></tr>
-<tr class="memdesc:ad2060e2e139c1db21c4b2eb637fe9770"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_269_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\int F dt$" src="form_269.png"/></picture>, ns  <br /></td></tr>
+<tr class="memdesc:ad2060e2e139c1db21c4b2eb637fe9770"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_282_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\int F dt$" src="form_282.png"/></picture>, ns  <br /></td></tr>
 <tr class="memitem:a1691036f71d03554f019caf30a291f91" id="r_a1691036f71d03554f019caf30a291f91"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1691036f71d03554f019caf30a291f91">get_tau_f</a> () const</td></tr>
-<tr class="memdesc:a1691036f71d03554f019caf30a291f91"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_270_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\int t F dt / \int F dt$" src="form_270.png"/></picture>, ns  <br /></td></tr>
+<tr class="memdesc:a1691036f71d03554f019caf30a291f91"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_283_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\int t F dt / \int F dt$" src="form_283.png"/></picture>, ns  <br /></td></tr>
 <tr class="memitem:a09ae467cec9fcc40e2f230bf1f1692da" id="r_a09ae467cec9fcc40e2f230bf1f1692da"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09ae467cec9fcc40e2f230bf1f1692da">get_quantum_yield</a> () const</td></tr>
-<tr class="memdesc:a09ae467cec9fcc40e2f230bf1f1692da"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_271_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\Phi/\Phi_0 = \tau_x / \tau_0$" src="form_271.png"/></picture>  <br /></td></tr>
+<tr class="memdesc:a09ae467cec9fcc40e2f230bf1f1692da"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_284_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\Phi/\Phi_0 = \tau_x / \tau_0$" src="form_284.png"/></picture>  <br /></td></tr>
 <tr class="memitem:a0e333ed8b2d5306034ec0b8554bb87e8" id="r_a0e333ed8b2d5306034ec0b8554bb87e8"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e333ed8b2d5306034ec0b8554bb87e8">get_iterations</a> () const</td></tr>
 <tr class="memdesc:a0e333ed8b2d5306034ec0b8554bb87e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">conjugate-gradient iterations ("dynamic" only)  <br /></td></tr>
 <tr class="memitem:afc36ebab755db263cb04e43a42603bc9" id="r_afc36ebab755db263cb04e43a42603bc9"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc36ebab755db263cb04e43a42603bc9">get_residual</a> () const</td></tr>
@@ -110,7 +110,7 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The donor's lifetime averages over the grid ensemble. </p>
-<p>For an excited-state population <picture><source srcset="form_263_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$F(t)$" src="form_263.png"/></picture> with <picture><source srcset="form_264_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$F(0) = 1$" src="form_264.png"/></picture>: <picture><source srcset="form_265_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\tau_x = \int_0^\infty F\,dt$" src="form_265.png"/></picture> (species- or amplitude-weighted, ns), <picture><source srcset="form_266_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\tau_F = \int_0^\infty t F\,dt / \tau_x$" src="form_266.png"/></picture> (fluorescence- or intensity-weighted, ns), and the quantum yield relative to the unquenched dye, <picture><source srcset="form_267_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\Phi/\Phi_0 = \tau_x/\tau_0$" src="form_267.png"/></picture> (the radiative rate is <picture><source srcset="form_268_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$1/\tau_0$" src="form_268.png"/></picture>'s share and does not depend on position). </p>
+<p>For an excited-state population <picture><source srcset="form_276_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$F(t)$" src="form_276.png"/></picture> with <picture><source srcset="form_277_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$F(0) = 1$" src="form_277.png"/></picture>: <picture><source srcset="form_278_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\tau_x = \int_0^\infty F\,dt$" src="form_278.png"/></picture> (species- or amplitude-weighted, ns), <picture><source srcset="form_279_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\tau_F = \int_0^\infty t F\,dt / \tau_x$" src="form_279.png"/></picture> (fluorescence- or intensity-weighted, ns), and the quantum yield relative to the unquenched dye, <picture><source srcset="form_280_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\Phi/\Phi_0 = \tau_x/\tau_0$" src="form_280.png"/></picture> (the radiative rate is <picture><source srcset="form_281_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$1/\tau_0$" src="form_281.png"/></picture>'s share and does not depend on position). </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a537ac5f9bb4fe9080ec4c95254d7741a" name="a537ac5f9bb4fe9080ec4c95254d7741a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a537ac5f9bb4fe9080ec4c95254d7741a">&#9670;&#160;</a></span>GridLifetime()</h2>
@@ -239,7 +239,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p><picture><source srcset="form_271_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\Phi/\Phi_0 = \tau_x / \tau_0$" src="form_271.png"/></picture> </p>
+<p><picture><source srcset="form_284_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\Phi/\Phi_0 = \tau_x / \tau_0$" src="form_284.png"/></picture> </p>
 
 </div>
 </div>
@@ -293,7 +293,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p><picture><source srcset="form_270_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\int t F dt / \int F dt$" src="form_270.png"/></picture>, ns </p>
+<p><picture><source srcset="form_283_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\int t F dt / \int F dt$" src="form_283.png"/></picture>, ns </p>
 
 </div>
 </div>
@@ -320,7 +320,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p><picture><source srcset="form_269_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\int F dt$" src="form_269.png"/></picture>, ns </p>
+<p><picture><source srcset="form_282_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\int F dt$" src="form_282.png"/></picture>, ns </p>
 
 </div>
 </div>

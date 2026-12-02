@@ -60,8 +60,9 @@ var searchData=
   ['nodes_5fvisited_57',['nodes_visited',['../struct_graph_run_report.html#a351325711b204d2c30dd21f3c43826e9',1,'GraphRunReport']]],
   ['normalize_5fdensity_58',['normalize_density',['../struct_s_m_l_m_average_options.html#a395719bcea800a79a122b872aa601042',1,'SMLMAverageOptions']]],
   ['normalize_5fparticles_59',['normalize_particles',['../struct_s_m_l_m_average_options.html#a33a0b59cb19919150162a2a7f4bb980f',1,'SMLMAverageOptions']]],
-  ['nqu_60',['nqu',['../struct_odeint_result.html#a19535d08ffdabec282f1040db8e7bbe8',1,'OdeintResult']]],
-  ['nst_61',['nst',['../struct_odeint_result.html#abc71403dc11ef7ff5a60fda013d65efe',1,'OdeintResult']]],
-  ['num_5fframes_62',['num_frames',['../struct_flexible_fitting_parameters.html#a361c445fd9f490c35274e5de35c08510',1,'FlexibleFittingParameters']]],
-  ['number_63',['number',['../struct_f_p_s_result_row.html#a5c8651b6c730e94932c0c7eacec12783',1,'FPSResultRow']]]
+  ['notes_60',['notes',['../class_probe_network_design.html#aef29c4b6c0ed261e9d7509bc7886174b',1,'ProbeNetworkDesign']]],
+  ['nqu_61',['nqu',['../struct_odeint_result.html#a19535d08ffdabec282f1040db8e7bbe8',1,'OdeintResult']]],
+  ['nst_62',['nst',['../struct_odeint_result.html#abc71403dc11ef7ff5a60fda013d65efe',1,'OdeintResult']]],
+  ['num_5fframes_63',['num_frames',['../struct_flexible_fitting_parameters.html#a361c445fd9f490c35274e5de35c08510',1,'FlexibleFittingParameters']]],
+  ['number_64',['number',['../struct_f_p_s_result_row.html#a5c8651b6c730e94932c0c7eacec12783',1,'FPSResultRow']]]
 ];

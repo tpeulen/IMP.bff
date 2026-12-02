@@ -116,20 +116,19 @@ Classes</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:af04ec21f035f8428f598d27010a800db" id="r_af04ec21f035f8428f598d27010a800db"><td class="memItemLeft" align="right" valign="top">IMPBFF_BEGIN_NAMESPACE IMPBFFEXPORT std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af04ec21f035f8428f598d27010a800db">inference_free_coordinates</a> (const <a class="el" href="class_inference_factor_graph.html">InferenceFactorGraph</a> &amp;graph, const std::vector&lt; std::string &gt; &amp;fixed=std::vector&lt; std::string &gt;())</td></tr>
 <tr class="memdesc:af04ec21f035f8428f598d27010a800db"><td class="mdescLeft">&#160;</td><td class="mdescRight">The positions of the free coordinates of theta, in order (all but the <span class="tt">fixed</span> variables).  <br /></td></tr>
-<tr class="memitem:a9fd55d0cfc57ee00adee62dc51224ffa" id="r_a9fd55d0cfc57ee00adee62dc51224ffa"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9fd55d0cfc57ee00adee62dc51224ffa">inference_hessian</a> (const <a class="el" href="class_inference_factor_graph.html">InferenceFactorGraph</a> &amp;graph, const std::vector&lt; double &gt; &amp;theta, const std::vector&lt; std::string &gt; &amp;fixed=std::vector&lt; std::string &gt;(), double rel=1e-5)</td></tr>
-<tr class="memdesc:a9fd55d0cfc57ee00adee62dc51224ffa"><td class="mdescLeft">&#160;</td><td class="mdescRight">The exact curvature of minus the log posterior, by central differences of the graph's gradient.  <br /></td></tr>
-<tr class="memitem:a89ffe53c984a6f48eb2ddda96ab3616d" id="r_a89ffe53c984a6f48eb2ddda96ab3616d"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89ffe53c984a6f48eb2ddda96ab3616d">inference_covariance</a> (const <a class="el" href="class_inference_factor_graph.html">InferenceFactorGraph</a> &amp;graph, const std::vector&lt; double &gt; &amp;theta, const std::vector&lt; std::string &gt; &amp;fixed=std::vector&lt; std::string &gt;(), bool exact=false)</td></tr>
-<tr class="memdesc:a89ffe53c984a6f48eb2ddda96ab3616d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Laplace covariance at theta: the inverse of the information (or, <span class="tt">exact</span>, of inference_hessian).  <br /></td></tr>
-<tr class="memitem:a5872d410fa47bb0a29c06b4e618099bb" id="r_a5872d410fa47bb0a29c06b4e618099bb"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5872d410fa47bb0a29c06b4e618099bb">inference_laplace_evidence</a> (const <a class="el" href="class_inference_factor_graph.html">InferenceFactorGraph</a> &amp;graph, const std::vector&lt; double &gt; &amp;theta, const std::vector&lt; std::string &gt; &amp;fixed=std::vector&lt; std::string &gt;(), bool exact=false)</td></tr>
-<tr class="memdesc:a5872d410fa47bb0a29c06b4e618099bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Laplace log evidence at theta: <span class="tt">log p(y, theta) + n/2 log 2 pi - 1/2 log det A</span> over the free coordinates.  <br /></td></tr>
+<tr class="memitem:ab655ee0809b25a5448d36c120ee3a7ac" id="r_ab655ee0809b25a5448d36c120ee3a7ac"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab655ee0809b25a5448d36c120ee3a7ac">inference_hessian</a> (const <a class="el" href="class_inference_factor_graph.html">InferenceFactorGraph</a> &amp;graph, const std::vector&lt; double &gt; &amp;theta, const std::vector&lt; std::string &gt; &amp;fixed=std::vector&lt; std::string &gt;(), double rel=1e-5, const std::vector&lt; std::string &gt; &amp;linked=std::vector&lt; std::string &gt;(), const std::vector&lt; std::string &gt; &amp;linked_to=std::vector&lt; std::string &gt;())</td></tr>
+<tr class="memdesc:ab655ee0809b25a5448d36c120ee3a7ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">The exact curvature of minus the log posterior, by central differences of the graph's gradient.  <br /></td></tr>
+<tr class="memitem:a60bddce052be0bbc372e92b89017b384" id="r_a60bddce052be0bbc372e92b89017b384"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a60bddce052be0bbc372e92b89017b384">inference_covariance</a> (const <a class="el" href="class_inference_factor_graph.html">InferenceFactorGraph</a> &amp;graph, const std::vector&lt; double &gt; &amp;theta, const std::vector&lt; std::string &gt; &amp;fixed=std::vector&lt; std::string &gt;(), bool exact=false, const std::vector&lt; std::string &gt; &amp;linked=std::vector&lt; std::string &gt;(), const std::vector&lt; std::string &gt; &amp;linked_to=std::vector&lt; std::string &gt;())</td></tr>
+<tr class="memitem:aeeab3894284a18fbd6b280857af4ffe5" id="r_aeeab3894284a18fbd6b280857af4ffe5"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeeab3894284a18fbd6b280857af4ffe5">inference_laplace_evidence</a> (const <a class="el" href="class_inference_factor_graph.html">InferenceFactorGraph</a> &amp;graph, const std::vector&lt; double &gt; &amp;theta, const std::vector&lt; std::string &gt; &amp;fixed=std::vector&lt; std::string &gt;(), bool exact=false, const std::vector&lt; std::string &gt; &amp;linked=std::vector&lt; std::string &gt;(), const std::vector&lt; std::string &gt; &amp;linked_to=std::vector&lt; std::string &gt;())</td></tr>
+<tr class="memdesc:aeeab3894284a18fbd6b280857af4ffe5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Laplace log evidence at theta: <span class="tt">log p(y, theta) + n/2 log 2 pi - 1/2 log det A</span> over the free coordinates.  <br /></td></tr>
 <tr class="memitem:a4b9d5d50c3ed1b88c4b16d69d733154b" id="r_a4b9d5d50c3ed1b88c4b16d69d733154b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_inference_fit.html">InferenceFit</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4b9d5d50c3ed1b88c4b16d69d733154b">inference_polish</a> (const <a class="el" href="class_inference_factor_graph.html">InferenceFactorGraph</a> &amp;graph, const <a class="el" href="struct_inference_fit.html">InferenceFit</a> &amp;fit, int max_iterations=20, double tolerance=1e-8)</td></tr>
 <tr class="memdesc:a4b9d5d50c3ed1b88c4b16d69d733154b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Polish a fit with the exact curvature: damped Newton steps on inference_hessian.  <br /></td></tr>
 <tr class="memitem:ab64842be7421cb49d9a46c04e4bc910e" id="r_ab64842be7421cb49d9a46c04e4bc910e"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_inference_tierney_kadane.html">InferenceTierneyKadane</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab64842be7421cb49d9a46c04e4bc910e">inference_tierney_kadane</a> (const <a class="el" href="class_inference_factor_graph.html">InferenceFactorGraph</a> &amp;graph, const <a class="el" href="struct_inference_fit.html">InferenceFit</a> &amp;mode, <a class="el" href="class_inference_factor_score.html">InferenceFactorScore</a> *functional, const std::vector&lt; std::string &gt; &amp;scope, double eps=1e-6, int max_iterations=100, bool exact_curvature=false)</td></tr>
 <tr class="memdesc:ab64842be7421cb49d9a46c04e4bc910e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The posterior mean and sd of a positive functional f(theta) by Tierney &amp; Kadane (1986).  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a89ffe53c984a6f48eb2ddda96ab3616d" name="a89ffe53c984a6f48eb2ddda96ab3616d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a89ffe53c984a6f48eb2ddda96ab3616d">&#9670;&#160;</a></span>inference_covariance()</h2>
+<a id="a60bddce052be0bbc372e92b89017b384" name="a60bddce052be0bbc372e92b89017b384"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a60bddce052be0bbc372e92b89017b384">&#9670;&#160;</a></span>inference_covariance()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -152,12 +151,21 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>exact</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>exact</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>linked</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>linked_to</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-
-<p>The Laplace covariance at theta: the inverse of the information (or, <span class="tt">exact</span>, of inference_hessian). </p>
+<p>The Laplace covariance at theta: the inverse of the information (or, <span class="tt">exact</span>, of inference_hessian). Over the fitted coordinates: free variables, linked ones counted once (<span class="tt">linked[k]</span> follows <span class="tt">linked_to[k]</span>, <a class="el" href="_inference_reduction_8h.html">InferenceReduction.h</a>), in the order of <a class="el" href="struct_inference_reduction.html#a9607dd3e7b0b47255f0f12fd39067db6" title="per fitted coordinate, its theta positions: the leader&#39;s first, then its followers&#39;">InferenceReduction::groups</a>.</p>
 <p>Empty if the matrix is not positive definite. </p>
 
 </div>
@@ -191,8 +199,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a9fd55d0cfc57ee00adee62dc51224ffa" name="a9fd55d0cfc57ee00adee62dc51224ffa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9fd55d0cfc57ee00adee62dc51224ffa">&#9670;&#160;</a></span>inference_hessian()</h2>
+<a id="ab655ee0809b25a5448d36c120ee3a7ac" name="ab655ee0809b25a5448d36c120ee3a7ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab655ee0809b25a5448d36c120ee3a7ac">&#9670;&#160;</a></span>inference_hessian()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -215,7 +223,17 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>rel</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1e-5</span>&#160;)</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>rel</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1e-5</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>linked</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>linked_to</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -225,8 +243,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a5872d410fa47bb0a29c06b4e618099bb" name="a5872d410fa47bb0a29c06b4e618099bb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5872d410fa47bb0a29c06b4e618099bb">&#9670;&#160;</a></span>inference_laplace_evidence()</h2>
+<a id="aeeab3894284a18fbd6b280857af4ffe5" name="aeeab3894284a18fbd6b280857af4ffe5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeeab3894284a18fbd6b280857af4ffe5">&#9670;&#160;</a></span>inference_laplace_evidence()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -249,7 +267,17 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>exact</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>exact</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>linked</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>linked_to</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

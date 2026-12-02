@@ -88,7 +88,7 @@ Inheritance diagram for ProbeAccessibleVolumeOccupancyMap:</div>
 <div class="center"><img src="class_probe_accessible_volume_occupancy_map__inherit__graph.png" border="0" usemap="#a_probe_accessible_volume_occupancy_map_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="a_probe_accessible_volume_occupancy_map_inherit__map" id="a_probe_accessible_volume_occupancy_map_inherit__map">
 <area shape="rect" title="The occupancy raster over IMP particles." alt="" coords="5,469,270,626"/>
-<area shape="rect" href="class_occupancy_grid.html" title="Occupancy counts of atoms, inflated by one extra radius, on the AV lattice." alt="" coords="38,126,237,421"/>
+<area shape="rect" href="class_occupancy_grid.html" title="Occupancy counts of atoms, inflated by one extra radius, on the AV lattice." alt="" coords="41,126,234,421"/>
 <area shape="poly" title=" " alt="" coords="139,434,140,470,135,469,137,439"/>
 <area shape="rect" title=" " alt="" coords="95,5,180,78"/>
 <area shape="poly" title=" " alt="" coords="138,90,140,126,135,125,137,95"/>
@@ -100,7 +100,7 @@ Collaboration diagram for ProbeAccessibleVolumeOccupancyMap:</div>
 <div class="center"><img src="class_probe_accessible_volume_occupancy_map__coll__graph.png" border="0" usemap="#a_probe_accessible_volume_occupancy_map_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_probe_accessible_volume_occupancy_map_coll__map" id="a_probe_accessible_volume_occupancy_map_coll__map">
 <area shape="rect" title="The occupancy raster over IMP particles." alt="" coords="5,469,270,626"/>
-<area shape="rect" href="class_occupancy_grid.html" title="Occupancy counts of atoms, inflated by one extra radius, on the AV lattice." alt="" coords="38,126,237,421"/>
+<area shape="rect" href="class_occupancy_grid.html" title="Occupancy counts of atoms, inflated by one extra radius, on the AV lattice." alt="" coords="41,126,234,421"/>
 <area shape="poly" title=" " alt="" coords="139,434,140,470,135,469,137,439"/>
 <area shape="rect" title=" " alt="" coords="95,5,180,78"/>
 <area shape="poly" title=" " alt="" coords="138,90,140,126,135,125,137,95"/>
@@ -130,6 +130,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a8e5aaac99e0be8ff8ee3b94df2ba65ad inherit pub_methods_class_occupancy_grid"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ask the map to cover the window [k0, k0 + n) before the next update.  <br /></td></tr>
 <tr class="memitem:a0aeab490a1b02fadd0d214698d75a5f7 inherit pub_methods_class_occupancy_grid" id="r_a0aeab490a1b02fadd0d214698d75a5f7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_occupancy_grid.html#a0aeab490a1b02fadd0d214698d75a5f7">set_window</a> (int kx, int ky, int kz, int nx, int ny, int nz)</td></tr>
 <tr class="memdesc:a0aeab490a1b02fadd0d214698d75a5f7 inherit pub_methods_class_occupancy_grid"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fix the extent to exactly one window (private per-AV raster).  <br /></td></tr>
+<tr class="memitem:ab60e43d4459e61ddfeb7775bad545cb0 inherit pub_methods_class_occupancy_grid" id="r_ab60e43d4459e61ddfeb7775bad545cb0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_occupancy_grid.html#ab60e43d4459e61ddfeb7775bad545cb0">request_full_raster</a> ()</td></tr>
+<tr class="memdesc:ab60e43d4459e61ddfeb7775bad545cb0 inherit pub_methods_class_occupancy_grid"><td class="mdescLeft">&#160;</td><td class="mdescRight">The next <a class="el" href="class_occupancy_grid.html#a0aeab490a1b02fadd0d214698d75a5f7" title="Fix the extent to exactly one window (private per-AV raster).">set_window()</a>/update() rasterises everything afresh.  <br /></td></tr>
+<tr class="memitem:a1cb3639363518c3e16b7143fcc5dd3df inherit pub_methods_class_occupancy_grid" id="r_a1cb3639363518c3e16b7143fcc5dd3df"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_occupancy_grid.html#a1cb3639363518c3e16b7143fcc5dd3df">set_clip_sphere</a> (const IMP::algebra::Vector3D &amp;center, double radius)</td></tr>
+<tr class="memdesc:a1cb3639363518c3e16b7143fcc5dd3df inherit pub_methods_class_occupancy_grid"><td class="mdescLeft">&#160;</td><td class="mdescRight">Leave out atoms that cannot touch the sphere <span class="tt">radius</span> around <span class="tt">center</span>.  <br /></td></tr>
 <tr class="memitem:a40ecf99cac07e9647a08db7683156782 inherit pub_methods_class_occupancy_grid" id="r_a40ecf99cac07e9647a08db7683156782"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_occupancy_grid.html#a40ecf99cac07e9647a08db7683156782">set_coordinate_snapshot</a> (std::shared_ptr&lt; const std::vector&lt; IMP::algebra::Vector4D &gt; &gt; snapshot)</td></tr>
 <tr class="memitem:ae8af424a2ff1e19981576bcba66987f3 inherit pub_methods_class_occupancy_grid" id="r_ae8af424a2ff1e19981576bcba66987f3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_occupancy_grid.html#ae8af424a2ff1e19981576bcba66987f3">set_include_atom_reach</a> (bool tf)</td></tr>
 <tr class="memdesc:ae8af424a2ff1e19981576bcba66987f3 inherit pub_methods_class_occupancy_grid"><td class="mdescLeft">&#160;</td><td class="mdescRight">Include the reach of all atoms in the extent (shared maps, default on).  <br /></td></tr>

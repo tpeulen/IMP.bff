@@ -9,10 +9,11 @@ var searchData=
   ['bayesianfisherscoring_2eh_6',['BayesianFisherScoring.h',['../_bayesian_fisher_scoring_8h.html',1,'']]],
   ['bayesianlaplace_2eh_7',['BayesianLaplace.h',['../_bayesian_laplace_8h.html',1,'']]],
   ['bayesianmeasuredresponse_2eh_8',['BayesianMeasuredResponse.h',['../_bayesian_measured_response_8h.html',1,'']]],
-  ['bayesianpspline_2eh_9',['BayesianPSpline.h',['../_bayesian_p_spline_8h.html',1,'']]],
-  ['bayesiantransfertensors_2eh_10',['BayesianTransferTensors.h',['../_bayesian_transfer_tensors_8h.html',1,'']]],
-  ['bayesiantransformedgaussianprior_2eh_11',['BayesianTransformedGaussianPrior.h',['../_bayesian_transformed_gaussian_prior_8h.html',1,'']]],
-  ['bayesiantransforms_2eh_12',['BayesianTransforms.h',['../_bayesian_transforms_8h.html',1,'']]],
-  ['bffsettings_2eh_13',['BffSettings.h',['../_bff_settings_8h.html',1,'']]],
-  ['brownianwalk_2eh_14',['BrownianWalk.h',['../_brownian_walk_8h.html',1,'']]]
+  ['bayesianpolarizedbasis_2eh_9',['BayesianPolarizedBasis.h',['../_bayesian_polarized_basis_8h.html',1,'']]],
+  ['bayesianpspline_2eh_10',['BayesianPSpline.h',['../_bayesian_p_spline_8h.html',1,'']]],
+  ['bayesiantransfertensors_2eh_11',['BayesianTransferTensors.h',['../_bayesian_transfer_tensors_8h.html',1,'']]],
+  ['bayesiantransformedgaussianprior_2eh_12',['BayesianTransformedGaussianPrior.h',['../_bayesian_transformed_gaussian_prior_8h.html',1,'']]],
+  ['bayesiantransforms_2eh_13',['BayesianTransforms.h',['../_bayesian_transforms_8h.html',1,'']]],
+  ['bffsettings_2eh_14',['BffSettings.h',['../_bff_settings_8h.html',1,'']]],
+  ['brownianwalk_2eh_15',['BrownianWalk.h',['../_brownian_walk_8h.html',1,'']]]
 ];

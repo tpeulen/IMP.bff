@@ -147,7 +147,7 @@ Protected Member Functions</h2></td></tr>
 <div class="textblock"><p>A cost per candidate pair: the chance that a selected pair is a problem. </p>
 <p>Each candidate pair carries a cost <span class="tt">c_p</span> in <span class="tt">[0, 1]</span>, read as the probability that measuring it causes a problem the other terms do not see, for example that its two sites co-evolve, so mutating both may disturb the coupling under study. The loss is the probability that at least one selected pair is a problem,</p>
 <p class="formulaDsp">
-<picture><source srcset="form_327_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaDsp" alt="\&zwj;[ L = 1 - \prod_{p \in S} (1 - c_p), \&zwj;]" src="form_327.png"/></picture>
+<picture><source srcset="form_340_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaDsp" alt="\&zwj;[ L = 1 - \prod_{p \in S} (1 - c_p), \&zwj;]" src="form_340.png"/></picture>
 </p>
 <p>0 with nothing selected, growing with every costly pair, never above 1, and without a budget to set. A pair whose cost is NaN is not eligible. Pair-level only: in site mode each pair a new site implies is charged. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>

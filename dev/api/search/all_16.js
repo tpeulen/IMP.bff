@@ -8,7 +8,7 @@ var searchData=
   ['warmup_5fstat_5fsums_5',['warmup_stat_sums',['../struct_sample_result.html#a3c528121ac807a75584527038f822193',1,'SampleResult']]],
   ['warmup_5fwindows_6',['warmup_windows',['../_sampler_warmup_8h.html#ab019dc28f745a674378dd54897d41761',1,'SamplerWarmup.h']]],
   ['warmupwindows_7',['WarmupWindows',['../struct_warmup_windows.html',1,'']]],
-  ['warnings_8',['warnings',['../struct_sample_result.html#a559acb7b77ee476fd5303c69691ed29c',1,'SampleResult::warnings'],['../struct_f_p_s_validation.html#a590bc7ed3e1de471ecb8409bdeb34aca',1,'FPSValidation::warnings']]],
+  ['warnings_8',['warnings',['../struct_sample_result.html#a559acb7b77ee476fd5303c69691ed29c',1,'SampleResult::warnings'],['../struct_f_p_s_validation.html#a590bc7ed3e1de471ecb8409bdeb34aca',1,'FPSValidation::warnings'],['../class_f_p_s_screening.html#ae5f361718a8c5032df65f07fdc249a76',1,'FPSScreening::warnings']]],
   ['wavelength_9',['wavelength',['../struct_spectrum.html#ad187ecd2b573ca1ce7ff062a210cfaba',1,'Spectrum']]],
   ['weight_10',['weight',['../struct_f_r_e_t_pair_geometry.html#aa8614242c2d3bdae7e899ca833432e80',1,'FRETPairGeometry::weight'],['../struct_f_r_e_t_pair_efficiencies.html#a8f1428782022f3e401771eb02664892b',1,'FRETPairEfficiencies::weight'],['../struct_labelizer_parameter.html#a01944a7516988ed9e4640311256991b2',1,'LabelizerParameter::weight']]],
   ['weight_5fcolumn_11',['weight_column',['../struct_s_m_l_m_c_s_v_options.html#af1f3e02d9f0e882e8fa1ea6becd55ba3',1,'SMLMCSVOptions']]],

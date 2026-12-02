@@ -9,8 +9,9 @@ var searchData=
   ['inferencefunctionscore_6',['InferenceFunctionScore',['../class_inference_function_score.html',1,'']]],
   ['inferencegaussianelimination_7',['InferenceGaussianElimination',['../class_inference_gaussian_elimination.html',1,'']]],
   ['inferencejunctiontreeedge_8',['InferenceJunctionTreeEdge',['../struct_inference_junction_tree_edge.html',1,'']]],
-  ['inferencescore_9',['InferenceScore',['../struct_inference_score.html',1,'']]],
-  ['inferencetierneykadane_10',['InferenceTierneyKadane',['../struct_inference_tierney_kadane.html',1,'']]],
-  ['interactionterm_11',['InteractionTerm',['../class_interaction_term.html',1,'']]],
-  ['intramolecularenergy_12',['IntramolecularEnergy',['../class_intramolecular_energy.html',1,'']]]
+  ['inferencereduction_9',['InferenceReduction',['../struct_inference_reduction.html',1,'']]],
+  ['inferencescore_10',['InferenceScore',['../struct_inference_score.html',1,'']]],
+  ['inferencetierneykadane_11',['InferenceTierneyKadane',['../struct_inference_tierney_kadane.html',1,'']]],
+  ['interactionterm_12',['InteractionTerm',['../class_interaction_term.html',1,'']]],
+  ['intramolecularenergy_13',['IntramolecularEnergy',['../class_intramolecular_energy.html',1,'']]]
 ];

@@ -1,0 +1,14 @@
+<map id="ProbeNetworkDesign" name="ProbeNetworkDesign">
+<area shape="rect" id="Node000001" title="A probe network chosen from an ensemble: which label pairs (or sites) to measure (FRET,..." alt="" coords="249,524,417,820"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="31,144,107,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="59,219,52,285,54,324,62,361,96,428,140,490,189,546,239,594,234,595,185,549,136,494,91,431,57,363,48,324,47,285,60,214"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="148,289,323,362"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="106,211,185,277,180,279,107,216"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,5,133,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="69,107,72,144,67,144,69,112"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="235,359,238,426,250,499,252,508,247,507,245,501,233,427,233,364"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="347,289,474,362"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="405,359,377,501,375,509,371,506,372,499,402,364"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="498,289,651,362"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="570,359,552,429,537,466,518,501,478,553,432,598,428,594,474,549,514,499,532,464,547,427,566,364"/>
+</map>

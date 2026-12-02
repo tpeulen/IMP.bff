@@ -88,9 +88,9 @@ Inheritance diagram for ProbeResolutionTerm:</div>
 <div class="dyncontent">
 <div class="center"><img src="class_probe_resolution_term__inherit__graph.png" border="0" usemap="#a_probe_resolution_term_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="a_probe_resolution_term_inherit__map" id="a_probe_resolution_term_inherit__map">
-<area shape="rect" title="Structural resolution: Olga&#39;s expected RMSD." alt="" coords="5,536,194,787"/>
+<area shape="rect" title="Structural resolution: Olga&#39;s expected RMSD." alt="" coords="5,536,194,832"/>
 <area shape="rect" href="class_probe_network_term.html" title="One score of a probe network: a loss in [0, 1] over a set of pairs." alt="" coords="5,126,194,488"/>
-<area shape="poly" title=" " alt="" coords="100,500,102,537,97,536,99,506"/>
+<area shape="poly" title=" " alt="" coords="100,501,102,537,97,536,99,506"/>
 <area shape="rect" title=" " alt="" coords="58,5,142,78"/>
 <area shape="poly" title=" " alt="" coords="100,90,102,126,97,126,100,95"/>
 </map>
@@ -100,9 +100,9 @@ Collaboration diagram for ProbeResolutionTerm:</div>
 <div class="dyncontent">
 <div class="center"><img src="class_probe_resolution_term__coll__graph.png" border="0" usemap="#a_probe_resolution_term_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_probe_resolution_term_coll__map" id="a_probe_resolution_term_coll__map">
-<area shape="rect" title="Structural resolution: Olga&#39;s expected RMSD." alt="" coords="5,536,194,787"/>
+<area shape="rect" title="Structural resolution: Olga&#39;s expected RMSD." alt="" coords="5,536,194,832"/>
 <area shape="rect" href="class_probe_network_term.html" title="One score of a probe network: a loss in [0, 1] over a set of pairs." alt="" coords="5,126,194,488"/>
-<area shape="poly" title=" " alt="" coords="100,500,102,537,97,536,99,506"/>
+<area shape="poly" title=" " alt="" coords="100,501,102,537,97,536,99,506"/>
 <area shape="rect" title=" " alt="" coords="58,5,142,78"/>
 <area shape="poly" title=" " alt="" coords="100,90,102,126,97,126,100,95"/>
 </map>
@@ -119,6 +119,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a1be8acaac6d8b5ac5c9cb6b432a52e32"><td class="mdescLeft">&#160;</td><td class="mdescRight">The loss with <code class="param">pairs</code> and <code class="param">sites</code> added to the committed set.  <br /></td></tr>
 <tr class="memitem:a53293ba45abc0c476420edbb1e97e920" id="r_a53293ba45abc0c476420edbb1e97e920"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53293ba45abc0c476420edbb1e97e920">get_initial_rmsd</a> () const</td></tr>
 <tr class="memdesc:a53293ba45abc0c476420edbb1e97e920"><td class="mdescLeft">&#160;</td><td class="mdescRight">Expected mean RMSD before any measurement, the loss's unit.  <br /></td></tr>
+<tr class="memitem:aec12fb59b3f9e15c09b38c9ee4a025c7" id="r_aec12fb59b3f9e15c09b38c9ee4a025c7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec12fb59b3f9e15c09b38c9ee4a025c7">set_weighting</a> (const std::string &amp;weighting)</td></tr>
+<tr class="memdesc:aec12fb59b3f9e15c09b38c9ee4a025c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">"olga" (default, the chi-squared right tail) or "likelihood" (exp(-chi2/2)).  <br /></td></tr>
+<tr class="memitem:a0f9746234db6889304f1d1b82fee4f72" id="r_a0f9746234db6889304f1d1b82fee4f72"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f9746234db6889304f1d1b82fee4f72">get_weighting</a> () const</td></tr>
 <tr class="memitem:ab7c6fd08f172008620c4eafc9ddad0fa" id="r_ab7c6fd08f172008620c4eafc9ddad0fa"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7c6fd08f172008620c4eafc9ddad0fa">get_expected_rmsd</a> () const</td></tr>
 <tr class="memdesc:ab7c6fd08f172008620c4eafc9ddad0fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Expected mean RMSD of the committed set (<span class="tt"><a class="el" href="#aae21b274a4fe816f14f62bc499410ca9" title="The loss of the committed set.">get_loss()</a> * <a class="el" href="#a53293ba45abc0c476420edbb1e97e920" title="Expected mean RMSD before any measurement, the loss&#39;s unit.">get_initial_rmsd()</a></span>).  <br /></td></tr>
 <tr class="memitem:a40c6a0b55736145597c26e9a387e950f" id="r_a40c6a0b55736145597c26e9a387e950f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40c6a0b55736145597c26e9a387e950f">IMP_OBJECT_METHODS</a> (<a class="el" href="class_probe_resolution_term.html">ProbeResolutionTerm</a>)</td></tr>
@@ -147,7 +150,8 @@ Protected Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Structural resolution: Olga's expected RMSD. </p>
-<p>The loss is the expected mean RMSD between the true frame and the one the measurements would pick (#IMP::bff::expected_rmsd), divided by its value before any measurement. The degrees of freedom follow Olga: while choosing, <span class="tt">max(n + n_new - 2, 1)</span> for <span class="tt">n</span> measurements made and <span class="tt">n_new</span> added by the candidate; for the loss of what was chosen, <span class="tt">max(n, 1)</span>. Those are the conventions of #IMP::bff::select_probe_pairs and #IMP::bff::select_probe_positions, so this term alone reproduces them. </p>
+<p>The loss is the expected mean RMSD between the true frame and the one the measurements would pick (#IMP::bff::expected_rmsd), divided by its value before any measurement. The degrees of freedom follow Olga: while choosing, <span class="tt">max(n + n_new - 2, 1)</span> for <span class="tt">n</span> measurements made and <span class="tt">n_new</span> added by the candidate; for the loss of what was chosen, <span class="tt">max(n, 1)</span>. Those are the conventions of #IMP::bff::select_probe_pairs and #IMP::bff::select_probe_positions, so this term alone reproduces them.</p>
+<p><a class="el" href="#aec12fb59b3f9e15c09b38c9ee4a025c7" title="&quot;olga&quot; (default, the chi-squared right tail) or &quot;likelihood&quot; (exp(-chi2/2)).">set_weighting</a>("likelihood") replaces Olga's chi-squared right tail by the likelihood <span class="tt">exp(-chi2 / 2)</span> of frame l when frame k is true: the loss is then the expected posterior RMSD, which has no degrees of freedom and so never rises when a pair is added. Olga's tail counts a pair that adds little as a degree of freedom bought, so on an ensemble that varies along one coordinate (two structures and the path between them) its expected RMSD rises after the first pair or two and a network stops there. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ad359cee19b28331b39e0f4d81942001c" name="ad359cee19b28331b39e0f4d81942001c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad359cee19b28331b39e0f4d81942001c">&#9670;&#160;</a></span>ProbeResolutionTerm()</h2>
@@ -408,6 +412,31 @@ Protected Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a0f9746234db6889304f1d1b82fee4f72" name="a0f9746234db6889304f1d1b82fee4f72"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f9746234db6889304f1d1b82fee4f72">&#9670;&#160;</a></span>get_weighting()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string ProbeResolutionTerm::get_weighting </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a40c6a0b55736145597c26e9a387e950f" name="a40c6a0b55736145597c26e9a387e950f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a40c6a0b55736145597c26e9a387e950f">&#9670;&#160;</a></span>IMP_OBJECT_METHODS()</h2>
 
@@ -422,6 +451,25 @@ Protected Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="aec12fb59b3f9e15c09b38c9ee4a025c7" name="aec12fb59b3f9e15c09b38c9ee4a025c7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec12fb59b3f9e15c09b38c9ee4a025c7">&#9670;&#160;</a></span>set_weighting()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ProbeResolutionTerm::set_weighting </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>weighting</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>"olga" (default, the chi-squared right tail) or "likelihood" (exp(-chi2/2)). </p>
 
 </div>
 </div>

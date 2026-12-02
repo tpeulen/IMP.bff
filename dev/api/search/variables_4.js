@@ -49,7 +49,8 @@ var searchData=
   ['exclusion_5fresidue_46',['exclusion_residue',['../struct_labelizer_options.html#a010601dee704719089955ef5958ed810',1,'LabelizerOptions']]],
   ['exp_5fdistance_47',['exp_distance',['../struct_a_v_rotamer_pair.html#aa87659f0cde17c2a8789be836ee281df',1,'AVRotamerPair']]],
   ['exp_5ftype_48',['exp_type',['../struct_a_v_rotamer_pair.html#a0757a781b7dbbde458630ffdfe4f0667',1,'AVRotamerPair']]],
-  ['experiments_49',['experiments',['../struct_a_v_rotamer_case.html#a6c4a8047ef3e2d21ca4febd7accc09a0',1,'AVRotamerCase']]],
-  ['extinction_5fcoefficient_50',['extinction_coefficient',['../struct_probe.html#a62176ef6112a481ed7f36e73840c71d2',1,'Probe']]],
-  ['extra_51',['extra',['../struct_docking_result.html#a0ca9cc00b02f711f1c2928480c9859cd',1,'DockingResult::extra'],['../struct_bootstrap_result.html#a792c61318fca3e89e0d11eee7a70ecd4',1,'BootstrapResult::extra'],['../struct_f_p_s_document.html#a1a51ab6f1054d7f5943da05e54e9bfd3',1,'FPSDocument::extra'],['../struct_f_p_s_rotamer_selection.html#a726e36c3776453cbf9bd6580ddd592b4',1,'FPSRotamerSelection::extra']]]
+  ['expected_5frmsd_49',['expected_rmsd',['../class_probe_network_design.html#a6244c81b7762dc361061cc7546f0d8a3',1,'ProbeNetworkDesign']]],
+  ['experiments_50',['experiments',['../struct_a_v_rotamer_case.html#a6c4a8047ef3e2d21ca4febd7accc09a0',1,'AVRotamerCase']]],
+  ['extinction_5fcoefficient_51',['extinction_coefficient',['../struct_probe.html#a62176ef6112a481ed7f36e73840c71d2',1,'Probe']]],
+  ['extra_52',['extra',['../struct_docking_result.html#a0ca9cc00b02f711f1c2928480c9859cd',1,'DockingResult::extra'],['../struct_bootstrap_result.html#a792c61318fca3e89e0d11eee7a70ecd4',1,'BootstrapResult::extra'],['../struct_f_p_s_document.html#a1a51ab6f1054d7f5943da05e54e9bfd3',1,'FPSDocument::extra'],['../struct_f_p_s_rotamer_selection.html#a726e36c3776453cbf9bd6580ddd592b4',1,'FPSRotamerSelection::extra']]]
 ];

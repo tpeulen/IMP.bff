@@ -14,5 +14,6 @@ var searchData=
   ['in_20openmm_11',['Running them in OpenMM',['..//home/runner/work/IMP.bff/IMP.bff/README.md#autotoc_md9',1,'']]],
   ['info_12',['Info',['..//home/runner/work/IMP.bff/IMP.bff/README.md#autotoc_md11',1,'']]],
   ['install_13',['Install',['..//home/runner/work/IMP.bff/IMP.bff/README.md#autotoc_md1',1,'']]],
-  ['inter_20label_20distance_20score_20usage_3a_14',['Inter-label distance score usage:',['..//home/runner/work/IMP.bff/IMP.bff/README.md#autotoc_md5',1,'']]]
+  ['inter_20label_20distance_20score_20usage_3a_14',['Inter-label distance score usage:',['..//home/runner/work/IMP.bff/IMP.bff/README.md#autotoc_md5',1,'']]],
+  ['its_20anchor_15',['One accessible volume, centred on its anchor',['..//home/runner/work/IMP.bff/IMP.bff/README.md#autotoc_md3',1,'']]]
 ];

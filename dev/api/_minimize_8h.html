@@ -121,6 +121,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a4adea85e47ad5fd106130473ec2b318f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Minimise <span class="tt">objective</span> with the Nelder-Mead simplex, clipped to the box.  <br /></td></tr>
 <tr class="memitem:a2d0f66d4408c04d1aa2aec84d4d9fc7f" id="r_a2d0f66d4408c04d1aa2aec84d4d9fc7f"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_root_result.html">RootResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d0f66d4408c04d1aa2aec84d4d9fc7f">root_brentq</a> (<a class="el" href="class_minimize_objective.html">MinimizeObjective</a> *f, double a, double b, double xtol=2e-12, double rtol=8.881784197001252e-16, int maxiter=100)</td></tr>
 <tr class="memdesc:a2d0f66d4408c04d1aa2aec84d4d9fc7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">A root of the scalar <span class="tt">f</span> in <span class="tt">[a, b]</span> by Brent's method.  <br /></td></tr>
+<tr class="memitem:a57516b643c36bef2c9f6f8ea98208b5b" id="r_a57516b643c36bef2c9f6f8ea98208b5b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_minimize_result.html">MinimizeResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57516b643c36bef2c9f6f8ea98208b5b">minimize_scalar_bounded</a> (<a class="el" href="class_minimize_objective.html">MinimizeObjective</a> *f, double lower, double upper, double xatol=1e-5, int maxfun=500)</td></tr>
+<tr class="memdesc:a57516b643c36bef2c9f6f8ea98208b5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Minimise the scalar <span class="tt">f</span> over <span class="tt">[lower, upper]</span> by Brent's bounded method.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a7dc8d5655767d8101dc13ac2003075e5" name="a7dc8d5655767d8101dc13ac2003075e5"></a>
@@ -273,6 +275,45 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a57516b643c36bef2c9f6f8ea98208b5b" name="a57516b643c36bef2c9f6f8ea98208b5b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57516b643c36bef2c9f6f8ea98208b5b">&#9670;&#160;</a></span>minimize_scalar_bounded()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT <a class="el" href="struct_minimize_result.html">MinimizeResult</a> minimize_scalar_bounded </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_minimize_objective.html">MinimizeObjective</a> *</td>          <td class="paramname"><span class="paramname"><em>f</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>lower</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>upper</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>xatol</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1e-5</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>maxfun</em></span><span class="paramdefsep"> = </span><span class="paramdefval">500</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Minimise the scalar <span class="tt">f</span> over <span class="tt">[lower, upper]</span> by Brent's bounded method. </p>
+<p>SciPy's <span class="tt">_minimize_scalar_bounded</span> (<span class="tt">fminbound</span>): golden-section search with parabolic steps, step for step: <span class="tt">x</span> and <span class="tt">fun</span> agree with SciPy's to rounding (FMAs may differ by an ulp). <span class="tt">f</span> is a <a class="el" href="class_minimize_objective.html" title="A scalar objective, optionally with its gradient.">MinimizeObjective</a> evaluated at the one-element vector <span class="tt">[x]</span>. The result's <span class="tt">x</span> has one element; <span class="tt">nit == nfev</span> as in SciPy; <span class="tt">status</span> 0 converged, 1 the evaluation limit <span class="tt">maxfun</span>, 2 a NaN. Throws ValueException when <span class="tt">lower &gt; upper</span>. </p>
 
 </div>
 </div>

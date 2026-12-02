@@ -89,12 +89,12 @@ Inheritance diagram for States:</div>
 <div class="center"><img src="class_states__inherit__graph.png" border="0" usemap="#a_states_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="a_states_inherit__map" id="a_states_inherit__map">
 <area shape="rect" title="A weighted set of states of one label." alt="" coords="123,5,303,390"/>
-<area shape="rect" href="class_probe_accessible_volume.html" title="States enumerated as a voxel grid, plus the grid itself." alt="" coords="9,438,201,823"/>
-<area shape="poly" title=" " alt="" coords="161,407,155,439,150,438,162,402"/>
-<area shape="rect" href="class_probe_rotamer_ensemble.html" title="A rotamer library placed and screened at one labelling site." alt="" coords="225,461,419,801"/>
-<area shape="poly" title=" " alt="" coords="265,402,282,461,277,461,265,407"/>
-<area shape="rect" href="class_a_c_v.html" title="Accessible contact volume: the cloud split by proximity to a surface." alt="" coords="5,871,204,1078"/>
-<area shape="poly" title=" " alt="" coords="106,836,107,872,102,871,104,841"/>
+<area shape="rect" href="class_probe_accessible_volume.html" title="States enumerated as a voxel grid, plus the grid itself." alt="" coords="9,438,201,846"/>
+<area shape="poly" title=" " alt="" coords="162,407,157,439,152,438,163,402"/>
+<area shape="rect" href="class_probe_rotamer_ensemble.html" title="A rotamer library placed and screened at one labelling site." alt="" coords="225,472,419,812"/>
+<area shape="poly" title=" " alt="" coords="264,402,283,472,278,472,263,408"/>
+<area shape="rect" href="class_a_c_v.html" title="Accessible contact volume: the cloud split by proximity to a surface." alt="" coords="5,894,204,1100"/>
+<area shape="poly" title=" " alt="" coords="106,858,107,894,102,893,104,863"/>
 </map>
 </div>
 <div class="dynheader">
@@ -118,6 +118,8 @@ Collaboration diagram for States:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a08140542f2f0a00bcdb1685dc004fea7" id="r_a08140542f2f0a00bcdb1685dc004fea7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a08140542f2f0a00bcdb1685dc004fea7">States</a> (const std::vector&lt; double &gt; &amp;points=std::vector&lt; double &gt;(), const std::vector&lt; double &gt; &amp;attachment_point=std::vector&lt; double &gt;(), const std::vector&lt; double &gt; &amp;orientations=std::vector&lt; double &gt;(), const std::string &amp;position_name=&quot;&quot;, const std::map&lt; std::string, std::string &gt; &amp;params=std::map&lt; std::string, std::string &gt;())</td></tr>
+<tr class="memitem:a11060468922e8c56a0058842f301aa2e" id="r_a11060468922e8c56a0058842f301aa2e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11060468922e8c56a0058842f301aa2e">States</a> (std::vector&lt; double &gt; &amp;&amp;points, const std::vector&lt; double &gt; &amp;attachment_point, const std::string &amp;position_name)</td></tr>
+<tr class="memdesc:a11060468922e8c56a0058842f301aa2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, taking the cloud over instead of copying it (C++ only).  <br /></td></tr>
 <tr class="memitem:aa665e67c25a7ca7099e4cd60e3a14c93" id="r_aa665e67c25a7ca7099e4cd60e3a14c93"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa665e67c25a7ca7099e4cd60e3a14c93">get_points</a> (double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>) const</td></tr>
 <tr class="memdesc:aa665e67c25a7ca7099e4cd60e3a14c93"><td class="mdescLeft">&#160;</td><td class="mdescRight">The cloud, as a numpy view over this object's own buffer.  <br /></td></tr>
 <tr class="memitem:ae6ba84f2f00ee413904e9b142e3200fb" id="r_ae6ba84f2f00ee413904e9b142e3200fb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6ba84f2f00ee413904e9b142e3200fb">get_attachment_point</a> (double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>) const</td></tr>
@@ -147,7 +149,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a85ab642198e01b398aea40558bfffb96" id="r_a85ab642198e01b398aea40558bfffb96"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a85ab642198e01b398aea40558bfffb96">dRDAE</a> (const <a class="el" href="class_states.html">States</a> &amp;other, double <a class="el" href="_probe_library_8h.html#a6fcc551b0710fa70fa792baf8cf4790e">forster_radius</a>, int n_samples=50000) const</td></tr>
 <tr class="memdesc:a85ab642198e01b398aea40558bfffb96"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_75_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_E$" src="form_75.png"/></picture> &ndash; the FRET-averaged distance, A.  <br /></td></tr>
 <tr class="memitem:a95e14190ed25fea14ca6a3b752798d31" id="r_a95e14190ed25fea14ca6a3b752798d31"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95e14190ed25fea14ca6a3b752798d31">pRDA</a> (const <a class="el" href="class_states.html">States</a> &amp;other, const std::vector&lt; double &gt; &amp;axis, int n_samples, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>) const</td></tr>
-<tr class="memdesc:a95e14190ed25fea14ca6a3b752798d31"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_126_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$p(R_{DA})$" src="form_126.png"/></picture> on <code class="param">axis</code> (bin edges), normalised to sum 1.  <br /></td></tr>
+<tr class="memdesc:a95e14190ed25fea14ca6a3b752798d31"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_139_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$p(R_{DA})$" src="form_139.png"/></picture> on <code class="param">axis</code> (bin edges), normalised to sum 1.  <br /></td></tr>
 <tr class="memitem:a32ab3d258a6bc8c962db3c19d5b3cfc0" id="r_a32ab3d258a6bc8c962db3c19d5b3cfc0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a32ab3d258a6bc8c962db3c19d5b3cfc0">IMP_SHOWABLE_INLINE</a> (<a class="el" href="class_states.html">States</a>, out&lt;&lt; &quot;States(&quot;&lt;&lt; get_n_points()&lt;&lt; &quot; states&quot;&lt;&lt;(position_name_.empty() ? std::string() :&quot;, \&quot;&quot;+<a class="el" href="#adcbda3cb82d684adf038fb179cb4e610">position_name_</a>+&quot;\&quot;&quot;)&lt;&lt; &quot;)&quot;)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
@@ -166,7 +168,7 @@ Protected Attributes</h2></td></tr>
 <p>The three distances live here rather than one level down for the same reason: they are functions of the cloud, so a rotamer ensemble and an accessible volume answer them identically. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a08140542f2f0a00bcdb1685dc004fea7" name="a08140542f2f0a00bcdb1685dc004fea7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a08140542f2f0a00bcdb1685dc004fea7">&#9670;&#160;</a></span>States()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a08140542f2f0a00bcdb1685dc004fea7">&#9670;&#160;</a></span>States() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -208,6 +210,35 @@ Protected Attributes</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a11060468922e8c56a0058842f301aa2e" name="a11060468922e8c56a0058842f301aa2e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11060468922e8c56a0058842f301aa2e">&#9670;&#160;</a></span>States() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">States::States </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; double &gt; &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>points</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>attachment_point</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>position_name</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The same, taking the cloud over instead of copying it (C++ only). </p>
+<p>For builders that made the cloud only to hand it over (get_av): the copy of a few MB was a measurable part of an accessible volume (2026-12-01). Validated exactly as the constructor above. </p>
 
 </div>
 </div>
@@ -584,7 +615,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p><picture><source srcset="form_126_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$p(R_{DA})$" src="form_126.png"/></picture> on <code class="param">axis</code> (bin edges), normalised to sum 1. </p>
+<p><picture><source srcset="form_139_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$p(R_{DA})$" src="form_139.png"/></picture> on <code class="param">axis</code> (bin edges), normalised to sum 1. </p>
 
 </div>
 </div>

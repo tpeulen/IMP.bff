@@ -223,7 +223,7 @@ Functions</h2></td></tr>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">table</td><td>the rows, whose <span class="tt">poses</span> must be set </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">assembly</td><td>an assembly built from the same inputs </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">fps_sign_convention</td><td>accumulate FPS's <picture><source srcset="form_123_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$|Ur - t|^2$" src="form_123.png"/></picture> instead of <picture><source srcset="form_137_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$|Ur + t|^2$" src="form_137.png"/></picture> (#IMP::bff::pose_rmsd)</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">fps_sign_convention</td><td>accumulate FPS's <picture><source srcset="form_136_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$|Ur - t|^2$" src="form_136.png"/></picture> instead of <picture><source srcset="form_150_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$|Ur + t|^2$" src="form_150.png"/></picture> (#IMP::bff::pose_rmsd)</td></tr>
   </table>
   </dd>
 </dl>
@@ -621,7 +621,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p><span class="tt">&lt;dir&gt;/&lt;prefix&gt;&lt;number&gt;.pml</span>: one docking solution, reconstructed in PyMOL. </p>
-<p>Loads the untransformed inputs and applies the pose as <span class="tt">rotate</span>/<span class="tt">translate</span> commands. **All <picture><source srcset="form_138_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$N$" src="form_138.png"/></picture> transforms are written**, including molecule 0's: FPS skips it, which is valid only while its own engine normalises the pose so that molecule 0 is the identity, and is wrong for any pose that does not come from that engine. </p><dl class="section return"><dt>Returns</dt><dd>the path written </dd></dl>
+<p>Loads the untransformed inputs and applies the pose as <span class="tt">rotate</span>/<span class="tt">translate</span> commands. **All <picture><source srcset="form_151_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$N$" src="form_151.png"/></picture> transforms are written**, including molecule 0's: FPS skips it, which is valid only while its own engine normalises the pose so that molecule 0 is the identity, and is wrong for any pose that does not come from that engine. </p><dl class="section return"><dt>Returns</dt><dd>the path written </dd></dl>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
     <tr><td class="paramname">IOException</td><td>when it cannot be written </td></tr>

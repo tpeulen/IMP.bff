@@ -1,20 +1,20 @@
 <map id="PathMap" name="PathMap">
-<area shape="rect" id="Node000001" title=" " alt="" coords="488,1345,688,1680"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="488,1345,688,1703"/>
 <area shape="rect" id="Node000002" href="$class_density_grid.html" title="A regular grid of doubles, with spheres sampled into it." alt="" coords="285,932,469,1272"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="471,1282,504,1346,499,1345,470,1288"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="469,1283,501,1346,496,1345,468,1288"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="380,630,464,703"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="418,715,397,933,392,931,416,720"/>
 <area shape="rect" id="Node000004" href="$class_grid_header.html" title="The shape of a grid: extent, spacing and where its corner sits." alt="" coords="488,519,609,814"/>
 <area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="492,811,453,917,448,915,490,816"/>
 <area shape="rect" id="Node000005" title=" " alt="" coords="5,630,159,703"/>
-<area shape="poly" id="edge15_Node000001_Node000005" title=" " alt="" coords="76,705,68,808,65,878,67,956,75,1037,92,1119,119,1198,137,1236,158,1271,188,1309,224,1344,263,1375,305,1402,391,1446,474,1479,469,1480,389,1451,302,1407,260,1379,220,1348,184,1313,154,1274,132,1238,114,1200,87,1121,70,1038,61,956,60,878,62,807,76,700"/>
+<area shape="poly" id="edge15_Node000001_Node000005" title=" " alt="" coords="76,705,68,807,66,877,68,955,76,1036,93,1119,119,1198,158,1271,188,1310,224,1346,263,1378,305,1406,391,1452,475,1488,469,1489,389,1457,302,1411,260,1382,220,1350,184,1314,154,1274,114,1200,87,1120,71,1037,62,955,60,877,63,807,77,700"/>
 <area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="101,699,172,813,278,964,272,965,168,816,102,705"/>
 <area shape="rect" id="Node000006" title=" " alt="" coords="182,630,355,703"/>
 <area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="278,700,333,915,328,916,277,705"/>
 <area shape="rect" id="Node000007" title=" " alt="" coords="493,1066,682,1138"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="589,1136,590,1329,585,1328,586,1140"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="589,1136,590,1330,585,1328,586,1140"/>
 <area shape="rect" id="Node000008" href="$class_path_map_tile.html" title=" " alt="" coords="633,552,824,781"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="694,778,606,1051,602,1049,690,783"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="694,778,606,1051,602,1049,691,783"/>
 <area shape="poly" id="edge8_Node000008_Node000008" title=" " alt="" coords="824,632,844,645,851,666,848,680,841,691,837,688,843,678,846,667,839,648,824,638"/>
 <area shape="rect" id="Node000009" title=" " alt="" coords="549,356,701,446"/>
 <area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="642,442,681,537,675,536,641,448"/>
@@ -27,7 +27,7 @@
 <area shape="rect" id="Node000013" href="$class_path_map_tile_edge.html" title=" " alt="" coords="716,144,907,283"/>
 <area shape="poly" id="edge13_Node000012_Node000013" title=" " alt="" coords="812,281,814,340,809,339,811,286"/>
 <area shape="rect" id="Node000014" href="$class_path_map_header.html" title=" " alt="" coords="706,946,906,1258"/>
-<area shape="poly" id="edge14_Node000001_Node000014" title=" " alt="" coords="725,1257,687,1332,683,1328,721,1260"/>
+<area shape="poly" id="edge14_Node000001_Node000014" title=" " alt="" coords="727,1257,690,1332,686,1328,723,1260"/>
 <area shape="rect" id="Node000015" title=" " alt="" coords="931,1066,1058,1138"/>
-<area shape="poly" id="edge16_Node000001_Node000015" title=" " alt="" coords="986,1136,962,1205,943,1241,920,1274,871,1327,816,1375,758,1416,703,1452,701,1447,755,1412,812,1370,867,1323,916,1271,939,1238,957,1202,983,1140"/>
+<area shape="poly" id="edge16_Node000001_Node000015" title=" " alt="" coords="986,1136,961,1205,943,1241,920,1274,871,1328,815,1378,758,1422,703,1459,701,1454,755,1417,812,1374,867,1325,916,1271,938,1238,957,1202,982,1140"/>
 </map>

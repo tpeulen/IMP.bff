@@ -225,7 +225,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Four-channel tabulated backbone hydrogen-bond energy. </p>
-<p>A residue donates through its H (with its N) and accepts through its O (with its C). For each gated residue pair both directions are tried; a direction d -&gt; a counts when the donor's H index is positive, the acceptor's H index is non-zero, and <picture><source srcset="form_201_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$|H_d - O_a|^2 &lt; $" src="form_201.png"/></picture> <code class="param">cutoff_h2</code>. Each counted bond adds <span class="tt">table[c, floor(r / bin_width)]</span> (skipped past the table end) for the channels c = 0: C_a-H_d, 1: N_d-O_a, 2: H_d-O_a, 3: N_d-C_a. The table is row-major <picture><source srcset="form_202_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$(4, n_{bins})$" src="form_202.png"/></picture>. A direction whose residues lack the N, C or O atom (index &lt; 0) is not a bond.</p>
+<p>A residue donates through its H (with its N) and accepts through its O (with its C). For each gated residue pair both directions are tried; a direction d -&gt; a counts when the donor's H index is positive, the acceptor's H index is non-zero, and <picture><source srcset="form_214_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$|H_d - O_a|^2 &lt; $" src="form_214.png"/></picture> <code class="param">cutoff_h2</code>. Each counted bond adds <span class="tt">table[c, floor(r / bin_width)]</span> (skipped past the table end) for the channels c = 0: C_a-H_d, 1: N_d-O_a, 2: H_d-O_a, 3: N_d-C_a. The table is row-major <picture><source srcset="form_215_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$(4, n_{bins})$" src="form_215.png"/></picture>. A direction whose residues lack the N, C or O atom (index &lt; 0) is not a bond.</p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">[n_bonds, energy]</span> </dd></dl>
 
 </div>
@@ -295,9 +295,9 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Generalized-Born pair sum with a shifted reference term (cell list). </p>
-<p><picture><source srcset="form_209_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$E = \frac{1}{8\pi}\left(\frac{1}{\epsilon_{out}} - \frac{1}{\epsilon_{in}}\right)
-\sum_{i \le j,\, d_{ij} \le r_c} q_i q_j \left(f(d_{ij}^2) - f(\rho)\right)$" src="form_209.png"/></picture>, <picture><source srcset="form_210_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$f(x) = 1/\sqrt{x + a_i a_j e^{-d_{ij}^2 / 4 a_i a_j}}$" src="form_210.png"/></picture>, self pairs included, uncharged atoms skipped.</p>
-<p><code class="param">reference_distance2</code> is <picture><source srcset="form_211_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\rho$" src="form_211.png"/></picture>, the squared distance the reference term is taken at. The cutoff squared is the consistent choice; the coarse-grained kernel this replaces passed the <em>unsquared</em> cutoff, and a caller reproducing it passes that. </p>
+<p><picture><source srcset="form_222_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$E = \frac{1}{8\pi}\left(\frac{1}{\epsilon_{out}} - \frac{1}{\epsilon_{in}}\right)
+\sum_{i \le j,\, d_{ij} \le r_c} q_i q_j \left(f(d_{ij}^2) - f(\rho)\right)$" src="form_222.png"/></picture>, <picture><source srcset="form_223_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$f(x) = 1/\sqrt{x + a_i a_j e^{-d_{ij}^2 / 4 a_i a_j}}$" src="form_223.png"/></picture>, self pairs included, uncharged atoms skipped.</p>
+<p><code class="param">reference_distance2</code> is <picture><source srcset="form_224_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\rho$" src="form_224.png"/></picture>, the squared distance the reference term is taken at. The cutoff squared is the consistent choice; the coarse-grained kernel this replaces passed the <em>unsquared</em> cutoff, and a caller reproducing it passes that. </p>
 
 </div>
 </div>
@@ -356,7 +356,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Truncated 6-12 well with per-pair depth and minimum (Go-type model). </p>
-<p>Over the upper triangle of the site distance matrix <code class="param">in_distance:</code> for <picture><source srcset="form_205_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$r_m &lt; r &lt; 2.5\,r_m$" src="form_205.png"/></picture> the pair adds <picture><source srcset="form_206_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\epsilon(-s + s^2/4 + 0.00818)$" src="form_206.png"/></picture> with <picture><source srcset="form_207_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$s = 2 (r_m/r)^6$" src="form_207.png"/></picture>, and <picture><source srcset="form_208_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$-\epsilon$" src="form_208.png"/></picture> otherwise. </p>
+<p>Over the upper triangle of the site distance matrix <code class="param">in_distance:</code> for <picture><source srcset="form_218_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$r_m &lt; r &lt; 2.5\,r_m$" src="form_218.png"/></picture> the pair adds <picture><source srcset="form_219_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\epsilon(-s + s^2/4 + 0.00818)$" src="form_219.png"/></picture> with <picture><source srcset="form_220_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$s = 2 (r_m/r)^6$" src="form_220.png"/></picture>, and <picture><source srcset="form_221_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$-\epsilon$" src="form_221.png"/></picture> otherwise. </p>
 
 </div>
 </div>
@@ -440,7 +440,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Shrake-Rupley accessible area of sites, with occluders chosen by a gate. </p>
-<p>Each present site is sampled at <code class="param">radius</code> on the unit-sphere <code class="param">points</code> (flat, three per point); a sample is buried when it lies within <picture><source srcset="form_170_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$radius + probe$" src="form_170.png"/></picture> of the atom of another site <picture><source srcset="form_212_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$j$" src="form_212.png"/></picture> with <span class="tt">gate[i, j] &lt; gate_cutoff</span> (strict). Returns <picture><source srcset="form_213_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\sum_i 4\pi\, radius^2\, n_i^{acc} / n_{points}$" src="form_213.png"/></picture>.</p>
+<p>Each present site is sampled at <code class="param">radius</code> on the unit-sphere <code class="param">points</code> (flat, three per point); a sample is buried when it lies within <picture><source srcset="form_183_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$radius + probe$" src="form_183.png"/></picture> of the atom of another site <picture><source srcset="form_225_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$j$" src="form_225.png"/></picture> with <span class="tt">gate[i, j] &lt; gate_cutoff</span> (strict). Returns <picture><source srcset="form_226_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\sum_i 4\pi\, radius^2\, n_i^{acc} / n_{points}$" src="form_226.png"/></picture>.</p>
 <p>Not <a class="el" href="_solvent_accessible_surface_8h.html#ad1e5eda178f209e7c1049d48dac9b938" title="Solvent-accessible surface area of selected atoms (Shrake-Rupley).">solvent_accessible_surface_area()</a>: there every atom occludes, here only the gated sites do, which is the residue-level burial term a coarse-grained model scores. </p>
 
 </div>
@@ -550,7 +550,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Tabulated type-pair energy binned in the site-site distance. </p>
-<p>For each site pair passing the gate: below <code class="param">min_distance</code> the pair adds <code class="param">repulsion</code>; otherwise it adds <span class="tt">table[t_i, t_j, b]</span> with <picture><source srcset="form_199_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$b = \lfloor \min(d, d_{max}) / w \rfloor$" src="form_199.png"/></picture>. The table is passed flat, row-major <picture><source srcset="form_200_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$(n_{types}, n_{types}, n_{bins})$" src="form_200.png"/></picture>.</p>
+<p>For each site pair passing the gate: below <code class="param">min_distance</code> the pair adds <code class="param">repulsion</code>; otherwise it adds <span class="tt">table[t_i, t_j, b]</span> with <picture><source srcset="form_212_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$b = \lfloor \min(d, d_{max}) / w \rfloor$" src="form_212.png"/></picture>. The table is passed flat, row-major <picture><source srcset="form_213_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$(n_{types}, n_{types}, n_{bins})$" src="form_213.png"/></picture>.</p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">[n_pairs, energy]</span> &ndash; every gated pair counts, close or not </dd></dl>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
@@ -646,7 +646,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Tabulated type-pair contact energy between sites closer than a cutoff. </p>
-<p><picture><source srcset="form_198_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$E = \sum_{i&lt;j} T[t_i, t_j]$" src="form_198.png"/></picture> over site pairs passing the gate whose atoms are closer than <code class="param">cutoff</code> (strictly).</p>
+<p><picture><source srcset="form_211_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$E = \sum_{i&lt;j} T[t_i, t_j]$" src="form_211.png"/></picture> over site pairs passing the gate whose atoms are closer than <code class="param">cutoff</code> (strictly).</p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">[n_contacts, energy]</span> </dd></dl>
 
 </div>
@@ -696,7 +696,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Soft-sphere overlap energy over all atom pairs (cell list). </p>
-<p><picture><source srcset="form_203_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$E = \sum_{i&lt;j} ((r_i + r_j - d_{ij}) / s)^2$" src="form_203.png"/></picture> for <picture><source srcset="form_204_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$d_{min} &lt; d_{ij} &lt; r_i + r_j$" src="form_204.png"/></picture>; pairs at or below <code class="param">min_distance</code> (bonded neighbours) are left out. </p>
+<p><picture><source srcset="form_216_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$E = \sum_{i&lt;j} ((r_i + r_j - d_{ij}) / s)^2$" src="form_216.png"/></picture> for <picture><source srcset="form_217_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$d_{min} &lt; d_{ij} &lt; r_i + r_j$" src="form_217.png"/></picture>; pairs at or below <code class="param">min_distance</code> (bonded neighbours) are left out. </p>
 
 </div>
 </div>

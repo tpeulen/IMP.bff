@@ -16,5 +16,6 @@ var searchData=
   ['grid_5fresolution_13',['grid_resolution',['../struct_labelizer_f_r_e_t_options.html#a9071c29d5c4a44e3888e88142123d411',1,'LabelizerFRETOptions']]],
   ['grid_5fshape_14',['grid_shape',['../struct_s_m_l_m_average_result.html#a9417e379b4d23ae50429a2a7891e893a',1,'SMLMAverageResult']]],
   ['grid_5fsize_15',['grid_size',['../struct_f_p_s_a_v_global_parameters.html#a2e0aaef80b8bf9de592ae956fd643250',1,'FPSAVGlobalParameters']]],
-  ['grid_5fstep_5f_16',['grid_step_',['../class_probe_accessible_volume.html#aba459e8dcdbbbb8b017e82afa55453d3',1,'ProbeAccessibleVolume']]]
+  ['grid_5fstep_5f_16',['grid_step_',['../class_probe_accessible_volume.html#aba459e8dcdbbbb8b017e82afa55453d3',1,'ProbeAccessibleVolume']]],
+  ['groups_17',['groups',['../struct_inference_reduction.html#a9607dd3e7b0b47255f0f12fd39067db6',1,'InferenceReduction']]]
 ];

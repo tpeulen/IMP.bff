@@ -1,7 +1,7 @@
 <map id="LabelDistribution" name="LabelDistribution">
-<area shape="rect" id="Node000001" title="Where a dye is, as something that produces states on demand." alt="" coords="70,1301,277,1703"/>
+<area shape="rect" id="Node000001" title="Where a dye is, as something that produces states on demand." alt="" coords="70,1323,277,1725"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="424,144,499,216"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="422,189,313,211,174,247,110,270,57,296,21,325,11,340,8,355,8,1059,13,1121,25,1183,43,1244,66,1302,61,1302,38,1245,20,1184,7,1122,3,1059,3,355,6,338,17,321,54,292,108,265,173,242,312,206,425,186"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="422,189,313,211,174,247,110,270,57,296,21,325,11,340,8,355,8,1070,13,1134,25,1197,43,1260,66,1319,61,1320,38,1261,20,1199,7,1134,3,1070,3,355,6,338,17,321,54,292,108,265,173,242,312,206,425,186"/>
 <area shape="rect" id="Node000006" href="$class_states.html" title="A weighted set of states of one label." alt="" coords="375,519,555,814"/>
 <area shape="poly" id="edge7_Node000006_Node000002" title=" " alt="" coords="462,214,467,502,461,502,461,219"/>
 <area shape="rect" id="Node000007" title=" " alt="" coords="607,312,758,401"/>
@@ -9,11 +9,11 @@
 <area shape="rect" id="Node000003" title=" " alt="" coords="398,5,525,95"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="462,107,464,145,459,144,461,112"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="179,320,333,392"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="252,389,232,582,205,839,189,1068,180,1284,175,1283,183,1068,200,838,227,582,251,395"/>
-<area shape="rect" id="Node000005" href="$class_probe_accessible_volume.html" title="States enumerated as a voxel grid, plus the grid itself." alt="" coords="211,887,403,1228"/>
-<area shape="poly" id="edge10_Node000005_Node000004" title=" " alt="" coords="256,389,258,573,262,693,270,814,277,871,272,871,265,815,257,693,253,573,255,395"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="252,389,232,582,205,839,188,1080,180,1306,174,1306,183,1080,200,838,227,582,251,395"/>
+<area shape="rect" id="Node000005" href="$class_probe_accessible_volume.html" title="States enumerated as a voxel grid, plus the grid itself." alt="" coords="211,887,403,1250"/>
+<area shape="poly" id="edge10_Node000005_Node000004" title=" " alt="" coords="256,389,259,573,262,693,270,814,277,871,271,871,265,815,257,693,253,573,255,395"/>
 <area shape="poly" id="edge6_Node000006_Node000004" title=" " alt="" coords="264,389,284,450,294,476,304,493,316,502,328,505,342,508,357,516,365,524,360,525,355,521,340,513,327,510,314,507,300,496,289,478,278,452,264,395"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="257,1225,241,1286,236,1284,255,1230"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="401,825,378,889,373,887,399,830"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="255,1247,239,1308,234,1306,253,1252"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="403,826,381,889,376,887,401,831"/>
 <area shape="poly" id="edge8_Node000006_Node000007" title=" " alt="" coords="651,403,567,526,563,523,654,398"/>
 </map>

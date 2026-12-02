@@ -11,5 +11,6 @@ var searchData=
   ['inferencefitting_2eh_8',['InferenceFitting.h',['../_inference_fitting_8h.html',1,'']]],
   ['inferencegaussianelimination_2eh_9',['InferenceGaussianElimination.h',['../_inference_gaussian_elimination_8h.html',1,'']]],
   ['inferencelaplace_2eh_10',['InferenceLaplace.h',['../_inference_laplace_8h.html',1,'']]],
-  ['inferencesampling_2eh_11',['InferenceSampling.h',['../_inference_sampling_8h.html',1,'']]]
+  ['inferencereduction_2eh_11',['InferenceReduction.h',['../_inference_reduction_8h.html',1,'']]],
+  ['inferencesampling_2eh_12',['InferenceSampling.h',['../_inference_sampling_8h.html',1,'']]]
 ];

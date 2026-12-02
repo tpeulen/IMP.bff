@@ -15,8 +15,9 @@ var searchData=
   ['_7emodelsearchspec_12',['~ModelSearchSpec',['../class_model_search_spec.html#ab911c17b28320179bc14a6e6f973f68e',1,'ModelSearchSpec']]],
   ['_7eneuralnet_13',['~NeuralNet',['../class_neural_net.html#afd68e306bdf39aaa8c6ef016e4da18a1',1,'NeuralNet']]],
   ['_7epathmapheader_14',['~PathMapHeader',['../class_path_map_header.html#affdfc3fb11771ac5d73263d667289e29',1,'PathMapHeader']]],
-  ['_7eprobesimulation_15',['~ProbeSimulation',['../class_probe_simulation.html#addce02f8038df991c204b0c2d03cac91',1,'ProbeSimulation']]],
-  ['_7equantizedneuralnet_16',['~QuantizedNeuralNet',['../class_quantized_neural_net.html#ac71157938cab3bdc84d5d43f63c37583',1,'QuantizedNeuralNet']]],
-  ['_7esamplerkernel_17',['~SamplerKernel',['../class_sampler_kernel.html#a140922d9930b43ae44741d2ca8c66027',1,'SamplerKernel']]],
-  ['_7eselectionexpression_18',['~SelectionExpression',['../class_selection_expression.html#a76d349ecc65407cc0654dc2a21747787',1,'SelectionExpression']]]
+  ['_7epdahistogram_15',['~PDAHistogram',['../class_p_d_a_histogram.html#a540dd73ef168bf3413bf67ce41748b11',1,'PDAHistogram']]],
+  ['_7eprobesimulation_16',['~ProbeSimulation',['../class_probe_simulation.html#addce02f8038df991c204b0c2d03cac91',1,'ProbeSimulation']]],
+  ['_7equantizedneuralnet_17',['~QuantizedNeuralNet',['../class_quantized_neural_net.html#ac71157938cab3bdc84d5d43f63c37583',1,'QuantizedNeuralNet']]],
+  ['_7esamplerkernel_18',['~SamplerKernel',['../class_sampler_kernel.html#a140922d9930b43ae44741d2ca8c66027',1,'SamplerKernel']]],
+  ['_7eselectionexpression_19',['~SelectionExpression',['../class_selection_expression.html#a76d349ecc65407cc0654dc2a21747787',1,'SelectionExpression']]]
 ];

@@ -1,0 +1,11 @@
+<map id="FPSScreening" name="FPSScreening">
+<area shape="rect" id="Node000001" title="A set of structures or a trajectory screened against an fps.json network." alt="" coords="100,546,272,887"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,289,180,362"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="97,359,111,435,129,522,131,530,126,530,124,523,106,436,97,364"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="55,144,130,216"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="93,213,95,272,90,272,92,219"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="29,5,156,95"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="93,107,95,144,90,144,93,112"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="204,289,358,362"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="278,359,270,436,254,523,252,531,247,529,249,522,265,435,276,364"/>
+</map>

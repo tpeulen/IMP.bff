@@ -493,7 +493,7 @@ Variables</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">index_a,index_b</td><td>atom indices of each pair </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">rmin,eps</td><td>combined parameters per pair </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">n_frames,n_atoms,n_pairs</td><td>shapes </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">repulsive_only</td><td>drop the attractive tail beyond <picture><source srcset="form_188_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{min}$" src="form_188.png"/></picture> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">repulsive_only</td><td>drop the attractive tail beyond <picture><source srcset="form_201_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{min}$" src="form_201.png"/></picture> </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">r_floor</td><td>distance clamp keeping the energy finite </td></tr>
   </table>
   </dd>
@@ -636,7 +636,7 @@ Variables</h2></td></tr>
 
 <p>Repulsive-only LJ energy between every pair of conformers of two sets. </p>
 <p>The mean-field weight update needs the interaction energy of conformer <em>i</em> of one dye against conformer <em>j</em> of another (or against a protein, which is one "conformer"). Those energies <b>do not depend on the weights</b>, so they are computed once here and the iteration becomes a matrix-vector product. Recomputing the matrix inside the iteration loop instead is ten times the work for the same answer.</p>
-<p>Repulsive-only: the attractive tail ( <picture><source srcset="form_338_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$r \ge R_{min}$" src="form_338.png"/></picture>) is dropped, which is what the mean-field treatment wants &ndash; it is asking what is <em>blocked</em>, not what is bound.</p>
+<p>Repulsive-only: the attractive tail ( <picture><source srcset="form_351_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$r \ge R_{min}$" src="form_351.png"/></picture>) is dropped, which is what the mean-field treatment wants &ndash; it is asking what is <em>blocked</em>, not what is bound.</p>
 <p>Conformer pairs whose padded axis-aligned bounding boxes do not overlap are skipped entirely, which is most of them once two dyes are more than a linker apart.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -757,7 +757,7 @@ Variables</h2></td></tr>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">rotamer_coords,n_rotamer_coords</td><td>flat, <span class="tt">n_rotamers * n_probe_atoms * 3</span>. A raw buffer, so numpy's array passes straight through &ndash; see <a class="el" href="_brownian_walk_8h.html#a61066d088aa4161c98d04caaf30fad10" title="One Brownian trajectory of a point particle confined to an occupancy grid.">brownian_walk_in_volume</a> on why. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">protein_coords,n_protein_coords</td><td>flat, <span class="tt">n_protein_atoms * 3</span> </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">rmin_ij</td><td>combined <picture><source srcset="form_188_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{min}$" src="form_188.png"/></picture> per (dye atom, protein atom), flat <span class="tt">n_probe_atoms * n_protein_atoms</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">rmin_ij</td><td>combined <picture><source srcset="form_201_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{min}$" src="form_201.png"/></picture> per (dye atom, protein atom), flat <span class="tt">n_probe_atoms * n_protein_atoms</span> </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">eps_ij</td><td>combined well depth, same shape </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">q_probe</td><td>per dye atom, or <b>empty</b> to skip electrostatics </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">q_protein</td><td>per protein atom, or empty </td></tr>
@@ -1021,7 +1021,7 @@ Variables</h2></td></tr>
 <li>bonds are atom pairs closer than the sum of their covalent radii plus 0.45 A (C 0.76, N 0.71, O 0.66, S 1.05, H 0.31; others 0.8);</li>
 <li>the chromophore is the largest fused ring system of <code class="param">dye_residue</code> (a bond is in a ring when the graph without it still joins its atoms), and its centre the mean of its heavy atoms;</li>
 <li>the route is the shortest bond path from the linker's CB (the carbon on <code class="param">linker_residue's</code> CA that is bonded to a sulphur) to the ring atom nearest it in bonds;</li>
-<li>along the route a flexible bond counts its length times <picture><source srcset="form_339_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\sin(109.5^\circ / 2)$" src="form_339.png"/></picture>, the all-trans zig-zag projection; a run of ring bonds counts the straight distance across it; and the entry atom-to-centre distance is added.</li>
+<li>along the route a flexible bond counts its length times <picture><source srcset="form_352_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\sin(109.5^\circ / 2)$" src="form_352.png"/></picture>, the all-trans zig-zag projection; a run of ring bonds counts the straight distance across it; and the entry atom-to-centre distance is added.</li>
 </ol>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -1178,7 +1178,7 @@ Variables</h2></td></tr>
 
 <p>A rotamer library placed and screened at one labelling site. </p>
 <p>(formerly IMP/bff/ProbeRotamerEnsemble.h, now a section of this file) </p>
-<p>The fps.json position type <span class="tt">R1</span> (PRD-108): a FRETpredict-style 1:1 rotamer library transformed into a residue's backbone frame and Boltzmann-screened against the protein. Per rotamer the chromophore centre, the transition dipole and the weight are kept &ndash; and every atom, so nothing downstream has to re-derive them &ndash; which is what a FRET <em>rate</em> distribution over a pair of labels needs ( <picture><source srcset="form_340_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{ij}$" src="form_340.png"/></picture>, <picture><source srcset="form_341_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\kappa^2_{ij}$" src="form_341.png"/></picture>, <picture><source srcset="form_342_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$w_i w_j$" src="form_342.png"/></picture>), and not just a mean position.</p>
+<p>The fps.json position type <span class="tt">R1</span> (PRD-108): a FRETpredict-style 1:1 rotamer library transformed into a residue's backbone frame and Boltzmann-screened against the protein. Per rotamer the chromophore centre, the transition dipole and the weight are kept &ndash; and every atom, so nothing downstream has to re-derive them &ndash; which is what a FRET <em>rate</em> distribution over a pair of labels needs ( <picture><source srcset="form_353_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{ij}$" src="form_353.png"/></picture>, <picture><source srcset="form_354_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\kappa^2_{ij}$" src="form_354.png"/></picture>, <picture><source srcset="form_355_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$w_i w_j$" src="form_355.png"/></picture>), and not just a mean position.</p>
 <p>A <b>sibling</b> of #IMP::bff::ProbeAccessibleVolume, not a subclass: both are #IMP::bff::States, so every distance and FRET helper takes either, while an ensemble is spared the grid an AV has and it does not.</p>
 <dl class="section author"><dt>Authors</dt><dd>Thomas-Otavio Peulen Copyright 2007-2026 <a class="el" href="namespace_i_m_p.html">IMP</a> Inventors. All rights reserved. fps.json <span class="tt">simulation_type</span> of a screened 1:1 rotamer library. </dd></dl>
 

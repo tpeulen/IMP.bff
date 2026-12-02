@@ -147,7 +147,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac733dfb6949e614feb9fc351cbe40bad" id="r_ac733dfb6949e614feb9fc351cbe40bad"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac733dfb6949e614feb9fc351cbe40bad">fret_rate_trace_cloud</a> (const std::vector&lt; double &gt; &amp;points, double <a class="el" href="_probe_library_8h.html#a6fcc551b0710fa70fa792baf8cf4790e">forster_radius</a>, double kappa2, double r_min, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>) const</td></tr>
 <tr class="memdesc:ac733dfb6949e614feb9fc351cbe40bad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-frame FRET rate against a static acceptor cloud.  <br /></td></tr>
 <tr class="memitem:ad12370b230b3fecd895169e3204985fd" id="r_ad12370b230b3fecd895169e3204985fd"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad12370b230b3fecd895169e3204985fd">fret_efficiency</a> (const std::vector&lt; double &gt; &amp;fret_rates) const</td></tr>
-<tr class="memdesc:ad12370b230b3fecd895169e3204985fd"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_408_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$1 - QY_{DA}/QY_D$" src="form_408.png"/></picture>, both from the photon Monte-Carlo.  <br /></td></tr>
+<tr class="memdesc:ad12370b230b3fecd895169e3204985fd"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_421_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$1 - QY_{DA}/QY_D$" src="form_421.png"/></picture>, both from the photon Monte-Carlo.  <br /></td></tr>
 <tr class="memitem:ada8fa6af3bb6fd0e84bc7e8f20941e37" id="r_ada8fa6af3bb6fd0e84bc7e8f20941e37"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada8fa6af3bb6fd0e84bc7e8f20941e37">IMP_SHOWABLE_INLINE</a> (<a class="el" href="class_quenched_donor_decay.html">QuenchedDonorDecay</a>, out&lt;&lt; &quot;QuenchedDonorDecay(<a class="el" href="_photophysics_quenching_8h.html#aab203d22f49bddb68aa12b76344dc73e">tau0</a>=&quot;&lt;&lt; tau0_&lt;&lt; &quot;, n_photons=&quot;&lt;&lt; n_photons_&lt;&lt; &quot;)&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -311,7 +311,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p><picture><source srcset="form_408_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$1 - QY_{DA}/QY_D$" src="form_408.png"/></picture>, both from the photon Monte-Carlo. </p>
+<p><picture><source srcset="form_421_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$1 - QY_{DA}/QY_D$" src="form_421.png"/></picture>, both from the photon Monte-Carlo. </p>
 <p>Taking the ratio of two simulated quantum yields rather than an analytic formula keeps the quenching in: the donor is quenched by PET in both terms, so what is left is the FRET.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">

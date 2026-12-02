@@ -100,11 +100,11 @@ Include dependency graph for SpecialFunctions.h:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:abfce005ea67d08d6edb9bf927d596482" id="r_abfce005ea67d08d6edb9bf927d596482"><td class="memItemLeft" align="right" valign="top">IMPBFF_BEGIN_NAMESPACE IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abfce005ea67d08d6edb9bf927d596482">i0</a> (double x)</td></tr>
-<tr class="memdesc:abfce005ea67d08d6edb9bf927d596482"><td class="mdescLeft">&#160;</td><td class="mdescRight">Modified Bessel function <picture><source srcset="form_464_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$I_0(x)$" src="form_464.png"/></picture>, for any real <code class="param">x</code>.  <br /></td></tr>
+<tr class="memdesc:abfce005ea67d08d6edb9bf927d596482"><td class="mdescLeft">&#160;</td><td class="mdescRight">Modified Bessel function <picture><source srcset="form_477_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$I_0(x)$" src="form_477.png"/></picture>, for any real <code class="param">x</code>.  <br /></td></tr>
 <tr class="memitem:ae30df043b374a8d8dd9b68f00285c84b" id="r_ae30df043b374a8d8dd9b68f00285c84b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae30df043b374a8d8dd9b68f00285c84b">gamma_q</a> (double a, double x)</td></tr>
-<tr class="memdesc:ae30df043b374a8d8dd9b68f00285c84b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Regularised upper incomplete gamma <picture><source srcset="form_456_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$Q(a, x)$" src="form_456.png"/></picture>.  <br /></td></tr>
+<tr class="memdesc:ae30df043b374a8d8dd9b68f00285c84b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Regularised upper incomplete gamma <picture><source srcset="form_469_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$Q(a, x)$" src="form_469.png"/></picture>.  <br /></td></tr>
 <tr class="memitem:a559d0da3ee9009a49e1a00ae2c098f2d" id="r_a559d0da3ee9009a49e1a00ae2c098f2d"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a559d0da3ee9009a49e1a00ae2c098f2d">chi2_p_value</a> (double chi2, double dof)</td></tr>
-<tr class="memdesc:a559d0da3ee9009a49e1a00ae2c098f2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The goodness-of-fit probability of a chi-square: <picture><source srcset="form_467_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$P(\chi^2 \ge c)$" src="form_467.png"/></picture>.  <br /></td></tr>
+<tr class="memdesc:a559d0da3ee9009a49e1a00ae2c098f2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The goodness-of-fit probability of a chi-square: <picture><source srcset="form_480_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$P(\chi^2 \ge c)$" src="form_480.png"/></picture>.  <br /></td></tr>
 <tr class="memitem:af0bf6378dbbcb17f33f4f0f278bc297b" id="r_af0bf6378dbbcb17f33f4f0f278bc297b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af0bf6378dbbcb17f33f4f0f278bc297b">i0_array</a> (const std::vector&lt; double &gt; &amp;x, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>=0, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>=0)</td></tr>
 <tr class="memdesc:af0bf6378dbbcb17f33f4f0f278bc297b"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#abfce005ea67d08d6edb9bf927d596482" title="Modified Bessel function , for any real x.">i0()</a> over an axis.  <br /></td></tr>
 </table>
@@ -128,7 +128,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>The goodness-of-fit probability of a chi-square: <picture><source srcset="form_467_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$P(\chi^2 \ge c)$" src="form_467.png"/></picture>. </p>
+<p>The goodness-of-fit probability of a chi-square: <picture><source srcset="form_480_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$P(\chi^2 \ge c)$" src="form_480.png"/></picture>. </p>
 <p>How often a correct model with this many degrees of freedom would produce a misfit at least this large. Small means the model does not describe the data; near one can mean the errors are overstated or the model has too many parameters for the question.</p>
 <p>This answers a different question from BIC or AIC. Those rank candidates against each other, and the best of a bad family is still bad &ndash; nothing in a comparison says whether the winner fits. Reduced chi-square is the same statistic without the calibration; this is the probability.</p>
 <dl class="params"><dt>Parameters</dt><dd>
@@ -160,7 +160,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Regularised upper incomplete gamma <picture><source srcset="form_456_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$Q(a, x)$" src="form_456.png"/></picture>. </p>
+<p>Regularised upper incomplete gamma <picture><source srcset="form_469_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$Q(a, x)$" src="form_469.png"/></picture>. </p>
 <p>Boost.Math's <span class="tt"><a class="el" href="#ae30df043b374a8d8dd9b68f00285c84b" title="Regularised upper incomplete gamma .">gamma_q</a></span>, named here so there is one place in this library that answers for it. Boost headers are already a hard requirement of both builds &ndash; the standalone CMakeLists asks for them outright &ndash; and Boost.Math is header-only, so this costs no dependency and, more to the point, writes no new numerics. A hand-rolled series and continued fraction is a well-known recipe and still a second implementation of something the toolchain already carries correctly.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -187,11 +187,11 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Modified Bessel function <picture><source srcset="form_464_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$I_0(x)$" src="form_464.png"/></picture>, for any real <code class="param">x</code>. </p>
+<p>Modified Bessel function <picture><source srcset="form_477_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$I_0(x)$" src="form_477.png"/></picture>, for any real <code class="param">x</code>. </p>
 <p>Boost.Math's exact function, to machine precision. Header-only, so it adds no runtime dependency: the standalone build links <span class="tt">Boost::headers</span> and nothing else of Boost.</p>
 <p>This changed on 2026-09-14 and the change is visible in fitted numbers.** It was the Abramowitz &amp; Stegun polynomial (Numerical Recipes' <span class="tt">bessi0</span>), kept deliberately because ChiSurf used it and parity mattered more than accuracy &ndash; and kept with a transposed digit, 3.5156299 where A&amp;S prints 3.5156229, because the published fits in this stack were made with that. Measured against <span class="tt">scipy.special.i0</span> before the swap: 9.6e-7 maximum relative difference, and 8.5e-7 across a worm-like-chain axis, roughly eighty-five times what the optimiser calls converged.</p>
 <p>So a worm-like-chain distribution computed now differs from one computed before by about a part in a million, and refits are the expected consequence. Anything comparing against numbers produced by the older code should expect that difference rather than treat it as a regression.</p>
-<p><picture><source srcset="form_463_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$I_0$" src="form_463.png"/></picture> is <b>even</b>, which is the property the worm-like chain depends on: its argument is negative, and <picture><source srcset="form_465_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$I_0(-x) = I_0(x)$" src="form_465.png"/></picture> grows where <picture><source srcset="form_466_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\exp(-x)$" src="form_466.png"/></picture> decays. Transcribing this as <span class="tt">exp</span> is not a small error &ndash; see the note on <a class="el" href="_polymer_chain_8h.html#add77eb4ea88b98f21e0e88a7976913bd" title="Radial distribution of a worm-like chain.">worm_like_chain()</a>.</p>
+<p><picture><source srcset="form_476_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$I_0$" src="form_476.png"/></picture> is <b>even</b>, which is the property the worm-like chain depends on: its argument is negative, and <picture><source srcset="form_478_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$I_0(-x) = I_0(x)$" src="form_478.png"/></picture> grows where <picture><source srcset="form_479_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\exp(-x)$" src="form_479.png"/></picture> decays. Transcribing this as <span class="tt">exp</span> is not a small error &ndash; see the note on <a class="el" href="_polymer_chain_8h.html#add77eb4ea88b98f21e0e88a7976913bd" title="Radial distribution of a worm-like chain.">worm_like_chain()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">x</td><td>the argument </td></tr>
@@ -229,7 +229,7 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">x</td><td>the arguments </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">out_view,n_out_view</td><td><picture><source srcset="form_463_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$I_0$" src="form_463.png"/></picture> at each point, as a managed view </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">out_view,n_out_view</td><td><picture><source srcset="form_476_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$I_0$" src="form_476.png"/></picture> at each point, as a managed view </td></tr>
   </table>
   </dd>
 </dl>

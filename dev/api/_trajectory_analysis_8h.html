@@ -131,7 +131,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The centre and a principal axis of a point cloud. </p>
-<p>The centre is the unweighted mean; the axis is the eigenvector of the covariance <picture><source srcset="form_448_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$C^T C / n$" src="form_448.png"/></picture> with the smallest (or largest) eigenvalue, normalised, with the sign <span class="tt">numpy.linalg.eigh</span> gives it. Callers that need a stable sign across frames flip it against a reference themselves.</p>
+<p>The centre is the unweighted mean; the axis is the eigenvector of the covariance <picture><source srcset="form_461_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$C^T C / n$" src="form_461.png"/></picture> with the smallest (or largest) eigenvalue, normalised, with the sign <span class="tt">numpy.linalg.eigh</span> gives it. Callers that need a stable sign across frames flip it against a reference themselves.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">coords</td><td>flat, three per point </td></tr>

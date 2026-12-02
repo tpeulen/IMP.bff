@@ -300,7 +300,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Did the descent stop moving before the budget ran out? </p>
-<p><b>Not FPS's definition, deliberately.</b> FPS reports <span class="tt">niter &lt; MaxIterations</span> (<span class="tt">SpringEngine.cs:295</span>), which is unconditionally <span class="tt">true</span> under <span class="tt">SelectedThenAll</span> (its D5) and says nothing about the gradient. Here it is measured: the score at the end of two consecutive optimisation chunks differing by less than <picture><source srcset="form_130_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$10^{-6}\max(1, |E|)$" src="form_130.png"/></picture>. A run that was stopped early is never converged. </p>
+<p><b>Not FPS's definition, deliberately.</b> FPS reports <span class="tt">niter &lt; MaxIterations</span> (<span class="tt">SpringEngine.cs:295</span>), which is unconditionally <span class="tt">true</span> under <span class="tt">SelectedThenAll</span> (its D5) and says nothing about the gradient. Here it is measured: the score at the end of two consecutive optimisation chunks differing by less than <picture><source srcset="form_143_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$10^{-6}\max(1, |E|)$" src="form_143.png"/></picture>. A run that was stopped early is never converged. </p>
 
 </div>
 </div>
@@ -318,7 +318,7 @@ Public Attributes</h2></td></tr>
 
 <p>FPS's <span class="tt">Ebond</span>: the part of <a class="el" href="#aef1c932ec2dce5b241f7e5687e980c39">score</a> that the bond distances contribute. </p>
 <p>A subset of <a class="el" href="#aef1c932ec2dce5b241f7e5687e980c39">score</a>, never an addition to it.** FPS accumulates it in the same loop that accumulates the total (<span class="tt">SpringEngine.cs:445</span>) and writes it as the <span class="tt">chi2_bond</span> column; adding the two together double-counts every crosslink. Zero when the file declares no bonds, which is the ordinary case.</p>
-<p>In this module's units, i.e. half a <picture><source srcset="form_102_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\chi^2$" src="form_102.png"/></picture> per distance, so <span class="tt"><a class="el" href="#a51d61faa2d45adabd0f3b18b6524a717" title="FPS&#39;s Ebond: the part of score that the bond distances contribute.">e_bond</a> / <a class="el" href="#aef1c932ec2dce5b241f7e5687e980c39">score</a></span> is directly the fraction of the restraint energy that is not FRET. </p>
+<p>In this module's units, i.e. half a <picture><source srcset="form_115_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\chi^2$" src="form_115.png"/></picture> per distance, so <span class="tt"><a class="el" href="#a51d61faa2d45adabd0f3b18b6524a717" title="FPS&#39;s Ebond: the part of score that the bond distances contribute.">e_bond</a> / <a class="el" href="#aef1c932ec2dce5b241f7e5687e980c39">score</a></span> is directly the fraction of the restraint energy that is not FRET. </p>
 
 </div>
 </div>

@@ -76,6 +76,7 @@ $(function() {
 <h3 class="doxsection"><a id="index_g" name="index_g"></a>- g -</h3><ul>
 <li>gap_extend&#160;:&#160;<a class="el" href="class_sequence_search_options.html#a6e8e3292def79b33980bb9a546d91e9c">SequenceSearchOptions</a></li>
 <li>gap_open&#160;:&#160;<a class="el" href="class_sequence_search_options.html#a6f23d3e5f0cbc4365e6520f3a3c237d5">SequenceSearchOptions</a></li>
+<li>gather()&#160;:&#160;<a class="el" href="struct_inference_reduction.html#a51fe431f5da826684ea6af4f089ef316">InferenceReduction</a></li>
 <li>GaussianDistances()&#160;:&#160;<a class="el" href="class_gaussian_distances.html#a8fc652531ce0f8be10c9974eca2852de">GaussianDistances</a></li>
 <li>GeneralizedBornRestraint()&#160;:&#160;<a class="el" href="class_generalized_born_restraint.html#a309082f0b54f19726d42de1a28a248ba">GeneralizedBornRestraint</a></li>
 <li>GeneralizedNormalCurve()&#160;:&#160;<a class="el" href="class_generalized_normal_curve.html#a8a0aa5681474aa78b176cd162c2c2f3d">GeneralizedNormalCurve</a></li>
@@ -95,6 +96,7 @@ $(function() {
 <li>get_acceptor()&#160;:&#160;<a class="el" href="class_f_r_e_t_measurement.html#a162b451f13d8ba2abc28ef8835f8d0b4">FRETMeasurement</a>, <a class="el" href="class_f_r_e_t_rotamer.html#ad11662b910ae3bce9ad756ce1a740c25">FRETRotamer</a></li>
 <li>get_acceptor_fraction()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_model.html#a77bfb2e0b175f2681dfdcfbe993f3c21">FRETLandscapeModel</a></li>
 <li>get_accepts()&#160;:&#160;<a class="el" href="class_f_r_e_t_dye.html#af25986f76b3781b400cc9d90a6a39eac">FRETDye</a></li>
+<li>get_accessible_density_xmajor()&#160;:&#160;<a class="el" href="class_path_map.html#ada4a972c8d12651fb2319998f4acf49f">PathMap</a></li>
 <li>get_accessible_volume()&#160;:&#160;<a class="el" href="class_label_distribution.html#a32f19d6f7fa7e66a91472aa26063a8b4">LabelDistribution</a></li>
 <li>get_action_space()&#160;:&#160;<a class="el" href="class_fitting_model_search_problem.html#ac1ae15f3206c60fe87a189da5bf7416b">FittingModelSearchProblem</a></li>
 <li>get_actions()&#160;:&#160;<a class="el" href="class_fitting_model_search_problem.html#ae32f3b3f2008932c7ed2431242b9733f">FittingModelSearchProblem</a>, <a class="el" href="class_model_search_problem.html#a52870aa2652538d882092fdac12d93f7">ModelSearchProblem</a>, <a class="el" href="class_tabular_model_search_problem.html#a49935fb0c14801b92ba03de8a36c4e28">TabularModelSearchProblem</a></li>
@@ -125,7 +127,7 @@ $(function() {
 <li>get_attachment_point()&#160;:&#160;<a class="el" href="class_states.html#ae6ba84f2f00ee413904e9b142e3200fb">States</a></li>
 <li>get_autoscale()&#160;:&#160;<a class="el" href="class_t_c_s_p_c_decay.html#a21cfeb68d1b2a2945661c3a27ef14877">TCSPCDecay</a></li>
 <li>get_av_key()&#160;:&#160;<a class="el" href="class_probe_accessible_volume_decorator.html#a9dca479f3922c57074209a2f902fae5e">ProbeAccessibleVolumeDecorator</a></li>
-<li>get_available()&#160;:&#160;<a class="el" href="class_photon_experiment.html#a3469d068e5c20e04b4528f4fbc4cfbaf">PhotonExperiment</a></li>
+<li>get_available()&#160;:&#160;<a class="el" href="class_p_d_a_histogram.html#a8e93a2346171aee25e5673c2df2e368e">PDAHistogram</a>, <a class="el" href="class_photon_experiment.html#a3469d068e5c20e04b4528f4fbc4cfbaf">PhotonExperiment</a></li>
 <li>get_available_names()&#160;:&#160;<a class="el" href="class_model_search_spec.html#aafe5c09e6f25631d0dc890b6087bcc75">ModelSearchSpec</a></li>
 <li>get_axis()&#160;:&#160;<a class="el" href="class_f_c_s_mdf_curve.html#aafd694bd22b678c7b6cce4e289789f85">FCSMdfCurve</a>, <a class="el" href="class_f_c_s_saturation_curve.html#a868dae74bc5c62704a76db0458cfa4d8">FCSSaturationCurve</a>, <a class="el" href="class_gaussian_distances.html#abaf2cdec77d7292d0e7285651654de99">GaussianDistances</a>, <a class="el" href="class_polymer_distances.html#a6df8007627e0eca8169d5fd7f4310c9f">PolymerDistances</a></li>
 <li>get_background()&#160;:&#160;<a class="el" href="class_f_r_e_t_instrument.html#a0ba8ec867bead30ad145032a002c85a8">FRETInstrument</a></li>
@@ -183,9 +185,9 @@ $(function() {
 <li>get_channel_histogram()&#160;:&#160;<a class="el" href="class_photon_experiment_result.html#ae0d18809210614b21c95750046266970">PhotonExperimentResult</a></li>
 <li>get_channels()&#160;:&#160;<a class="el" href="class_f_r_e_t_instrument.html#a2bd0eb4beeb45306507d7edfffb34219">FRETInstrument</a>, <a class="el" href="class_f_r_e_t_landscape_model.html#aba53da76f45a720d1f6677348ef64f33">FRETLandscapeModel</a>, <a class="el" href="class_f_r_e_t_landscape_photons.html#a39dd6ff9913c09c83e0364ba08e12dc9">FRETLandscapePhotons</a>, <a class="el" href="class_f_r_e_t_photon_data.html#ab0c1a524cd1cc1a317b91fc2d44b4946">FRETPhotonData</a></li>
 <li>get_chi()&#160;:&#160;<a class="el" href="struct_protein_sidechain_dunbrack_rotamers.html#ae014115b762b67bf80cf4d14440c5be4">ProteinSidechainDunbrackRotamers</a></li>
-<li>get_chi2()&#160;:&#160;<a class="el" href="class_counterfactual_distance_network.html#a9989c99e2e7f387a278f0ae1b5b47085">CounterfactualDistanceNetwork</a>, <a class="el" href="class_fit_minimizer.html#a5b746f64e2d30b2b78cc4ddbba0cb4f4">FitMinimizer</a>, <a class="el" href="class_fit_objective.html#a47bf12f483ca105d740f2088848a7c6b">FitObjective</a>, <a class="el" href="class_m_c_m_c_sampler.html#aff0770ca40029ac9e16962e63d511ae8">MCMCSampler</a>, <a class="el" href="struct_pair_distance.html#ae14d3067dcea486fa26b5952a5838768">PairDistance</a></li>
+<li>get_chi2()&#160;:&#160;<a class="el" href="class_counterfactual_distance_network.html#a9989c99e2e7f387a278f0ae1b5b47085">CounterfactualDistanceNetwork</a>, <a class="el" href="class_fit_minimizer.html#a5b746f64e2d30b2b78cc4ddbba0cb4f4">FitMinimizer</a>, <a class="el" href="class_fit_objective.html#a47bf12f483ca105d740f2088848a7c6b">FitObjective</a>, <a class="el" href="class_f_p_s_screening.html#ab2b3d36c94873e8d11ededc5c9f514a4">FPSScreening</a>, <a class="el" href="class_m_c_m_c_sampler.html#aff0770ca40029ac9e16962e63d511ae8">MCMCSampler</a>, <a class="el" href="struct_pair_distance.html#ae14d3067dcea486fa26b5952a5838768">PairDistance</a></li>
 <li>get_chi2max()&#160;:&#160;<a class="el" href="class_m_c_m_c_sampler.html#a34150315df48a199ff1c3276fb919822">MCMCSampler</a></li>
-<li>get_chi2r()&#160;:&#160;<a class="el" href="class_fit_minimizer.html#ac22071ffce77518d6b2e06eff868ef77">FitMinimizer</a>, <a class="el" href="class_fit_objective.html#af83b62aafa37dbe91bdd5905c0439ef2">FitObjective</a></li>
+<li>get_chi2r()&#160;:&#160;<a class="el" href="class_fit_minimizer.html#ac22071ffce77518d6b2e06eff868ef77">FitMinimizer</a>, <a class="el" href="class_fit_objective.html#af83b62aafa37dbe91bdd5905c0439ef2">FitObjective</a>, <a class="el" href="class_f_p_s_screening.html#a638f4fb71cceac4a9865a780aa8360a7">FPSScreening</a></li>
 <li>get_children()&#160;:&#160;<a class="el" href="class_inference_factor_graph.html#ae81704582268730be1ed16a6a9072273">InferenceFactorGraph</a></li>
 <li>get_cliques()&#160;:&#160;<a class="el" href="class_inference_factor_graph.html#a6b25146ca770c0554c7d3e02a06c2b85">InferenceFactorGraph</a></li>
 <li>get_cloud()&#160;:&#160;<a class="el" href="class_probe_accessible_volume_decorator.html#aeb34271550c22bdb0514bcae5166f8a1">ProbeAccessibleVolumeDecorator</a></li>
@@ -227,6 +229,7 @@ $(function() {
 <li>get_d_diffusion()&#160;:&#160;<a class="el" href="class_grid_diffusion_gradient.html#ab3fc0bd0b1e299effdb27cd0f9dbb730">GridDiffusionGradient</a></li>
 <li>get_d_rate()&#160;:&#160;<a class="el" href="class_grid_diffusion_gradient.html#a648f4876d945458c792792f1eab972fa">GridDiffusionGradient</a></li>
 <li>get_data()&#160;:&#160;<a class="el" href="class_density_grid.html#a7a5772ea8c940e5c5213ce520cedcca3">DensityGrid</a>, <a class="el" href="class_fit_chi_squared.html#ac8ab02e4d0c786fe6bdf9cfe9933ef05">FitChiSquared</a>, <a class="el" href="class_f_r_e_t_network_model.html#a641bb72a1788fd5c87e5f4412b6e6595">FRETNetworkModel</a>, <a class="el" href="class_inference_factor_score.html#a0d3ff7aeabda9db3995c11cae0c6415a">InferenceFactorScore</a>, <a class="el" href="class_inference_function_score.html#ac1e7245f101c69fed4f7bde7ec95a8cf">InferenceFunctionScore</a>, <a class="el" href="class_sequence_m_s_a.html#a4bf29f731785f8ba4209d9c6335a98be">SequenceMSA</a></li>
+<li>get_data_total()&#160;:&#160;<a class="el" href="class_p_d_a_histogram.html#a9acd1a7a60fe1744e095cc045bc3cb41">PDAHistogram</a></li>
 <li>get_database()&#160;:&#160;<a class="el" href="class_sequence_search_settings.html#a7964272e028ccb84491e465364a6d9bc">SequenceSearchSettings</a></li>
 <li>get_database_names()&#160;:&#160;<a class="el" href="class_sequence_search_settings.html#af675218a77ec90e81c8afa31267f749e">SequenceSearchSettings</a></li>
 <li>get_dataset()&#160;:&#160;<a class="el" href="class_fit_chi_squared.html#abbeba4a182fd1a633088fbafc01f928b">FitChiSquared</a>, <a class="el" href="class_model_search_spec.html#aa459d46fe01a969c5c9a99a0e13d4e5f">ModelSearchSpec</a></li>
@@ -262,11 +265,14 @@ $(function() {
 <li>get_direct_information_matrix()&#160;:&#160;<a class="el" href="class_sequence_coevolution.html#a025c76c2ae84920c5745f7e2baacd496">SequenceCoevolution</a></li>
 <li>get_dirichlet_alpha()&#160;:&#160;<a class="el" href="class_model_search_config.html#a4e3a8d21f76281f6c97bb88193c32b3e">ModelSearchConfig</a></li>
 <li>get_dirichlet_fraction()&#160;:&#160;<a class="el" href="class_model_search_config.html#a6a7ede602b70282f79628f11a2d9a025">ModelSearchConfig</a></li>
+<li>get_disc_step()&#160;:&#160;<a class="el" href="class_a_v_grid.html#a5bfce43f747146bc5fe59cca7ae9d080">AVGrid</a></li>
 <li>get_distance()&#160;:&#160;<a class="el" href="class_a_v_flat_bottom_restraint.html#a119f6470719d67f061145fcafe512409">AVFlatBottomRestraint</a></li>
 <li>get_distance_between_gaussians()&#160;:&#160;<a class="el" href="class_gaussian_distances.html#a64dbdb20c80982898085ea78f589c5dc">GaussianDistances</a></li>
 <li>get_distance_mean()&#160;:&#160;<a class="el" href="class_f_r_e_t_distance_converter.html#a1eb99cd8758312d9fd0ebd1a789aa8a6">FRETDistanceConverter</a></li>
 <li>get_distance_mean_fret()&#160;:&#160;<a class="el" href="class_f_r_e_t_distance_converter.html#a33a4ce6c5187bba74448eb0e5bf4b668">FRETDistanceConverter</a></li>
 <li>get_distance_method()&#160;:&#160;<a class="el" href="class_probe_network_restraint.html#af53109ad093df88e602af1cada9c398a">ProbeNetworkRestraint</a></li>
+<li>get_distance_names()&#160;:&#160;<a class="el" href="class_f_p_s_screening.html#aa509e7d64bb4db113f32ecf4d106bc5a">FPSScreening</a></li>
+<li>get_distance_types()&#160;:&#160;<a class="el" href="class_f_p_s_screening.html#a2be88dfd3f7f1bd57ba8c0ce53327bb4">FPSScreening</a></li>
 <li>get_distances()&#160;:&#160;<a class="el" href="struct_go_contacts.html#a5498179b3f2221b471175b28f66dd4be">GoContacts</a>, <a class="el" href="class_probe_oligomer_pairs.html#a686662f01de647014fe6f8317c4c3904">ProbeOligomerPairs</a></li>
 <li>get_distances_path()&#160;:&#160;<a class="el" href="struct_f_p_s_project.html#acf1e345f92cf4d8f20014c2765c0c43a">FPSProject</a></li>
 <li>get_distribution()&#160;:&#160;<a class="el" href="class_gaussian_distances.html#a553c13d192509983695cebb122a61e9d">GaussianDistances</a>, <a class="el" href="class_polymer_distances.html#a971ddad1f0ef35abd415fdbf8b962290">PolymerDistances</a></li>
@@ -274,6 +280,7 @@ $(function() {
 <li>get_dof()&#160;:&#160;<a class="el" href="struct_f_p_s_result_table.html#aeaaf4d5baa83fa517db86c0b55de9d5c">FPSResultTable</a></li>
 <li>get_donor()&#160;:&#160;<a class="el" href="class_f_r_e_t_measurement.html#a702b78b5f4c3cd9a11faa8e3b11fdb4f">FRETMeasurement</a>, <a class="el" href="class_f_r_e_t_rotamer.html#af4a00b8f462e7b02f8d47664294e47b6">FRETRotamer</a></li>
 <li>get_donor_fraction()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_model.html#a8027d580d25c1c0bf63d67e5284caa2e">FRETLandscapeModel</a></li>
+<li>get_dropped()&#160;:&#160;<a class="el" href="class_probe_network_design.html#ab7149bca54f5f7c9bcfc68a578baa231">ProbeNetworkDesign</a></li>
 <li>get_dt()&#160;:&#160;<a class="el" href="class_t_c_s_p_c_decay.html#a468cc13c825624a0eaa5f71576921a04">TCSPCDecay</a></li>
 <li>get_duration()&#160;:&#160;<a class="el" href="class_photon_experiment_result.html#a036e91e1769bf85f36a7bf82c09593d4">PhotonExperimentResult</a></li>
 <li>get_E()&#160;:&#160;<a class="el" href="struct_f_r_e_t_pair_efficiencies.html#a5c95e2745aa2d49bbea2b19a8c43a157">FRETPairEfficiencies</a></li>
@@ -311,7 +318,7 @@ $(function() {
 <li>get_excitations()&#160;:&#160;<a class="el" href="class_f_r_e_t_dye.html#a81a7c1589a1185441500dede50054d5c">FRETDye</a></li>
 <li>get_exclusions()&#160;:&#160;<a class="el" href="class_probe_force_field_system.html#a3231afca955337444abfbe99bbbf0026">ProbeForceFieldSystem</a></li>
 <li>get_exogenous_variables()&#160;:&#160;<a class="el" href="class_inference_factor_graph.html#aafefc1632e7878427a866a10e83eabeb">InferenceFactorGraph</a></li>
-<li>get_expected_rmsd()&#160;:&#160;<a class="el" href="class_probe_resolution_term.html#ab7c6fd08f172008620c4eafc9ddad0fa">ProbeResolutionTerm</a></li>
+<li>get_expected_rmsd()&#160;:&#160;<a class="el" href="class_probe_network_design.html#aac45d217f7fc8cb26dbcfd4773a75d6e">ProbeNetworkDesign</a>, <a class="el" href="class_probe_resolution_term.html#ab7c6fd08f172008620c4eafc9ddad0fa">ProbeResolutionTerm</a></li>
 <li>get_expression()&#160;:&#160;<a class="el" href="class_graph_expression.html#a2d7a3c7bee4a40c2aa89a96da45e4eb0">GraphExpression</a>, <a class="el" href="class_selection_expression.html#ad8f009cc673f2b26e66abbf91256d4bd">SelectionExpression</a></li>
 <li>get_extent()&#160;:&#160;<a class="el" href="class_occupancy_grid.html#aa02506cbebf5ce689b72432efdde511e">OccupancyGrid</a></li>
 <li>get_extra_radius()&#160;:&#160;<a class="el" href="class_occupancy_grid.html#a8c4dc62e8caa6697b0d3a6156c22b439">OccupancyGrid</a></li>
@@ -324,6 +331,7 @@ $(function() {
 <li>get_factor_kind()&#160;:&#160;<a class="el" href="class_inference_factor_graph.html#a8a580be59fb87399d861bb92e5cbd4a0">InferenceFactorGraph</a></li>
 <li>get_factor_score()&#160;:&#160;<a class="el" href="class_inference_factor_graph.html#a2f1ccca181e1606704897fff3abc1770">InferenceFactorGraph</a></li>
 <li>get_factor_values()&#160;:&#160;<a class="el" href="class_inference_factor_graph.html#ad5de7d2e8fb4f77b0029cc02f60ed457">InferenceFactorGraph</a></li>
+<li>get_failed()&#160;:&#160;<a class="el" href="class_f_p_s_screening.html#a472b2b3a1cb9e6e33522eecc97232e92">FPSScreening</a></li>
 <li>get_families()&#160;:&#160;<a class="el" href="class_model_search_policy_data.html#a6b00d30fb1a3f4b16cf680ca6e6fdd0b">ModelSearchPolicyData</a>, <a class="el" href="class_model_search_policy_training.html#a6e7efd9904a1ea3a9d5f4e29438a08f0">ModelSearchPolicyTraining</a></li>
 <li>get_family()&#160;:&#160;<a class="el" href="class_model_search_spec.html#a581f1ae80e621ea9ab7b8666b0577d94">ModelSearchSpec</a></li>
 <li>get_family_baseline_accuracy()&#160;:&#160;<a class="el" href="class_model_search_policy_training.html#a2b71e81874a8f0ae2ee3769e8cbfda6e">ModelSearchPolicyTraining</a></li>
@@ -345,8 +353,10 @@ $(function() {
 <li>get_force_constants()&#160;:&#160;<a class="el" href="class_a_v_flat_bottom_restraint.html#a0873274bd25c38ee45c9ba85f50b2771">AVFlatBottomRestraint</a></li>
 <li>get_format()&#160;:&#160;<a class="el" href="class_quantized_neural_net.html#a103d3b604d102cf670aefd9e9950ba44">QuantizedNeuralNet</a></li>
 <li>get_forster_radius()&#160;:&#160;<a class="el" href="class_f_r_e_t_distance_converter.html#a02236930bd974ce0d88de01e9adedf1f">FRETDistanceConverter</a>, <a class="el" href="class_f_r_e_t_landscape_model.html#a06fbdd3c418e498ac26263524289312b">FRETLandscapeModel</a>, <a class="el" href="class_f_r_e_t_measurement.html#aa4acf46662b8f545def3d5daea5b844d">FRETMeasurement</a>, <a class="el" href="class_f_r_e_t_term.html#ac273dd2f748ce01bb0517011f578f51c">FRETTerm</a></li>
+<li>get_fps_json()&#160;:&#160;<a class="el" href="class_probe_network_design.html#ad7a45312d1177bc412cd4cc04d324d48">ProbeNetworkDesign</a></li>
 <li>get_fps_json_path()&#160;:&#160;<a class="el" href="class_docking_assembly.html#a1428e632c85f29a90bea39016306a164">DockingAssembly</a></li>
 <li>get_frame()&#160;:&#160;<a class="el" href="class_probe_attachment.html#aae1220e3b4a1edc5060c64cd5ed2e6bd">ProbeAttachment</a></li>
+<li>get_frame_names()&#160;:&#160;<a class="el" href="class_f_p_s_screening.html#a0b430e03987140a0c451e5f8ac2573ba">FPSScreening</a>, <a class="el" href="class_probe_network_design.html#ac5a526d22a8df3305209159b0c02002f">ProbeNetworkDesign</a></li>
 <li>get_free_parameter_names()&#160;:&#160;<a class="el" href="class_f_r_e_t_network_model.html#ad8aa491a91ab43889bcb964ca6541700">FRETNetworkModel</a></li>
 <li>get_fresh_noise_replay()&#160;:&#160;<a class="el" href="class_counterfactual_distance_network.html#afba48c49014ec6e37162378c4b171479">CounterfactualDistanceNetwork</a></li>
 <li>get_fret_efficiency()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_model.html#a89a471297351263b22bd280c57600d2e">FRETLandscapeModel</a></li>
@@ -358,12 +368,13 @@ $(function() {
 <li>get_generation_after_pending()&#160;:&#160;<a class="el" href="class_occupancy_grid.html#a8ed23506af971d561ef6961d6990892b">OccupancyGrid</a></li>
 <li>get_generator()&#160;:&#160;<a class="el" href="class_f_r_e_t_dye.html#a29d0a3d8024c51baab809bf62b68c2e5">FRETDye</a>, <a class="el" href="class_f_r_e_t_hidden_process.html#a313a8219b2b25d91f44c40ed19f6a495">FRETHiddenProcess</a>, <a class="el" href="class_f_r_e_t_measurement.html#ac4a05e658135e702e9d82a981ddece35">FRETMeasurement</a>, <a class="el" href="class_kinetic_intensity_matrix.html#a8fed2715f0405ac6d5dae62df6ae6c7c">KineticIntensityMatrix</a>, <a class="el" href="class_kinetic_network.html#a95b34234feabb76113ceb2634712690b">KineticNetwork</a></li>
 <li>get_graph()&#160;:&#160;<a class="el" href="class_inference_gaussian_elimination.html#a939a666b381d54b423447e8ddf9692f1">InferenceGaussianElimination</a>, <a class="el" href="class_labelled_graph.html#af056b9ba9a45da2a910fd5b1388c28c6">LabelledGraph</a></li>
-<li>get_grid()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_model.html#aad91c607569a95d177b1834d82a9814c">FRETLandscapeModel</a></li>
+<li>get_grid()&#160;:&#160;<a class="el" href="class_a_v_grid.html#a0ff81998b5bd1c6084db2dc39e38c068">AVGrid</a>, <a class="el" href="class_f_r_e_t_landscape_model.html#aad91c607569a95d177b1834d82a9814c">FRETLandscapeModel</a></li>
 <li>get_grid_edge_length()&#160;:&#160;<a class="el" href="class_path_map_header.html#a1b9a0a3e086e476eda40e81af1f87607">PathMapHeader</a></li>
 <li>get_grid_origin()&#160;:&#160;<a class="el" href="class_probe_accessible_volume.html#a57be6207f6cea48cb1fd1a94a8e92de2">ProbeAccessibleVolume</a></li>
 <li>get_grid_origin_vector()&#160;:&#160;<a class="el" href="class_probe_accessible_volume.html#a014779ec82c92ca3be7f84f2acc42c3f">ProbeAccessibleVolume</a></li>
 <li>get_grid_spacing()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_model.html#a8b380976a5f1a63fe163d9942d7597a1">FRETLandscapeModel</a></li>
 <li>get_grid_step()&#160;:&#160;<a class="el" href="class_probe_accessible_volume.html#a26c3ea8dcb8d244834a2a4c1e1f0c558">ProbeAccessibleVolume</a></li>
+<li>get_grid_vector()&#160;:&#160;<a class="el" href="class_a_v_grid.html#ad33f4c6e58295d31d26a5ad1a81bb93f">AVGrid</a></li>
 <li>get_grouping()&#160;:&#160;<a class="el" href="class_max_ent_spectrum.html#a3466f202cffd823b29db2d3ea77cd1dd">MaxEntSpectrum</a></li>
 <li>get_groups()&#160;:&#160;<a class="el" href="class_probe_force_field_system.html#a09d4cfc7c160e6d4bca0ea7387e4a5d3">ProbeForceFieldSystem</a></li>
 <li>get_gtol()&#160;:&#160;<a class="el" href="class_fit_minimizer.html#ad69400f8209f93186a7c40ceacef7c88">FitMinimizer</a>, <a class="el" href="class_model_search_fit_settings.html#ac88635c425b7e16a2a57d9e49511767d">ModelSearchFitSettings</a></li>
@@ -386,6 +397,8 @@ $(function() {
 <li>get_hierarchy()&#160;:&#160;<a class="el" href="class_loaded_structure.html#a3e1489fd0a92920c83272d43833c6859">LoadedStructure</a></li>
 <li>get_hinge_posteriors()&#160;:&#160;<a class="el" href="class_counterfactual_distance_network.html#ac01f6d9afc7a6739b6f9c0246a6f2224">CounterfactualDistanceNetwork</a></li>
 <li>get_hist()&#160;:&#160;<a class="el" href="struct_kappa2_distribution.html#ab80579b5247987a627db2ea801e45a36">Kappa2Distribution</a></li>
+<li>get_histogram()&#160;:&#160;<a class="el" href="class_p_d_a_histogram.html#a765514a2bf5c8fcfa1b623a454908173">PDAHistogram</a></li>
+<li>get_histogram_axis()&#160;:&#160;<a class="el" href="class_p_d_a_histogram.html#ad9bb77d6a73be9b682be25abfb44a14f">PDAHistogram</a></li>
 <li>get_history()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_fit.html#a3b03014443b99b24f0e95a1e25543b91">FRETLandscapeFit</a></li>
 <li>get_ideal_measurement()&#160;:&#160;<a class="el" href="class_counterfactual_distance_network.html#af84f7056dde0a622d6058f0b700b7bb9">CounterfactualDistanceNetwork</a></li>
 <li>get_identifier()&#160;:&#160;<a class="el" href="class_sequence_database.html#a2ead74d75a6d78d9fdd8cdbe883888ad">SequenceDatabase</a></li>
@@ -399,7 +412,7 @@ $(function() {
 <li>get_information()&#160;:&#160;<a class="el" href="class_inference_canonical_form.html#a4c32069846fe21e1fc2951fa92ad9dce">InferenceCanonicalForm</a></li>
 <li>get_initial()&#160;:&#160;<a class="el" href="class_f_r_e_t_dye.html#a805fd15c79cd7db79ca55976f56cd822">FRETDye</a></li>
 <li>get_initial_is_stationary()&#160;:&#160;<a class="el" href="class_f_r_e_t_dye.html#a22d17f413936e0555aa850a9ad33d94d">FRETDye</a></li>
-<li>get_initial_rmsd()&#160;:&#160;<a class="el" href="class_probe_resolution_term.html#a53293ba45abc0c476420edbb1e97e920">ProbeResolutionTerm</a></li>
+<li>get_initial_rmsd()&#160;:&#160;<a class="el" href="class_probe_network_design.html#aae1773b90fb80ff488466fb78d930ddd">ProbeNetworkDesign</a>, <a class="el" href="class_probe_resolution_term.html#a53293ba45abc0c476420edbb1e97e920">ProbeResolutionTerm</a></li>
 <li>get_initial_state()&#160;:&#160;<a class="el" href="class_fitting_model_search_problem.html#a53279ce8b7e96487d4495bd25db2d753">FittingModelSearchProblem</a>, <a class="el" href="class_model_search_problem.html#a7d8ef95a3e6c2f17f603b6d1480dbad7">ModelSearchProblem</a>, <a class="el" href="class_tabular_model_search_problem.html#a393a9423832830250ee88991bffe1335">TabularModelSearchProblem</a></li>
 <li>get_initial_structure()&#160;:&#160;<a class="el" href="class_fitting_model_search_problem.html#a5d1d5e43f3d744c711c56b86b3245238">FittingModelSearchProblem</a></li>
 <li>get_initial_values()&#160;:&#160;<a class="el" href="class_fit_minimizer.html#ab013b6619d0724067982bfe449f0771a">FitMinimizer</a>, <a class="el" href="class_m_c_m_c_sampler.html#ad750976e15a8bc8c826759ee2d2f1c18">MCMCSampler</a></li>
@@ -499,6 +512,7 @@ $(function() {
 <li>get_log_posterior()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_fit.html#aa70fbded15b515ac070d04543361d83d">FRETLandscapeFit</a></li>
 <li>get_log_prob()&#160;:&#160;<a class="el" href="class_m_c_m_c_sampler.html#a6a4a38fcf171b34dee44ce2a2724c882">MCMCSampler</a></li>
 <li>get_log_probabilities()&#160;:&#160;<a class="el" href="class_protein_language_model.html#aa3e691e5f05336397712dd36be3a48b8">ProteinLanguageModel</a></li>
+<li>get_log_x()&#160;:&#160;<a class="el" href="class_p_d_a_histogram.html#a4d28ec33a338d30e1d6e801fb2921c8f">PDAHistogram</a></li>
 <li>get_logarithmic()&#160;:&#160;<a class="el" href="class_spectrum_grid.html#a5b98c024f764be1e0290c2b72fb019a9">SpectrumGrid</a></li>
 <li>get_loss()&#160;:&#160;<a class="el" href="class_probe_kinetics_term.html#a21e9545a61adbf0f181526c9b7091c12">ProbeKineticsTerm</a>, <a class="el" href="class_probe_labelling_term.html#a47b985a2ca886ebf47c658102c7b94a5">ProbeLabellingTerm</a>, <a class="el" href="class_probe_network_term.html#ab20731c0b118e088b826fdc379bddc76">ProbeNetworkTerm</a>, <a class="el" href="class_probe_pair_benefit_term.html#a38bdde1c791a08927486884e51b43d9f">ProbePairBenefitTerm</a>, <a class="el" href="class_probe_pair_cost_term.html#add272b7a8ea004f844169eda0864f6ad">ProbePairCostTerm</a>, <a class="el" href="class_probe_resolution_term.html#aae21b274a4fe816f14f62bc499410ca9">ProbeResolutionTerm</a></li>
 <li>get_loss_curve()&#160;:&#160;<a class="el" href="class_neural_net_training.html#a276c2894226ac32d279a4821b820cb83">NeuralNetTraining</a></li>
@@ -525,6 +539,7 @@ $(function() {
 <li>get_mean_coords()&#160;:&#160;<a class="el" href="struct_docking_position_uncertainty.html#ae46f8b27a86dc9c8c5eb795dcd7839ed">DockingPositionUncertainty</a></li>
 <li>get_mean_k_quench()&#160;:&#160;<a class="el" href="class_quenched_donor_decay.html#adb968c2df37d08abfbe50d144098a5da">QuenchedDonorDecay</a></li>
 <li>get_mean_position()&#160;:&#160;<a class="el" href="class_docking_assembly.html#aaa0d336b8de25b11017766862094e5bd">DockingAssembly</a>, <a class="el" href="class_label_distribution.html#a1831aed465ed523e4dfb8640a368119b">LabelDistribution</a>, <a class="el" href="class_probe_accessible_volume_decorator.html#aa5e5878630557b2f569c9993a466974b">ProbeAccessibleVolumeDecorator</a>, <a class="el" href="class_probe_diffusion_simulation.html#a9cd9f44d9f61dc0038b2bd256c25885a">ProbeDiffusionSimulation</a>, <a class="el" href="class_states.html#a1f1a4421c6dd0c6fd33a32458c8953b5">States</a></li>
+<li>get_measure()&#160;:&#160;<a class="el" href="class_probe_network_design.html#a81845c290e4886d18015f41019047b5c">ProbeNetworkDesign</a></li>
 <li>get_measurement()&#160;:&#160;<a class="el" href="class_f_r_e_t_network_model.html#ae5b2d16855be5482b4f4ed4c728880dc">FRETNetworkModel</a>, <a class="el" href="class_probe_accessible_volume_mean_distance_restraint.html#a0aed31c3daf265e8b7db1e5b1099c538">ProbeAccessibleVolumeMeanDistanceRestraint</a></li>
 <li>get_mechanism_of()&#160;:&#160;<a class="el" href="class_inference_factor_graph.html#a261dc785c6da14fe5cb2a0ecb4808fe8">InferenceFactorGraph</a></li>
 <li>get_member()&#160;:&#160;<a class="el" href="class_fit_joint_chi_squared.html#a4ea90a4066b48aa2c334511b203a337d">FitJointChiSquared</a></li>
@@ -537,7 +552,7 @@ $(function() {
 <li>get_memoize()&#160;:&#160;<a class="el" href="class_graph_node.html#a8655e7a9cec769b33a2d8034d074e221">GraphNode</a></li>
 <li>get_message()&#160;:&#160;<a class="el" href="class_fit_minimizer.html#a1cb1b85f467382b36fe250ff20df3fd8">FitMinimizer</a>, <a class="el" href="struct_linear_least_squares_result.html#a33635a72243995ae690cc2f77f789a7f">LinearLeastSquaresResult</a></li>
 <li>get_metadata()&#160;:&#160;<a class="el" href="class_sequence_database.html#af4fa491fb37084cea99906000b0c692d">SequenceDatabase</a></li>
-<li>get_method()&#160;:&#160;<a class="el" href="class_grid_lifetime.html#ac94093d647d4145e78a1d2146cae9aac">GridLifetime</a></li>
+<li>get_method()&#160;:&#160;<a class="el" href="class_grid_lifetime.html#ac94093d647d4145e78a1d2146cae9aac">GridLifetime</a>, <a class="el" href="class_probe_network_design.html#a6abd2b93251bc94aaff1cd877a4dc4e9">ProbeNetworkDesign</a></li>
 <li>get_microtime_groups()&#160;:&#160;<a class="el" href="class_f_r_e_t_instrument.html#a6b743c40130888ec5173765735c5f0c2">FRETInstrument</a></li>
 <li>get_microtime_histogram()&#160;:&#160;<a class="el" href="class_photon_experiment_result.html#ac1885ec34c15230f3689bdc7f81b2d41">PhotonExperimentResult</a></li>
 <li>get_microtimes()&#160;:&#160;<a class="el" href="class_f_r_e_t_photon_data.html#a829ddd932957dc302ed5179423b97875">FRETPhotonData</a></li>
@@ -548,7 +563,7 @@ $(function() {
 <li>get_mobile_components()&#160;:&#160;<a class="el" href="class_probe_force_field_system.html#a2a77bbb4833582320fc7eae27f0c5aa1">ProbeForceFieldSystem</a></li>
 <li>get_mobile_rmsf_mean()&#160;:&#160;<a class="el" href="struct_docking_position_uncertainty.html#a7a24161316714dae9613006f85cb43f9">DockingPositionUncertainty</a></li>
 <li>get_mode()&#160;:&#160;<a class="el" href="class_convolution.html#acf4f11c84c7331ea8276cfb00513032a">Convolution</a>, <a class="el" href="class_elastic_network_modes.html#a0fb9c71e582b2f8e970c175a56473d4a">ElasticNetworkModes</a>, <a class="el" href="class_polymer_distances.html#aaa3ba7267f4038f1f99aef4e64233c6a">PolymerDistances</a></li>
-<li>get_model()&#160;:&#160;<a class="el" href="class_docking_assembly.html#a05e1d48f3731dbc6c3a3e203d71cc4cf">DockingAssembly</a>, <a class="el" href="class_embedding_index.html#acf18287e4b9554bc26e93ce77108ac64">EmbeddingIndex</a>, <a class="el" href="class_model_search_spec.html#aa4efd7845265ca514673780858f4fa58">ModelSearchSpec</a></li>
+<li>get_model()&#160;:&#160;<a class="el" href="class_docking_assembly.html#a05e1d48f3731dbc6c3a3e203d71cc4cf">DockingAssembly</a>, <a class="el" href="class_embedding_index.html#acf18287e4b9554bc26e93ce77108ac64">EmbeddingIndex</a>, <a class="el" href="class_f_p_s_screening.html#a152a481a682d7f3de5e2428749c326d0">FPSScreening</a>, <a class="el" href="class_model_search_spec.html#aa4efd7845265ca514673780858f4fa58">ModelSearchSpec</a></li>
 <li>get_model_distance()&#160;:&#160;<a class="el" href="class_probe_network_restraint.html#a08b522eb5d53f2790327dc7d74813080">ProbeNetworkRestraint</a></li>
 <li>get_model_distances()&#160;:&#160;<a class="el" href="class_simple_probe_network_restraint.html#a3ca9c960ef9564bf2250c49615967a6d">SimpleProbeNetworkRestraint</a></li>
 <li>get_model_is_current()&#160;:&#160;<a class="el" href="class_model_search_spec.html#a942308b8c340f8426e42d5342b63a777">ModelSearchSpec</a></li>
@@ -563,15 +578,16 @@ $(function() {
 <li>get_n_adapt()&#160;:&#160;<a class="el" href="class_m_c_m_c_sampler.html#a830be3cf6a7b4559baf7ccd317254185">MCMCSampler</a></li>
 <li>get_n_atoms()&#160;:&#160;<a class="el" href="class_molecular_probe_simulation.html#a89aae2f7428bbac0ca0ea452ef0b08d4">MolecularProbeSimulation</a>, <a class="el" href="class_probe_diffusion_simulation.html#a3012b42af03d43ea0dba085d0ecc3789">ProbeDiffusionSimulation</a>, <a class="el" href="class_probe_rotamer_ensemble.html#ab1cc871837903230bdac899d77a2db47">ProbeRotamerEnsemble</a>, <a class="el" href="class_probe_simulation.html#a869c8a66a97e03f3551d313a52863378">ProbeSimulation</a>, <a class="el" href="struct_protein_frame.html#a73a367eefefe32328849d48ffc2aafd3">ProteinFrame</a>, <a class="el" href="class_rmf_structure_writer.html#ad70d0366ce7af5e97c039b6b635979f7">RmfStructureWriter</a>, <a class="el" href="struct_structure_table.html#a623cbda795ad8ff94ca6d74a1c1caf14">StructureTable</a></li>
 <li>get_n_avs()&#160;:&#160;<a class="el" href="class_simple_probe_network_restraint.html#a7a11da5eeea4e5ab3880c6970ce1645f">SimpleProbeNetworkRestraint</a></li>
-<li>get_n_bins()&#160;:&#160;<a class="el" href="class_f_r_e_t_instrument.html#a276eb103fd9f1aff2aeb7cfbb3843048">FRETInstrument</a></li>
+<li>get_n_bins()&#160;:&#160;<a class="el" href="class_f_r_e_t_instrument.html#a276eb103fd9f1aff2aeb7cfbb3843048">FRETInstrument</a>, <a class="el" href="class_p_d_a_histogram.html#af4231e04e73788c3d60b34d4bd95dfd4">PDAHistogram</a></li>
 <li>get_n_bursts()&#160;:&#160;<a class="el" href="class_probe_kinetics_term.html#aba1f75faebbbc45f25cda6f8356d6efb">ProbeKineticsTerm</a></li>
+<li>get_n_candidates()&#160;:&#160;<a class="el" href="class_probe_network_design.html#ac5049aabee7d0b4f42d2ea8bd1eb6337">ProbeNetworkDesign</a></li>
 <li>get_n_channels()&#160;:&#160;<a class="el" href="class_f_r_e_t_instrument.html#a5142cbe75a7c8fa4d99dcfc37906ce2e">FRETInstrument</a>, <a class="el" href="class_f_r_e_t_landscape_model.html#afa71735bb3787d3df90917b7f8728a09">FRETLandscapeModel</a></li>
 <li>get_n_columns()&#160;:&#160;<a class="el" href="class_photophysics_crosstalk_matrix.html#a53a233cf9da4cc4fcb631ab946451bc4">PhotophysicsCrosstalkMatrix</a>, <a class="el" href="class_sequence_coevolution.html#a1991724d6a2c7a51fec516e02c1ef394">SequenceCoevolution</a>, <a class="el" href="class_sequence_m_s_a.html#a9e5b11a1c76b84b3fb5037148facff72">SequenceMSA</a></li>
 <li>get_n_components()&#160;:&#160;<a class="el" href="class_probe_oligomer_pairs.html#a8dd0c59c12cbc1d64b47aa15f5d2af72">ProbeOligomerPairs</a></li>
 <li>get_n_contacts()&#160;:&#160;<a class="el" href="struct_go_contacts.html#a7f336453649cc7c485810cd631362fda">GoContacts</a></li>
 <li>get_n_data()&#160;:&#160;<a class="el" href="class_sequence_conservation.html#a536a105371b8fc1c7392d4f62b1c9357">SequenceConservation</a></li>
 <li>get_n_effective()&#160;:&#160;<a class="el" href="class_sequence_coevolution.html#a3e37d1b8b1e1fd3d22d3a34f82553e18">SequenceCoevolution</a></li>
-<li>get_n_frames()&#160;:&#160;<a class="el" href="class_f_r_e_t_rotamer.html#aa964cdb3fefa4a93614ebe0d76321b81">FRETRotamer</a>, <a class="el" href="class_probe_diffusion_simulation.html#aeb7aef829d09671e9c943586db969b5d">ProbeDiffusionSimulation</a>, <a class="el" href="class_probe_diffusion_trajectory.html#aaac98cb91cab668fc244b88c60de353d">ProbeDiffusionTrajectory</a>, <a class="el" href="class_probe_oligomer_pairs.html#a73d8eff05bd580c052653128d6d2ab9f">ProbeOligomerPairs</a>, <a class="el" href="class_quenched_donor_decay.html#a9276d41be3ae002acc5942b2db959a62">QuenchedDonorDecay</a></li>
+<li>get_n_frames()&#160;:&#160;<a class="el" href="class_f_p_s_screening.html#a7c6cbcd385feed616a3acf2efd05caf8">FPSScreening</a>, <a class="el" href="class_f_r_e_t_rotamer.html#aa964cdb3fefa4a93614ebe0d76321b81">FRETRotamer</a>, <a class="el" href="class_probe_diffusion_simulation.html#aeb7aef829d09671e9c943586db969b5d">ProbeDiffusionSimulation</a>, <a class="el" href="class_probe_diffusion_trajectory.html#aaac98cb91cab668fc244b88c60de353d">ProbeDiffusionTrajectory</a>, <a class="el" href="class_probe_network_design.html#ab10d32a746827af7b02f6429573232e7">ProbeNetworkDesign</a>, <a class="el" href="class_probe_oligomer_pairs.html#a73d8eff05bd580c052653128d6d2ab9f">ProbeOligomerPairs</a>, <a class="el" href="class_quenched_donor_decay.html#a9276d41be3ae002acc5942b2db959a62">QuenchedDonorDecay</a></li>
 <li>get_n_grid()&#160;:&#160;<a class="el" href="class_f_c_s_mdf_curve.html#ad1df01123c6c406afc5ced0b2e44a62c">FCSMdfCurve</a>, <a class="el" href="class_f_r_e_t_landscape_model.html#a98f34af41a56deb1fc3cdeaa1b87f4af">FRETLandscapeModel</a></li>
 <li>get_n_hbonds()&#160;:&#160;<a class="el" href="class_hydrogen_bond_restraint.html#a1dc090351114efcd7a36d4757ee5f9c6">HydrogenBondRestraint</a></li>
 <li>get_n_herm()&#160;:&#160;<a class="el" href="class_f_c_s_mdf_curve.html#a0e41413a97407e00ee142406dea2e464">FCSMdfCurve</a></li>
@@ -581,6 +597,7 @@ $(function() {
 <li>get_n_knots()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_model.html#a893a999e5d825883aca8e342111691ed">FRETLandscapeModel</a>, <a class="el" href="class_natural_cubic_spline.html#a24c45cb4ff204103427039666128a6fc">NaturalCubicSpline</a></li>
 <li>get_n_layers()&#160;:&#160;<a class="el" href="class_neural_net.html#af147070c95e20c188498e640567c30ad">NeuralNet</a>, <a class="el" href="class_quantized_neural_net.html#a80aa836879ac497ef773c3af9ffa6f7f">QuantizedNeuralNet</a></li>
 <li>get_n_measurements()&#160;:&#160;<a class="el" href="class_f_r_e_t_network_model.html#aa5337a3861bac7f06d88b9da44724c2d">FRETNetworkModel</a>, <a class="el" href="class_simple_probe_network_restraint.html#a7f663aad9a3de6f48267bdbdf9a5fb1d">SimpleProbeNetworkRestraint</a></li>
+<li>get_n_min()&#160;:&#160;<a class="el" href="class_p_d_a_histogram.html#a41822bcb3c5f16b8a8276f3809b36692">PDAHistogram</a></li>
 <li>get_n_native()&#160;:&#160;<a class="el" href="class_go_restraint.html#a0b0e7d244e5506ac67be4c5ed9c30648">GoRestraint</a></li>
 <li>get_n_non_native()&#160;:&#160;<a class="el" href="class_go_restraint.html#ab1942398a358a9a4f70dd71d12c15699">GoRestraint</a></li>
 <li>get_n_outputs()&#160;:&#160;<a class="el" href="class_neural_net.html#a6549ca35e588e5c2ff6f060b35e71105">NeuralNet</a>, <a class="el" href="class_quantized_neural_net.html#a3f5c140507ac816c81f4c6e7f4619ac8">QuantizedNeuralNet</a></li>
@@ -622,7 +639,7 @@ $(function() {
 <li>get_network()&#160;:&#160;<a class="el" href="class_docking_assembly.html#a0a2eb497bb7ba015096576761bfb2e4c">DockingAssembly</a>, <a class="el" href="class_f_r_e_t_measurement.html#aacacf789f36a94a880eef5fde07129a0">FRETMeasurement</a>, <a class="el" href="class_m_d_restraint_system.html#a9f480e2e8a38b5591f207586ef43dc89">MDRestraintSystem</a>, <a class="el" href="class_model_search_policy_training.html#a6215c66398b79671c11c21ccb0a8082a">ModelSearchPolicyTraining</a>, <a class="el" href="class_neural_net_training.html#aa7ed1539496fb6e4bf9a2610ad8e35bd">NeuralNetTraining</a></li>
 <li>get_ng()&#160;:&#160;<a class="el" href="class_dynamic_accessible_volume.html#a27cd5fc92205dcc43693a876589c96a8">DynamicAccessibleVolume</a>, <a class="el" href="class_grid_diffusion_solver.html#a41d1aa0933735dd30c797192ff451ee4">GridDiffusionSolver</a>, <a class="el" href="class_probe_accessible_volume.html#a5a50014b0415eee69eae89e7d0d1b79b">ProbeAccessibleVolume</a>, <a class="el" href="class_probe_diffusion_simulation.html#a059dd808072cee5c4f015bc718427db4">ProbeDiffusionSimulation</a></li>
 <li>get_node()&#160;:&#160;<a class="el" href="class_graph_port.html#ae2b7df72a188afff46e8482f80e8f85e">GraphPort</a>, <a class="el" href="class_graph_session.html#acd62e5244cdeb7f13933a1785f71bb19">GraphSession</a></li>
-<li>get_node_type()&#160;:&#160;<a class="el" href="class_acceptor_density_decay.html#af8c8903f127ed844b8d45ea8376f0cfa">AcceptorDensityDecay</a>, <a class="el" href="class_convolution.html#a02026b95452fd36bfc4c6a2583e2861a">Convolution</a>, <a class="el" href="class_discrete_distances.html#aa9194d5737ca4b364afa5a49fe67e1eb">DiscreteDistances</a>, <a class="el" href="class_f_c_s_mdf_curve.html#a90cc3ee93bba40b2c7a3c28628551e22">FCSMdfCurve</a>, <a class="el" href="class_f_c_s_saturation_curve.html#a79d83faed0411a56e2993aeb82529620">FCSSaturationCurve</a>, <a class="el" href="class_fit_chi_squared.html#a092e6f32710dc2aa679c66503b8a330d">FitChiSquared</a>, <a class="el" href="class_fit_joint_chi_squared.html#a963f052a9aa6b70f76baed8bcea789c1">FitJointChiSquared</a>, <a class="el" href="class_f_r_e_t_spectrum_node.html#a35d05441aedbb94050d246d4a5c3230c">FRETSpectrumNode</a>, <a class="el" href="class_gaussian_distances.html#a0b5d5f6247d5bb4797146321a3bcfa0a">GaussianDistances</a>, <a class="el" href="class_generalized_normal_curve.html#a1ec32a23bcd26185ff034c6d9de8b01c">GeneralizedNormalCurve</a>, <a class="el" href="class_graph_expression.html#a07b884563ab9e5b6d9974f3106137456">GraphExpression</a>, <a class="el" href="class_graph_node.html#ad92043705088a918dc9cdf12f40c0ee0">GraphNode</a>, <a class="el" href="class_kinetic_scheme_node.html#a3e497ff318b3c3c1d6f11272b9d3c0cc">KineticSchemeNode</a>, <a class="el" href="class_lifetime_spectrum_mixture.html#a68785ee17073bfd5e9c4911c31483589">LifetimeSpectrumMixture</a>, <a class="el" href="class_max_ent_spectrum.html#ab2e031357bccf6c568d4057d387fffcc">MaxEntSpectrum</a>, <a class="el" href="class_photophysics_anisotropy_spectrum_node.html#a75c58731553074849ecd7cf202e5313c">PhotophysicsAnisotropySpectrumNode</a>, <a class="el" href="class_photophysics_lifetime_spectrum_node.html#a6e4a0bb69c2304f0f347232eed0aca0f">PhotophysicsLifetimeSpectrumNode</a>, <a class="el" href="class_photophysics_transfer_kinetics_node.html#a3ea9e5e281ef88e4aab4fde14968224c">PhotophysicsTransferKineticsNode</a>, <a class="el" href="class_polymer_distances.html#a9ad9b8ff6ed1df18ea4a88a86b2219f0">PolymerDistances</a>, <a class="el" href="class_spectrum_grid.html#a4c0b64cc62910b0837e10d53fdff5a37">SpectrumGrid</a>, <a class="el" href="class_tabulated_distances.html#ae22c1a98e79a42a39e2dd7e1cf7fba49">TabulatedDistances</a>, <a class="el" href="class_t_c_s_p_c_decay.html#a590a1acec17ef9ff08c62f0b625a3cf8">TCSPCDecay</a></li>
+<li>get_node_type()&#160;:&#160;<a class="el" href="class_acceptor_density_decay.html#af8c8903f127ed844b8d45ea8376f0cfa">AcceptorDensityDecay</a>, <a class="el" href="class_convolution.html#a02026b95452fd36bfc4c6a2583e2861a">Convolution</a>, <a class="el" href="class_discrete_distances.html#aa9194d5737ca4b364afa5a49fe67e1eb">DiscreteDistances</a>, <a class="el" href="class_f_c_s_mdf_curve.html#a90cc3ee93bba40b2c7a3c28628551e22">FCSMdfCurve</a>, <a class="el" href="class_f_c_s_saturation_curve.html#a79d83faed0411a56e2993aeb82529620">FCSSaturationCurve</a>, <a class="el" href="class_fit_chi_squared.html#a092e6f32710dc2aa679c66503b8a330d">FitChiSquared</a>, <a class="el" href="class_fit_joint_chi_squared.html#a963f052a9aa6b70f76baed8bcea789c1">FitJointChiSquared</a>, <a class="el" href="class_f_r_e_t_spectrum_node.html#a35d05441aedbb94050d246d4a5c3230c">FRETSpectrumNode</a>, <a class="el" href="class_gaussian_distances.html#a0b5d5f6247d5bb4797146321a3bcfa0a">GaussianDistances</a>, <a class="el" href="class_generalized_normal_curve.html#a1ec32a23bcd26185ff034c6d9de8b01c">GeneralizedNormalCurve</a>, <a class="el" href="class_graph_expression.html#a07b884563ab9e5b6d9974f3106137456">GraphExpression</a>, <a class="el" href="class_graph_node.html#ad92043705088a918dc9cdf12f40c0ee0">GraphNode</a>, <a class="el" href="class_kinetic_scheme_node.html#a3e497ff318b3c3c1d6f11272b9d3c0cc">KineticSchemeNode</a>, <a class="el" href="class_lifetime_spectrum_mixture.html#a68785ee17073bfd5e9c4911c31483589">LifetimeSpectrumMixture</a>, <a class="el" href="class_max_ent_spectrum.html#ab2e031357bccf6c568d4057d387fffcc">MaxEntSpectrum</a>, <a class="el" href="class_p_d_a_histogram.html#a4528636b41217f765ae319584cc0fb55">PDAHistogram</a>, <a class="el" href="class_photophysics_anisotropy_spectrum_node.html#a75c58731553074849ecd7cf202e5313c">PhotophysicsAnisotropySpectrumNode</a>, <a class="el" href="class_photophysics_lifetime_spectrum_node.html#a6e4a0bb69c2304f0f347232eed0aca0f">PhotophysicsLifetimeSpectrumNode</a>, <a class="el" href="class_photophysics_transfer_kinetics_node.html#a3ea9e5e281ef88e4aab4fde14968224c">PhotophysicsTransferKineticsNode</a>, <a class="el" href="class_polymer_distances.html#a9ad9b8ff6ed1df18ea4a88a86b2219f0">PolymerDistances</a>, <a class="el" href="class_spectrum_grid.html#a4c0b64cc62910b0837e10d53fdff5a37">SpectrumGrid</a>, <a class="el" href="class_tabulated_distances.html#ae22c1a98e79a42a39e2dd7e1cf7fba49">TabulatedDistances</a>, <a class="el" href="class_t_c_s_p_c_decay.html#a590a1acec17ef9ff08c62f0b625a3cf8">TCSPCDecay</a></li>
 <li>get_node_valid()&#160;:&#160;<a class="el" href="class_graph_node.html#aa36cce51e41ec527bb0c74f726baf388">GraphNode</a></li>
 <li>get_nodes()&#160;:&#160;<a class="el" href="class_graph_session.html#a55c9eb51f6468682b148d5d0d94f1799">GraphSession</a>, <a class="el" href="class_labelled_graph.html#a3957c2adb83e6bb3d01e213816f662c0">LabelledGraph</a>, <a class="el" href="class_molecular_graph.html#a7138230329239de2b759c8304f8786cf">MolecularGraph</a></li>
 <li>get_noise_family()&#160;:&#160;<a class="el" href="class_fit_dataset.html#a1d8289a3dcd256e8e55d8ffa31ca73e4">FitDataset</a></li>
@@ -633,6 +650,7 @@ $(function() {
 <li>get_normalize_amplitudes()&#160;:&#160;<a class="el" href="class_lifetime_spectrum_mixture.html#a67e92fe9393716e3d6d33e07fe504ec5">LifetimeSpectrumMixture</a>, <a class="el" href="class_photophysics_lifetime_spectrum_node.html#aceab5d55f36b5092a9da4355dd36f09d">PhotophysicsLifetimeSpectrumNode</a>, <a class="el" href="class_t_c_s_p_c_decay.html#a6868e2c79be2a9cea590ee9b0fb21789">TCSPCDecay</a></li>
 <li>get_normalize_response()&#160;:&#160;<a class="el" href="class_convolution.html#a0a5f757b1a2cf572ba415621bf67304c">Convolution</a></li>
 <li>get_normalize_weights()&#160;:&#160;<a class="el" href="class_polymer_distances.html#af0182077e2d9438a74ca34cb85286c65">PolymerDistances</a></li>
+<li>get_notes()&#160;:&#160;<a class="el" href="class_probe_network_design.html#a5bd477793cfe0b5fc55b28e13fceaac6">ProbeNetworkDesign</a></li>
 <li>get_null_space()&#160;:&#160;<a class="el" href="class_inference_canonical_form.html#a88ddb01e20f56f2c153b6346ab4898e5">InferenceCanonicalForm</a></li>
 <li>get_number_of_active_lifetimes()&#160;:&#160;<a class="el" href="class_t_c_s_p_c_decay.html#aef96658cd47244fd1db742450d17415b">TCSPCDecay</a></li>
 <li>get_number_of_active_points()&#160;:&#160;<a class="el" href="class_fit_dataset.html#a8ec9792d482c0996a8fb7b9ff8f95481">FitDataset</a></li>
@@ -719,7 +737,7 @@ $(function() {
 <li>get_offsets()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_model.html#acef3a5a7eb4bc4bedc1f6cebe11da3ac">FRETLandscapeModel</a>, <a class="el" href="class_f_r_e_t_landscape_photons.html#abc4a6a24f323cd99f771c24d6e7ebbe6">FRETLandscapePhotons</a>, <a class="el" href="class_model_search_policy_data.html#af2dcef18fd2f45f1e2cd5fc98b8c21aa">ModelSearchPolicyData</a>, <a class="el" href="class_sequence_database.html#a98703e7c45045cc3370ff4579e9f27ef">SequenceDatabase</a></li>
 <li>get_orientation()&#160;:&#160;<a class="el" href="class_f_r_e_t_spectrum_node.html#aaca063d345d826305597a899711b8588">FRETSpectrumNode</a></li>
 <li>get_orientations()&#160;:&#160;<a class="el" href="class_states.html#aa77f723ca86b2fcc3f7149587a30ff81">States</a></li>
-<li>get_origin()&#160;:&#160;<a class="el" href="class_density_grid.html#a0f50fe6d9be0f8c10b42dccfa8104aaf">DensityGrid</a>, <a class="el" href="class_label_distribution.html#acf637d0764dba71e945c345271f4aecc">LabelDistribution</a>, <a class="el" href="class_path_map_header.html#a78bdacf513494bd0e3216f6db1b0b5e0">PathMapHeader</a></li>
+<li>get_origin()&#160;:&#160;<a class="el" href="class_a_v_grid.html#a521b06a09c79d160d799f677818f7159">AVGrid</a>, <a class="el" href="class_density_grid.html#a0f50fe6d9be0f8c10b42dccfa8104aaf">DensityGrid</a>, <a class="el" href="class_label_distribution.html#acf637d0764dba71e945c345271f4aecc">LabelDistribution</a>, <a class="el" href="class_path_map_header.html#a78bdacf513494bd0e3216f6db1b0b5e0">PathMapHeader</a></li>
 <li>get_orphan_rows()&#160;:&#160;<a class="el" href="class_sequence_clusters.html#a7ef32baec86ebd3e26572d9e38a6947d">SequenceClusters</a></li>
 <li>get_orphans()&#160;:&#160;<a class="el" href="class_sequence_clusters.html#ae322e94c2e215ce9787978b6bfd10997">SequenceClusters</a></li>
 <li>get_outcome()&#160;:&#160;<a class="el" href="class_model_search_result.html#a824c09479e878e717b70d89fb423d1ae">ModelSearchResult</a></li>
@@ -734,7 +752,9 @@ $(function() {
 <li>get_output_provenance()&#160;:&#160;<a class="el" href="class_graph_evaluation.html#a5c453845a9b4647b07d3affa4c6c3e79">GraphEvaluation</a></li>
 <li>get_pair_efficiencies()&#160;:&#160;<a class="el" href="class_probe_network_restraint.html#a0d333cc7f7642074f85c1793792d5631">ProbeNetworkRestraint</a></li>
 <li>get_pair_information()&#160;:&#160;<a class="el" href="class_probe_kinetics_term.html#afa1b7dc7362149563c8763dc308cb99f">ProbeKineticsTerm</a></li>
-<li>get_pair_names()&#160;:&#160;<a class="el" href="class_m_d_restraint_system.html#a7467058907ac5f45859c247e45cefcc9">MDRestraintSystem</a>, <a class="el" href="class_probe_network_restraint.html#ad9bcdbad72dc9db9b4c0d8dc742cd36b">ProbeNetworkRestraint</a></li>
+<li>get_pair_names()&#160;:&#160;<a class="el" href="class_m_d_restraint_system.html#a7467058907ac5f45859c247e45cefcc9">MDRestraintSystem</a>, <a class="el" href="class_probe_network_design.html#a610ae32cc222705548bb9b11405b7571">ProbeNetworkDesign</a>, <a class="el" href="class_probe_network_restraint.html#ad9bcdbad72dc9db9b4c0d8dc742cd36b">ProbeNetworkRestraint</a></li>
+<li>get_pair_position1()&#160;:&#160;<a class="el" href="class_probe_network_design.html#a62bf3501956d3f4c0f306c1d40c5a863">ProbeNetworkDesign</a></li>
+<li>get_pair_position2()&#160;:&#160;<a class="el" href="class_probe_network_design.html#a7ca386201553ea5b1ea8c61f7b4e3094">ProbeNetworkDesign</a></li>
 <li>get_pair_sites()&#160;:&#160;<a class="el" href="class_probe_oligomer_pairs.html#a1bffdd342de908e6c8b952d7c7201829">ProbeOligomerPairs</a></li>
 <li>get_pairs()&#160;:&#160;<a class="el" href="class_intramolecular_energy.html#a3e0a918ac4b8231c720055c36edff22a">IntramolecularEnergy</a></li>
 <li>get_parameter()&#160;:&#160;<a class="el" href="class_fitting_model_search_problem.html#a01e7f83970112778b5de0cfb0a96ccfd">FittingModelSearchProblem</a>, <a class="el" href="class_probe_accessible_volume_decorator.html#a80bfabf1854fd2307b57ac44ca81f2a2">ProbeAccessibleVolumeDecorator</a></li>
@@ -769,6 +789,7 @@ $(function() {
 <li>get_path_to_root()&#160;:&#160;<a class="el" href="struct_r_r_t_tree.html#aa816ada07ac757e89f867fb6ab78013b">RRTTree</a></li>
 <li>get_period()&#160;:&#160;<a class="el" href="class_convolution.html#a5f498b9b6717fd3fabf0331586bdc57a">Convolution</a>, <a class="el" href="class_t_c_s_p_c_decay.html#a56f85a909a59831d1a2398f52fa9b109">TCSPCDecay</a></li>
 <li>get_phi()&#160;:&#160;<a class="el" href="class_ramachandran_restraint.html#a48c68489c736299096bea29619e503d7">RamachandranRestraint</a></li>
+<li>get_photon_numbers()&#160;:&#160;<a class="el" href="class_p_d_a_histogram.html#a03bed4f073ba79b0095bea6b75ab0bb5">PDAHistogram</a></li>
 <li>get_photon_seed()&#160;:&#160;<a class="el" href="class_quenched_donor_decay.html#a304339a82ac90c069a7e90428c0400a4">QuenchedDonorDecay</a></li>
 <li>get_photon_simulation()&#160;:&#160;<a class="el" href="class_model_search_self_play.html#a8b7031235e6c3f16ea81152575a8cb6b">ModelSearchSelfPlay</a></li>
 <li>get_pile_up()&#160;:&#160;<a class="el" href="class_t_c_s_p_c_decay.html#a32d61c9a00c966ec92fdc33be8480b7e">TCSPCDecay</a></li>
@@ -777,7 +798,7 @@ $(function() {
 <li>get_plain_relaxation()&#160;:&#160;<a class="el" href="class_path_map.html#af2e9348614ba073c6539a932dc8e59e4">PathMap</a></li>
 <li>get_point_position_names()&#160;:&#160;<a class="el" href="class_probe_network_restraint.html#a3cd709c10185f225b648fecef3d1e1e7">ProbeNetworkRestraint</a></li>
 <li>get_point_positions()&#160;:&#160;<a class="el" href="class_probe_network_restraint.html#a7d31643752b7cc01d5974a060383b236">ProbeNetworkRestraint</a></li>
-<li>get_points()&#160;:&#160;<a class="el" href="class_label_distribution.html#a47f97c8b25145b20e6e6747b854e9f48">LabelDistribution</a>, <a class="el" href="class_states.html#aa665e67c25a7ca7099e4cd60e3a14c93">States</a></li>
+<li>get_points()&#160;:&#160;<a class="el" href="class_a_v_grid.html#a9e3e302b4608bf630a44eee666529837">AVGrid</a>, <a class="el" href="class_label_distribution.html#a47f97c8b25145b20e6e6747b854e9f48">LabelDistribution</a>, <a class="el" href="class_states.html#aa665e67c25a7ca7099e4cd60e3a14c93">States</a></li>
 <li>get_points_vector()&#160;:&#160;<a class="el" href="class_states.html#ad0c3f68e0eb8702235320a9e1c70daf3">States</a></li>
 <li>get_poisson()&#160;:&#160;<a class="el" href="class_model_search_self_play.html#ac083c069b7efcb67a38519c7157923f1">ModelSearchSelfPlay</a></li>
 <li>get_polarization()&#160;:&#160;<a class="el" href="class_photophysics_anisotropy_spectrum_node.html#ad6bee06fd79c10df7c89e501f8809f81">PhotophysicsAnisotropySpectrumNode</a></li>
@@ -790,6 +811,7 @@ $(function() {
 <li>get_ports()&#160;:&#160;<a class="el" href="class_graph_node.html#a6bbbd0bd12b065cf4ddaf37164f2358a">GraphNode</a>, <a class="el" href="class_graph_session.html#a3514685cef18550785298b7ac7358264">GraphSession</a></li>
 <li>get_position_is_point()&#160;:&#160;<a class="el" href="class_probe_network_restraint.html#a99cb10ca52491256233f673c23f76dfb">ProbeNetworkRestraint</a></li>
 <li>get_position_name()&#160;:&#160;<a class="el" href="class_label_distribution.html#a16fce9401b4886657d153b6914b2a5d5">LabelDistribution</a>, <a class="el" href="class_states.html#a46df8ae2f5588aa8685e3d788e336efb">States</a></li>
+<li>get_position_names()&#160;:&#160;<a class="el" href="class_probe_network_design.html#a7c6b7554fcfe0761d72b7d5011fb897b">ProbeNetworkDesign</a></li>
 <li>get_position_particle_index()&#160;:&#160;<a class="el" href="class_probe_network_restraint.html#af20fa8d0bdc227788c0390454801d6e8">ProbeNetworkRestraint</a></li>
 <li>get_positions()&#160;:&#160;<a class="el" href="class_molecular_probe_simulation.html#ae3c59a88b5700be4bbbc7eb5b4f184fa">MolecularProbeSimulation</a>, <a class="el" href="class_probe_diffusion_simulation.html#a1616b4a94853b484a1cf4603204955d0">ProbeDiffusionSimulation</a>, <a class="el" href="class_probe_simulation.html#a6c8d71b97461b19ac56aa37b61b1b9b6">ProbeSimulation</a></li>
 <li>get_posterior()&#160;:&#160;<a class="el" href="class_inference_gaussian_elimination.html#a8d6bd13595efd5e7492fd73c088941cd">InferenceGaussianElimination</a></li>
@@ -798,6 +820,7 @@ $(function() {
 <li>get_precision()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_laplace.html#a214b273aabf041b97bbc3dd7f51d02b7">FRETLandscapeLaplace</a>, <a class="el" href="class_f_r_e_t_network_laplace.html#a0ef9341dc51839d1ee5df65a8e021eb9">FRETNetworkLaplace</a>, <a class="el" href="class_inference_canonical_form.html#ac3a04da064cb96b10d0fd7d07179086a">InferenceCanonicalForm</a>, <a class="el" href="class_neural_net_training.html#a7b0d542878e4db3e54f0902fc2cacee1">NeuralNetTraining</a></li>
 <li>get_precursor()&#160;:&#160;<a class="el" href="class_graph_object.html#a4b0ae70b68004bd0266ea9069d59a24f">GraphObject</a></li>
 <li>get_predicted_state_key()&#160;:&#160;<a class="el" href="class_model_search_action.html#afcf12333bc560e8ff702faf36c62de3d">ModelSearchAction</a></li>
+<li>get_predictions()&#160;:&#160;<a class="el" href="class_probe_network_design.html#a82dad9b3e6e8e8f990fff2aaf5e86a21">ProbeNetworkDesign</a></li>
 <li>get_prior()&#160;:&#160;<a class="el" href="class_graph_port.html#a7a61225bc5431a143918615fe88ea5f4">GraphPort</a>, <a class="el" href="class_model_search_action.html#abc0b9e8800a0484858d53874c7065d4b">ModelSearchAction</a></li>
 <li>get_priors()&#160;:&#160;<a class="el" href="class_model_search_policy_data.html#a796585ef399343a3c3c5c33f3b536c31">ModelSearchPolicyData</a></li>
 <li>get_probabilities()&#160;:&#160;<a class="el" href="struct_quencher_rotamer_ensemble.html#a6ca1a52cf6c68e82a1c5c892d7ebac22">QuencherRotamerEnsemble</a></li>
@@ -811,6 +834,7 @@ $(function() {
 <li>get_process()&#160;:&#160;<a class="el" href="class_f_r_e_t_network_model.html#a0ee388238a5fbad1104c37bd3ac59d9e">FRETNetworkModel</a></li>
 <li>get_profile_builds()&#160;:&#160;<a class="el" href="class_f_c_s_mdf_curve.html#a91838af1f587c4b09d48101e79b8a815">FCSMdfCurve</a></li>
 <li>get_projected_embedding()&#160;:&#160;<a class="el" href="class_protein_language_model.html#a88dba0a240c97e6dd605e458dbab1441">ProteinLanguageModel</a></li>
+<li>get_projection()&#160;:&#160;<a class="el" href="class_p_d_a_histogram.html#aec7eac44d97407100727f6c18debeda6">PDAHistogram</a></li>
 <li>get_projection_length()&#160;:&#160;<a class="el" href="class_protein_language_model.html#a9dc42f535600aa5dfbe9ac05e352726d">ProteinLanguageModel</a></li>
 <li>get_proposal_covariance()&#160;:&#160;<a class="el" href="class_m_c_m_c_sampler.html#a6dffb67e30b60a0e2c90ae7ce69ead1d">MCMCSampler</a></li>
 <li>get_psi()&#160;:&#160;<a class="el" href="class_ramachandran_restraint.html#a5b10cf2b95d41d8ae9dad78e66951d5c">RamachandranRestraint</a></li>
@@ -858,7 +882,7 @@ $(function() {
 <li>get_relevant_factors()&#160;:&#160;<a class="el" href="class_inference_gaussian_elimination.html#a416f545a9929658d3186da389ae949fb">InferenceGaussianElimination</a></li>
 <li>get_representatives()&#160;:&#160;<a class="el" href="class_sequence_search_settings.html#afba6d361c16748e0b4477e5fb283b142">SequenceSearchSettings</a></li>
 <li>get_res_id()&#160;:&#160;<a class="el" href="struct_structure_table.html#a5362dfe96786b7495416a25fcff7f315">StructureTable</a></li>
-<li>get_residual()&#160;:&#160;<a class="el" href="class_grid_lifetime.html#afc36ebab755db263cb04e43a42603bc9">GridLifetime</a>, <a class="el" href="struct_pair_distance.html#a436127b7cd20b5bd1bbfd1ba4b317277">PairDistance</a></li>
+<li>get_residual()&#160;:&#160;<a class="el" href="class_f_p_s_screening.html#a083f3082c5d6c920396afabcf68950af">FPSScreening</a>, <a class="el" href="class_grid_lifetime.html#afc36ebab755db263cb04e43a42603bc9">GridLifetime</a>, <a class="el" href="struct_pair_distance.html#a436127b7cd20b5bd1bbfd1ba4b317277">PairDistance</a></li>
 <li>get_residual_function()&#160;:&#160;<a class="el" href="class_fit_minimizer.html#a46450fff6882d8f5f6daa516f1e1c84d">FitMinimizer</a></li>
 <li>get_residuals()&#160;:&#160;<a class="el" href="class_fit_minimizer.html#a49abc060e3c2f5c0653b20a63cb0278e">FitMinimizer</a>, <a class="el" href="class_fit_objective.html#a145e7aac18143595e7edb9a0ed1b8432">FitObjective</a></li>
 <li>get_residuals_port()&#160;:&#160;<a class="el" href="class_fit_objective.html#a028749a90826e0a746e3dc204db401ce">FitObjective</a></li>
@@ -878,6 +902,7 @@ $(function() {
 <li>get_ring_nodes()&#160;:&#160;<a class="el" href="class_molecular_graph.html#a71cc2e57f6257445313abb4234da59c4">MolecularGraph</a></li>
 <li>get_rings()&#160;:&#160;<a class="el" href="class_labelled_graph.html#aeb5b3c1d4dea2ad6551fa1477a42cdc0">LabelledGraph</a>, <a class="el" href="class_molecular_graph.html#ae35f30d74d707b2925a72aa81af3d3e3">MolecularGraph</a></li>
 <li>get_rm()&#160;:&#160;<a class="el" href="class_lennard_jones_bead_pair_score.html#aa8b4df216684a8fc1f77425e4619e5d6">LennardJonesBeadPairScore</a></li>
+<li>get_rmsd()&#160;:&#160;<a class="el" href="class_probe_network_design.html#aa8daf5df87613f61b03b7c35c8ccc06f">ProbeNetworkDesign</a></li>
 <li>get_rmsf()&#160;:&#160;<a class="el" href="struct_docking_position_uncertainty.html#a93f8999e10911b56503aa9fc51dee3e8">DockingPositionUncertainty</a></li>
 <li>get_rmsf_max()&#160;:&#160;<a class="el" href="struct_docking_position_uncertainty.html#a7b7e8bceae11c608e907b73d4fd04ed8">DockingPositionUncertainty</a></li>
 <li>get_rmsf_mean()&#160;:&#160;<a class="el" href="struct_docking_position_uncertainty.html#acc74c690ea8bd60a0499f96fd88a9174">DockingPositionUncertainty</a></li>
@@ -888,6 +913,7 @@ $(function() {
 <li>get_roughness_weight()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_model.html#a211a29c91c6df2246545b5f1700a3d98">FRETLandscapeModel</a></li>
 <li>get_row_width()&#160;:&#160;<a class="el" href="class_model_search_policy_data.html#a23a4622b4e6aaff4e4a85d1733bbe6c8">ModelSearchPolicyData</a></li>
 <li>get_rows()&#160;:&#160;<a class="el" href="class_model_search_policy_data.html#a29110415d53229be7aa69916dbac7a27">ModelSearchPolicyData</a>, <a class="el" href="class_photophysics_crosstalk_matrix.html#a0246e3e09264826bc21855ebad88f7a5">PhotophysicsCrosstalkMatrix</a>, <a class="el" href="class_z_matrix.html#a873f0e1d7c248cf8307b138eaaaaf9ed">ZMatrix</a></li>
+<li>get_s1s2()&#160;:&#160;<a class="el" href="class_p_d_a_histogram.html#a646d2a987336a61448e4dc3f5a383af6">PDAHistogram</a></li>
 <li>get_samples()&#160;:&#160;<a class="el" href="class_causal_linear_gaussian.html#ad17fe6d5735f99a778cbaabc78e8dfd4">CausalLinearGaussian</a></li>
 <li>get_sampling()&#160;:&#160;<a class="el" href="class_probe_force_field_system.html#a40aa0d444c53e4fa5a0f956948e0c161">ProbeForceFieldSystem</a></li>
 <li>get_sampling_blocks()&#160;:&#160;<a class="el" href="class_inference_factor_graph.html#a293df8eb1f8af98c98674b6861ea3f84">InferenceFactorGraph</a></li>
@@ -912,12 +938,15 @@ $(function() {
 <li>get_segment()&#160;:&#160;<a class="el" href="class_sequence_database.html#ab967ff329cda3ab6eb8744e7d21ff570">SequenceDatabase</a></li>
 <li>get_segment_starts()&#160;:&#160;<a class="el" href="class_f_r_e_t_photon_data.html#a918456b495cd3c77dec1837456b5a0e4">FRETPhotonData</a></li>
 <li>get_segment_stops()&#160;:&#160;<a class="el" href="class_f_r_e_t_photon_data.html#acce09882ec4298722199ea149199e413">FRETPhotonData</a></li>
+<li>get_selected()&#160;:&#160;<a class="el" href="class_probe_network_design.html#ac8e17e317750ca3e4f7a11d696db85dd">ProbeNetworkDesign</a></li>
 <li>get_selected_pairs()&#160;:&#160;<a class="el" href="class_probe_network_selection.html#a306283ae8c6401889ea694b19db21206">ProbeNetworkSelection</a></li>
+<li>get_selected_sites()&#160;:&#160;<a class="el" href="class_probe_network_design.html#a2abd0915a9cbb0281ad8bd17469c0926">ProbeNetworkDesign</a></li>
 <li>get_separators()&#160;:&#160;<a class="el" href="class_inference_factor_graph.html#a927a60c0eaa09f316fd4b8af7032d847">InferenceFactorGraph</a></li>
 <li>get_sequence()&#160;:&#160;<a class="el" href="class_sequence_database.html#af715e2ae4f930687ee176a99cbe0cda6">SequenceDatabase</a>, <a class="el" href="class_sequence_m_s_a.html#aac23138f7dcdd5f2d66d5c3f10458636">SequenceMSA</a></li>
 <li>get_server()&#160;:&#160;<a class="el" href="class_sequence_search_settings.html#ad275ba34d341b6aad2f6528611010ab9">SequenceSearchSettings</a></li>
 <li>get_server_names()&#160;:&#160;<a class="el" href="class_sequence_search_settings.html#a70a58895aa15cc2b41a1774f170ba483">SequenceSearchSettings</a></li>
-<li>get_shape()&#160;:&#160;<a class="el" href="class_fit_dataset.html#a647feca426b5c702622e0f4199d3c094">FitDataset</a></li>
+<li>get_set_names()&#160;:&#160;<a class="el" href="class_f_p_s_screening.html#a06d34527ff08053d11eb3fc55285e513">FPSScreening</a></li>
+<li>get_shape()&#160;:&#160;<a class="el" href="class_a_v_grid.html#a0526db6d9313a419ffab4879d3e6f86d">AVGrid</a>, <a class="el" href="class_fit_dataset.html#a647feca426b5c702622e0f4199d3c094">FitDataset</a></li>
 <li>get_shared_map()&#160;:&#160;<a class="el" href="class_probe_network_restraint.html#afc45a01bfa9268841c958d283400f48f">ProbeNetworkRestraint</a></li>
 <li>get_sigma()&#160;:&#160;<a class="el" href="class_f_r_e_t_distance_converter.html#ab3969796bddfe8070859a909a6b43140">FRETDistanceConverter</a>, <a class="el" href="struct_protein_sidechain_dunbrack_rotamers.html#a25e09264a9706c21c00f06bc2ea70816">ProteinSidechainDunbrackRotamers</a></li>
 <li>get_sigma_da()&#160;:&#160;<a class="el" href="class_docking_assembly.html#aaad8d78c238c23eded3d2863a32000f4">DockingAssembly</a></li>
@@ -931,6 +960,7 @@ $(function() {
 <li>get_sites()&#160;:&#160;<a class="el" href="class_probe_force_field_system.html#a40b0b657bed50d2876ff6a6f4b569ad2">ProbeForceFieldSystem</a>, <a class="el" href="class_quenched_donor_decay.html#ab43104be5317009ba1849dc2e87e0eac">QuenchedDonorDecay</a></li>
 <li>get_size()&#160;:&#160;<a class="el" href="class_fit_dataset.html#ab90c5dd417406e866da57499d1484b00">FitDataset</a>, <a class="el" href="struct_potential_table.html#aef256032f4f03e34c653a5e657ff7be6">PotentialTable</a>, <a class="el" href="class_sparse_l_u.html#a9a03c09cfe5cee8aaddbed982039feb6">SparseLU</a></li>
 <li>get_sizes()&#160;:&#160;<a class="el" href="class_inference_canonical_form.html#a4325adabeab95c81a4772a752c67e8b6">InferenceCanonicalForm</a></li>
+<li>get_skip_zero_photon()&#160;:&#160;<a class="el" href="class_p_d_a_histogram.html#a3d57ef9f792960bb0f03916fd8271246">PDAHistogram</a></li>
 <li>get_slice_max_steps()&#160;:&#160;<a class="el" href="class_m_c_m_c_sampler.html#af4f5aa2ed8b60da90597346dad6973f0">MCMCSampler</a></li>
 <li>get_slice_mu()&#160;:&#160;<a class="el" href="class_m_c_m_c_sampler.html#a8553af22af96eca83886cc2a82b3423f">MCMCSampler</a></li>
 <li>get_slice_truncations()&#160;:&#160;<a class="el" href="class_m_c_m_c_sampler.html#a8736cd514a90216c813fdc5f0f480a9b">MCMCSampler</a></li>
@@ -949,6 +979,7 @@ $(function() {
 <li>get_space_fixed_key()&#160;:&#160;<a class="el" href="class_probe_accessible_volume_decorator.html#aadc301e744c45f45e3e227358d7eae16">ProbeAccessibleVolumeDecorator</a></li>
 <li>get_spacing()&#160;:&#160;<a class="el" href="class_density_grid.html#aeef9fd3539158fb4a17a34a962ff4b56">DensityGrid</a>, <a class="el" href="class_grid_header.html#aa965c7b47c2ae5a778c7ed154da8388c">GridHeader</a>, <a class="el" href="class_occupancy_grid.html#a9722c8e0fcb17e88a2ce7e7f58f47dfe">OccupancyGrid</a></li>
 <li>get_span()&#160;:&#160;<a class="el" href="class_f_c_s_mdf_curve.html#adad4cb2e8721b2b711c45d39a270c56f">FCSMdfCurve</a></li>
+<li>get_species()&#160;:&#160;<a class="el" href="class_p_d_a_histogram.html#a76b23b20672c1974e8f4c83deafc0177">PDAHistogram</a></li>
 <li>get_species_averaged_lifetime()&#160;:&#160;<a class="el" href="class_photophysics_lifetime_spectrum.html#a423a2ec830dd754c842f88d53dead60b">PhotophysicsLifetimeSpectrum</a></li>
 <li>get_spectrum()&#160;:&#160;<a class="el" href="class_f_r_e_t_spectrum_node.html#a4a77690d2377a2e97b152dee34b0943f">FRETSpectrumNode</a>, <a class="el" href="class_photophysics_anisotropy_spectrum_node.html#a6b79dc5f0266d4bb415c088a3b20c69f">PhotophysicsAnisotropySpectrumNode</a>, <a class="el" href="class_photophysics_lifetime_spectrum_node.html#aa987ebd34185f25c700e1228eb5edf5a">PhotophysicsLifetimeSpectrumNode</a></li>
 <li>get_spectrum_from_port()&#160;:&#160;<a class="el" href="class_t_c_s_p_c_decay.html#a3b376c0e9e17b7ad17fbd0a8b786e84f">TCSPCDecay</a></li>
@@ -988,6 +1019,7 @@ $(function() {
 <li>get_symmetric_stencil()&#160;:&#160;<a class="el" href="class_path_map.html#aceadb7e8bc0c7268597666852ea3a731">PathMap</a></li>
 <li>get_system()&#160;:&#160;<a class="el" href="class_attached_probe_dynamics.html#a3a957c1ab5c4a05916e8e5059e053d6e">AttachedProbeDynamics</a></li>
 <li>get_t_step()&#160;:&#160;<a class="el" href="class_grid_diffusion_solver.html#a6d7a563130dda1a5eaa165db5c42d365">GridDiffusionSolver</a>, <a class="el" href="class_probe_diffusion_simulation.html#a74c176862593b213e218e2488198dbb9">ProbeDiffusionSimulation</a>, <a class="el" href="class_quenched_donor_decay.html#aa2524f616432e03d956063e1f557619d">QuenchedDonorDecay</a></li>
+<li>get_table()&#160;:&#160;<a class="el" href="class_f_p_s_screening.html#ad81ddcdb0d41d1b9ca650442fcc47f30">FPSScreening</a></li>
 <li>get_target_coverage()&#160;:&#160;<a class="el" href="class_sequence_search_hit.html#ac88f47c3e36aa6f62827948e230f847c">SequenceSearchHit</a></li>
 <li>get_target_ids()&#160;:&#160;<a class="el" href="class_model_search_self_play.html#a40d89e18bd55148d99edab77a90ebd8b">ModelSearchSelfPlay</a></li>
 <li>get_targets()&#160;:&#160;<a class="el" href="class_model_search_self_play.html#a78240475924d8ce62414d4d1d896b307">ModelSearchSelfPlay</a></li>
@@ -999,7 +1031,8 @@ $(function() {
 <li>get_template_chi()&#160;:&#160;<a class="el" href="class_z_matrix.html#a6f01b74a1f4255d58b7df3ec724bacfb">ZMatrix</a></li>
 <li>get_template_lengths()&#160;:&#160;<a class="el" href="class_z_matrix.html#a861b7b9241fbc4b2007c0b5a5631e10f">ZMatrix</a></li>
 <li>get_term()&#160;:&#160;<a class="el" href="class_probe_network_selection.html#a42a9985e93820545f5f588e82b08f6e0">ProbeNetworkSelection</a></li>
-<li>get_term_losses()&#160;:&#160;<a class="el" href="class_probe_network_selection.html#a4d00bbc97f41b78b6082291fda0db45b">ProbeNetworkSelection</a></li>
+<li>get_term_losses()&#160;:&#160;<a class="el" href="class_probe_network_design.html#af906adc4bf6c70a52d115814551f803f">ProbeNetworkDesign</a>, <a class="el" href="class_probe_network_selection.html#a4d00bbc97f41b78b6082291fda0db45b">ProbeNetworkSelection</a></li>
+<li>get_term_names()&#160;:&#160;<a class="el" href="class_probe_network_design.html#af0df281adf1ac4f6de409e4fee667183">ProbeNetworkDesign</a></li>
 <li>get_terminal()&#160;:&#160;<a class="el" href="class_model_search_action.html#aa4fcebdd7fa8987e92806bc5bdcddc89">ModelSearchAction</a></li>
 <li>get_tether_length()&#160;:&#160;<a class="el" href="class_m_d_restraint_system.html#a864be92c8efb9d9c9d9a6e9324a8a0cf">MDRestraintSystem</a></li>
 <li>get_tethers()&#160;:&#160;<a class="el" href="class_m_d_restraint_system.html#a58c3c22a94790da77a051e520398acf9">MDRestraintSystem</a></li>
@@ -1064,11 +1097,13 @@ $(function() {
 <li>get_walker_start_std()&#160;:&#160;<a class="el" href="class_m_c_m_c_sampler.html#ad17edb51614f89545b42d5aa7c388f69">MCMCSampler</a></li>
 <li>get_walkers()&#160;:&#160;<a class="el" href="class_m_c_m_c_sampler.html#a42fddbc39d0f0a12fc44b95ae4148a35">MCMCSampler</a></li>
 <li>get_warm_start()&#160;:&#160;<a class="el" href="class_fitting_model_search_problem.html#aab26121b40afb4925028b15283df9351">FittingModelSearchProblem</a></li>
+<li>get_warnings()&#160;:&#160;<a class="el" href="class_f_p_s_screening.html#a39b4b0b80353d51aa25a91090ae8ca9c">FPSScreening</a></li>
 <li>get_wavelength()&#160;:&#160;<a class="el" href="class_f_c_s_saturation_curve.html#abcc3676f2e69d338282711c9983b4e18">FCSSaturationCurve</a></li>
 <li>get_weight()&#160;:&#160;<a class="el" href="class_direct_probe_restraint.html#af9020334cf017c9ee192ae0abc1ec63a">DirectProbeRestraint</a>, <a class="el" href="struct_f_r_e_t_pair_efficiencies.html#a1a3674165a604899b909da18abf4cf19">FRETPairEfficiencies</a>, <a class="el" href="struct_f_r_e_t_pair_geometry.html#a30830017d0a5dcd861774c783563d7b5">FRETPairGeometry</a>, <a class="el" href="class_linker_weighting.html#a2f0fb7e513fe770c32298980f222112a">LinkerWeighting</a>, <a class="el" href="class_probe_network_selection.html#a4b4bce852af168c7e99e99ddb763b3a0">ProbeNetworkSelection</a>, <a class="el" href="class_simple_probe_network_restraint.html#a532e4914b0ac59dc149a1702e611574d">SimpleProbeNetworkRestraint</a></li>
 <li>get_weight_bytes()&#160;:&#160;<a class="el" href="class_quantized_neural_net.html#aa721abe188bc1993ea7465dd2d22b42a">QuantizedNeuralNet</a></li>
 <li>get_weight_factor()&#160;:&#160;<a class="el" href="class_probe_accessible_volume_mean_distance_restraint.html#a0f250d65208cbef0decedef6549ce4eb">ProbeAccessibleVolumeMeanDistanceRestraint</a></li>
 <li>get_weight_map()&#160;:&#160;<a class="el" href="class_grid_diffusion_solver.html#a0a3ebb87d4dc4fa73f04e02cf778ba00">GridDiffusionSolver</a></li>
+<li>get_weighting()&#160;:&#160;<a class="el" href="class_probe_resolution_term.html#a0f9746234db6889304f1d1b82fee4f72">ProbeResolutionTerm</a></li>
 <li>get_weights()&#160;:&#160;<a class="el" href="struct_kappa2_distribution.html#a594aa0bc4b05d2e3e77b222ced3575df">Kappa2Distribution</a>, <a class="el" href="class_linker_weighting.html#a36474607fbf0bd0f5ceb5a6962c7e465">LinkerWeighting</a>, <a class="el" href="class_probe_rotamer_ensemble.html#aa356290e7fafef6c2a7735c8ade48087">ProbeRotamerEnsemble</a>, <a class="el" href="struct_probe_rotamer_library.html#ade5ce5ecea13c68d738455cf2aeb3a37">ProbeRotamerLibrary</a>, <a class="el" href="struct_rotamer_score_result.html#ae9748ec625e6ebd32733e0a7cc7e0e13">RotamerScoreResult</a>, <a class="el" href="class_s_m_l_m_index.html#a675d10acc7a3c8050088ea210eed7582">SMLMIndex</a>, <a class="el" href="class_s_m_l_m_point_model.html#afde90d956c579dc900cecaf580c69405">SMLMPointModel</a></li>
 <li>get_weights_jacobian()&#160;:&#160;<a class="el" href="class_discrete_distances.html#aa8883097bd5018d147987002e574b21e">DiscreteDistances</a>, <a class="el" href="class_gaussian_distances.html#a8c4cd1fb81fc0470daf069c4d5f5afff">GaussianDistances</a>, <a class="el" href="class_polymer_distances.html#aa7b3a31ff376787dcf5dc9f1351261c7">PolymerDistances</a>, <a class="el" href="class_tabulated_distances.html#ab863b0b7b5b51bbd696d8c3dde55635e">TabulatedDistances</a></li>
 <li>get_wells()&#160;:&#160;<a class="el" href="class_m_d_restraint_system.html#acfd92da12d8b872c1440abdbaafe9e7b">MDRestraintSystem</a></li>
@@ -1078,13 +1113,14 @@ $(function() {
 <li>get_x()&#160;:&#160;<a class="el" href="class_fit_minimizer.html#ac43377f6286ac66c33edfbdd8ef76760">FitMinimizer</a></li>
 <li>get_x0()&#160;:&#160;<a class="el" href="class_dynamic_accessible_volume.html#ad374ec189e374bbeb4981adce936074e">DynamicAccessibleVolume</a>, <a class="el" href="class_probe_diffusion_simulation.html#a15e7dc338819c85706bb87c24d820c15">ProbeDiffusionSimulation</a>, <a class="el" href="class_quenched_donor_decay.html#aefddc2299af12401f9e872147f9b66ce">QuenchedDonorDecay</a></li>
 <li>get_x_barrier()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_laplace.html#a265b166f126e2c671b8e4299d6f1fe86">FRETLandscapeLaplace</a></li>
-<li>get_x_max()&#160;:&#160;<a class="el" href="class_linker_weighting.html#af383b37645db8fd072442c82d9d67f55">LinkerWeighting</a></li>
-<li>get_x_min()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_laplace.html#a6cf88f7066ff65d5177f8bfc5a8f9b2e">FRETLandscapeLaplace</a>, <a class="el" href="class_linker_weighting.html#a906c13cf428132733029e704c0831ace">LinkerWeighting</a></li>
+<li>get_x_max()&#160;:&#160;<a class="el" href="class_linker_weighting.html#af383b37645db8fd072442c82d9d67f55">LinkerWeighting</a>, <a class="el" href="class_p_d_a_histogram.html#adde0b82938aad2c78d2cef8a706d54db">PDAHistogram</a></li>
+<li>get_x_min()&#160;:&#160;<a class="el" href="class_f_r_e_t_landscape_laplace.html#a6cf88f7066ff65d5177f8bfc5a8f9b2e">FRETLandscapeLaplace</a>, <a class="el" href="class_linker_weighting.html#a906c13cf428132733029e704c0831ace">LinkerWeighting</a>, <a class="el" href="class_p_d_a_histogram.html#aa1220dfddb1bd7902dd0806050aa7915">PDAHistogram</a></li>
 <li>get_xorigin()&#160;:&#160;<a class="el" href="class_grid_header.html#a95c05605a338301efd2b4f938573ffa9">GridHeader</a></li>
 <li>get_xtol()&#160;:&#160;<a class="el" href="class_fit_minimizer.html#ad797360685498a946abc90b264f3b7e2">FitMinimizer</a>, <a class="el" href="class_model_search_fit_settings.html#a06489692e5d5fbf2f58edfde2787b034">ModelSearchFitSettings</a></li>
 <li>get_xtop()&#160;:&#160;<a class="el" href="class_grid_header.html#a70bff8fc85f7f053deb5035dc9563514">GridHeader</a></li>
 <li>get_xyz()&#160;:&#160;<a class="el" href="class_probe_diffusion_trajectory.html#a54d470d45b061378cef72b8fde50cce2">ProbeDiffusionTrajectory</a>, <a class="el" href="struct_structure_table.html#a7188cf485202d903fd5ca88993cf2b52">StructureTable</a></li>
 <li>get_xyz_density()&#160;:&#160;<a class="el" href="class_path_map.html#ac3f4374b6341caf0023add6944bc406d">PathMap</a></li>
+<li>get_xyz_density_flat()&#160;:&#160;<a class="el" href="class_path_map.html#ac72eb56f86d7be0867a1ded1be096851">PathMap</a></li>
 <li>get_xyz_density_soa()&#160;:&#160;<a class="el" href="class_path_map.html#ad27633578f3dd4184f067f7614d1693d">PathMap</a></li>
 <li>get_yorigin()&#160;:&#160;<a class="el" href="class_grid_header.html#a6fa7f09cb86688a3988c404eece7eefd">GridHeader</a></li>
 <li>get_ytop()&#160;:&#160;<a class="el" href="class_grid_header.html#a1e4ad3ba46e57a5ddcfeb393e0e50ca0">GridHeader</a></li>
@@ -1126,6 +1162,7 @@ $(function() {
 <li>GridLifetime()&#160;:&#160;<a class="el" href="class_grid_lifetime.html#a537ac5f9bb4fe9080ec4c95254d7741a">GridLifetime</a></li>
 <li>GridSphere()&#160;:&#160;<a class="el" href="class_grid_sphere.html#a75cac46f45d40f67356f7747d336e336">GridSphere</a></li>
 <li>group_bins()&#160;:&#160;<a class="el" href="class_f_r_e_t_instrument.html#a6d380cf170bd484f8717599745c9c4c8">FRETInstrument</a></li>
+<li>groups&#160;:&#160;<a class="el" href="struct_inference_reduction.html#a9607dd3e7b0b47255f0f12fd39067db6">InferenceReduction</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

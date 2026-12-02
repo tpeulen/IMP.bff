@@ -1,5 +1,5 @@
 <map id="PathMap" name="PathMap">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,626,205,1050"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,626,205,1072"/>
 <area shape="rect" id="Node000002" href="$class_density_grid.html" title="A regular grid of doubles, with spheres sampled into it." alt="" coords="13,126,197,578"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="106,590,108,626,103,626,105,595"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="63,5,148,78"/>

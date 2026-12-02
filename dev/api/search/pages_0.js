@@ -8,8 +8,10 @@ var searchData=
   ['a_20trajectory_20to_20binarycif_5',['imp_bff traj2bcif &amp;ndash; convert a trajectory to BinaryCIF',['..//home/runner/work/IMP.bff/IMP.bff/README.md#imp_bff_traj2bcif',1,'']]],
   ['a_20volume_6',['Measuring and exporting a volume',['..//home/runner/work/IMP.bff/IMP.bff/README.md#autotoc_md10',1,'']]],
   ['accessible_20volume_7',['imp_bff fps-av &amp;ndash; compute one accessible volume',['..//home/runner/work/IMP.bff/IMP.bff/README.md#imp_bff_fps_av',1,'']]],
-  ['and_20exporting_20a_20volume_8',['Measuring and exporting a volume',['..//home/runner/work/IMP.bff/IMP.bff/README.md#autotoc_md10',1,'']]],
-  ['and_20screening_9',['imp_bff fps &amp;ndash; FRET-restrained docking and screening',['..//home/runner/work/IMP.bff/IMP.bff/README.md#imp_bff_fps',1,'']]],
-  ['and_20the_20errors_20that_20fill_20them_10',['imp_bff fps-export &amp;ndash; FPS&apos;s result files, and the errors that fill them',['..//home/runner/work/IMP.bff/IMP.bff/README.md#imp_bff_fps_export',1,'']]],
-  ['av_20ndash_20compute_20one_20accessible_20volume_11',['imp_bff fps-av &amp;ndash; compute one accessible volume',['..//home/runner/work/IMP.bff/IMP.bff/README.md#imp_bff_fps_av',1,'']]]
+  ['accessible_20volume_20centred_20on_20its_20anchor_8',['One accessible volume, centred on its anchor',['..//home/runner/work/IMP.bff/IMP.bff/README.md#autotoc_md3',1,'']]],
+  ['anchor_9',['One accessible volume, centred on its anchor',['..//home/runner/work/IMP.bff/IMP.bff/README.md#autotoc_md3',1,'']]],
+  ['and_20exporting_20a_20volume_10',['Measuring and exporting a volume',['..//home/runner/work/IMP.bff/IMP.bff/README.md#autotoc_md10',1,'']]],
+  ['and_20screening_11',['imp_bff fps &amp;ndash; FRET-restrained docking and screening',['..//home/runner/work/IMP.bff/IMP.bff/README.md#imp_bff_fps',1,'']]],
+  ['and_20the_20errors_20that_20fill_20them_12',['imp_bff fps-export &amp;ndash; FPS&apos;s result files, and the errors that fill them',['..//home/runner/work/IMP.bff/IMP.bff/README.md#imp_bff_fps_export',1,'']]],
+  ['av_20ndash_20compute_20one_20accessible_20volume_13',['imp_bff fps-av &amp;ndash; compute one accessible volume',['..//home/runner/work/IMP.bff/IMP.bff/README.md#imp_bff_fps_av',1,'']]]
 ];

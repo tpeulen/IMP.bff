@@ -126,6 +126,12 @@ Include dependency graph for ProbeAccessibleVolumeBuilder.h:</div>
 Classes</h2></td></tr>
 <tr class="memitem:PDBAtomRecord" id="r_PDBAtomRecord"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_p_d_b_atom_record.html">PDBAtomRecord</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One ATOM/HETATM record: where it is, how big, and what names it.  <a href="struct_p_d_b_atom_record.html#details">More...</a><br /></td></tr>
+<tr class="memitem:AVGrid" id="r_AVGrid"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_a_v_grid.html">AVGrid</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An accessible volume on a grid centred on its anchor.  <a href="class_a_v_grid.html#details">More...</a><br /></td></tr>
+<tr class="memitem:FPSScreening" id="r_FPSScreening"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_f_p_s_screening.html">FPSScreening</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A set of structures or a trajectory screened against an fps.json network.  <a href="class_f_p_s_screening.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ProbeNetworkDesign" id="r_ProbeNetworkDesign"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_probe_network_design.html">ProbeNetworkDesign</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A probe network chosen from an ensemble: which label pairs (or sites) to measure (FRET, EPR/DEER).  <a href="class_probe_network_design.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -142,24 +148,76 @@ Functions</h2></td></tr>
 <tr class="memdesc:a1a71056a850cfac00306a7d9878c2e66"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">(N, 4)</span> of x, y, z, radius — the obstacle array the solver takes.  <br /></td></tr>
 <tr class="memitem:aef494df3eeb1eea22dda0045842243db" id="r_aef494df3eeb1eea22dda0045842243db"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aef494df3eeb1eea22dda0045842243db">get_attachment_point</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
 <tr class="memdesc:aef494df3eeb1eea22dda0045842243db"><td class="mdescLeft">&#160;</td><td class="mdescRight">The coordinates of an attachment atom, resolved by identity.  <br /></td></tr>
-<tr class="memitem:afabc5c7579996751d85c758336d66918" id="r_afabc5c7579996751d85c758336d66918"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afabc5c7579996751d85c758336d66918">get_av_lattice</a> (const std::vector&lt; IMP::algebra::Vector4D &gt; &amp;spheres, const IMP::algebra::Vector3D &amp;source, double source_radius, double linker_length, double linker_width, double r1, double r2, double r3, double grid_resolution, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, int search_stencil=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a31dbff4b17817ebc15a0b0f9e0d50cff">IMP::bff::AV_DEFAULT_SEARCH_STENCIL</a>, double contact_volume_thickness=0.0, double contact_volume_trapped_fraction=-1.0)</td></tr>
-<tr class="memdesc:afabc5c7579996751d85c758336d66918"><td class="mdescLeft">&#160;</td><td class="mdescRight">The accessible-volume search over spheres, without an IMP::Model.  <br /></td></tr>
+<tr class="memitem:a482eff863d2d7ac2d7ccaa22299e2cdc" id="r_a482eff863d2d7ac2d7ccaa22299e2cdc"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a482eff863d2d7ac2d7ccaa22299e2cdc">get_av_lattice</a> (const std::vector&lt; IMP::algebra::Vector4D &gt; &amp;spheres, const IMP::algebra::Vector3D &amp;source, double source_radius, double linker_length, double linker_width, double r1, double r2, double r3, double grid_resolution, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, int search_stencil=0, double contact_volume_thickness=0.0, double contact_volume_trapped_fraction=-1.0)</td></tr>
+<tr class="memdesc:a482eff863d2d7ac2d7ccaa22299e2cdc"><td class="mdescLeft">&#160;</td><td class="mdescRight">The accessible-volume search over spheres, without an IMP::Model.  <br /></td></tr>
 <tr class="memitem:a26f0bb23a98713c45ae7bf96899e8a0c" id="r_a26f0bb23a98713c45ae7bf96899e8a0c"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a26f0bb23a98713c45ae7bf96899e8a0c">get_av</a> (double *atoms_xyzr, int n_atoms, int n_cols, const std::vector&lt; double &gt; &amp;source_xyz, double linker_length=<a class="el" href="_probe_accessible_volume_defaults_8h.html#abe628c824d5dab09823c0a23cd03ac17">IMP::bff::AV_DEFAULT_LINKER_LENGTH</a>, double linker_width=<a class="el" href="_probe_accessible_volume_defaults_8h.html#adc3fbeea39a87d62be6a4a92947464e9">IMP::bff::AV_DEFAULT_LINKER_WIDTH</a>, double r1=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a6251807bb95b133c9bbcaf0c64f9ae70">IMP::bff::AV_DEFAULT_RADIUS1</a>, double r2=0.0, double r3=0.0, double grid_resolution=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a1ad1e30da300bcc2b034c4ef3d3998ce">IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION</a>, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, int search_stencil=0)</td></tr>
 <tr class="memdesc:a26f0bb23a98713c45ae7bf96899e8a0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">An accessible volume from raw atomic coordinates.  <br /></td></tr>
 <tr class="memitem:a99b0b00c3b1fdfaa239861163a006caf" id="r_a99b0b00c3b1fdfaa239861163a006caf"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99b0b00c3b1fdfaa239861163a006caf">get_av_from_pdb</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, double linker_length=<a class="el" href="_probe_accessible_volume_defaults_8h.html#abe628c824d5dab09823c0a23cd03ac17">IMP::bff::AV_DEFAULT_LINKER_LENGTH</a>, double linker_width=<a class="el" href="_probe_accessible_volume_defaults_8h.html#adc3fbeea39a87d62be6a4a92947464e9">IMP::bff::AV_DEFAULT_LINKER_WIDTH</a>, double r1=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a6251807bb95b133c9bbcaf0c64f9ae70">IMP::bff::AV_DEFAULT_RADIUS1</a>, double r2=0.0, double r3=0.0, double grid_resolution=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a1ad1e30da300bcc2b034c4ef3d3998ce">IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION</a>, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, int search_stencil=0, double radius_scale=<a class="el" href="_probe_accessible_volume_defaults_8h.html#ab4957a6cc32e3a2c9bcd3033b60d0d35">IMP::bff::AV_DEFAULT_RADIUS_SCALE</a>)</td></tr>
 <tr class="memdesc:a99b0b00c3b1fdfaa239861163a006caf"><td class="mdescLeft">&#160;</td><td class="mdescRight">An accessible volume from a PDB file and an attachment atom, with no <a class="el" href="namespace_i_m_p.html">IMP</a>.  <br /></td></tr>
-<tr class="memitem:a6e6badcc4518a0cc88e3459d4277a2d8" id="r_a6e6badcc4518a0cc88e3459d4277a2d8"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e6badcc4518a0cc88e3459d4277a2d8">get_av_from_structure</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, double linker_length, double linker_width, double r1, double r2, double r3, double disc_step=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a1ad1e30da300bcc2b034c4ef3d3998ce">IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION</a>, const std::string &amp;strip_mask=&quot;&quot;, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, double contact_volume_thickness=0.0, double contact_volume_trapped_fraction=-1.0, double radius_scale=<a class="el" href="_probe_accessible_volume_defaults_8h.html#ab4957a6cc32e3a2c9bcd3033b60d0d35">IMP::bff::AV_DEFAULT_RADIUS_SCALE</a>)</td></tr>
-<tr class="memdesc:a6e6badcc4518a0cc88e3459d4277a2d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">An accessible volume from a structure as <a class="el" href="namespace_i_m_p.html">IMP</a> reads it: the <b>structure</b> front door.  <br /></td></tr>
+<tr class="memitem:a9159db56bf14197516e861c13228e3ab" id="r_a9159db56bf14197516e861c13228e3ab"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9159db56bf14197516e861c13228e3ab">get_av_from_structure</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, double linker_length, double linker_width, double r1, double r2, double r3, double disc_step=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a1ad1e30da300bcc2b034c4ef3d3998ce">IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION</a>, const std::string &amp;strip_mask=&quot;&quot;, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, double contact_volume_thickness=0.0, double contact_volume_trapped_fraction=-1.0, double radius_scale=<a class="el" href="_probe_accessible_volume_defaults_8h.html#ab4957a6cc32e3a2c9bcd3033b60d0d35">IMP::bff::AV_DEFAULT_RADIUS_SCALE</a>, int search_stencil=0)</td></tr>
+<tr class="memdesc:a9159db56bf14197516e861c13228e3ab"><td class="mdescLeft">&#160;</td><td class="mdescRight">An accessible volume from a structure as <a class="el" href="namespace_i_m_p.html">IMP</a> reads it: the <b>structure</b> front door.  <br /></td></tr>
 <tr class="memitem:aabdd58b7162cb14db06c99dfeb8776ac" id="r_aabdd58b7162cb14db06c99dfeb8776ac"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aabdd58b7162cb14db06c99dfeb8776ac">get_av_from_structure</a> (const std::string &amp;pdb_path, const std::string &amp;position_json, double disc_step=-1.0)</td></tr>
 <tr class="memdesc:aabdd58b7162cb14db06c99dfeb8776ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same front door, from an fps.json <span class="tt">Positions</span> entry.  <br /></td></tr>
 <tr class="memitem:ac535f094fb6ec730435bf28e08a4e406" id="r_ac535f094fb6ec730435bf28e08a4e406"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT IMP::algebra::Vector3D&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac535f094fb6ec730435bf28e08a4e406">av_position_radii</a> (const std::string &amp;position_json)</td></tr>
 <tr class="memdesc:ac535f094fb6ec730435bf28e08a4e406"><td class="mdescLeft">&#160;</td><td class="mdescRight">A position's dye radii (radius1..3), the absent ones from its model's defaults.  <br /></td></tr>
-<tr class="memitem:ae82bb416295cdfb255a4a448dc2712b1" id="r_ae82bb416295cdfb255a4a448dc2712b1"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_density_grid.html">DensityGrid</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae82bb416295cdfb255a4a448dc2712b1">get_linker_path_lengths</a> (const std::vector&lt; IMP::algebra::Vector4D &gt; &amp;spheres, const IMP::algebra::Vector3D &amp;source, double source_radius, double linker_length, double linker_width, double dye_radius, double h, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, int search_stencil=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a31dbff4b17817ebc15a0b0f9e0d50cff">IMP::bff::AV_DEFAULT_SEARCH_STENCIL</a>)</td></tr>
-<tr class="memdesc:ae82bb416295cdfb255a4a448dc2712b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The shortest linker path to every voxel, LabelLib's <span class="tt">minLinkerLength</span>.  <br /></td></tr>
+<tr class="memitem:ad69479c01fb45d12161bf6b44ebcae7e" id="r_ad69479c01fb45d12161bf6b44ebcae7e"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_density_grid.html">DensityGrid</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad69479c01fb45d12161bf6b44ebcae7e">get_linker_path_lengths</a> (const std::vector&lt; IMP::algebra::Vector4D &gt; &amp;spheres, const IMP::algebra::Vector3D &amp;source, double source_radius, double linker_length, double linker_width, double dye_radius, double h, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, int search_stencil=0)</td></tr>
+<tr class="memdesc:ad69479c01fb45d12161bf6b44ebcae7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The shortest linker path to every voxel, LabelLib's <span class="tt">minLinkerLength</span>.  <br /></td></tr>
 <tr class="memitem:a52c6bb3367badf2b87a2515f8fcd09ee" id="r_a52c6bb3367badf2b87a2515f8fcd09ee"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_density_grid.html">DensityGrid</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a52c6bb3367badf2b87a2515f8fcd09ee">get_linker_path_lengths</a> (double *atoms_xyzr, int n_atoms, int n_cols, const std::vector&lt; double &gt; &amp;source_xyz, double linker_length=<a class="el" href="_probe_accessible_volume_defaults_8h.html#abe628c824d5dab09823c0a23cd03ac17">IMP::bff::AV_DEFAULT_LINKER_LENGTH</a>, double linker_width=<a class="el" href="_probe_accessible_volume_defaults_8h.html#adc3fbeea39a87d62be6a4a92947464e9">IMP::bff::AV_DEFAULT_LINKER_WIDTH</a>, double dye_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a6251807bb95b133c9bbcaf0c64f9ae70">IMP::bff::AV_DEFAULT_RADIUS1</a>, double grid_resolution=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a1ad1e30da300bcc2b034c4ef3d3998ce">IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION</a>, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, int search_stencil=0)</td></tr>
 <tr class="memdesc:a52c6bb3367badf2b87a2515f8fcd09ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, over a caller's <span class="tt">(N, 4)</span> array &ndash; the twin of <a class="el" href="#a26f0bb23a98713c45ae7bf96899e8a0c" title="An accessible volume from raw atomic coordinates.">get_av</a>.  <br /></td></tr>
+<tr class="memitem:ae6de8381759c8923ca77f03d2a050299" id="r_ae6de8381759c8923ca77f03d2a050299"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6de8381759c8923ca77f03d2a050299">IMP_VALUES</a> (<a class="el" href="class_a_v_grid.html">AVGrid</a>, AVGrids)</td></tr>
+<tr class="memitem:a53c3d6b05990bb4cc158f7c81fb1117c" id="r_a53c3d6b05990bb4cc158f7c81fb1117c"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_a_v_grid.html">AVGrid</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53c3d6b05990bb4cc158f7c81fb1117c">get_av_grid</a> (double *atoms_xyzr, int n_atoms, int n_cols, const std::vector&lt; double &gt; &amp;source_xyz, double linker_length, double linker_width, const std::vector&lt; double &gt; &amp;dye_radii, double disc_step, double anchor_clearance=0.0)</td></tr>
+<tr class="memdesc:a53c3d6b05990bb4cc158f7c81fb1117c"><td class="mdescLeft">&#160;</td><td class="mdescRight">An accessible volume on a grid centred on its anchor.  <br /></td></tr>
+<tr class="memitem:a64a36431c259f87920cb799b2253cf5e" id="r_a64a36431c259f87920cb799b2253cf5e"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_a_v_grid.html">AVGrid</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a64a36431c259f87920cb799b2253cf5e">get_av_grid_path_lengths</a> (double *atoms_xyzr, int n_atoms, int n_cols, const std::vector&lt; double &gt; &amp;source_xyz, double linker_length, double linker_width, double dye_radius, double disc_step, double anchor_clearance=0.0)</td></tr>
+<tr class="memdesc:a64a36431c259f87920cb799b2253cf5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The shortest linker path to every cell of the anchor-centred grid.  <br /></td></tr>
+<tr class="memitem:a4462d692fb9f55bccba617baa3a7c71a" id="r_a4462d692fb9f55bccba617baa3a7c71a"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_a_v_grid.html">AVGrid</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4462d692fb9f55bccba617baa3a7c71a">add_av_grid_weights</a> (const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;grid, double *xyzrq, int n_rows, int n_cols)</td></tr>
+<tr class="memdesc:a4462d692fb9f55bccba617baa3a7c71a"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">xyzrq</span> (N, 5) adds q to the occupied cells within r of (x, y, z).  <br /></td></tr>
+<tr class="memitem:a698893546931cf19d9a966f24b52d2e8" id="r_a698893546931cf19d9a966f24b52d2e8"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a698893546931cf19d9a966f24b52d2e8">get_av_grid_mean_distance</a> (const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;g1, const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;g2, int nsamples=100000)</td></tr>
+<tr class="memdesc:a698893546931cf19d9a966f24b52d2e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The mean distance between two grids' clouds (Monte Carlo).  <br /></td></tr>
+<tr class="memitem:a1fd42e7edc915990d9a3450af30ddc61" id="r_a1fd42e7edc915990d9a3450af30ddc61"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1fd42e7edc915990d9a3450af30ddc61">get_av_grid_mean_efficiency</a> (const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;g1, const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;g2, double R0, int nsamples=100000)</td></tr>
+<tr class="memdesc:a1fd42e7edc915990d9a3450af30ddc61"><td class="mdescLeft">&#160;</td><td class="mdescRight">The mean FRET efficiency between two grids' clouds (Monte Carlo).  <br /></td></tr>
+<tr class="memitem:a4527e02713733b8bc20ee71b06f6f632" id="r_a4527e02713733b8bc20ee71b06f6f632"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4527e02713733b8bc20ee71b06f6f632">get_av_grid_distance_samples</a> (const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;g1, const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;g2, int nsamples, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
+<tr class="memdesc:a4527e02713733b8bc20ee71b06f6f632"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distances drawn from the two grids' clouds by their weights.  <br /></td></tr>
+<tr class="memitem:a1b2e74a1f859aedb3083daf64d3d7743" id="r_a1b2e74a1f859aedb3083daf64d3d7743"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b2e74a1f859aedb3083daf64d3d7743">IMP_VALUES</a> (<a class="el" href="class_f_p_s_screening.html">FPSScreening</a>, FPSScreenings)</td></tr>
+<tr class="memitem:ae4b5c4ffe0cea27a67d6d10bf6aebd93" id="r_ae4b5c4ffe0cea27a67d6d10bf6aebd93"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_f_p_s_screening.html">FPSScreening</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4b5c4ffe0cea27a67d6d10bf6aebd93">screen_fps_network</a> (const std::string &amp;fps_json, const std::vector&lt; std::string &gt; &amp;structure_paths, const std::string &amp;trajectory_path=&quot;&quot;, int n_samples=50000, int max_frames=-1)</td></tr>
+<tr class="memdesc:ae4b5c4ffe0cea27a67d6d10bf6aebd93"><td class="mdescLeft">&#160;</td><td class="mdescRight">Screen structures, or the frames of a trajectory, against an fps.json network.  <br /></td></tr>
+<tr class="memitem:ab4fafaa2f4d693b48c3f5ab195df968e" id="r_ab4fafaa2f4d693b48c3f5ab195df968e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab4fafaa2f4d693b48c3f5ab195df968e">IMP_VALUES</a> (<a class="el" href="class_probe_network_design.html">ProbeNetworkDesign</a>, ProbeNetworkDesigns)</td></tr>
+<tr class="memitem:ad2177392718bd96bcfb1b1d31bdfa77f" id="r_ad2177392718bd96bcfb1b1d31bdfa77f"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_network_design.html">ProbeNetworkDesign</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2177392718bd96bcfb1b1d31bdfa77f">design_probe_network</a> (const std::string &amp;fps_json, const std::vector&lt; std::string &gt; &amp;structure_paths, const std::string &amp;trajectory_path=&quot;&quot;, const std::string &amp;options_json=&quot;{}&quot;)</td></tr>
+<tr class="memdesc:ad2177392718bd96bcfb1b1d31bdfa77f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Choose a probe network: which label pairs to measure to tell an ensemble apart.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a4462d692fb9f55bccba617baa3a7c71a" name="a4462d692fb9f55bccba617baa3a7c71a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4462d692fb9f55bccba617baa3a7c71a">&#9670;&#160;</a></span>add_av_grid_weights()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT <a class="el" href="class_a_v_grid.html">AVGrid</a> add_av_grid_weights </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>grid</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *</td>          <td class="paramname"><span class="paramname"><em>xyzrq</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_rows</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_cols</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><span class="tt">xyzrq</span> (N, 5) adds q to the occupied cells within r of (x, y, z). </p>
+
+</div>
+</div>
 <a id="ac535f094fb6ec730435bf28e08a4e406" name="ac535f094fb6ec730435bf28e08a4e406"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac535f094fb6ec730435bf28e08a4e406">&#9670;&#160;</a></span>av_position_radii()</h2>
 
@@ -179,6 +237,58 @@ Functions</h2></td></tr>
 <p>An AV3 position that leaves its radii out gets FPS's three (5, 4.5, 1.5), not the AV1 radius and two zeros: zero is this library's "unused" sentinel, so an AV3 read with AV1 defaults would silently become an AV1. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">position_json</td><td>one fps.json <span class="tt">Positions</span> entry, as JSON text </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ad2177392718bd96bcfb1b1d31bdfa77f" name="ad2177392718bd96bcfb1b1d31bdfa77f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2177392718bd96bcfb1b1d31bdfa77f">&#9670;&#160;</a></span>design_probe_network()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT <a class="el" href="class_probe_network_design.html">ProbeNetworkDesign</a> design_probe_network </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>fps_json</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>structure_paths</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>trajectory_path</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>options_json</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;{}&quot;</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Choose a probe network: which label pairs to measure to tell an ensemble apart. </p>
+<p>One door for every probe-network selector <a class="el" href="namespace_i_m_p_1_1bff.html">IMP.bff</a> has (FRET, or EPR/DEER with a distance measure), on an fps.json's positions and an ensemble (PDB files and their models, or a topology and a DCD/XTC trajectory, read as <a class="el" href="#ae4b5c4ffe0cea27a67d6d10bf6aebd93" title="Screen structures, or the frames of a trajectory, against an fps.json network.">screen_fps_network</a> reads them).</p>
+<p>Per frame, every position's volume is built from its fps.json fields (geometry, strip mask, contact volume, grid, link search) and every candidate pair predicted as <span class="tt">options.measure</span>:</p><ul>
+<li><span class="tt">"E"</span> (default): the volume-averaged efficiency &lt;E&gt; (Olga's),</li>
+<li><span class="tt">"Emp"</span>: the efficiency at the distance between mean positions,</li>
+<li><span class="tt">"RDAMean"</span>, <span class="tt">"RDAMeanE"</span>, <span class="tt">"Rmp"</span>: distances in Angstrom. The frames' pairwise RMSD is over the CA atoms every frame has (Kabsch). NaN handling is Olga's: a candidate with more than <span class="tt">max_nan_fraction</span> NaN frames is dropped, the other NaNs take the value of the nearest frame (by RMSD) that has one.</li>
+</ul>
+<p><span class="tt">options.method</span>:</p><ul>
+<li><span class="tt">"olga"</span>: Olga's greedy over pairs (Dimura et al.; <a class="el" href="_probe_pair_selection_8h.html#ad53a6867a9d7ab54e5a3005691c729cb" title="Olga-style greedy informative pair selection.">select_probe_pairs</a>),</li>
+<li><span class="tt">"sites"</span>: greedy over labelling sites, every pair the chosen sites imply measured (<a class="el" href="_probe_pair_selection_8h.html#a34b59dc97a5a21a9cde95d1405d11d1c" title="Olga-style greedy informative labelling site selection.">select_probe_positions</a>; homo-oligomers),</li>
+<li><span class="tt">"network"</span> (default): <a class="el" href="class_probe_network_selection.html" title="Greedy selection of a probe network by a weighted sum of term losses.">ProbeNetworkSelection</a> with the terms <span class="tt">options.weights</span> switches on &ndash; <span class="tt">resolution</span> (Olga's expected RMSD), <span class="tt">labelling</span> (<span class="tt">label_scores</span> by position name), <span class="tt">confidence</span> (pLDDT of the attachment residue from the B-factor, <span class="tt">min_confidence</span>), <span class="tt">benefit</span> (<span class="tt">pair_benefits</span> by pair name), <span class="tt">kinetics</span> (2-4 frames as states, uniform exchange <span class="tt">exchange_ms</span>); <span class="tt">unit</span> "pairs" or "sites"; <span class="tt">weighting</span> of the resolution "likelihood" (default: the expected posterior RMSD, exp(-chi2/2)) or "olga" (Olga's chi-squared tail).</li>
+</ul>
+<p>Candidates: <span class="tt">options.candidates</span> "auto" (the document's <span class="tt">Mean FRET
+Efficiencies</span>, else its <span class="tt">Distances</span> when they are placeholders, else all position pairs &ndash; chisurf's rule), "distances" or "all". Further options: <span class="tt">error</span> (in the measure's units; 0.05 for E, 2 A for distances), <span class="tt"><a class="el" href="_probe_library_8h.html#a6fcc551b0710fa70fa792baf8cf4790e" title="R0 in Angstrom for a pair of dyes, in a medium.">forster_radius</a></span> (52; a candidate's own wins), <span class="tt">max_pairs</span> (10), <span class="tt">max_sites</span>, <span class="tt">unique_only</span> (true), <span class="tt">diag_weight</span> (0.99), <span class="tt">n_samples</span> (20000), <span class="tt">max_frames</span>, <span class="tt">stride</span> (every n-th frame), <span class="tt">max_nan_fraction</span> (0.2), <span class="tt">superpose</span> (true).</p>
+<p>The result's <span class="tt">fps_json</span> is the document with <span class="tt">Distances</span> the chosen pairs (distance from the first frame, errors -1: to be measured) and a score set <span class="tt">selected</span> &ndash; ready for <a class="el" href="#ae4b5c4ffe0cea27a67d6d10bf6aebd93" title="Screen structures, or the frames of a trajectory, against an fps.json network.">screen_fps_network</a> once measured. </p><dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">ValueException</td><td>on an unknown option value or fewer than two frames </td></tr>
   </table>
   </dd>
 </dl>
@@ -420,7 +530,7 @@ Functions</h2></td></tr>
 
 <p>An accessible volume from a PDB file and an attachment atom, with no <a class="el" href="namespace_i_m_p.html">IMP</a>. </p>
 <p>The <b>file</b> front door of the core, one call the way labellib's <span class="tt">dyeDensityAV3</span> is one call: the structure's atoms with <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii times <code class="param">radius_scale</code> (<a class="el" href="#a1a71056a850cfac00306a7d9878c2e66" title="(N, 4) of x, y, z, radius — the obstacle array the solver takes.">load_structure_with_vdw</a>), the attachment atom's position (<a class="el" href="#aef494df3eeb1eea22dda0045842243db" title="The coordinates of an attachment atom, resolved by identity.">get_attachment_point</a>), then <a class="el" href="#a26f0bb23a98713c45ae7bf96899e8a0c" title="An accessible volume from raw atomic coordinates.">get_av</a>. This is the road the Labelizer's AV-mode sites take under the standalone build.</p>
-<p>The <a class="el" href="namespace_i_m_p.html">IMP</a> module build also has <a class="el" href="#a6e6badcc4518a0cc88e3459d4277a2d8" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a> (<a class="el" href="_probe_accessible_volume_decorator_8h.html">ProbeAccessibleVolumeDecorator.h</a>), which reads the structure through IMP::atom. Both roads take <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii times the same scale (owner, 2026-10-12: one atom-radius set); they still differ in which atoms they read &ndash; this door reads every record, waters and all, while the structure door drops waters and strips the attachment residue.</p>
+<p>The <a class="el" href="namespace_i_m_p.html">IMP</a> module build also has <a class="el" href="#a9159db56bf14197516e861c13228e3ab" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a> (<a class="el" href="_probe_accessible_volume_decorator_8h.html">ProbeAccessibleVolumeDecorator.h</a>), which reads the structure through IMP::atom. Both roads take <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii times the same scale (owner, 2026-10-12: one atom-radius set); they still differ in which atoms they read &ndash; this door reads every record, waters and all, while the structure door drops waters and strips the attachment residue.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">pdb_path</td><td>the structure </td></tr>
@@ -443,8 +553,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a6e6badcc4518a0cc88e3459d4277a2d8" name="a6e6badcc4518a0cc88e3459d4277a2d8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6e6badcc4518a0cc88e3459d4277a2d8">&#9670;&#160;</a></span>get_av_from_structure() <span class="overload">[1/2]</span></h2>
+<a id="a9159db56bf14197516e861c13228e3ab" name="a9159db56bf14197516e861c13228e3ab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9159db56bf14197516e861c13228e3ab">&#9670;&#160;</a></span>get_av_from_structure() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -522,13 +632,18 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>radius_scale</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="_probe_accessible_volume_defaults_8h.html#ab4957a6cc32e3a2c9bcd3033b60d0d35">IMP::bff::AV_DEFAULT_RADIUS_SCALE</a></span>&#160;)</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>radius_scale</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="_probe_accessible_volume_defaults_8h.html#ab4957a6cc32e3a2c9bcd3033b60d0d35">IMP::bff::AV_DEFAULT_RADIUS_SCALE</a></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>search_stencil</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>An accessible volume from a structure as <a class="el" href="namespace_i_m_p.html">IMP</a> reads it: the <b>structure</b> front door. </p>
-<p>The attachment residue is stripped (#IMP::bff::stripped_pdb_for, with <code class="param">strip_mask</code>), then the atoms are read the way <span class="tt">IMP::atom::read_pdb</span> with a <span class="tt">NonWaterPDBSelector</span> reads them &ndash; the first model only, the alternate location blank or <span class="tt">A</span>, no <span class="tt">HOH</span>/<span class="tt">DOD</span> &ndash; each inflated by <a class="el" href="namespace_i_m_p.html">IMP</a>'s radius (#IMP::bff::imp_atom_radius) times <code class="param">radius_scale</code>, and the lattice search (<a class="el" href="#afabc5c7579996751d85c758336d66918" title="The accessible-volume search over spheres, without an IMP::Model.">get_av_lattice</a>) runs from the attachment atom. The point weights are forced to one except for an accessible <em>contact</em> volume (<code class="param">contact_volume_thickness</code> &gt; 0 and a trapped fraction in [0, 1)), whose weights are the answer.</p>
+<p>The attachment residue is stripped (#IMP::bff::stripped_pdb_for, with <code class="param">strip_mask</code>), then the atoms are read the way <span class="tt">IMP::atom::read_pdb</span> with a <span class="tt">NonWaterPDBSelector</span> reads them &ndash; the first model only, the alternate location blank or <span class="tt">A</span>, no <span class="tt">HOH</span>/<span class="tt">DOD</span> &ndash; each inflated by <a class="el" href="namespace_i_m_p.html">IMP</a>'s radius (#IMP::bff::imp_atom_radius) times <code class="param">radius_scale</code>, and the lattice search (<a class="el" href="#a482eff863d2d7ac2d7ccaa22299e2cdc" title="The accessible-volume search over spheres, without an IMP::Model.">get_av_lattice</a>) runs from the attachment atom. The point weights are forced to one except for an accessible <em>contact</em> volume (<code class="param">contact_volume_thickness</code> &gt; 0 and a trapped fraction in [0, 1)), whose weights are the answer.</p>
 <p>One implementation for both builds: the <a class="el" href="namespace_i_m_p.html">IMP</a> module build used to read the structure into an IMP::Model and resample a decorated particle, which made contact volumes unreachable from the standalone build; that route computes the same volume (<span class="tt">test/test_av_structure_door.py</span> holds them equal).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -571,7 +686,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The same front door, from an fps.json <span class="tt">Positions</span> entry. </p>
-<p>A position is data, so this takes it as data (JSON text), not as separate keywords. The entry's fields &ndash; chain_identifier, residue_seq_number, atom_name, linker_length, linker_width, radius1..radius3 (an AV3 position's absent radii are FPS's three, <a class="el" href="#ac535f094fb6ec730435bf28e08a4e406" title="A position&#39;s dye radii (radius1..3), the absent ones from its model&#39;s defaults.">av_position_radii</a>), strip_mask, allowed_sphere_radius, contact_volume_*, radius_scale and simulation_grid_resolution &ndash; are read the way the fps dictionary states them, and a declared <span class="tt">simulation_grid_resolution</span> that disagrees with <code class="param">disc_step</code> raises: that field would otherwise be silently overridden.</p>
+<p>A position is data, so this takes it as data (JSON text), not as separate keywords. The entry's fields &ndash; chain_identifier, residue_seq_number, atom_name, linker_length, linker_width, radius1..radius3 (an AV3 position's absent radii are FPS's three, <a class="el" href="#ac535f094fb6ec730435bf28e08a4e406" title="A position&#39;s dye radii (radius1..3), the absent ones from its model&#39;s defaults.">av_position_radii</a>), strip_mask, allowed_sphere_radius, contact_volume_*, radius_scale, link_search (absent: <a class="el" href="_probe_accessible_volume_defaults_8h.html#a1b2d78a3214bf12874b58c607b17e109" title="The link search a volume uses when nothing names one.">av_default_link_search</a>) and simulation_grid_resolution &ndash; are read the way the fps dictionary states them, and a declared <span class="tt">simulation_grid_resolution</span> that disagrees with <code class="param">disc_step</code> raises: that field would otherwise be silently overridden. <span class="tt">radii_source: "olga"</span> is refused (this door builds the obstacles from <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">disc_step</td><td>the voxel spacing, A; <span class="tt">&lt;= 0</span> derives it from the entry's <span class="tt">simulation_grid_resolution</span> and then refuses a declared one that disagrees </td></tr>
@@ -587,8 +702,232 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="afabc5c7579996751d85c758336d66918" name="afabc5c7579996751d85c758336d66918"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afabc5c7579996751d85c758336d66918">&#9670;&#160;</a></span>get_av_lattice()</h2>
+<a id="a53c3d6b05990bb4cc158f7c81fb1117c" name="a53c3d6b05990bb4cc158f7c81fb1117c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53c3d6b05990bb4cc158f7c81fb1117c">&#9670;&#160;</a></span>get_av_grid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT <a class="el" href="class_a_v_grid.html">AVGrid</a> get_av_grid </td>
+          <td>(</td>
+          <td class="paramtype">double *</td>          <td class="paramname"><span class="paramname"><em>atoms_xyzr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_atoms</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_cols</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>source_xyz</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>linker_length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>linker_width</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>dye_radii</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>disc_step</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>anchor_clearance</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.0</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>An accessible volume on a grid centred on its anchor. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">atoms_xyzr</td><td>obstacles, (N, 4): x, y, z, radius </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">source_xyz</td><td>the anchor </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">dye_radii</td><td>one radius (AV1) or three (AV3) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">anchor_clearance</td><td>cells this close to the anchor are free for the linker whatever the atoms say (Olga's clearance; 0: off) </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a4527e02713733b8bc20ee71b06f6f632" name="a4527e02713733b8bc20ee71b06f6f632"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4527e02713733b8bc20ee71b06f6f632">&#9670;&#160;</a></span>get_av_grid_distance_samples()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT void get_av_grid_distance_samples </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>g1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>g2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>nsamples</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double **</td>          <td class="paramname"><span class="paramname"><em>out_view</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>n_out_view</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Distances drawn from the two grids' clouds by their weights. </p>
+
+</div>
+</div>
+<a id="a698893546931cf19d9a966f24b52d2e8" name="a698893546931cf19d9a966f24b52d2e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a698893546931cf19d9a966f24b52d2e8">&#9670;&#160;</a></span>get_av_grid_mean_distance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT double get_av_grid_mean_distance </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>g1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>g2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>nsamples</em></span><span class="paramdefsep"> = </span><span class="paramdefval">100000</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The mean distance between two grids' clouds (Monte Carlo). </p>
+
+</div>
+</div>
+<a id="a1fd42e7edc915990d9a3450af30ddc61" name="a1fd42e7edc915990d9a3450af30ddc61"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1fd42e7edc915990d9a3450af30ddc61">&#9670;&#160;</a></span>get_av_grid_mean_efficiency()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT double get_av_grid_mean_efficiency </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>g1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>g2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>R0</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>nsamples</em></span><span class="paramdefsep"> = </span><span class="paramdefval">100000</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The mean FRET efficiency between two grids' clouds (Monte Carlo). </p>
+
+</div>
+</div>
+<a id="a64a36431c259f87920cb799b2253cf5e" name="a64a36431c259f87920cb799b2253cf5e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64a36431c259f87920cb799b2253cf5e">&#9670;&#160;</a></span>get_av_grid_path_lengths()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT <a class="el" href="class_a_v_grid.html">AVGrid</a> get_av_grid_path_lengths </td>
+          <td>(</td>
+          <td class="paramtype">double *</td>          <td class="paramname"><span class="paramname"><em>atoms_xyzr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_atoms</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_cols</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>source_xyz</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>linker_length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>linker_width</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>dye_radius</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>disc_step</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>anchor_clearance</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.0</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The shortest linker path to every cell of the anchor-centred grid. </p>
+
+</div>
+</div>
+<a id="a482eff863d2d7ac2d7ccaa22299e2cdc" name="a482eff863d2d7ac2d7ccaa22299e2cdc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a482eff863d2d7ac2d7ccaa22299e2cdc">&#9670;&#160;</a></span>get_av_lattice()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -646,7 +985,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>search_stencil</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="_probe_accessible_volume_defaults_8h.html#a31dbff4b17817ebc15a0b0f9e0d50cff">IMP::bff::AV_DEFAULT_SEARCH_STENCIL</a></span>, </td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>search_stencil</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -666,8 +1005,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ae82bb416295cdfb255a4a448dc2712b1" name="ae82bb416295cdfb255a4a448dc2712b1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae82bb416295cdfb255a4a448dc2712b1">&#9670;&#160;</a></span>get_linker_path_lengths() <span class="overload">[1/2]</span></h2>
+<a id="ad69479c01fb45d12161bf6b44ebcae7e" name="ad69479c01fb45d12161bf6b44ebcae7e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad69479c01fb45d12161bf6b44ebcae7e">&#9670;&#160;</a></span>get_linker_path_lengths() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -715,13 +1054,13 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>search_stencil</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="_probe_accessible_volume_defaults_8h.html#a31dbff4b17817ebc15a0b0f9e0d50cff">IMP::bff::AV_DEFAULT_SEARCH_STENCIL</a></span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>search_stencil</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>The shortest linker path to every voxel, LabelLib's <span class="tt">minLinkerLength</span>. </p>
-<p>The same lattice search <a class="el" href="#afabc5c7579996751d85c758336d66918" title="The accessible-volume search over spheres, without an IMP::Model.">get_av_lattice</a> runs, read out as path lengths instead of as an accessible volume: each voxel carries the length of the shortest obstacle-free linker path from the attachment atom to it, and a voxel the linker cannot reach carries a negative value. The grid is the volume's grid &ndash; same origin, same spacing, same (x, y, z) order.</p>
+<p>The same lattice search <a class="el" href="#a482eff863d2d7ac2d7ccaa22299e2cdc" title="The accessible-volume search over spheres, without an IMP::Model.">get_av_lattice</a> runs, read out as path lengths instead of as an accessible volume: each voxel carries the length of the shortest obstacle-free linker path from the attachment atom to it, and a voxel the linker cannot reach carries a negative value. The grid is the volume's grid &ndash; same origin, same spacing, same (x, y, z) order.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">spheres</td><td>obstacles, (x, y, z, radius) </td></tr>
@@ -802,8 +1141,50 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ae6de8381759c8923ca77f03d2a050299" name="ae6de8381759c8923ca77f03d2a050299"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae6de8381759c8923ca77f03d2a050299">&#9670;&#160;</a></span>IMP_VALUES() <span class="overload">[1/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMP_VALUES </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_a_v_grid.html">AVGrid</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">AVGrids</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1b2e74a1f859aedb3083daf64d3d7743" name="a1b2e74a1f859aedb3083daf64d3d7743"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b2e74a1f859aedb3083daf64d3d7743">&#9670;&#160;</a></span>IMP_VALUES() <span class="overload">[2/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMP_VALUES </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_f_p_s_screening.html">FPSScreening</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">FPSScreenings</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="af4b479e4d1fb0e1133fe4d5209698632" name="af4b479e4d1fb0e1133fe4d5209698632"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af4b479e4d1fb0e1133fe4d5209698632">&#9670;&#160;</a></span>IMP_VALUES()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af4b479e4d1fb0e1133fe4d5209698632">&#9670;&#160;</a></span>IMP_VALUES() <span class="overload">[3/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -817,6 +1198,27 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">PDBAtomRecords</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab4fafaa2f4d693b48c3f5ab195df968e" name="ab4fafaa2f4d693b48c3f5ab195df968e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4fafaa2f4d693b48c3f5ab195df968e">&#9670;&#160;</a></span>IMP_VALUES() <span class="overload">[4/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMP_VALUES </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_probe_network_design.html">ProbeNetworkDesign</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ProbeNetworkDesigns</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -853,7 +1255,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p><span class="tt">(N, 4)</span> of x, y, z, radius — the obstacle array the solver takes. </p>
-<p>Every ATOM/HETATM record (<a class="el" href="#ab06aa386821d917bdecc43c408f4782c" title="Every ATOM/HETATM record of a PDB, with a van der Waals radius each.">read_pdb_records</a>), its radius <b><a class="el" href="namespace_i_m_p.html">IMP</a>'s</b> (#IMP::bff::imp_atom_radius, by residue and atom name) times <code class="param">radius_scale</code> &ndash; the one atom-radius set an accessible volume uses at every door (owner, 2026-10-12), so this file door and the structure door (<a class="el" href="#a6e6badcc4518a0cc88e3459d4277a2d8" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a>) inflate the same atoms by the same numbers. It used to be Bondi's element table (<a class="el" href="#ae9acba89feaf143d0dafc29a3d96bee4" title="Van der Waals radius per atomic number, Angstrom; 1.70 for anything else.">vdw_radii</a>), FPS's set, a second radii set the scale was fitted to replace.</p>
+<p>Every ATOM/HETATM record (<a class="el" href="#ab06aa386821d917bdecc43c408f4782c" title="Every ATOM/HETATM record of a PDB, with a van der Waals radius each.">read_pdb_records</a>), its radius <b><a class="el" href="namespace_i_m_p.html">IMP</a>'s</b> (#IMP::bff::imp_atom_radius, by residue and atom name) times <code class="param">radius_scale</code> &ndash; the one atom-radius set an accessible volume uses at every door (owner, 2026-10-12), so this file door and the structure door (<a class="el" href="#a9159db56bf14197516e861c13228e3ab" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a>) inflate the same atoms by the same numbers. It used to be Bondi's element table (<a class="el" href="#ae9acba89feaf143d0dafc29a3d96bee4" title="Van der Waals radius per atomic number, Angstrom; 1.70 for anything else.">vdw_radii</a>), FPS's set, a second radii set the scale was fitted to replace.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">radius_scale</td><td>the factor on <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii, #IMP::bff::AV_DEFAULT_RADIUS_SCALE (fitted to FPS); 1.0 gives <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii as they are </td></tr>
@@ -884,6 +1286,61 @@ Functions</h2></td></tr>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
     <tr><td class="paramname">IOException</td><td>when the file has no coordinates at all </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ae4b5c4ffe0cea27a67d6d10bf6aebd93" name="ae4b5c4ffe0cea27a67d6d10bf6aebd93"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4b5c4ffe0cea27a67d6d10bf6aebd93">&#9670;&#160;</a></span>screen_fps_network()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT <a class="el" href="class_f_p_s_screening.html">FPSScreening</a> screen_fps_network </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>fps_json</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>structure_paths</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>trajectory_path</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_samples</em></span><span class="paramdefsep"> = </span><span class="paramdefval">50000</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>max_frames</em></span><span class="paramdefsep"> = </span><span class="paramdefval">-1</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Screen structures, or the frames of a trajectory, against an fps.json network. </p>
+<p>Olga's screening on <a class="el" href="namespace_i_m_p_1_1bff.html">IMP.bff</a>'s volumes. Every position a distance names is built per frame through <a class="el" href="#a9159db56bf14197516e861c13228e3ab" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a>'s fps.json door (the position's geometry, strip mask, contact volume, radius scale, grid and link search); the model distance is the type the distance declares &ndash; RDAMean (<a class="el" href="class_states.html#ae8eb6566230d8868f65f37d4495f5480" title="– the mean over sampled point pairs, A.">States::dRDA</a>), RDAMeanE (<a class="el" href="class_states.html#a85ab642198e01b398aea40558bfffb96" title="– the FRET-averaged distance, A.">States::dRDAE</a> with its <span class="tt">Forster_radius</span>, 52 A when absent) or Rmp &ndash; sampled with a fixed seed. Score sets are the document's <span class="tt">χ²</span> section (<span class="tt">distances</span>, <span class="tt">maximum_NaNs_allowed</span>, <span class="tt">penalty_NaN</span>; Olga's rules: a NaN adds the penalty while there are at most that many, else the set is NaN); without one, a single set <span class="tt">chi2</span> of every distance with a measured value. chi2r is chi2 over the set's distances, NaN when any is NaN.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">fps_json</td><td>the document as JSON text </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">structure_paths</td><td>PDB or mmCIF files; every model of a multi-model PDB is a frame </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">trajectory_path</td><td>optional DCD, XTC or BinaryCIF trajectory; its frames are the coordinates of <code class="param">structure_paths</code>[0] (the topology, atoms in file order), which is then not a frame itself </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">n_samples</td><td>point pairs per sampled distance </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">max_frames</td><td>stop after this many frames (negative: all) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">ValueException</td><td>for a distance whose position is not in the document </td></tr>
   </table>
   </dd>
 </dl>
