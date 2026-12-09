@@ -19,6 +19,7 @@
 #include "sequence/CommandLineSequence.cpp"
 #include "structure/CommandLineTrajectory.cpp"
 #include "util/ComputeBackend.cpp"
+#include "optics/ConfocalOptics.cpp"
 #include "structure/Consurf.cpp"
 #include "probe/ContactPotentials.cpp"
 #include "fit/Convolution.cpp"

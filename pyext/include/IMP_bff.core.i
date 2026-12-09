@@ -1527,6 +1527,7 @@ IMP_SWIG_VALUE(IMP::bff, MfdbAttribution, MfdbAttributions);
    States they consume (PRD-138); this header is wrapped where it always was. */
 %include "IMP_bff.distributions.i"
 %include "IMP_bff.fcs.i"
+%include "IMP_bff.confocaloptics.i"
 
 /* Chi-squared scoring of labelling data, with and without volumes. */
 %include "IMP_bff.proberestraints.i"

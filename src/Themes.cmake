@@ -4,4 +4,4 @@
 # layer to IMP. cmake/ThemeHeaders.cmake links the themed headers into the
 # build tree, tools/dev/theme_layout.py writes ThemeSources.cpp and the
 # include/<theme>.h umbrellas.
-set(imp_bff_themes "util;graph;fit;bayesian;spectroscopy;fret;search;learn;probe;structure;sequence;smlm")
+set(imp_bff_themes "util;graph;fit;bayesian;optics;spectroscopy;fret;search;learn;probe;structure;sequence;smlm")

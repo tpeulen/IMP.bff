@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-09
+
+- **New theme `optics`: vectorial confocal optics** ([confocal-optics](confocal-optics.md)). `ConfocalOptics.h`: Richards–Wolf focus tensor of any pupil Jones field, dipole collection through pupil mask/phase, a Jones matrix and a pinhole, Jones elements (linear diattenuator/retarder, PBS port, product), orientation average, l1/l2/g/r_seen, Axelrod factors, Gibson–Lanni cover-glass phase. Same numbers as the NumPy reference it replaces in the RVZingle twin (l1 0.0525, l2 0.0093, r_seen 0.323 at NA 1.2, Rp 5 %). Tests: `test/test_optics_confocal.py` (12); theme, taxonomy, public-name tests green except `test_the_rmf_group_is_all_or_nothing`, which fails in every standalone build: it expects `get_anchor_cb_position`, a connection-layer (`src/imp/`) function the standalone build leaves out (pre-existing, not touched here).
+
 ## 2026-12-01
 
 - PRD-158: grid-aligned AVs about twice as fast as the anchor-centred (product-speed) volume: the array door rasterises a structure once per thread and reads every volume's window out of it (exact; up to 64 M voxels per raster), and the "fast" stencil relaxes in NEON rows built from its table (test_the_shortcuts_change_no_bit). 1ANF 0.5 A: 15.5-25.5 ms vs 33.5-47.4 ms; 0.9 A: 2.3-4.2 vs 5.3-6.3 ms.
