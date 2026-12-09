@@ -16,7 +16,10 @@ What is pinned:
 * the orientation average against Monte Carlo (collinear r0 = 0.4 and r = 0);
 * polarisation_mixing_factors: ideal polarisers and no mixing give r_seen = r0;
 * Jones matrices: rotation, a half-wave plate at 45 degrees, the PBS ports from their intensity specs,
-  the product's order, and a leaky PBS mixing what the pinhole sees.
+  the product's order, and a leaky PBS mixing what the pinhole sees;
+* a folded path: ideal mirrors keep intensities; a PBS in a fold acts on the axes its plane fixes; a
+  periscope (two folds in crossed planes) rotates the field 90 degrees;
+* the band average is exact for intensities: |J_bar f|^2 equals the weighted mean of |J_k f|^2 for any field f.
 """
 
 import numpy as np
@@ -205,3 +208,53 @@ def test_a_leaky_pbs_mixes_through_the_pinhole():
     l1, l2, g, r = bff.polarisation_mixing_factors(m.ravel(), Cp.ravel(), Cs.ravel(), 0.4)
     assert 0.03 < l1 < 0.07                     # Rp 5 % lets x light into the s port
     assert l2 < 0.02 and r < 0.4
+
+
+def test_band_average_is_exact_for_intensities():
+    rng = np.random.default_rng(1)
+    n = 40
+    Js = [rng.normal(size=(2, 2)) + 1j * rng.normal(size=(2, 2)) for _ in range(n)]
+    w = rng.random(n)
+    flat = np.concatenate([[J[0, 0].real, J[0, 0].imag, J[0, 1].real, J[0, 1].imag,
+                            J[1, 0].real, J[1, 0].imag, J[1, 1].real, J[1, 1].imag] for J in Js])
+    Jb = _J(bff.jones_band_average(flat, w))
+    for _ in range(20):
+        f = rng.normal(size=2) + 1j * rng.normal(size=2)
+        ref = sum(wk * np.sum(abs(J @ f) ** 2) for wk, J in zip(w, Js)) / w.sum()
+        assert abs(np.sum(abs(Jb @ f) ** 2) / ref - 1) < 1e-12
+    # crossed polarisers in equal parts are an unpolarised attenuator
+    px = np.array(bff.jones_linear_element(1, 0, 0, 0)); py = np.array(bff.jones_linear_element(1, 0, 0, 90))
+    assert np.allclose(_J(bff.jones_band_average(np.concatenate([px, py]), np.array([1.0, 1.0]))),
+                       np.eye(2) / np.sqrt(2))
+
+
+def _fold(normals, refl, amps):
+    start = np.array([0, 0, -1.0, 1, 0, 0])
+    k = len(amps)
+    a = np.asarray(amps, float).reshape(k, len(refl), 4).ravel()
+    out = np.asarray(bff.jones_fold_path(start, np.asarray(normals, float).ravel(), np.asarray(refl, np.int32), a))
+    return [_J(out[8 * w:8 * w + 8]) for w in range(k)]
+
+
+def test_folded_path_geometry():
+    s2 = 1 / np.sqrt(2)
+    # beam down (-z), mirror at 45 deg folds it to +x: plane of incidence x-z, so pupil x is p, pupil y is s
+    n1 = [s2, 0, s2]
+    J = _fold([n1], [1], [[1, 0, 1, 0]])[0]
+    assert np.allclose(abs(J) ** 2, np.eye(2), atol=1e-12)                       # an ideal fold keeps both
+    J = _fold([n1], [1], [[1, 0, 0, 0]])[0]                                      # reflects only s (= pupil y)
+    assert np.allclose(np.sum(abs(J) ** 2, axis=0), [0, 1], atol=1e-12)
+    # periscope: then a fold from +x to +y (plane x-y): the pupil x field is s there -> axes swap
+    n2 = [-s2, s2, 0]
+    J = _fold([n1, n2], [1, 1], [[1, 0, 0, 0, 1, 0, 0, 0]])[0]                   # both reflect s only
+    assert np.allclose(np.sum(abs(J) ** 2, axis=0), [0, 0], atol=1e-12)          # s of one is p of the other
+    J = _fold([n1, n2], [1, 1], [[1, 0, 0, 0, 0, 0, 1, 0]])[0]                   # s at the first, p at the second
+    assert np.allclose(np.sum(abs(J) ** 2, axis=0), [0, 1], atol=1e-12)
+
+
+def test_folded_path_per_wavelength():
+    s2 = 1 / np.sqrt(2)
+    amps = [[1, 0, 0.5, 0], [0.9, 0, 0.1, 0]]
+    Js = _fold([[s2, 0, s2]], [1], amps)
+    assert np.allclose(np.sum(abs(Js[0]) ** 2, axis=0), [0.25, 1.0])
+    assert np.allclose(np.sum(abs(Js[1]) ** 2, axis=0), [0.01, 0.81])

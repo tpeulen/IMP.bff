@@ -10,7 +10,8 @@ l1, l2, g as inputs (`PhotophysicsPolarisation.h`); this theme computes them fro
   matrix and a paraxial tube lens; the image is integrated over a pinhole (disk convolution, pocketfft).
 - **Jones matrices** (8 doubles, Re/Im of J00 J01 J10 J11): `jones_linear_element` (diattenuation + retardance
   about any axis: polarizer, wave plate, coated mirror/dichroic), `jones_polarising_beamsplitter` (a port from
-  Tp, Ts, Rs, Rp), `jones_multiply`.
+  Tp, Ts, Rs, Rp), `jones_multiply`, `jones_fold_path` (a folded path per wavelength from its normals: the s/p
+  axes each element's geometry fixes), `jones_band_average` (exact band average for intensities via J^dagger J).
 - **Orientation average.** `orientation_average`: (1 − r)/9 tr M tr C + r/3 tr(MC).
 - **Numbers.** `polarisation_mixing_factors` → l1, l2, g, r_seen; `axelrod_collection_factors`;
   `cover_glass_phase` (Gibson–Lanni).

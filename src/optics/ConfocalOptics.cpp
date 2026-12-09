@@ -251,6 +251,128 @@ std::vector<double> jones_multiply(double* in_a, int n_a, double* in_b, int n_b)
   return confocal_jones_out(J);
 }
 
+namespace {
+typedef double ConfocalVec3[3];
+inline void confocal_cross(const double* a, const double* b, double* o) {
+  o[0] = a[1] * b[2] - a[2] * b[1]; o[1] = a[2] * b[0] - a[0] * b[2]; o[2] = a[0] * b[1] - a[1] * b[0];
+}
+inline double confocal_dot(const double* a, const double* b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+inline bool confocal_normalise(double* a) {
+  const double l = std::sqrt(confocal_dot(a, a));
+  if (!(l > 1e-12)) return false;
+  for (int i = 0; i < 3; ++i) a[i] /= l;
+  return true;
+}
+inline void confocal_householder(const double* v, const double* n, double* o) {
+  const double k = 2 * confocal_dot(v, n);
+  for (int i = 0; i < 3; ++i) o[i] = v[i] - k * n[i];
+}
+}  // namespace
+
+std::vector<double> jones_fold_path(double* in_start, int n_start, double* in_normals, int n_normals,
+                                    int* in_reflected, int n_reflected, double* in_amplitudes, int n_amplitudes) {
+  confocal_check_len(n_start, 6, "in_start");
+  if (n_normals != 3 * n_reflected)
+    throw std::invalid_argument("jones_fold_path: need 3 normal values per element");
+  const int m = n_reflected;
+  if (m == 0 || n_amplitudes % (4 * m) != 0 || n_amplitudes == 0)
+    throw std::invalid_argument("jones_fold_path: need 4 amplitude values per element and wavelength");
+  const int k = n_amplitudes / (4 * m);
+  double d[3] = {in_start[0], in_start[1], in_start[2]}, ex[3] = {in_start[3], in_start[4], in_start[5]};
+  if (!confocal_normalise(d)) throw std::invalid_argument("jones_fold_path: d0 is zero");
+  const double dex = confocal_dot(ex, d);
+  for (int i = 0; i < 3; ++i) ex[i] -= dex * d[i];
+  if (!confocal_normalise(ex)) throw std::invalid_argument("jones_fold_path: ex0 is parallel to d0");
+  double ey[3];
+  confocal_cross(ex, d, ey);  // (ex, ey, -d) right-handed: the collection tensor's pupil frame
+  // geometry per element: s, p_in, p_out (the ray's own frame; independent of wavelength)
+  std::vector<double> S(3 * m), Pin(3 * m), Pout(3 * m);
+  double u1[3] = {ex[0], ex[1], ex[2]};
+  for (int j = 0; j < m; ++j) {
+    double n[3] = {in_normals[3 * j], in_normals[3 * j + 1], in_normals[3 * j + 2]};
+    if (!confocal_normalise(n)) throw std::invalid_argument("jones_fold_path: a normal is zero");
+    double s[3];
+    confocal_cross(d, n, s);
+    if (!confocal_normalise(s)) {
+      // normal incidence: s and p are degenerate; take the carried x axis as s
+      for (int i = 0; i < 3; ++i) s[i] = u1[i];
+    }
+    double p[3];
+    confocal_cross(d, s, p);
+    double po[3] = {p[0], p[1], p[2]}, dn[3] = {d[0], d[1], d[2]};
+    if (in_reflected[j]) {
+      confocal_householder(p, n, po);
+      confocal_householder(d, n, dn);
+      double u[3];
+      confocal_householder(u1, n, u);
+      for (int i = 0; i < 3; ++i) u1[i] = u[i];
+    }
+    for (int i = 0; i < 3; ++i) {
+      S[3 * j + i] = s[i]; Pin[3 * j + i] = p[i]; Pout[3 * j + i] = po[i]; d[i] = dn[i];
+    }
+  }
+  double u2[3];
+  confocal_cross(d, u1, u2);
+  std::vector<double> out(8 * size_t(k));
+  for (int w = 0; w < k; ++w) {
+    // carry the two pupil basis fields through the path
+    confocal_cplx E[2][3];
+    for (int i = 0; i < 3; ++i) { E[0][i] = ex[i]; E[1][i] = ey[i]; }
+    for (int j = 0; j < m; ++j) {
+      const double* a = in_amplitudes + 4 * (size_t(w) * m + j);
+      const confocal_cplx as(a[0], a[1]), ap(a[2], a[3]);
+      const double* s = &S[3 * j];
+      const double* pi = &Pin[3 * j];
+      const double* po = &Pout[3 * j];
+      for (int b = 0; b < 2; ++b) {
+        confocal_cplx es = 0, ep = 0;
+        for (int i = 0; i < 3; ++i) { es += E[b][i] * s[i]; ep += E[b][i] * pi[i]; }
+        for (int i = 0; i < 3; ++i) E[b][i] = as * es * s[i] + ap * ep * po[i];
+      }
+    }
+    confocal_cplx J[2][2];
+    for (int b = 0; b < 2; ++b) {
+      confocal_cplx c1 = 0, c2 = 0;
+      for (int i = 0; i < 3; ++i) { c1 += E[b][i] * u1[i]; c2 += E[b][i] * u2[i]; }
+      J[0][b] = c1; J[1][b] = c2;
+    }
+    const std::vector<double> v = confocal_jones_out(J);
+    std::copy(v.begin(), v.end(), out.begin() + 8 * size_t(w));
+  }
+  return out;
+}
+
+std::vector<double> jones_band_average(double* in_jones, int n_jones, double* in_weight, int n_weight) {
+  if (n_weight < 1 || size_t(n_jones) != 8 * size_t(n_weight))
+    throw std::invalid_argument("jones_band_average: need 8 Jones values per weight");
+  confocal_cplx H[2][2] = {{0, 0}, {0, 0}};
+  double wsum = 0.0;
+  for (int k = 0; k < n_weight; ++k) {
+    const double w = in_weight[k];
+    if (!(w >= 0.0)) throw std::invalid_argument("jones_band_average: weights must be >= 0");
+    if (w == 0.0) continue;
+    const double* v = in_jones + 8 * size_t(k);
+    const confocal_cplx J[2][2] = {{confocal_cplx(v[0], v[1]), confocal_cplx(v[2], v[3])},
+                                   {confocal_cplx(v[4], v[5]), confocal_cplx(v[6], v[7])}};
+    for (int a = 0; a < 2; ++a)
+      for (int b = 0; b < 2; ++b) H[a][b] += w * (std::conj(J[0][a]) * J[0][b] + std::conj(J[1][a]) * J[1][b]);
+    wsum += w;
+  }
+  if (!(wsum > 0)) throw std::invalid_argument("jones_band_average: the weights sum to zero");
+  for (int a = 0; a < 2; ++a)
+    for (int b = 0; b < 2; ++b) H[a][b] /= wsum;
+  // Hermitian PSD square root of a 2x2: (H + sqrt(det) I) / sqrt(tr + 2 sqrt(det))
+  const double det = std::max(std::real(H[0][0] * H[1][1] - H[0][1] * H[1][0]), 0.0);
+  const double sd = std::sqrt(det), tr = std::real(H[0][0] + H[1][1]);
+  const double t = std::sqrt(std::max(tr + 2 * sd, 0.0));
+  confocal_cplx R[2][2] = {{0, 0}, {0, 0}};
+  if (t > 0) {
+    R[0][0] = (H[0][0] + sd) / t; R[0][1] = H[0][1] / t;
+    R[1][0] = H[1][0] / t;        R[1][1] = (H[1][1] + sd) / t;
+  }
+  return confocal_jones_out(R);
+}
+
 std::vector<double> axelrod_collection_factors(double na, double n_imm) {
   if (!(na > 0) || na >= n_imm) throw std::invalid_argument("axelrod_collection_factors: need 0 < na < n_imm");
   const double c = std::sqrt(1.0 - (na / n_imm) * (na / n_imm));

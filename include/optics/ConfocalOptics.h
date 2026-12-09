@@ -89,6 +89,37 @@ IMPBFFEXPORT std::vector<double> jones_polarising_beamsplitter(bool reflected, d
 //! The product a.b (light passes b first, then a), both 8 values.
 IMPBFFEXPORT std::vector<double> jones_multiply(double* in_a, int n_a, double* in_b, int n_b);
 
+//! The Jones matrices of a folded path, per wavelength, from its geometry.
+/*! The collected field leaves the pupil along `d0` (away from the sample) with its x axis along `ex0`; y =
+    ex0 x d0, so (x, y, -d0) is the right-handed frame of confocal_collection_tensor (z towards the sample). At each element (unit normal n_j,
+    reflected or transmitted) the field is split on the element's own axes, s = d x n and p = d x s, which the
+    geometry fixes (a tilted mirror tilts them); s and p are scaled by the element's complex amplitudes and the
+    p vector is mirrored on reflection (E -> r_s (E.s) s + r_p (E.p) p', p' = p - 2 (p.n) n). The result per
+    wavelength is a 2x2 Jones matrix from the pupil's (x, y) to the output frame (u1, u2), u1 the pupil x axis
+    carried along the ideal path (amplitudes 1), u2 = d_out x u1.
+    \param in_start 6 values: d0 and ex0
+    \param in_normals 3 * m: the element normals in path order
+    \param in_reflected m flags: 1 reflected, 0 transmitted
+    \param in_amplitudes 4 * m * k values, wavelength-major: per wavelength, per element Re a_s, Im a_s,
+               Re a_p, Im a_p (amplitudes: sqrt of the intensity specs times the coating's phase)
+    \return 8 * k values: one Jones matrix per wavelength
+ */
+IMPBFFEXPORT std::vector<double> jones_fold_path(double* in_start, int n_start, double* in_normals, int n_normals,
+                                                 int* in_reflected, int n_reflected,
+                                                 double* in_amplitudes, int n_amplitudes);
+
+//! The Jones matrix a detector sees for a band of wavelengths.
+/*! A detector measures intensities, so it sees a Jones matrix J only through
+    the Hermitian H = J^dagger J (|J f|^2 = f^dagger H f). The band average of
+    the incoherent spectrum is therefore exact as H_bar = sum_k w_k H_k /
+    sum_k w_k; the returned matrix is its Hermitian square root, a J with
+    J^dagger J = H_bar. Diattenuation, retardance and tilted axes of every
+    element are kept; pass the per-wavelength product of the chain.
+    \param in_jones 8 * n values: the chain's Jones matrix at each wavelength
+    \param in_weight n weights (emission spectrum x filters x detector), >= 0
+ */
+IMPBFFEXPORT std::vector<double> jones_band_average(double* in_jones, int n_jones, double* in_weight, int n_weight);
+
 //! @}
 
 //! Axelrod's collection factors (Ka, Kb, Kc) of an objective of numerical

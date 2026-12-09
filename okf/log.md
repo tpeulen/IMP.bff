@@ -2,6 +2,7 @@
 
 ## 2026-12-09
 
+- **optics: folded paths and band averages** ([confocal-optics](confocal-optics.md)). `jones_fold_path`: per wavelength the Jones matrix of a folded path from its geometry (s = d x n, p mirrored on reflection; a tilted element tilts its axes), pupil frame (ex0, ex0 x d0, -d0) = the collection tensor's. `jones_band_average`: a detector sees J only through J^dagger J, so the band average of H is exact for intensities; returns its Hermitian square root. RVZingle twin with Thorlabs PBS/DMLP638/protected-silver spectra: G 0.908 green, 0.879 red; the instrument measures ~0.7 green (main dichroic and detectors not yet in). Tests 15.
 - **New theme `optics`: vectorial confocal optics** ([confocal-optics](confocal-optics.md)). `ConfocalOptics.h`: Richards–Wolf focus tensor of any pupil Jones field, dipole collection through pupil mask/phase, a Jones matrix and a pinhole, Jones elements (linear diattenuator/retarder, PBS port, product), orientation average, l1/l2/g/r_seen, Axelrod factors, Gibson–Lanni cover-glass phase. Same numbers as the NumPy reference it replaces in the RVZingle twin (l1 0.0525, l2 0.0093, r_seen 0.323 at NA 1.2, Rp 5 %). Tests: `test/test_optics_confocal.py` (12); theme, taxonomy, public-name tests green except `test_the_rmf_group_is_all_or_nothing`, which fails in every standalone build: it expects `get_anchor_cb_position`, a connection-layer (`src/imp/`) function the standalone build leaves out (pre-existing, not touched here).
 
 ## 2026-12-01

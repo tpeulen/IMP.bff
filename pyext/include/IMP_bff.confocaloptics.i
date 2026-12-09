@@ -15,4 +15,10 @@
 %apply(double** ARGOUTVIEWM_ARRAY1, int* DIM1) {(double** out_rate, int* n_out_rate)};
 %apply(double* IN_ARRAY1, int DIM1) {(double* in_a, int n_a)};
 %apply(double* IN_ARRAY1, int DIM1) {(double* in_b, int n_b)};
+%apply(double* IN_ARRAY1, int DIM1) {(double* in_jones, int n_jones)};
+%apply(double* IN_ARRAY1, int DIM1) {(double* in_weight, int n_weight)};
+%apply(double* IN_ARRAY1, int DIM1) {(double* in_start, int n_start)};
+%apply(double* IN_ARRAY1, int DIM1) {(double* in_normals, int n_normals)};
+%apply(int* IN_ARRAY1, int DIM1) {(int* in_reflected, int n_reflected)};
+%apply(double* IN_ARRAY1, int DIM1) {(double* in_amplitudes, int n_amplitudes)};
 %include "IMP/bff/optics/ConfocalOptics.h"
