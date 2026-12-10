@@ -328,3 +328,90 @@ the transparency figure, run 165, the q227 refits and the HBDNA decision.
   gain-switched 1.7–2.4, rect2 2.4–4.6, fast ALEX 3.7–6.8, square 39–183. Pairs-only rotation 14–127×.
   F_ρ 7–27. The CRLB 90 % width is 4.2–5.5 Å, so the 2.8 Å posterior is narrower than the bound
   (the width prior probably contributes).
+
+## 9. Review + benchmark + published data + perspective (owner, 2026-12-10 evening)
+
+**Owner brief:**
+- "Discuss different data reduction techniques: classic, burstwise, FRET eff histograms, PDA, FCS, etc. BNP: a lot is
+  already there, but no good introduction. The paper will be a bit review, a bit something new, benchmark.
+  Experimental (excitation and detection schemes) and theoretical. Using published data (T4L, hGBP1) will dissect
+  the information."
+- Then: "perspective future. archiving: optimized compression, analysis: multi-step data reduction (non-parametric,
+  information theory), physical model as optimal compressor, used for physical interpretation of experimental data
+  also in a Bayesian fashion, i.e. handling uncertainties, data noise. PGMs! factor likelihoods, get posteriors."
+
+**New sections** (all under `/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/paper_photon_information/`):
+- `sections/reduction_review.tex`: each reduction is a statistic T(X); data-processing inequality; Fisher ratio
+  J_T/J_X as the kept fraction. Covers ensemble/seTCSPC, burst E/S, MFD FRET lines, static and dynamic PDA,
+  BVA/2CDE/RASP, FRET-FCS/fFCS/nsFCS, Gopich/H2MM/mpH2MM, change point, model choice. Table `tab:reductions`.
+- `sections/bnp_intro.tex`: an introduction to BNP (DP, iHMM/HDP-HMM, beta-Bernoulli loads, MCMC); its
+  applications (Sgouralis 2017/2019, BNP-FCS, Tavakoli 2020, single-photon smFRET I–III); BNP in information terms
+  (no added information; evidence = code length; expected posterior contraction = I(θ;X)); limits seen in 171–173.
+- `sections/reduction_bench.tex`: run 197 (stub until the run is done; macros `rb*` from `extract_reduction.py`,
+  table `gen/tab_reduction_bench.tex`).
+- `sections/hgbp1.tex`: runs 198/199 (stub).
+- `sections/perspective.tex`: archive / reduce / interpret; the physical model as the optimal compressor; the PGM
+  factorisation (Eq. pgm: structure, kinetics, instrument, dye per pair, path per molecule); calibrations as nodes
+  with posteriors; reductions as factor approximations; model comparison as code length; design closes the loop.
+- `main.tex`: an intro paragraph (review + benchmark + published data); a new section
+  `sec:reductions` before Results; `\label{sec:theory}`; hgbp1 after t4l; perspective before Discussion.
+- Bibliography:
+  - `bib_reduction.tex` has 26 new entries, each checked against Crossref by a subagent. The other cited keys
+    were reused from existing bib files.
+  - `bib_perspective.tex` has Koller & Friedman 2009, Kschischang 2001, MacKay 2003 and Cranmer 2020; I checked
+    the DOIs on Crossref myself.
+
+**Run 197** (`/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/2026_12_10_197_reduction_benchmark.py`):
+- **Simulation:** diffusing molecules (3D Gaussian focus, τ_diff 1 ms, 150 kHz peak), two states (E 0.8/0.4),
+  k12 = k21 = k ∈ {0, 30 … 30000} s⁻¹, ps excitation with microtimes, background. 16 replicates × 120 s.
+- **Reductions:**
+  - estimators: E-histogram 2 Gaussians, static PDA, exact dynamic PDA (1 ms windows, 2D generating function),
+    seTCSPC, FRET-FCS (ratio form G_gg/G_gr and G_rr/G_gr, which cancels diffusion), photon-by-photon colour (h2c)
+    and colour + microtime (h2m);
+  - detection: BVA, E–τ line deviation, FCS amplitude, LLRs.
+- **Metrics:** relative information MSE(h2m)/MSE(method); detection z against the k = 0 replicates.
+- **Compute:** CPU multiprocessing, 24 workers with OMP_NUM_THREADS=1. Without that setting each worker started
+  48 BLAS threads, so the first launch was restarted. tmux session `q197`.
+- **Test, 30 s at k = 1000:**
+
+  | method | E | k |
+  |---|---|---|
+  | h2m | 0.793/0.403 | 1052/1009 |
+  | h2c | 0.795/0.400 | 1012/993 |
+  | dPDA | 0.786/0.391 | 890/911 |
+
+  The first FCS fit, a global fit with diffusion, gave k_R 38 for a truth of 2000. The ratio form gives:
+  - k = 30000: 62195 (truth 60000);
+  - k = 3000: 4830 (truth 6000);
+  - k = 300: 1051 (truth 600);
+  - static: 181 (unconstrained).
+
+**hGBP1 published data** (198/199):
+- **Deposit:** Zenodo 10.5281/zenodo.6534557 (CC-BY 4.0, Peulen et al. eLife 2023), 38 GB in 24 tgz files. Home
+  has only about 22 GB free, so only Q344C.Q525C and its donor-only references Q344C and Q525C were downloaded
+  (md5 verified, extracted, tgz removed). Location: `~/data/hgbp1_zenodo_6534557/` on home. Never commit these
+  data.
+- **Format:** Becker & Hickl SPC-130 records ("SPC 132" in the lab software Paris). Routing: green 8, 0; red 9, 1
+  (Rh110 photons go to 0 and 8). Laser repetition and macrotime clock 13.596 ns. TAC: 65.104 ps per 256-channel bin,
+  i.e. 4.069 ps per raw ADC code (from `Sample/burstwise_All 0.2000#30/Info/Paris_x64 info.txt`).
+- **The raw 12-bit ADC has missing codes (a comb),** so the microtime likelihoods use the 256 channels.
+  Convolutions are done on the fine grid and then binned.
+- **Microtime-scale check:**
+  - The tail of the D-only Q344C decay gives 3.8–3.9 ns at 4.07 ps per code; the deposit's ensemble fit has
+    4.15 ns as the main component.
+  - Rh110 gives 2.8–3.0 ns, which is unexplained. Do not use Rh110 as a lifetime reference.
+- **The DA sample** (LP, 21 files):
+  - 2236 s, 3.48 M photons;
+  - 1514 bursts with ≥ 40 photons (burst search: 10 photons within 0.5 ms), median 92 photons, 2.8 ms;
+  - a donor-only peak at 0 plus a FRET population near a red fraction of 0.65 with a bridge between them;
+  - **no PIE**, so the model needs a D-only class per burst.
+- **Background (buffer):** 922/626 Hz (g/r).
+- **Crosstalk:** α = 0.0199 from D-only bursts.
+- **The D-only references were measured on different days:**
+  - Q344C has a different TAC window (starts at 2 ns) and its own water and buffer.
+  - The Q525C window matches the DA day.
+- **Run 199 design:**
+  - common estimands: PR_hi, PR_lo, k_R, x0;
+  - information by bootstrap over bursts (B = 40) relative to h2m; FCS by blocks;
+  - donor decay = a 50:50 mixture of the two D-only references, because labelling is stochastic (stated
+    assumption; sensitivity `W344`).
