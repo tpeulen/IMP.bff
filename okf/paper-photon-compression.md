@@ -42,12 +42,17 @@ physics) as one panel. Section 6 below covers the overlap.
 
 **Working title (from the draft):** "How much does a photon tell about a molecule? Information content of
 single-molecule fluorescence and physics-based optimal coding."
+Proposed extension (2026-12-10): "… information content of single-molecule fluorescence, from excitation to
+storage". The paper follows one photon from encoding (excitation waveform) through information (decomposition) to
+storage (codecs).
 
 **Story, in steps:**
 1. **How much a photon tells.** A TTTR photon is stored in ~22 bits (toy) to ~31–33 bits (real T4L, lossless). An
    exact chain-rule decomposition shows that 98.4–99.2 % of it is shot noise. The information is 0.18–0.35
    bits/photon: mostly when and where a molecule is in the focus, and 0.03–0.05 bits/photon of conformation (toys,
    PIC §2).
+   The per-photon view (run 193, claim 27) is the Köllner–Wolfrum question for MFD. One donor-excited photon carries
+   < 1 bit about distance (capacity 0.94), so ~117 photons are needed per Å at 40 Å.
 1b. **The excitation is the encoder (frequency-domain study, EXC).** One frequency-domain forward model covers
    MFD + anisotropy + PIE/ALEX under any excitation waveform; only the waveform spectrum changes. The modulation
    budget Σ2|c_k|² = var(e) shows that low duty, not frequency diversity, carries the information. Cheap ns current
@@ -150,6 +155,13 @@ gates (run 149); the tttrq/presets use 48. Pick one wording.
   volume/pages; `zang2026` is an arXiv entry without an identifier. Not cited yet: Gopich & Szabo 2007 (volume
   conditions), burstML (Gopich, Kim & Chung 2023), H2MM, BNP-FCS (Jazani 2019, Tavakoli 2020), Sanabria et al. 2020
   (T4L data), TTTR/compression prior art in fluorescence (search not done). All to be checked before use.
+- **Per-photon budget and excitation encoding** (claims 27–33): not in the draft at all. They need:
+  - a new section "Encoding at the source" between Theory and Results: the frequency-domain forward model, the
+    modulation budget, Fisher information per waveform, MFD/anisotropy/PIE simulation, the design optimum, p(R);
+  - a Methods subsection on the FD kernels and the Fisher/CRLB/SBC machinery;
+  - references: Köllner & Wolfrum 1992, Pressé single-photon smFRET I–III, Zarrabi 2007, Lakowicz FD distance
+    distributions, Nettels/Gopich ns-FCS, Kalinin 2010 / Barth 2022, Eggeling 1998/2006; Seidel et al. US 6,137,584
+    as prior art.
 - **Methods details:** code availability says "scripts 149–159"; it must list 104–170 and 190 actually used.
 - **Author list, data statement** (T4L Zenodo 10.5281/zenodo.3376527, CC-BY; upload-prep records are the owner's
   decision, [t4l-network-data.md](t4l-network-data.md) §1).
@@ -173,7 +185,12 @@ Effort is a rough estimate of working days plus compute on `ssh home`.
 | 11 | Downstream bench on the remaining 25 pairs (164 covered 8 for model-based codecs) and the BNP outside model beyond 5-44 | claims 19, 23 | 1–2 days compute | — |
 | 12 | Verify every reference; literature search for prior art on TTTR compression | draft "TODO verify" | ~0.5–1 day | — |
 | 13 | Optional: derive the scaling law from Poisson-channel filtering theory | claim 3 heuristic | open-ended | — |
-| 14 | Patent check by the owner before any manuscript | owner rule | owner | — |
+| 14 | Patent check by the owner before any manuscript; now also covers the excitation study (EXC banner): filing decision before any push of imp.bff or any preprint | owner rule; Europe has no grace period | owner | — |
+| 15 | 193 extensions: PIE photons, γ ≠ 1 brightness, κ² distributions, per-photon information about dynamics; fix the 1 % edge artifact of the IRF variant | claim 27 is ideal-yield, donor-excitation only | ~1 day | — |
+| 16 | 184/192 likelihood with a measured non-pulsed waveform in place of the IRF, on twins (ns current pulses, sine) | ties claims 28–33 to the real pipeline; shows that the photon-by-photon fit works under any excitation | 2–3 days | 1 |
+| 17 | Monte Carlo of the joint (R, σ_R, t_r, τ_D, x) and antibunching pair channels | claim 32 is CRLB-only there | 1–2 days CPU | — |
+| 18 | κ², linker-dye and γ/crosstalk calibration models in the FD study | claims 28–33 assume κ² = 2/3, γ = 1, no crosstalk | 1–2 days | — |
+| 19 | Experiment: cmc proof of concept (current-pulsed diodes on the tagger clock; waveform and extinction on scatter; DNA FRET standards vs ps-PIE) | simulation-only claims 28–33 need real photons | owner / hardware | 14 |
 
 Out of scope for paper 2 (owned by papers 3/4): volume-model bias of 184's 12 brightness levels, the 147 study, TREF,
 part K.
@@ -191,6 +208,9 @@ All existing files are in `R`.
 | 5 | What resolution to keep: time-code Fisher efficiency vs count rate; microtime gates | `2026_12_01_156_variable_res.png`, `2026_11_30_137_gates.png` | combine |
 | 6 | Posterior codes: MDL set; path codec size vs realism | `2026_11_24_127_mdl_set.png`, `2026_12_01_154_path_codec.png` | twin/real path codec (item 7) |
 | 7 | T4L 33-pair codec bench: sizes and pass rates per analysis; H2MM posterior preservation | `2026_12_02_167_network_codecs_v2.png`, `2026_12_02_167_posterior.png` | redraw with one pass/fail matrix |
+| 0 | What one photon carries: photons per Å, bits per photon for two states, photons to tell states apart (claim 27) | `2026_12_10_193_capacity.png` | PIE photons, γ ≠ 1 (item 15) |
+| 1b | Excitation as encoder: modulation budget; information per photon by waveform; design dial (claims 28–32) | `side_cw_lifetime/fig_modulation_fisher.png`, `hetero/fig_het_modelfree.png`, `design/fig_dial.png`, `design/fig_info_vs_tau.png` | combine into one figure; same constants as 193 |
+| 1c | Simulated MFD under each excitation: E–τ, r–τ; p(R) resolution and SBC (claims 31, 33) | `side_cw_lifetime/fig_mfd_2d.png`, `bayes_pR/fig_resolution.png`, `bayes_pR/fig_sbc.png` | twin through 184/192 (item 16) |
 | 8 | Physics vs bits: twins (5.8 bits) and real 5-44 (13 / 8.15 / 5.6 bits) | `2026_12_07_182_codec_physics.png`, `2026_12_08_185_pairs.png`, `2026_12_09_190_compressed_physics.png` | refit (item 1); 190 parses queue-log last lines, keep that format |
 
 SI: `2026_12_01_150_decode.png`, `2026_12_01_151_structured.png` (decoder must carry physics);
@@ -208,6 +228,8 @@ SI: `2026_12_01_150_decode.png`, `2026_12_01_151_structured.png` (decoder must c
 | Exact MMPP likelihood vs conditional, volume models (135, 153, 155), identifiability, landscapes | paper 3 | 2 cites the volume deficit (0.03–0.05 bits/photon, run 135) to explain why generic HMMs fail |
 | Multimodal τ, MDL set (125–127) | shared: paper 2 uses it as "a posterior, not a point" (claim 15); paper 3 as identifiability | decide one owner; the other cites |
 | 184 instrument/photophysics model, challenge twins, structure | paper 4 | 2 cites it as the model behind claim 25 |
+| Per-photon information (193) and excitation encoding (EXC) | **paper 2** | 4 cites the photons-per-state-visit floor (40–60 photons for 26 vs 40 Å); 1 (ucfret) may cite the per-waveform information for decays |
+| Photon-by-photon likelihood under periodic excitation (EXC §7) | paper 2 as a sketch; implementation via 184/192 (item 16) | 3, 4 |
 | Lookahead log-gap / microtime gates as a tttrlib format | paper 2 (method); tttrlib implementation later | — |
 
 Paper 2 should not depend on paper 4's unconverged fits for its core. The toy theory, the codec results and the T4L
@@ -232,7 +254,11 @@ bench (claims 1–23) stand without 184.
 - **Provenance:** result JSONs lack settings and git revision; 146 and 148 have no result files; 183 fits exist only on
   home.
 - **Data release:** T4L Zenodo is CC-BY; upload-prep records are the owner's decision.
-- **Patent:** patent check by the owner before any manuscript.
+- **Patent and disclosure:** patent check by the owner before any manuscript. The excitation study (claims 28–33) is the
+  former confidential side line. imp.bff is public, so do not push it past commit 1158a8d57 before the filing
+  decision (a local pre-push hook blocks it). Prior art is close (Seidel et al. US 6,137,584; Pressé λex(t); Zarrabi
+  2007), so present it as an information-theory result, not as a new instrument.
+- **Simulation-only excitation claims:** no real photons under ns current pulses yet (item 19); κ² = 2/3, γ = 1.
 
 ## 8. How to continue
 
