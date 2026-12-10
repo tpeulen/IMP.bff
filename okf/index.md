@@ -53,6 +53,7 @@ shared index.
 * [smFRET photons to physics: the automated pipeline](smfret-photons-to-physics.md) - **start here for the
   December 2026 work**: Bayesian photon-by-photon model (184, parts D A S B I G H M V P X Y K) on real T4L 5-44,
   rules for reading states, compression vs physics, challenge twins, status and next steps.
+* [Paper plan: photons to dynamic structures](paper-photons-to-dynamic-structures.md) - paper 2 of two (owner, 2026-12-10): claims -> evidence -> status (all 184 numbers need refits after the convergence fix), missing pieces with effort, figure plan, risks.
 * The fret_network_landscape prototype, by line of work (newest first; the December page is the entry point):
   * [Landscapes from burst networks (Sep–Oct 2026)](landscapes-from-burst-networks.md) - misspecification chain
     (PIE colour memory, conditional arrival model), hGBP1 networks, dye photophysics in the likelihood, data volume,
