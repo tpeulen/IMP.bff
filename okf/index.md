@@ -50,6 +50,9 @@ shared index.
   (Dingeldein & Covino, arXiv:2608.21061), with its exact adjoint gradient,
   priors, tttrlib-L-BFGS fit, simulator, Laplace bands and FFBS; the
   two-well validation numbers and where to pick it up.
+* [smFRET photons to physics: the automated pipeline](smfret-photons-to-physics.md) - **start here for the
+  December 2026 work**: Bayesian photon-by-photon model (184, parts D A S B I G H M V P X Y K) on real T4L 5-44,
+  rules for reading states, compression vs physics, challenge twins, status and next steps.
 * [A conformational process seen by a network of FRET pairs](fret-network.md) -
   `FRETNetworkModel`: one hidden process (conformers or a landscape) shared by
   several label pairs, dye photophysics as separate factors, bursts with

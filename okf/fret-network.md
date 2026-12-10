@@ -14,6 +14,10 @@ All C++ (`include/fret/FRETNetwork.h`, `include/fret/FRETNetworkSimulation.h`,
 
 ## Where to pick this up
 
+0. **December 2026: the prototype moved on to real data and an automated pipeline.** The torch model
+   `2026_12_08_184_real_photophysics.py` fits real T4L photons with photophysics, instrument and detector models, and
+   is tested on challenge twins. Status, rules and next steps: [smfret-photons-to-physics.md](smfret-photons-to-physics.md).
+
 1. **Speed of the landscape case.** The joint two-pair landscape fit (24-point
    grid, 112 k photons) takes about 8 minutes. The uniformization series costs
    `nnz × q × τ` per gap, and `q` is dominated by the grid hopping `D/dq²`.
