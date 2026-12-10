@@ -473,8 +473,8 @@ Pieces 0/8/16, two states + Y, without H.
 
 ### 4.7 Code review of 184 (2026-12-10): read before trusting any number
 
-Full report: `/private/tmp/claude-501/s/377375870607/scratchpad/audit/code_pipeline.md` (scratch; the points below are
-the ones that matter).
+Full report: `/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/reviews/code_pipeline.md` (with the script
+classification, C++ and tttrlib branch reviews in the same folder).
 
 - **Most fits have not converged.** Of the 85 two-state 184 result JSONs, 68 have `hess_min < 0` and 71 have
   `max_grad > 1` (median 2.2, max 41). Checked 2026-12-10. Example: `results/2026_12_08_184_twinc7_5-44_c2_30_raw_G32_D400_PDASBIMVPY_L12.json`
