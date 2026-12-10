@@ -415,3 +415,6 @@ the transparency figure, run 165, the q227 refits and the HBDNA decision.
   - information by bootstrap over bursts (B = 40) relative to h2m; FCS by blocks;
   - donor decay = a 50:50 mixture of the two D-only references, because labelling is stochastic (stated
     assumption; sensitivity `W344`).
+- **Owner rule (2026-12-10):** hGBP1 data go to home only, never the laptop. hGBP1 must get a new version of its
+  deposit, made the same way as the T4L one. The request was passed to the `t4l.upload` session, and nothing is
+  published without the owner's decision.
