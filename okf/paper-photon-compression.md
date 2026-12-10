@@ -1,0 +1,241 @@
+---
+okf_version: "0.2"
+---
+
+# Paper 2 plan: photon compression (state 2026-12-10)
+
+**What this page is:** the plan for paper 2 of the owner's four-paper series (2026-12-10). It maps each claim to its
+evidence, says what the draft already has, and lists the missing runs and controls.
+
+Main source: [photon-information-and-coding.md](photon-information-and-coding.md) (cited as PIC §n). Others:
+[smfret-photons-to-physics.md](smfret-photons-to-physics.md) (PP §n), [bnp-confocal.md](bnp-confocal.md),
+[volume-models.md](volume-models.md), [t4l-network-data.md](t4l-network-data.md), the paper 4 plan
+[paper-photons-to-dynamic-structures.md](paper-photons-to-dynamic-structures.md), and tttrlib's
+`/Users/tpeulen/dev/tttrlib/okf/design/tttrq-photon-codec.md`.
+
+Path abbreviations:
+- `P` = `/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape` (own local git repository, gitignored in imp.bff)
+- `R` = `P/results`
+- `D` = `P/paper_photon_information` (draft `D/main.tex`, `D/main.pdf`, research design `D/RESEARCH_DESIGN.md`)
+- Run notes: `P/PAPER_NOTES.md`. "Run 152" = `P/2026_12_01_152_shot_noise_vs_information.py`.
+
+**Two warnings before using any number:**
+- **Toys vs real data.** Runs 104–160 are simulations (toys with a known path, or the 6-construct network of
+  November). Only runs 119 (HBDNA PTU), 161–170 (T4L, real halves) and q220 (real 5-44) touch measured photons.
+- **184 fits did not converge** (PP §4.7: 68 of 85 two-state JSONs have `hess_min < 0`, 71 have `max_grad > 1`).
+  Every compression result that comes from a 184 fit (181/182/185, q220, figure 190) needs a refit.
+
+## 0. Paper series (owner, 2026-12-10)
+
+1. ucfret Bayesian networks: decays to distances (`/Users/tpeulen/dev/ucfret/okf/paper1-pinn-ucfret-plan.md`).
+2. **Photon compression (this page).**
+3. Photons of FRET networks to energy landscapes (theory). No plan page yet.
+4. FRET networks to dynamic structures ([paper-photons-to-dynamic-structures.md](paper-photons-to-dynamic-structures.md)).
+
+Paper 4's §0 gives paper 2 "the compression and information claims (bits per photon, codecs, the information
+hierarchy)". Its §5 says paper 4 cites paper 2 and keeps only the T4L compression result (8.15 bits/photon, same
+physics) as one panel. Section 6 below covers the overlap.
+
+## 1. Working title and story
+
+**Working title (from the draft):** "How much does a photon tell about a molecule? Information content of
+single-molecule fluorescence and physics-based optimal coding."
+
+**Story, in steps:**
+1. **How much a photon tells.** A TTTR photon is stored in ~22 bits (toy) to ~31–33 bits (real T4L, lossless). An
+   exact chain-rule decomposition shows that 98.4–99.2 % of it is shot noise. The information is 0.18–0.35
+   bits/photon: mostly when and where a molecule is in the focus, and 0.03–0.05 bits/photon of conformation (toys,
+   PIC §2).
+2. **Physics as a codec.** The ideal code length is −log2 P(X | θ). The bits that remain after compression are the
+   physics. Lossless coding is saturated by shot noise: a model-free coder is 1.5 % above the true-model floor (PIC
+   §2.1).
+3. **Transparent vs lossy codes.**
+   - Transparent: keep the photons, replace shot noise with fresh shot noise, undetectable by PIT and by every
+     downstream analysis. Lookahead log-gap macrotime, edge+log microtime gates, a physics-carrying redraw decoder,
+     and an adaptive arithmetic coder at the model floor (PIC §3, §4).
+   - Lossy, physics-preserving: coarser symbols that the physics fit still reads unchanged (toys 116/123; real q220).
+4. **Posterior codes.** The photons do not pin one network (127), so the compressed object is a posterior. Bayes
+   mixture and bits-back codes decode exactly (129). The path codec stores one posterior path sample and regenerates
+   the photons: 5.7 kB for 201 k photons, 96× below lossless (154, toy).
+5. **The T4L 33-pair codec bench.** Real data and digital twins, judged by the experiment-vs-experiment yardstick:
+   transparent codes pass every analysis; generic HMM codecs fail FCS on every pair; padded bursts are a burst archive,
+   not an FCS archive (PIC §5).
+6. **Same physics on real data at 8.15 bits/photon.** Real 5-44 read as 8 TAC gates × 50 log-gap bins gives the same
+   physics as 32 × 400 (13.0 bits); pieces differ more than compression changes the result (PP §4.4, figure 190).
+
+## 2. Claims and evidence
+
+Status key: **solid** (evidence exists, not tied to a non-converged 184 fit); **needs refit** (184 result, not
+converged); **needs control** (number exists, control missing); **missing** (not done). "toy" / "twin" / "real" say
+what data the evidence is on.
+
+| # | Claim | Evidence (script → result → figure) | Data | Status |
+|---|---|---|---|---|
+| 1 | Lossless coding is shot-noise bound: model-free context coder 22.09 vs true-model floor 21.76 bits/photon (+1.5 %). | `P/2026_12_01_149_information_budget.py` → `R/2026_12_01_149_budget.json` → `R/2026_12_01_149_budget.png`; PIC §2.1 | toy | solid (toy). On real data only sizes exist (T4L lossless KT 31–33, xz(HT3) ~35; HBDNA adaptive 23.7 vs xz 25.2, run 119 `R/2026_11_23_119_codes.json`); no real floor |
+| 2 | Exact decomposition: shot noise 98.4–99.2 %; information 0.182 (step) / 0.355 (volume) bits/photon = 4.6 / 8.1 kB; conformation 0.034–0.047, 60 % channel / 40 % microtime; θ 79 / 184 bits. | 152 → `R/2026_12_01_152_decomposition.json` → `R/2026_12_01_152_decomposition.png`; PIC §2.2 | toy | solid (toy); **missing** on real (claim 5) |
+| 3 | Scaling law: shot noise closed form; I(θ) ≈ (d/2) log2 N (Clarke–Barron); conformation per burst ≈ min(N_mol i1, H(C0) + (r/k_out) log2(1 + λ i1/r)); prediction/exact 0.95–1.27, worst 1.48 (E 0.45/0.55); occupancy 2 log2(λ/(k_in+k_out)) + 2.9 bits per burst. | `P/2026_12_02_159_information_scaling.py` → `R/2026_12_02_159_scaling.json` → `R/2026_12_02_159_scaling.png`; PIC §2.3 | toy, 18 scenarios | solid as an empirical fit; needs control: the law is a heuristic, no derivation (draft says so) |
+| 4 | The decomposition can be estimated without the true path (posterior path samples): e.g. shot 21.5833 vs 21.5835, I_conf 0.0341 vs 0.0344 (step). | `P/2026_12_02_160_posterior_decomposition.py` → `R/2026_12_02_160_posterior.json` (no figure); PIC §2.4 | toy, **true θ** | solid under the true θ; needs control: under a *fitted* θ |
+| 5 | Real-data decomposition per pair (T4L), and the scaling law tested across pairs with different contrast. | step 165 in `D/RESEARCH_DESIGN.md`; no script, no result (`P/reviews/code_scripts.md`: 165 planned) | real | **missing** |
+| 6 | Transparency must be tested with PIT: mean log L is blind to symmetric jitter (ε 0.3: N·Δ = −1 nat); G(τ) stays ≤ 2.9σ up to ε 0.3; PIT lag-1 detects ε 0.3 (−0.0066 vs ±0.002); ε 0.1 borderline, 0.03 clean. | 149 (`R/2026_12_01_149_budget.json`); 148 (`P/2026_11_30_148_lookahead_precision.py` → only `R/148_lookahead_eps_sweep.log`, no JSON, no figure); PIC §3 | toy | solid (toy); needs control: no PIT on real or twin decoded streams (164 used the yardstick only) |
+| 7 | Lookahead log-gap code: adjacent-lag error p99 0.21 → 0.011 at ε 1 %; ε 3 % lookahead (10.75 bits, G(τ) 0.7–1.4σ) beats ε 0.3 % own-gap (11.28 bits, 1.3–2.6σ). ε sweep 0.05/0.1/0.2/0.3 → 9.82/8.61/7.47/6.83 bits. | 148 → `R/148_lookahead_eps_sweep.log`; PAPER_NOTES "148"; PIC §4.2 | toy | solid, but the evidence is a log only (needs a result file and a figure) |
+| 8 | Exact information loss of time codes: log-gap ε 0.1 keeps ≥ 0.993 of every parameter's Fisher information in 12 scenarios and saves 2–7 bits; fixed 10 µs bins at 2000/ms keep 0.09–0.18 of brightness; loss falls on timing-only physics; resolution must follow the gap, not the mean rate. | `P/2026_12_01_156_variable_time_resolution.py` → `R/2026_12_01_156_s{0..11}.json` → `R/2026_12_01_156_variable_res.png`; PIC §4.3 | toy | solid (toy) |
+| 9 | Microtime gates: edge+log 48 per colour keep ≥ 0.969 of lifetime Fisher information at 5.8 bits; equal-count quantile 48 only 0.155. | `P/2026_11_30_137_microtime_gates.py` → `R/2026_11_30_137_gates.json` → `R/2026_11_30_137_gates.png`; PIC §4.1 | toy | solid (toy) |
+| 10 | The decoder-side model must carry physics: structured model redraw +0.0017 ± 0.0010 bits/photon (truth +0.0006); generic gate HMM +0.047/+0.052, pooled decay +0.043. | 150 → `R/2026_12_01_150_decode.json`, `.png`; 151 → `R/2026_12_01_151_structured.json`, `.png`; PIC §4.1 | toy | solid (toy) |
+| 11 | Adaptive arithmetic coder at the model floor: log-gap codes +0.3 to +2.2 %; xz on its output never shrinks it (owner's optimality test). | `P/2026_12_01_157_adaptive_entropy_coding.py` → `R/2026_12_01_157_adaptive.json` (no figure); PIC §4.4 | toy | solid (toy) |
+| 12 | Slepian–Wolf (XOR-only encoder) decodes at 1.16–1.20× its limit, but the limit is only 2–4 % below adaptive coding; model side information is worth 0.1–0.2 bits/photon. Negative result. | 158 → `R/2026_12_01_158_s{0..3}.json` → `R/2026_12_01_158_slepian_wolf.png`; PIC §4.4 | toy | solid (toy); SI material |
+| 13 | `.pto` tttrq-0.2: q90 20.0 bits (1.60× vs 32-bit, 1.49× vs xz), q75 16.8; downstream at q90/q75 unchanged (Fano Δ ≤ 0.04σ, bursts identical, lifetimes ≤ 0.05σ) except G(τ) worst lag 1.9–3.7σ. | 145 → `R/2026_11_30_145_bench.json`, `R/2026_11_30_145_bench_ac.json`; 146: numbers only in PAPER_NOTES "135 / 144 / 145-146" (no local result file); tttrq page | sim (tttrlib SimEngine) | needs control: predates lookahead; tttrq-0.3 with lookahead not built or rerun; 146 has no result file |
+| 14 | Toy lossy codes keep the kinetics: ≥ 99 % kinetic information at 9.92 bits (116); K12 τ survives 4.74 bits (8 Δt bins × 8 microtime groups, 123); online coder drives the lossy code at 9.81 bits (118). | 116 → `R/2026_11_23_116_kl_br2_t0.json` → `R/2026_11_23_116_rate_kept.png`; 123 → `R/2026_11_24_123_*.json` → `R/2026_11_24_123_rate_physics.png`; 118 → `R/2026_11_23_118_online_lossy_br2_t0.json`, `.png`; PIC §10 | toy (6-construct sim) | solid (toy); pair-0 τ ~4× slow in every encoding (multimodal likelihood, 125) |
+| 15 | Equally short codes are several physical explanations: 10 of 34 networks within ½ log2 n of the best; ⟨R⟩ agrees to ≤ 0.7 Å, τ spans up to 70×. Laplace and tempered SMC fail. | 127 → `R/2026_11_24_127_*.json` → `R/2026_11_24_127_mdl_set.png`; 124/126 figures; PIC §6 | toy | solid (toy); ½ log2 n too tight (truth +33 bits), ranges are lower bounds |
+| 16 | Posterior codes decode exactly: −log2 Z = 479,860 bits; sequential mixture +0.8 bits, bits-back −0.2 bits. | `P/2026_11_26_129_posterior_coders.py` → `R/2026_11_26_129_ep0.json`, `R/2026_11_26_129_ep0_fitted.json` (no figure); PIC §6 | toy | needs control: the posterior was degenerate (truth weight 1.000); test on an ambiguous posterior (e.g. the 127 set) |
+| 17 | Path codec: 7.6 / 5.7 / 3.7 kB at 1 / 10 / 100 µs (72× / 96× / 150×); realism inside fresh PIT at 1–10 µs; 98.7 % of photons in the true state; passage fidelity equal to regeneration from the true path (0.989 / 0.073 vs 0.987 / 0.075). | `P/2026_12_01_154_path_codec.py` → `R/2026_12_01_154_q{1,10,100}.json` → `R/2026_12_01_154_path_codec.png`; PIC §6 | toy (step, true θ) | solid (toy); **missing** on twins and real; bits-back toward 4.6 kB not done |
+| 18 | T4L codec sizes (33 pairs): HT3 ~60, xz ~35, lossless ~31–33, transparent ε 0.01/0.03/0.1 ~25–27/22–24/19–21, padded bursts 4.8/5.5 (real median), generic HMM 0.02–0.2 bits/photon; twins give nearly the same sizes. | 161 → `R/2026_12_02_161_pairs.json`; 163 `P/2026_12_02_163_network_codecs.py`; 167 → `R/2026_12_02_167_summary.json` → `R/2026_12_02_167_network_codecs_v2.png`; 170 → `R/2026_12_02_170_{real,twin1}.json`; PIC §5.2 | real + twin | solid (sizes) |
+| 19 | Transparent codes pass every downstream analysis on 8 pairs (E KS p = 1, PDA χ² ≪ 1, ACF Δ/σ 0.2–1.7) and keep the H2MM posterior (z 0.02–0.1, width ratio 0.98–1.0). | 164 → `R/2026_12_02_164_{real,twin1}.json`; 169 → `R/2026_12_02_169_{real,twin1}_<pair>.json` → `R/2026_12_02_167_posterior.png`; PIC §5.3 | real + twin, 8 pairs | solid; needs control: real yardstick is loose (drift between halves, τ Δ/σ up to 12.6 on 70-119); 25 pairs not benched |
+| 20 | Generic HMM codecs (ML or VB, any size) fail FCS ACF/CCF on every pair (Δ/σ 5–21 vs yardstick 2–4.6): a discrete symbol HMM cannot represent diffusion through the focus. Toy HMMs (132/143) looked good. | 166 → `R/2026_12_02_166_{real,twin1}.json`; 168 → `R/2026_12_02_168_{real,twin1}.json`; 164/169 as above; PIC §5.3 | real + twin | solid (the toy contrast in 132/143 also lacks the chunk warm-up recheck) |
+| 21 | VB evidence chooses a size (n4 on twins 7/8, n8 on real); ML −log L keeps falling. | 168 as above; PIC §5.3 | real + twin | solid |
+| 22 | Padded-burst hybrid is a burst archive (TCSPC, smFRET, PDA, H2MM pass at 2 ms) but not an FCS archive (ACF pass 0.30 real / 0.48 twin); 0.5 ms padding shifts the real H2MM posterior. | 170 → `R/2026_12_02_170_{real,twin1}.json`; PIC §5.3 | real + twin | solid |
+| 23 | A BNP-FCS outside model restores FCS: final 5-44 ACF max Δ/σ 4.1 (yardstick 4.6; padded bursts 15.5), 5.77 bits/photon; Fano at 10 ms still off (1.7 vs 0.13). | 171 → `R/2026_12_04_167_network_codecs_bnp_v1.png` (v1, 8 pairs), `R/2026_12_05_173_acf_twin1_5-44_tails.png`; bnp-confocal §3 | twin 5-44 (final); v1 on 8 pairs | needs control: final decoder only on one pair; v1 ACF pass 0.12 real / 0.25 twin |
+| 24 | Physics survives compression on twins: 5-44 at 5.8 bits/photon (4 × 15) gives 25.4/42.1 Å, 0.185, 0.76/3.35 per ms vs raw 25.4/42.2 Å, 0.186, 0.82/3.59 (truth 25.1/42.3, 0.18, 0.79/3.58); same in five pairs; 8-132 off 2–3 Å; 70-119 fails. | 181 `P/2026_12_07_181_codec_physics.py` → `R/2026_12_07_182_codec_physics.json` → `R/2026_12_07_182_codec_physics.png`, `R/2026_12_08_185_pairs.png`; PP §4.2 | twin | needs refit (181 era); TREF bias ~0.7 % (PP §4.7) |
+| 25 | Real 5-44: 8.15 bits/photon (8 × 50) gives the same physics as 13.0 bits (32 × 400): main distance 39.8–41.0 vs 39.7–41.8 Å, no-transfer share 0.22–0.32; 5.6 bits (4 × 15) destabilises open states, back rate −20 %. | q220 (`R/q220.sh`, logs `R/q220/`); JSONs `R/2026_12_08_184_real_5-44_c2_60_raw_G{32_D400,8_D50,4_D15}_PDASBIGMVPY_L12h_s{0,8,16}.json`; figure `P/2026_12_09_190_compressed_physics_figure.py` → `R/2026_12_09_190_compressed_physics.png`; PP §4.4 | real, 1 pair, 3 pieces | **needs refit**: all 9 JSONs have `hess_min < 0` (−0.0005 to −7.66) and `max_grad` 1.3–25.0; piece 0 at 8 × 50 R_sd 5.7 Å. Also needs control (below) |
+| 26 | HBDNA PIE PTU: 184.5 bits/photon on disk, adaptive context coder 23.7, lossy 9.2 / 12.1. | 119 → `R/2026_11_23_119_codes.json`, `R/2026_11_23_119_stats.json`; PIC §10 | real (PIE) | sizes solid; information kept **missing** (no physics model of that experiment) |
+
+**What "8.15 bits/photon" is (claim 25):** `symbol_bits` in 184 is the order-0 entropy of the symbols the likelihood
+reads (`P/2026_12_08_184_real_photophysics.py` line 229: `bits = H(sym) + H(lg)`). No file was written and no decoder exists; it is
+not a transparent code. Compressed photons also have no afterpulse term (piece 16 needs one: decay χ² 2.28/1.66 vs
+1.23 with H). The paper must say "the physics fit reads only 8.15 bits/photon of order-0-coded symbols", or write a
+real file with a decoder first.
+
+**Draft numbers to align:** the abstract says 0.18–0.36 bits (0.355 rounded); PIC says 0.18–0.35. The draft uses 46
+gates (run 149); the tttrq/presets use 48. Pick one wording.
+
+## 3. What the draft `D/main.tex` covers and what is missing
+
+7 pages, sections Introduction, Theory, Results, Implications for optimal coding, Discussion, Methods; 3 figures
+(`R/2026_12_01_152_decomposition.png`, `R/2026_12_02_159_scaling.png`, `R/2026_12_02_159_ladder.png`); 1 table (152).
+
+**Covered:**
+- exact decomposition (eq. 1), shot noise closed form, Clarke–Barron, demand/supply law, occupancy law (claims 2, 3);
+- lossless saturation (claim 1);
+- transparency by PIT; log-gap Fisher efficiency; arithmetic coder + xz test; microtime gates and physics redraw
+  (claims 6, 8–11), in one paragraph each;
+- the path codec as rate–distortion–perception (claim 17);
+- limitations: toys only; the law is heuristic.
+
+**Missing from the draft:**
+- **All real data.** No T4L bench, no sizes on 33 pairs, no HMM failure, no padded bursts, no BNP outside model, no
+  8.15-bit physics (claims 18–25), no HBDNA (26).
+- **Lookahead precision** (claim 7). The draft describes a log-gap code but not the lookahead side symbol.
+- **Posterior codes** (claims 15, 16): the "compress to a distribution" principle, the MDL set, Bayes mixture vs
+  bits-back. Only one sentence on bits-back.
+- **Toy lossy kinetics results** (claim 14) and the time-bin information loss at high count rate as a figure (156).
+- **The estimator for real data** (claim 4) in Methods.
+- **Transparency figure** (PIT vs G(τ) vs mean log L).
+- **The `.pto` container / presets** (claim 13), if the paper wants a usable format.
+- **Negative results** for the SI: Slepian–Wolf (12), generic HMM decoders (10, 20), spectral surrogate 110, toy
+  few-kB HMMs that fail on real foci.
+- **References:** every entry is marked "TODO verify" (main.tex line 290). Specific gaps: `talaga2009` has no
+  volume/pages; `zang2026` is an arXiv entry without an identifier. Not cited yet: Gopich & Szabo 2007 (volume
+  conditions), burstML (Gopich, Kim & Chung 2023), H2MM, BNP-FCS (Jazani 2019, Tavakoli 2020), Sanabria et al. 2020
+  (T4L data), TTTR/compression prior art in fluorescence (search not done). All to be checked before use.
+- **Methods details:** code availability says "scripts 149–159"; it must list 104–170 and 190 actually used.
+- **Author list, data statement** (T4L Zenodo 10.5281/zenodo.3376527, CC-BY; upload-prep records are the owner's
+  decision, [t4l-network-data.md](t4l-network-data.md) §1).
+
+## 4. Missing runs and controls, in order
+
+Effort is a rough estimate of working days plus compute on `ssh home`.
+
+| # | Item | Why | Effort | Depends on |
+|---|---|---|---|---|
+| 1 | Minimal 184 convergence stop (gradient/Hessian) + provenance in the JSON; refit the 9 q220 JSONs and the 181/182/185 twin results | claims 24, 25 are the only real-data physics-vs-bits evidence | patch ~1 day (full `p2p` package 7–9 days, PP §4.7); refit queue ~1 day | shared with paper 4 §3 item 1 |
+| 2 | Write a real 8 × 50 (and 4 × 15) file with a decoder (redraw within gate and gap bin from the fitted model); bench it with 164 | turns claim 25 from "symbol entropy" into a codec; PP §5 open item | 2–3 days | 1 |
+| 3 | Afterpulse term for compressed photons | piece 16 fails without it (claim 25) | ~1 day | 184 |
+| 4 | 160 estimator under a *fitted* θ on the toys (fit, then estimate; compare with exact) | needed before claim 5 is believable | ~0.5 day, laptop | — |
+| 5 | Real-data information decomposition per pair (165): adapt 160 to the fitted model (184 symbols or a continuous-time model), run on 5-44 first, then the pairs benched in 164; report under 2/3/4-state models | claim 5; draft's main limitation | 3–5 days + home GPU | 1, 4 |
+| 6 | Raw-stream PIT under the fitted model on real pairs (model check) and PIT of decoded vs raw for the transparent codec on twins and real | claim 6 is toy-only; `D/RESEARCH_DESIGN.md` "Verification" requires per-pair PIT | 1–2 days | 1 |
+| 7 | Path codec 154 on twins, then real: path under a model with occupancy (184's brightness levels), bench through 164 + PIT; then bits-back toward I(X; S) | claim 17 is toy-only; it is the paper's headline (96×) | 4–6 days | 1, 5 (fitted model) |
+| 8 | Non-degenerate posterior code test: 129 on the ambiguous 127 set or a twin with a multimodal posterior | claim 16 | ~1 day | — |
+| 9 | Chunk warm-up recheck of runs 128/133/134/143 (64 uncounted photons per chunk) | PIC §8; only matters if these toy results are cited (claim 20 contrast) | ~1 day | — |
+| 10 | 148 as a result file + figure; 146 rerun with saved JSON; tttrq-0.3 (lookahead + adaptive coder) rerun of the 146 bench | claims 7, 13 have logs or notes only | 1–2 days (prototype); C++ port in tttrlib is separate | — |
+| 11 | Downstream bench on the remaining 25 pairs (164 covered 8 for model-based codecs) and the BNP outside model beyond 5-44 | claims 19, 23 | 1–2 days compute | — |
+| 12 | Verify every reference; literature search for prior art on TTTR compression | draft "TODO verify" | ~0.5–1 day | — |
+| 13 | Optional: derive the scaling law from Poisson-channel filtering theory | claim 3 heuristic | open-ended | — |
+| 14 | Patent check by the owner before any manuscript | owner rule | owner | — |
+
+Out of scope for paper 2 (owned by papers 3/4): volume-model bias of 184's 12 brightness levels, the 147 study, TREF,
+part K.
+
+## 5. Figure plan
+
+All existing files are in `R`.
+
+| Fig | Content | Existing | Gap |
+|---|---|---|---|
+| 1 | Code-length ladder and codec taxonomy: lossless → transparent → physics-preserving lossy → path codec → information | `2026_12_02_159_ladder.png` | add taxonomy schematic; real-data rungs |
+| 2 | Exact decomposition (toys) | `2026_12_01_152_decomposition.png`, `2026_12_01_149_budget.png` | real-data panel (item 5) |
+| 3 | Scaling law | `2026_12_02_159_scaling.png` | — |
+| 4 | Transparency: PIT vs G(τ) vs mean log L over ε; lookahead vs own-gap | none (data in `2026_12_01_149_budget.json`, `148_lookahead_eps_sweep.log`) | new figure (item 10) |
+| 5 | What resolution to keep: time-code Fisher efficiency vs count rate; microtime gates | `2026_12_01_156_variable_res.png`, `2026_11_30_137_gates.png` | combine |
+| 6 | Posterior codes: MDL set; path codec size vs realism | `2026_11_24_127_mdl_set.png`, `2026_12_01_154_path_codec.png` | twin/real path codec (item 7) |
+| 7 | T4L 33-pair codec bench: sizes and pass rates per analysis; H2MM posterior preservation | `2026_12_02_167_network_codecs_v2.png`, `2026_12_02_167_posterior.png` | redraw with one pass/fail matrix |
+| 8 | Physics vs bits: twins (5.8 bits) and real 5-44 (13 / 8.15 / 5.6 bits) | `2026_12_07_182_codec_physics.png`, `2026_12_08_185_pairs.png`, `2026_12_09_190_compressed_physics.png` | refit (item 1); 190 parses queue-log last lines, keep that format |
+
+SI: `2026_12_01_150_decode.png`, `2026_12_01_151_structured.png` (decoder must carry physics);
+`2026_12_01_158_slepian_wolf.png`; `2026_11_23_114_lossy.png`, `2026_11_23_116_rate_kept.png`,
+`2026_11_24_122_compression.png`, `2026_11_24_123_rate_physics.png` (November toy codes);
+`2026_12_04_167_network_codecs_bnp_v1.png`, `2026_12_05_173_acf_twin1_5-44_tails.png` (BNP outside model);
+`2026_12_02_161_network.png` (data overview); 157 table (no figure).
+
+## 6. Overlap with papers 3 and 4
+
+| Topic | Shown in | Cited by |
+|---|---|---|
+| Information decomposition, scaling law, codecs, PIT, posterior codes, T4L codec bench | **paper 2** | 3, 4 |
+| Physics vs bits on real 5-44 (figure 190) and twins (182/185) | **owner to decide.** Paper 4 §5 keeps it as one panel. Proposal: paper 2 shows the full sweep (twins + real, 13/8.15/5.6 bits); paper 4 shows one panel and cites paper 2 | — |
+| Exact MMPP likelihood vs conditional, volume models (135, 153, 155), identifiability, landscapes | paper 3 | 2 cites the volume deficit (0.03–0.05 bits/photon, run 135) to explain why generic HMMs fail |
+| Multimodal τ, MDL set (125–127) | shared: paper 2 uses it as "a posterior, not a point" (claim 15); paper 3 as identifiability | decide one owner; the other cites |
+| 184 instrument/photophysics model, challenge twins, structure | paper 4 | 2 cites it as the model behind claim 25 |
+| Lookahead log-gap / microtime gates as a tttrlib format | paper 2 (method); tttrlib implementation later | — |
+
+Paper 2 should not depend on paper 4's unconverged fits for its core. The toy theory, the codec results and the T4L
+bench (claims 1–23) stand without 184.
+
+## 7. Risks
+
+- **Toy-only core.** The headline numbers (0.18–0.35 bits, 96× path codec) are all on toys. Without items 5 and 7 a
+  referee will ask for real data; the draft admits it.
+- **Model dependence on real data.** A decomposition under a fitted model depends on the model class. The volume
+  deficit (0.03–0.05 bits/photon, run 135) is as large as the whole conformation information.
+- **Refits move claim 25.** Pieces vary more than compression; if converged fits change the main distance by more
+  than that spread, "same physics" must be restated.
+- **8.15 is not a file.** See §2. Without item 2 it is a symbol-entropy statement, not a codec.
+- **Loose yardstick on real data.** Drift between halves makes the experiment-vs-experiment bar wide; passing it is a
+  weak test. Twins are the stronger test.
+- **Path codec on real foci.** Generic HMMs looked good on toys and failed on real foci (claim 20). The path codec may
+  fail the same way if its model lacks diffusion through a realistic focus.
+- **Bit-exact decoding** needs CPU fp64 or quantised GPU results (run 129); online/learned coders need bit-reproducible
+  learning (118).
+- **Speed:** 30 streams to a posterior in 10 min is ~two orders of magnitude away (PIC §7). State it as a limitation.
+- **Provenance:** result JSONs lack settings and git revision; 146 and 148 have no result files; 183 fits exist only on
+  home.
+- **Data release:** T4L Zenodo is CC-BY; upload-prep records are the owner's decision.
+- **Patent:** patent check by the owner before any manuscript.
+
+## 8. How to continue
+
+1. Read PIC §1–§6 and §8, PP §4.4 and §4.7, and `D/main.tex`.
+2. Decide with the owner: who shows figure 190 (§6); whether claim 25 needs a real file (item 2) before submission.
+3. Cheap items first, no 184 needed: item 4 (160 under fitted θ), item 8 (posterior code test), item 10 (148/146
+   result files), item 12 (references). Item 9 only if 128/133/134/143 stay cited.
+4. After the 184 convergence patch (shared with paper 4): items 1, 3, 2, 6, then 5 and 7 on home.
+5. Update the status column in §2 after each run; record runs in `P/PAPER_NOTES.md` and commit in the prototype
+   repository as tpeulen.
+6. Extend `D/main.tex` along §3 "Missing"; add the T4L section and the posterior-codes section.
+
+## See also
+
+- [photon-information-and-coding.md](photon-information-and-coding.md): all runs 104–170 in detail.
+- [smfret-photons-to-physics.md](smfret-photons-to-physics.md): the 184 pipeline, §4.4 compression on real data,
+  §4.7 code review.
+- [paper-photons-to-dynamic-structures.md](paper-photons-to-dynamic-structures.md): paper 4 plan.
+- [bnp-confocal.md](bnp-confocal.md), [volume-models.md](volume-models.md), [t4l-network-data.md](t4l-network-data.md).
+- `/Users/tpeulen/dev/tttrlib/okf/design/tttrq-photon-codec.md`: the `.pto` codec stub.

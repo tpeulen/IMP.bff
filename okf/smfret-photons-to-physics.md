@@ -384,6 +384,12 @@ Each part was checked: the old likelihood is reproduced exactly, and autograd ma
 
 Pieces 0/8/16, two states + Y, without H.
 
+**What "bits/photon" means here:** `symbol_bits` (184:229) is the order-0 entropy of the symbols the likelihood reads
+(colour × TAC gate, plus the log-gap bin). No compressed file was written and no decoder exists. All 9 q220 fits are
+also unconverged (hess_min < 0, max_grad 1.3–25; see §4.7). Read the table as "the fit needs only this much
+information per photon", not as a codec result, until it is refitted and a real encoder/decoder exists
+([paper-photon-compression.md](paper-photon-compression.md) §2).
+
 | Bits/photon (gates × gap bins) | Main distance | s_red | Decay chi² | Open states |
 |---|---|---|---|---|
 | 13.0 (32 × 400) | 39.7–41.8 Å | 0.46–0.59 | as full | stable |

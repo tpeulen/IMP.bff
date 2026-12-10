@@ -45,7 +45,7 @@ afterpulses, detector timing shift). There is no burst search and no invented ca
 comes from the deposit's water, buffer and dye files or from the sample photons (PP §2 "Rules"). The data are
 compressed to a physics representation: states, distance distributions with uncertainty, rates, nuisance
 photophysics and provenance. That representation is all that survives compression (8 TAC gates × 50 log-gap bins,
-8.15 bits/photon, gives the same physics; PP §4.4). IMP.bff consumes it and builds a dynamic structure. Test case: the
+8.15 bits/photon of order-0 symbol entropy, not a written file, gives the same physics; PP §4.4). IMP.bff consumes it and builds a dynamic structure. Test case: the
 33-pair T4L network of Sanabria et al. 2020 (Zenodo 10.5281/zenodo.3376527), against challenge twins with known
 truth.
 
