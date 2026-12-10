@@ -126,7 +126,13 @@ SI:
 - convergence table for every cited fit (new);
 - part list with on/off identity tests (new, from the `p2p` tests).
 
-## 5. Open decision for the owner: photon information and compression in paper 2, or apart?
+## 5. Photon information and compression: inside paper 2
+
+**Decided by the owner on 2026-12-10: two papers, not three.** The information and compression work therefore goes into
+paper 2. The draft `P/paper_photon_information/main.tex` is source material, not a separate manuscript.
+
+The arguments weighed before the decision are kept below. They tell how to place the material: theory and the
+toy-model results go to the SI, and the T4L compression result goes in the main text.
 
 The existing draft `P/paper_photon_information/main.tex` ("How much does a photon tell about a molecule?", 7 pages)
 rests on toys (runs 149–160).
@@ -142,9 +148,12 @@ rests on toys (runs 149–160).
 - Paper 2 is already long: instrument, photophysics, twins, 33 pairs, structure.
 - The draft's open items (references marked "TODO verify", real-data decomposition) do not block paper 2.
 
-**Recommendation:** keep the information paper apart. Paper 2 cites it and keeps only:
+**Placement (follows from the decision):** in the main text:
 - the compression result on its own data (claim 4: 8.15 bits/photon, same physics; claim 3 in the SI) as one panel of Fig. 2;
 - one sentence on the bits budget.
+
+The rest of `main.tex` (bits budget, toy decompositions, codecs) goes into the SI, with its "TODO verify" references
+checked.
 
 ## 6. Risks
 
