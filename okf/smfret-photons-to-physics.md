@@ -471,6 +471,40 @@ Pieces 0/8/16, two states + Y, without H.
 - **Transparency of a codec** is tested with PIT. G(τ) and mean log L are blind to symmetric jitter.
 - **tttrlib `Correlator`** with `tttr=` returns x_axis in seconds; with `set_events`, in ticks.
 
+### 4.7 Code review of 184 (2026-12-10): read before trusting any number
+
+Full report: `/private/tmp/claude-501/s/377375870607/scratchpad/audit/code_pipeline.md` (scratch; the points below are
+the ones that matter).
+
+- **Most fits have not converged.** Of the 85 two-state 184 result JSONs, 68 have `hess_min < 0` and 71 have
+  `max_grad > 1` (median 2.2, max 41). Checked 2026-12-10. Example: `results/2026_12_08_184_twinc7_5-44_c2_30_raw_G32_D400_PDASBIMVPY_L12.json`
+  (hess_min −0.41, max_grad 20.4, R_sd 8.7 Å).
+  - **Cause:** the stop rule is "a round gains less than 0.1 nat" (184:523), not a gradient criterion.
+  - **Error bars:** negative eigenvalues are clamped to 1e-3 (184:563), and the other sd are reported as if valid.
+  - **Consequence:** the reported sd and ΔBIC are not trustworthy, and some state differences may move.
+  - **Fix before any paper number:** add a gradient/Hessian stop, flag non-converged runs, and refit the cited ones.
+- **Twin distances are about 0.7 % high:** 189 uses kF = 1/4.1626 ns (189:96), but 184 uses TREF = 4.0 ns.
+- **The chunked likelihood is not exact:** the 512 chunks start without a warm-up (see the trap in 4.6).
+- **Provenance is missing from the result JSONs:**
+  - not stored: DONOR, XT, HIST, SEG, INIT and the git revision
+  - the prep→fit cache in /tmp is not keyed on the 183/187 inputs
+  - `results/2026_12_08_183_<pair>_fit.npz` exists only on home
+- **Parts change each other without saying so:**
+  - Y ignores DIRECT=0.
+  - Y takes over the acceptor-only diffusion, brightness, bleaching and haze.
+  - K with S gives the dark-acceptor copies their own donor amounts.
+  - K with NCONF=1 crashes.
+  - H does nothing unless prep ran with HIST=1.
+- **The scatter shape inside 184** subtracts the median of the first 40 TAC bins and clips at 0 (184:144). Check that
+  this matches the 183 recipe in tttrlib `okf/design/detector-artifacts-and-response.md` ("not clipped").
+- **Plan (not started):**
+  - Record golden nll/gradients from the frozen 184.
+  - Build a package `p2p/` (config dataclasses, likelihood core moved verbatim, per-part builders, content-addressed
+    prep cache, CLI) with `tests/`.
+  - About 7–9 days of work.
+  - Leave the numerics (`Chain`, `expm`), the parameter order and the optimiser untouched until the golden test
+    passes.
+
 ## 5. Status and next steps (2026-12-10)
 
 **Running:** q226 on home.
