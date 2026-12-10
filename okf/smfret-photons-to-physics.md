@@ -191,8 +191,9 @@ env DUR=300 SEED=1 CH=c6[,c7] [PAIRS=5-44] [TAGSUF=s2] <chisurf python> 2026_12_
 - When a published method looks bad, reproduce it faithfully before judging it.
 - Name files with full absolute paths.
 - Commit as tpeulen with no AI attribution, and do not push.
-- The side line (cheap MFD diode excitation) is confidential and stays out of okf. A patent check is needed before any
-  manuscript.
+- The side line (cheap MFD diode excitation) was confidential. On 2026-12-10 the owner released it for paper 2; it is in
+  [excitation-encoding-frequency-domain.md](excitation-encoding-frequency-domain.md). The patent check is still needed
+  before any manuscript, and imp.bff must not be pushed past that commit before the filing decision.
 
 ## 3. The model (184): Markov-modulated Poisson process, photon by photon
 

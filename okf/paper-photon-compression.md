@@ -32,6 +32,8 @@ Path abbreviations:
 3. Photons of FRET networks to energy landscapes (theory). No plan page yet.
 4. FRET networks to dynamic structures ([paper-photons-to-dynamic-structures.md](paper-photons-to-dynamic-structures.md)).
 
+EXC = [excitation-encoding-frequency-domain.md](excitation-encoding-frequency-domain.md) (paths there are relative to `P/side_cw_lifetime/`).
+
 Paper 4's §0 gives paper 2 "the compression and information claims (bits per photon, codecs, the information
 hierarchy)". Its §5 says paper 4 cites paper 2 and keeps only the T4L compression result (8.15 bits/photon, same
 physics) as one panel. Section 6 below covers the overlap.
@@ -46,6 +48,11 @@ single-molecule fluorescence and physics-based optimal coding."
    exact chain-rule decomposition shows that 98.4–99.2 % of it is shot noise. The information is 0.18–0.35
    bits/photon: mostly when and where a molecule is in the focus, and 0.03–0.05 bits/photon of conformation (toys,
    PIC §2).
+1b. **The excitation is the encoder (frequency-domain study, EXC).** One frequency-domain forward model covers
+   MFD + anisotropy + PIE/ALEX under any excitation waveform; only the waveform spectrum changes. The modulation
+   budget Σ2|c_k|² = var(e) shows that low duty, not frequency diversity, carries the information. Cheap ns current
+   pulses keep 0.6–0.9 of the per-photon information of ps-PIE; sine 0.2; square 0.35; 50 % codes 0.2–0.3; CW
+   antibunching ~3·10⁻⁴ (EXC §2–5). **Disclosure:** the patent decision is pending (EXC banner).
 2. **Physics as a codec.** The ideal code length is −log2 P(X | θ). The bits that remain after compression are the
    physics. Lossless coding is saturated by shot noise: a model-free coder is 1.5 % above the true-model floor (PIC
    §2.1).
@@ -98,6 +105,12 @@ what data the evidence is on.
 | 25 | Real 5-44: 8.15 bits/photon (8 × 50) gives the same physics as 13.0 bits (32 × 400): main distance 39.8–41.0 vs 39.7–41.8 Å, no-transfer share 0.22–0.32; 5.6 bits (4 × 15) destabilises open states, back rate −20 %. | q220 (`R/q220.sh`, logs `R/q220/`); JSONs `R/2026_12_08_184_real_5-44_c2_60_raw_G{32_D400,8_D50,4_D15}_PDASBIGMVPY_L12h_s{0,8,16}.json`; figure `P/2026_12_09_190_compressed_physics_figure.py` → `R/2026_12_09_190_compressed_physics.png`; PP §4.4 | real, 1 pair, 3 pieces | **needs refit**: all 9 JSONs have `hess_min < 0` (−0.0005 to −7.66) and `max_grad` 1.3–25.0; piece 0 at 8 × 50 R_sd 5.7 Å. Also needs control (below) |
 | 26 | HBDNA PIE PTU: 184.5 bits/photon on disk, adaptive context coder 23.7, lossy 9.2 / 12.1. | 119 → `R/2026_11_23_119_codes.json`, `R/2026_11_23_119_stats.json`; PIC §10 | real (PIE) | sizes solid; information kept **missing** (no physics model of that experiment) |
 | 27 | Per-photon budget of one MFD photon (owner question 2026-12-10, the Köllner–Wolfrum question for MFD): a donor-excited photon carries < 1 bit about distance (capacity 0.94 ideal, 0.83 with 3 % background and 2 % crosstalk); 117 photons per Å at 40 Å with colour + microtime vs 313 with colour alone; 0.05–0.12 bits/photon for T4L-like state pairs; 40–60 photons to tell 26 from 40 Å. Köllner–Wolfrum reproduced (0.83 at window 5τ). | `P/2026_12_10_193_photon_capacity.py` → `R/2026_12_10_193_capacity.json` → `R/2026_12_10_193_capacity.png`; PIC §2.6 | theory, ideal yields | solid (theory); missing: PIE photons, γ ≠ 1, κ², dynamics. Candidate for the paper's opening figure |
+| 28 | One frequency-domain forward model (periodised kernels × waveform spectrum, jitter as a Gaussian filter) simulates MFD + anisotropy + PIE/µs-ALEX/fast ALEX for any excitation; validated to 1e-12 between `fd.py` and `hetcore.py`; event-level MC matches its CRLB within 0.7–1.2. | `side_cw_lifetime/fd.py`, `hetero/hetcore.py`, `hetero/check_core.py`, `hetero/mc_hetero.py` → `hetero/mc_hetero.json` → `hetero/fig_het_mc.png`; EXC §1 | sim | solid (sim) |
+| 29 | Modulation budget: Σ2\|c_k\|² = var(e); bounded waveforms ≤ 1, pulses ≈ P/w − 1. Low duty beats frequency diversity; sweeps and chirps lose; 50 % PRBS 0.21–0.32 of a single window (no multiplex advantage under Poisson). | `hetero/hetnp.py` → `hetero/hetnp.json` → `hetero/fig_het_modelfree.png`; `design/info.py` → `design/fig_prbs.png`; EXC §2 | theory + sim | solid |
+| 30 | Information per photon by waveform: F 1.04–1.12 (ps), 1.10–1.43 (1–2 ns current pulses), 1.76–1.88 (square), 2.45 (sine), ~60 (CW pairs; exact 2(ζ(3)−1)Iτ). Extinction dominates (1 % off-level → F 1.4–1.6). | `fd.py`, `fd2.py`, `fisher.py` → `fd.json`, `fd2.json`, `fisher.json` → `fig_modulation_fisher.png`, `fig_cw_lifetime.png`; EXC §3 | theory | solid |
+| 31 | Simulated MFD at equal photon budget (51,722 bursts): per-burst τ SD 8.7 / 11.3 / 30 % (pulsed / rect 2 ns / sine) for D-only; E–τ and r–τ survive with ns pulses; CW needs a ⟨τ³⟩/⟨τ²⟩ line. | `mfd.py` → `mfd.json` → `fig_mfd_2d.png`; EXC §3 | sim | solid (sim) |
+| 32 | Optimal excitation: single 0.5 ns window at 16 ns, within 0.91–1.03 of ps-PIE per burst at 7–25× lower peak; varying lengths, codes and squares do not help; antibunching adds ≤ 4 %; static/dynamic degeneracy at t_r 1–10 ns is design-independent. | `design/*.py` → `design/analysis.json`, `info.json`, `joint.json`, `dyn.json`, `antib.json` → `design/fig_*.png`; EXC §4–5 | theory + sim | solid; MC of joint and pair channels missing |
+| 33 | Distance distributions by waveform: σ(σ_R) 2 Å needs 614 (pulsed) / 650 (1 ns) / 2,430 (sine) D-ex photons with DA; single sine cannot identify (R̄, σ_R, x) from the donor; Bayesian p(R) SBC-calibrated, 42/60 Å resolved from 3·10⁴ photons except by sine; false modes from an unmodelled 0.5 % off-level. | `hetero/hetfd.py`, `hetero/systematics.py`, `bayes_pR/bpr.py`, `bayes_pR/analyze.py` → `hetero/hetfd.json`, `bayes_pR/summary.json` → `hetero/fig_het_dist_crlb.png`, `bayes_pR/fig_resolution.png`, `bayes_pR/fig_sbc.png`; EXC §6 | sim | solid (sim); κ² = 2/3, γ = 1 only |
 
 **What "8.15 bits/photon" is (claim 25):** `symbol_bits` in 184 is the order-0 entropy of the symbols the likelihood
 reads (`P/2026_12_08_184_real_photophysics.py` line 229: `bits = H(sym) + H(lg)`). No file was written and no decoder exists; it is
