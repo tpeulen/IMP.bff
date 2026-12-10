@@ -97,6 +97,56 @@ backward-sampling at the photons plus uniformisation bridges between them. Four 
 
 The decomposition can therefore be computed on real data under a fitted model. Not yet done on real data.
 
+### 2.6 What one MFD photon can carry, without shot noise (run 193, 2026-12-10)
+
+**Owner question (2026-12-10).** Earlier: how many photons give one lifetime (Köllner & Wolfrum 1992). Now: what
+information can a photon carry in a multiparameter fluorescence experiment, excluding shot noise? Read as: per photon,
+not per N photons. N photons only divide the variance by N; the per-photon quantity is the physics.
+
+**Three per-photon measures**, for a donor-excited photon y = (colour, polarisation, microtime):
+- Fisher information J(R) per photon: sd(R) = 1/√(N·J). Köllner–Wolfrum is the same quantity for τ.
+- Chernoff / KL information between two states: photons needed to tell them apart.
+- Capacity C = max over p(R) of I(R; y): the most one photon can say about distance, whatever the ensemble.
+
+Model constants are those of 184/192 (R0 52 Å at τ_D 4 ns, τ_A 1.5 ns, r0 0.38, ρ 1 ns), with equal quantum
+yields and detection efficiencies (ideal bound; no calibration). Window 20 ns (PIE 25 MHz), 5 ps bins.
+
+| Read-out | C (bits/photon) | photons for 1 Å at 40 Å | I(state; photon) 40 vs 26 / 33 / 47 Å | photons for 1 % error 40 vs 26 / 33 Å |
+|---|---|---|---|---|
+| colour only | 0.92 | 313 | 0.060 / 0.022 / 0.031 | 96 / 291 |
+| microtime only (one detector) | 0.14 | 807 | 0.018 / 0.008 / 0.012 | 366 / 857 |
+| colour + microtime | 0.94 | 117 | 0.123 / 0.055 / 0.070 | 39 / 107 |
+| + polarisation | 0.94 | 117 | same | same |
+| + IRF 0.15 ns, 64 bins | 0.94 | 119 | 0.109 / 0.052 / 0.070 | 46 / 113 |
+| + background 3 %, crosstalk 2 % | 0.83 | 137 | 0.098 / 0.046 / 0.062 | 58 / 134 |
+
+**Findings.**
+- Köllner–Wolfrum is reproduced: donor-only microtime, window 5 τ, gives 0.83 of the ideal Fisher information
+  in log τ (F ≈ 1.1, as in their paper).
+- A donor-excited photon carries **less than one bit** about distance (0.94 ideal, 0.83 with background and
+  crosstalk). The capacity is reached by two extreme distances, so the photon is in effect a binary channel. The
+  microtime barely raises the capacity, but it raises the precision near R0 by 2.7× (117 vs 313 photons per Å
+  at 40 Å).
+- For T4L-like states the information is 0.05–0.12 bits/photon. That matches the toy i1 of run 159 (0.28 at E
+  0.25/0.75). Against the 8.15–33 bits stored per photon, over 98 % is shot noise, as §2.2 found by another route.
+- Polarisation adds nothing about R in this model (κ² fixed). It carries rotation and κ² information, a separate
+  budget.
+- The macrotime carries nothing about R when brightness does not depend on E (equal yields). Per photon it carries
+  Fisher 1 in log(brightness), the same as the microtime carries in log τ. With unequal yields (γ ≠ 1) brightness
+  carries distance; not computed.
+- Photons needed per state visit: C3 (26 Å) vs C1 (40 Å) about 40–60, C2 (33 Å) vs C1 about 110–130. This is the
+  floor for naming a state from its own photons in one dwell; it ties dwell time × brightness to what paper 4 can
+  resolve.
+
+**Limits of run 193.**
+- Not modelled: acceptor-excitation (PIE) photons (stoichiometry, acceptor blinking = part K), κ² distributions,
+  dynamics within the photon stream, γ ≠ 1.
+- Small artifact: at large R the IRF variant is about 1 % above the ideal. Cause: the edge renormalisation of the
+  "same" convolution.
+
+Script `/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/2026_12_10_193_photon_capacity.py` →
+`results/2026_12_10_193_capacity.json`, `results/2026_12_10_193_capacity.png` (home and laptop).
+
 ### 2.5 Paper draft
 
 `/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/paper_photon_information/main.tex` (and `main.pdf`, 7
