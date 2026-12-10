@@ -47,6 +47,16 @@ okf_version: "0.2"
   - A formal surrogate is acceptable.
   - Target: 30 streams to a posterior in 10 min.
 
+### Papers (owner, 2026-12-10)
+
+The work ends in two papers:
+1. **PINN / ucfret:** the physics-informed p(R) work in ucfret (`/Users/tpeulen/dev/ucfret`).
+2. **Photon by photon to dynamic structures:** this pipeline, the challenge twins and the T4L network, with structures
+   from IMP.bff.
+
+Open: whether the photon-information / compression results ([photon-information-and-coding.md](photon-information-and-coding.md))
+go into paper 2 or stand apart.
+
 ### Consequences for every step
 
 - **No per-pair hand choices.** The data decide the model parts, PIE or not, Y vs X, and the number of states. The
