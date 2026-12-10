@@ -474,7 +474,18 @@ PARTS=DASBIMVPYK, NCONF=2, R2 start 30 Å.
   - refit with K from the converged non-K solution;
   - compare ΔBIC with and without K per twin;
   - check whether the second-state start (R2 = 30) drives the 26 Å.
-- The real pieces (SEG 0/8/16 with K) were still running at the time of writing.
+- **Real 5-44 with K** (PARTS=DASBIGHMVPYK, R2 start 30):
+
+  | Piece | Found (Å) | short share | dark share | blink off/on per ms | hess_min | max_grad |
+  |---|---|---|---|---|---|---|
+  | 0 | 40.4 / 26.3 | 0.10 | 0.22 | 0.025 / 0.092 | −0.07 | 3.3 |
+  | 8 | 45.6 / 40.6 | 0.70 | 0.23 | 0.024 / 0.081 | −0.007 | 2.3 |
+  | 16 | 40.6 / 28.9 | 0.11 | 0.23 | 0.023 / 0.076 | −0.40 | 5.8 |
+
+  - Pieces 0 and 16 show a ~10 % state at 26–29 Å, the same pattern K produces on the no-C3 twin c5, so it is not
+    evidence for C3. Piece 8 splits the main state instead.
+  - The blinking rates are consistent across pieces (off ≈ 0.024, on ≈ 0.08 per ms; dark share ≈ 0.22).
+  - None converged; the q227 refits decide.
 
 ### 4.6 Traps and lessons
 
