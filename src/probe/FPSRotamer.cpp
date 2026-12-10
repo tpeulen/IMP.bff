@@ -400,7 +400,7 @@ void write_fps_rotamer(const std::string& path,
                    extra.dump(), validate);
 }
 
-FRETRotamer fps_rotamer_fret(const std::string& fps_path,
+ProbeRotamer fps_rotamer_fret(const std::string& fps_path,
                                   const std::string& protein,
                                   const std::string& distance_name,
                                   const std::string& output_prefix,
@@ -427,7 +427,7 @@ FRETRotamer fps_rotamer_fret(const std::string& fps_path,
     const std::string libname_2 = selection.distance.libname_2.empty()
                                           ? selection.acceptor.library
                                           : selection.distance.libname_2;
-    return FRETRotamer(protein, residues, chains, donor, acceptor, libname_1,
+    return ProbeRotamer(protein, residues, chains, donor, acceptor, libname_1,
                        libname_2, temperature, electrostatic, "lj", true, 0.5,
                        1.0, fixed_R0, r0, "", 0.05, output_prefix);
 }

@@ -1561,7 +1561,6 @@ IMP_SWIG_VALUE(IMP::bff, MfdbAttribution, MfdbAttributions);
    value type) and returns the FRET pair values, so the whole header waits
    until after both. */
 %include "IMP_bff.proberotamer.i"
-%include "IMP_bff.fretrotamer.i"
 %include "IMP_bff.fpsrotamer.i"
 
 /* The parameter tables the coarse-grained potentials read; the potentials

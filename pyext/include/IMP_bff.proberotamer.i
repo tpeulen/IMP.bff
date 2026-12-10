@@ -10,6 +10,14 @@ IMP_SWIG_VALUE(IMP::bff, ProbeRotamerEnsemble, ProbeRotamerEnsembles);
 %feature("kwargs") IMP::bff::ProbeRotamerSiteOptions::ProbeRotamerSiteOptions;
 
 
+// ProbeRotamer, the labelled pair over a trajectory: its frame result is a
+// value, and its twenty-parameter constructor is called by keyword.
+IMP_SWIG_VALUE(IMP::bff, ProbeRotamerFrameResult, ProbeRotamerFrameResults);
+%feature("kwargs") IMP::bff::ProbeRotamer::ProbeRotamer;
+%feature("kwargs") IMP::bff::ProbeRotamer::from_frames;
+%feature("kwargs") IMP::bff::ProbeRotamer::reweight;
+%feature("kwargs") IMP::bff::ProbeRotamer::save;
+
 %include "IMP/bff/probe/ProbeRotamer.h"
 
 // The shapes, on the C++ getters (see the note in avmodel.i): the flat view is
@@ -42,3 +50,28 @@ IMP_SWIG_VALUE(IMP::bff, ProbeRotamerEnsemble, ProbeRotamerEnsembles);
 %attributestring(IMP::bff::ProbeRotamerEnsemble, std::string, chain, get_chain);
 
 %template(MapStringProbeRotamerEnsemble) std::map<std::string, IMP::bff::ProbeRotamerEnsemble>;
+
+// ProbeRotamer: the labelled pair over a trajectory.
+%attribute_np2(IMP::bff::ProbeRotamer, std::vector<double>, z_values,
+               get_z_values, 2);
+%attribute_np(IMP::bff::ProbeRotamer, std::vector<double>, k2_values,
+              get_k2_values);
+%attribute_np(IMP::bff::ProbeRotamer, std::vector<double>, estatic_values,
+              get_estatic_values);
+%attribute_np(IMP::bff::ProbeRotamer, std::vector<double>, edynamic1_values,
+              get_edynamic1_values);
+%attribute_np(IMP::bff::ProbeRotamer, std::vector<double>, edynamic2_values,
+              get_edynamic2_values);
+%attribute(IMP::bff::ProbeRotamer, double, r0, get_r0);
+// What the driver was told to do: the sites, the dyes and their libraries.
+%attribute_py(IMP::bff::ProbeRotamer, VectorInt, residues, get_residues);
+%attribute_py(IMP::bff::ProbeRotamer, std::vector<std::string>, chains, get_chains);
+%attributestring(IMP::bff::ProbeRotamer, std::string, donor, get_donor);
+%attributestring(IMP::bff::ProbeRotamer, std::string, acceptor, get_acceptor);
+%attributestring(IMP::bff::ProbeRotamer, std::string, libname_1,
+                 get_libname_1);
+%attributestring(IMP::bff::ProbeRotamer, std::string, libname_2,
+                 get_libname_2);
+%attribute(IMP::bff::ProbeRotamer, int, n_frames, get_n_frames);
+%attributestring(IMP::bff::ProbeRotamer, std::string, output_prefix,
+                 get_output_prefix);

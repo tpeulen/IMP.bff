@@ -4,7 +4,7 @@
 #ifndef IMPBFF_FPSROTAMER_H
 #define IMPBFF_FPSROTAMER_H
 
-#include <IMP/bff/fret/FRETRotamer.h>
+#include <IMP/bff/probe/ProbeRotamer.h>
 
 // -------- from RotamerFps.h --------
 /**
@@ -211,18 +211,18 @@ IMPBFFEXPORT void write_fps_rotamer(const std::string& path,
                                     const std::string& merge_into = "",
                                     bool validate = true);
 
-//! Build a #IMP::bff::FRETRotamer from an fps.json distance.
+//! Build a #IMP::bff::ProbeRotamer from an fps.json distance.
 /*! The file names the two positions, their dyes and their libraries; anything
     it does not name is left at the constructor's default.
 
     \param[in] fps_path the fps.json file
     \param[in] protein the structure its positions refer to
     \param[in] distance_name which distance; empty takes the first
-    \param[in] output_prefix what #IMP::bff::FRETRotamer::save writes under
+    \param[in] output_prefix what #IMP::bff::ProbeRotamer::save writes under
     \param[in] fixed_R0,r0 as in the constructor (\p r0 in Å)
     \param[in] temperature,electrostatic as in the constructor
 */
-IMPBFFEXPORT FRETRotamer fps_rotamer_fret(
+IMPBFFEXPORT ProbeRotamer fps_rotamer_fret(
         const std::string& fps_path, const std::string& protein,
         const std::string& distance_name = "",
         const std::string& output_prefix = "res", bool fixed_R0 = false,

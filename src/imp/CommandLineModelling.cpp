@@ -34,7 +34,7 @@
 #include <IMP/log.h>
 
 #include <IMP/bff/structure/Clustering.h>
-#include <IMP/bff/fret/FRETRotamer.h>
+#include <IMP/bff/probe/ProbeRotamer.h>
 #include <IMP/bff/imp/ProbeAccessibleVolumeDecorator.h>
 #include <IMP/bff/imp/ProbeAccessibleVolumeMeanDistanceRestraint.h>
 #include <IMP/bff/probe/ProbeForceFieldCIF.h>
@@ -429,9 +429,9 @@ void run_predict(const PredictArgs& a) {
     throw CLI::ValidationError("--chain must be omitted or provided exactly twice");
   }
   // omitted chains match any chain: the library's empty list
-  FRETRotamer fret(a.protein, a.residues, a.chains, a.donor, a.acceptor, a.libname_1, a.libname_2,
-                   a.temperature, a.electrostatic, "lj", true, 0.5, 1.0, a.fixed_r0, a.r0, "",
-                   a.z_cutoff, a.output_prefix, a.max_frames);
+  ProbeRotamer fret(a.protein, a.residues, a.chains, a.donor, a.acceptor, a.libname_1, a.libname_2,
+                    a.temperature, a.electrostatic, "lj", true, 0.5, 1.0, a.fixed_r0, a.r0, "",
+                    a.z_cutoff, a.output_prefix, a.max_frames);
   fret.run();
   std::cout << "Wrote FRET prediction files with prefix " << py_repr(a.output_prefix) << "\n";
 }

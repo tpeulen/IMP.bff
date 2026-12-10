@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 import IMP.bff as fps
 from IMP.bff import read_fps_rotamer, fps_rotamer_fret
-from IMP.bff import FRETRotamer
+from IMP.bff import ProbeRotamer
 from IMP.bff import load_protein_frames, load_probe_rotamer_library
 from IMP.bff import forster_radius_from_spectra
 # Invoking the command through imp-tricks' aggregator would make an imp.bff
@@ -174,7 +174,7 @@ def test_rotamer_fret_from_fps(tmp_path: Path) -> None:
     pdb = _fixture_pdb("openHsp90.pdb", tmp_path)
     fret = fps_rotamer_fret(str(fps), str(pdb), fixed_R0=True, r0=55.0,
                                  output_prefix=str(tmp_path / "from_fps"))
-    assert isinstance(fret, FRETRotamer)
+    assert isinstance(fret, ProbeRotamer)
     # the configuration is C++ values: a wrapped vector, not a list
     assert list(fret.residues) == [452, 637]
     assert list(fret.chains) == ["A", "B"]

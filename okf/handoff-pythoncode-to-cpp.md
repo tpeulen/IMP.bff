@@ -159,7 +159,7 @@ Files: `avmeandistance.i` (AVNetworkRestraintWrapper),
 
 | # | File | Lines | What to do |
 |---|---|---|---|
-| 27 | `rotamer.i` | 1,406 | `load_probe_rotamer_library`, `FRETRotamer`, file I/O + orchestration. |
+| 27 | `rotamer.i` | 1,406 | `load_probe_rotamer_library`, `ProbeRotamer`, file I/O + orchestration. |
 | 28 | `docking.i` | 1,431 | IMP.pmi docking engine. Heavy PMI dependency. |
 | 29 | `sim.i` | 1,490 | IMP.pmi MD/MC runner. Heavy PMI dependency. |
 

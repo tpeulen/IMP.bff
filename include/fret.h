@@ -19,7 +19,6 @@
 #include <IMP/bff/fret/FRETNetwork.h>
 #include <IMP/bff/fret/FRETNetworkSimulation.h>
 #include <IMP/bff/fret/FRETOrientationFactor.h>
-#include <IMP/bff/fret/FRETRotamer.h>
 #include <IMP/bff/fret/FRETSpectrumNode.h>
 #include <IMP/bff/fret/GaussianDistances.h>
 #include <IMP/bff/fret/LabelizerFRET.h>

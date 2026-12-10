@@ -22,7 +22,7 @@ import numpy as np
 import pytest
 
 from IMP.bff import ProbeRotamerEnsemble, ProbeRotamerSiteOptions, fps_rotamer_ensembles
-from IMP.bff import FRETRotamer
+from IMP.bff import ProbeRotamer
 from IMP.bff import ProbeAccessibleVolume, States
 from IMP.bff import av_pair_statistics, histogram_rda
 from IMP.bff import states_mean_fret_distance as mean_fret_distance
@@ -113,8 +113,8 @@ def test_matches_fretpredict_and_rotamer_fret(pair, hsp90, tmp_path):
     # so nothing here has to know a conversion factor.
     assert eff.forster_radius == pytest.approx(pins["R0_angstrom"], abs=1e-3)
     assert d.partition == pytest.approx(pins["Z"][0], abs=1e-5) and a.partition == pytest.approx(pins["Z"][1], abs=1e-5)
-    # the same numbers FRETRotamer (built on the ensembles) reports
-    fret = FRETRotamer(str(hsp90), [452, 637], chains=["A", "B"], temperature=293, electrostatic=True,
+    # the same numbers ProbeRotamer (built on the ensembles) reports
+    fret = ProbeRotamer(str(hsp90), [452, 637], chains=["A", "B"], temperature=293, electrostatic=True,
                        donor="AlexaFluor 594", acceptor="AlexaFluor 568",
                        libname_1="AlexaFluor 594 C1R cutoff30", libname_2="AlexaFluor 568 C1R cutoff30",
                        output_prefix=str(tmp_path / "x"))
