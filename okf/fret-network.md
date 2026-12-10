@@ -235,8 +235,17 @@ enters as offsets around the pair's free mean, so its spread is kept.
   - Once the times are used, the focus brightness must be hidden levels
     (item 3). The full arrival model with *constant* brightness is not
     enough: it invents dark time (check d).
-  - Neither the exact MMPP nor the levels are in the C++ yet. See
-    [landscapes-from-burst-networks.md](landscapes-from-burst-networks.md), §2.
+  - *C++ status (code review 2026-12-10):* the exact MMPP **is** in the C++:
+    `FRET_ARRIVAL_FULL` with the detection-weighted start
+    (`src/fret/FRETNetworkFilter.cpp:87-139`) is the prototype's formula without dead time. Missing: dead time and
+    hidden brightness levels.
+    - The default is still the conditional model (`FRETNetworkFilter.cpp:459`; the header
+      `include/fret/FRETNetwork.h:444-448` calls it "the default for bursts").
+    - Keep that default until brightness levels exist: the full model with constant brightness invents dark time
+      (check d).
+    - `ProbeKineticsTerm` uses this model (`src/probe/ProbeNetworkSelection.cpp:358`), so changing the default also
+      changes which pairs get selected.
+    - See [landscapes-from-burst-networks.md](landscapes-from-burst-networks.md), §2.
 - **Propagation between photons** uses uniformization on the sparse joint
   generator: the generator is non-symmetric, block-triangular with bleaching,
   and near-defective, so the landscape model's eigenvector trick is unsafe

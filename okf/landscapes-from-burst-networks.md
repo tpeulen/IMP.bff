@@ -419,8 +419,9 @@ Step 35 has no script in the folder; its diagnostic ran as scratchpad `anm35.py`
 
 - Switch `tttrlib_pie.py` to tttrlib's one-species-per-state PIE mode once the branch `feature/sim-light-dependent-rates`
   is merged. Light-driven dye rates go in `transitions[].light`, not also into bff's K.
-- Bring the exact MMPP likelihood with dead time and hidden brightness levels into the C++ `FRETNetworkModel`: the
-  conditional model is the only burst model there (see [fret-network.md](fret-network.md)).
+- Add dead time and hidden brightness levels to the C++ `FRETNetworkModel`. Its exact MMPP (`FRET_ARRIVAL_FULL`)
+  already exists, but the conditional model is the default (see [fret-network.md](fret-network.md), corrected
+  2026-12-10).
 - Replace discrete brightness levels with a physical focus-position model that is shared by AA-only and full photons.
 - Add an emission width that varies along the path (82, K = 3) to the sampler, then check coverage at 7200 bursts
   per pair. Gaussian dye clouds on the network sites (84) followed in November.
