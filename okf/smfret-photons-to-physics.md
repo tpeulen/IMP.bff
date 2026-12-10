@@ -452,6 +452,30 @@ information per photon", not as a codec result, until it is refitted and a real 
   - c1: decay chi² 1.94/1.41
   - c4 (PIE): σ 9.4 Å, s_red 0.15
 
+### 4.5b Part K (acceptor blinking) on the twins: fails (q226, 2026-12-10)
+
+PARTS=DASBIMVPYK, NCONF=2, R2 start 30 Å.
+
+| Twin | Truth for the second state | Found (Å) | short share | dark share | blink off/on per ms | hess_min | max_grad |
+|---|---|---|---|---|---|---|---|
+| c3 | C3 at 25.1 Å | 43.0 / 25.9 | 0.21 | 0.30 | 0.049 / 0.114 | −0.56 | 1.8 |
+| c5 | **no C3** | 42.5 / **26.6** | 0.06 | 0.28 | 0.048 / 0.124 | −0.19 | 4.5 |
+| c7 | C3 at 33 Å | 40.5 / 26.1 | 0.12 | 0.30 | 0.052 / 0.119 | −0.58 | 2.3 |
+| c8 | C3 at 33 Å (+ more) | 42.5 / 26.5 | 0.07 | 0.28 | 0.051 / 0.128 | −0.19 | 7.8 |
+
+- **With K, every twin gets a second state at about 26 Å.** That includes c5, which has none (the fit without K found
+  nothing there). In c7 and c8 the 33 Å state is not found, and a 26 Å state appears instead.
+- **The dark share is about 0.3 in every twin,** whatever the truth. Compare it with the twins' true acceptor dark
+  fraction before reading it as physics (189 truth files on home: `/tmp/2026_12_09_189_truth_<pair>_<tag>.npz`).
+- **No run converged** (hess_min < 0, max_grad > 1), so the verdict is provisional. With the current fit, however, K
+  makes things worse: it invents a state.
+- **Next:**
+  - the convergence fix (§4.7);
+  - refit with K from the converged non-K solution;
+  - compare ΔBIC with and without K per twin;
+  - check whether the second-state start (R2 = 30) drives the 26 Å.
+- The real pieces (SEG 0/8/16 with K) were still running at the time of writing.
+
 ### 4.6 Traps and lessons
 
 - **Open states with per-state photophysics (S) go wrong.** On the twin they gave 79% "18 Å" with a nearly dark
