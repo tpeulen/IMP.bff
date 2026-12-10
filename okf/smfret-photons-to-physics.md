@@ -54,8 +54,8 @@ The work ends in two papers:
 2. **Photon by photon to dynamic structures:** this pipeline, the challenge twins and the T4L network, with structures
    from IMP.bff.
 
-Open: whether the photon-information / compression results ([photon-information-and-coding.md](photon-information-and-coding.md))
-go into paper 2 or stand apart.
+The photon-information / compression results ([photon-information-and-coding.md](photon-information-and-coding.md))
+go into paper 2 (owner: "two papers"). Plan: [paper-photons-to-dynamic-structures.md](paper-photons-to-dynamic-structures.md).
 
 ### Consequences for every step
 
