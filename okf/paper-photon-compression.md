@@ -418,3 +418,11 @@ the transparency figure, run 165, the q227 refits and the HBDNA decision.
 - **Owner rule (2026-12-10):** hGBP1 data go to home only, never the laptop. hGBP1 must get a new version of its
   deposit, made the same way as the T4L one. The request was passed to the `t4l.upload` session, and nothing is
   published without the owner's decision.
+- **What `t4l.upload` reported back (2026-12-10):**
+  - It has started phase 1 of the hGBP1 re-deposit (inventory + plan); nothing is written to Zenodo.
+  - The full deposit (35.2 GB, 26 files) is being downloaded to `/data/hgbp1/source/` on home. Do not add more
+    hGBP1 data under `/home`; my copy in `/home/tpeulen/data/hgbp1_zenodo_6534557/` stays as it is.
+  - Zenodo record 6534557 already has an open, unpublished edit. Do not touch it until the owner decides.
+  - A request to add the record to the "fluorescence-spectroscopy" community has been open since today.
+  - The T4L production upload runs on home until about Sunday (2026-12-13), so keep heavy network jobs there
+    throttled.
