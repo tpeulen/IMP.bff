@@ -227,3 +227,25 @@ Every manuscript number is now recomputed from the result files: `paper_photon_i
 [paper-photon-compression.md](paper-photon-compression.md),
 [photon-information-and-coding.md](photon-information-and-coding.md) §2.6,
 [smfret-photons-to-physics.md](smfret-photons-to-physics.md).
+
+## 11. Colour vs microtime and the photon-budget balance (run 194, 2026-12-10)
+
+Script: `prototypes/fret_network_landscape/2026_12_10_194_colour_microtime_balance.py`. Results:
+`results/2026_12_10_194_balance.{json,png}`. Paper 2 §"Intensity and microtime are complementary"
+(`paper_photon_information/sections/balance.tex`, macros `bal*` from `extract_balance.py`).
+- **Split per donor-excited photon (ps-PIE, ideal):** at 40 Å, colour carries 38 % of the R Fisher information and microtime-given-colour 62 %. The microtime share is 64/62/49/14 % at 30/40/50/70 Å.
+  - This matches the 152 decomposition (step toy: channel 62 %, microtime 38 % of the conformation information).
+  - The split depends on the order of the chain rule: microtime alone carries only 14 %. Microtime given colour is worth 2.2–5.6× more (the acceptor rise).
+- **Orthogonality, exact:**
+  - In the Fisher matrix over (R, ln γ), colour is rank one. The microtime-given-colour block has no γ component (relative size < 2e-11).
+  - With γ estimated from the same photons, the remaining R information equals the microtime-given-colour part exactly.
+  - So per state, without a γ calibration, only the microtime informs R. Across a data set γ is shared: the microtimes pin it, then the colour counts in full. This is self-calibration from photon counts.
+- **Balance (dial from `side_cw_lifetime/design/dyn.json`; opt10, P_bleach ≤ 0.1; N at τ 4 ns):** the measure is distance information per molecule at 40 Å, relative to ps-PIE.
+  - CW gives 1.10–1.64× more photons but only 0.41–0.62 of the information with γ known, and 0 with γ from data.
+  - The best waveform is a 0.3 ns window (1.4 % duty) at 1.03–1.09×.
+  - 2 ns windows give 0.88–0.93×, 4 ns 0.72–0.77× and a 50 % square 0.54–0.70×.
+  - The optimum is a few per cent duty, not CW.
+- **Caveats:**
+  - Bleaching scenarios are anchored to an onset irradiance only.
+  - Acceptor bleaching is not in the budget.
+  - Only a single R is treated; no distributions.
