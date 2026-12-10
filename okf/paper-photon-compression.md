@@ -114,7 +114,7 @@ what data the evidence is on.
 | 29 | Modulation budget: Σ2\|c_k\|² = var(e); bounded waveforms ≤ 1, pulses ≈ P/w − 1. Low duty beats frequency diversity; sweeps and chirps lose; 50 % PRBS 0.21–0.32 of a single window (no multiplex advantage under Poisson). | `hetero/hetnp.py` → `hetero/hetnp.json` → `hetero/fig_het_modelfree.png`; `design/info.py` → `design/fig_prbs.png`; EXC §2 | theory + sim | solid |
 | 30 | Information per photon by waveform: F 1.04–1.12 (ps), 1.10–1.43 (1–2 ns current pulses), 1.76–1.88 (square), 2.45 (sine), ~60 (CW pairs; exact 2(ζ(3)−1)Iτ). Extinction dominates (1 % off-level → F 1.4–1.6). | `fd.py`, `fd2.py`, `fisher.py` → `fd.json`, `fd2.json`, `fisher.json` → `fig_modulation_fisher.png`, `fig_cw_lifetime.png`; EXC §3 | theory | solid |
 | 31 | Simulated MFD at equal photon budget (51,722 bursts): per-burst τ SD 8.7 / 11.3 / 30 % (pulsed / rect 2 ns / sine) for D-only; E–τ and r–τ survive with ns pulses; CW needs a ⟨τ³⟩/⟨τ²⟩ line. | `mfd.py` → `mfd.json` → `fig_mfd_2d.png`; EXC §3 | sim | solid (sim) |
-| 32 | Optimal excitation: single 0.5 ns window at 16 ns, within 0.91–1.03 of ps-PIE per burst at 7–25× lower peak; varying lengths, codes and squares do not help; antibunching adds ≤ 4 %; static/dynamic degeneracy at t_r 1–10 ns is design-independent. | `design/*.py` → `design/analysis.json`, `info.json`, `joint.json`, `dyn.json`, `antib.json` → `design/fig_*.png`; EXC §4–5 | theory + sim | solid; MC of joint and pair channels missing |
+| 32 | Optimal excitation: single 0.5 ns window at a 15.5 ns period, within 0.91–1.03 of ps-PIE per burst at 7.3–26× lower peak; varying lengths, codes and squares do not help; antibunching adds ≤ 4 %; static/dynamic degeneracy at t_r 1–10 ns is design-independent. | `design/*.py` → `design/analysis.json`, `info.json`, `joint.json`, `dyn.json`, `antib.json` → `design/fig_*.png`; EXC §4–5 | theory + sim | solid; MC of joint and pair channels missing |
 | 33 | Distance distributions by waveform: σ(σ_R) 2 Å needs 614 (pulsed) / 650 (1 ns) / 2,430 (sine) D-ex photons with DA; single sine cannot identify (R̄, σ_R, x) from the donor; Bayesian p(R) SBC-calibrated, 42/60 Å resolved from 3·10⁴ photons except by sine; false modes from an unmodelled 0.5 % off-level. | `hetero/hetfd.py`, `hetero/systematics.py`, `bayes_pR/bpr.py`, `bayes_pR/analyze.py` → `hetero/hetfd.json`, `bayes_pR/summary.json` → `hetero/fig_het_dist_crlb.png`, `bayes_pR/fig_resolution.png`, `bayes_pR/fig_sbc.png`; EXC §6 | sim | solid (sim); κ² = 2/3, γ = 1 only |
 
 **What "8.15 bits/photon" is (claim 25):** `symbol_bits` in 184 is the order-0 entropy of the symbols the likelihood
@@ -127,6 +127,21 @@ real file with a decoder first.
 gates (run 149); the tttrq/presets use 48. Pick one wording.
 
 ## 3. What the draft `D/main.tex` covers and what is missing
+
+**Reproducible build (2026-12-10).** `D/make_paper.sh` (sims | numbers | pdf | all, run on home) rebuilds the
+manuscript from scripts only:
+- `D/make_numbers.py` (with `D/extract_sidecw.py`) writes every number as a macro to `D/gen/numbers.tex`, each with
+  its source file in a comment, and writes the table bodies `D/gen/tab_{budget,capacity,waveforms}.tex`.
+- Each figure line in `main.tex` has a `% source:` comment naming its script.
+- Methods has a source table (Table "Sources of the results").
+- Regenerating the numbers corrected the old text: the step/volume shot-noise shares were swapped (step 99.2 %,
+  volume 98.4 %); the scaling law agrees to within 6 % (slow) and 27 % (crossover), and only to a factor 1.34–1.48
+  at the low contrasts, so the abstract no longer claims 5–30 % across contrast.
+- Still hand-typed: simulation inputs (rates, E values, ticks); the 10–20 % extinction arithmetic; the "10⁴–10⁵ bursts"
+  for CW lifetimes, which is in `side_cw_lifetime/report.md` but not exported from `analyze.py`.
+- `make_paper.sh sims` lists the run order but has not been run end to end (the design stage needs the input
+  `design/rec.json`).
+- The "Encoding at the source" section is now in `main.tex` (13 pages).
 
 7 pages, sections Introduction, Theory, Results, Implications for optimal coding, Discussion, Methods; 3 figures
 (`R/2026_12_01_152_decomposition.png`, `R/2026_12_02_159_scaling.png`, `R/2026_12_02_159_ladder.png`); 1 table (152).

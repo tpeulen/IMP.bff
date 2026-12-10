@@ -112,11 +112,11 @@ bin, weighted ⟨τ³⟩/⟨τ²⟩, which needs its own "CW dynamic FRET line".
   - ns–µs dynamics (ns-FCS).
 
 ## 5. Optimal excitation design (`design/`)
-- **Best fixed pattern:** a single 0.5 ns rectangular current window at a 16 ns period (62.5 MHz). Use 23–25 ns if
+- **Best fixed pattern:** a single 0.5 ns rectangular current window with a 15 ns gap, i.e. a 15.5 ns period (the design report rounds this to "16 ns, 62.5 MHz"). Use 23–25 ns if
   bleaching is weak.
   - Off-level ≤ 0.1 %; falling edge ≤ 0.3 ns, rising edge ≤ 0.6 ns.
   - The waveform is measured on scatter.
-  - It is within 0.91 (no bleaching) to 1.03 (strong two-step bleaching) of ps-PIE per burst, at 7–25× lower peak
+  - It is within 0.91 (no bleaching) to 1.03 (strong two-step bleaching) of ps-PIE per burst, at 7.3–26× lower peak
     intensity.
 - **Mixing window lengths does not help.** The shortest window is the most informative at every τ from 0.3 to
   4.5 ns. The optimum over 10 widths puts all weight on 0.5–1 ns. Geometric sequences reach only 0.63–0.82.
@@ -150,8 +150,8 @@ bin, weighted ⟨τ³⟩/⟨τ²⟩, which needs its own "CW dynamic FRET line".
   KL projection.
 - **Bayesian p(R)** (K = 6 truncated Gaussians, Dirichlet, tempered SMC + HMC, 512 particles):
   - SBC is uniform (KS p 0.11–0.93), and 90 % intervals cover 88–94 %.
-  - 42/60 Å is resolved from 3·10⁴ D-ex photons (pulsed, 1 ns); sine fails at ≤ 3·10⁵.
-  - The resolution limit for two σ 3 Å modes is 12–15 Å; cost scales roughly as Δ⁻⁶.
+  - For 42/60 Å at 3·10⁴ D-ex photons, P(n ≥ 2) is 0.98 (pulsed, 1 ns), not the report's "≥ 0.99"; P(exactly 2) is only 0.69–0.70. With a sine, P(2) is 0.42 / 0.49 / 0.52 and band coverage 0.60–0.70 at N ≤ 3·10⁵.
+  - The resolution limit for two σ 3 Å modes is 12–15 Å; the photon cost rises steeply with separation (2·10³ / 7·10⁴ / 3·10⁵ / 2·10⁶ / 2·10⁷ at Δ 18 / 12 / 10 / 8 / 6 Å), a log-log slope of about −8.5. The report's "Δ⁻⁶" is wrong.
   - A trimodal 38/50/62 Å is not resolved at ≤ 3·10⁵.
   - An unmodelled 0.5 % off-level creates a false mode in every replicate.
 
@@ -198,6 +198,20 @@ Paper 2 asks how much a photon tells and how to keep it. This study supplies the
   - Kalinin 2010 / Barth 2022: FRET lines.
   - Eggeling 1998/2006: bleaching.
   - Köllner & Wolfrum 1992: from memory, to verify.
+
+## 9b. Corrections found when the manuscript numbers were regenerated (2026-12-10)
+Every manuscript number is now recomputed from the result files: `paper_photon_information/make_numbers.py` plus
+`extract_sidecw.py`. This found errors in the source reports:
+- the period is 15.5 ns, not 16 ns;
+- the cost exponent is about −8.5, not −6;
+- P(n ≥ 2) is 0.98, not ≥ 0.99;
+- the peak-intensity ratio is 7.3–26, not 7–25;
+- the hetero Monte Carlo bias reaches 0.73 Å (D, rect 2 ns, σ_R 12, 2·10⁴ photons), not "≤ 0.5 Å"; its SD/CRLB is
+  0.70–1.19 (its summary says 0.8–1.2);
+- the 50 % PRBS ratio is 0.22–0.31 exactly ("0.21–0.32" is outward-rounded);
+- "pairs −1.4 % to +4 %" holds for moderate bleaching only (−3.6 % to +6.0 % without bleaching);
+- "duty 2–8 % optimal" is not stored anywhere. The manuscript now states the criterion: per-burst σ(ln τ) within
+  10 % of ps-PIE at τ = 1 and 4 ns, which gives 2.3–8.3 %.
 
 ## 10. Files
 - **Scripts:**
