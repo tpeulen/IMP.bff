@@ -49,13 +49,19 @@ okf_version: "0.2"
 
 ### Papers (owner, 2026-12-10)
 
-The work ends in two papers:
-1. **PINN / ucfret:** the physics-informed p(R) work in ucfret (`/Users/tpeulen/dev/ucfret`).
-2. **Photon by photon to dynamic structures:** this pipeline, the challenge twins and the T4L network, with structures
-   from IMP.bff.
+Four papers (owner, 2026-12-10; this replaces the "two papers" statement made earlier the same day):
+1. **ucfret Bayesian networks: end to end from experimental decays to distances.** In `/Users/tpeulen/dev/ucfret`.
+   Plan: `/Users/tpeulen/dev/ucfret/okf/paper1-pinn-ucfret-plan.md`.
+2. **Photon compression:** [photon-information-and-coding.md](photon-information-and-coding.md). Draft:
+   `/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/paper_photon_information/main.tex`.
+3. **Photons of FRET networks to energy landscapes (theory):** [landscapes-from-burst-networks.md](landscapes-from-burst-networks.md),
+   [network-fits-november-2026.md](network-fits-november-2026.md), [volume-models.md](volume-models.md),
+   [fret-network.md](fret-network.md), [fret-landscape.md](fret-landscape.md).
+4. **FRET networks to dynamic structures:** this pipeline (184), the challenge twins, the T4L network and the IMP.bff
+   structure step.
 
-The photon-information / compression results ([photon-information-and-coding.md](photon-information-and-coding.md))
-go into paper 2 (owner: "two papers"). Plan: [paper-photons-to-dynamic-structures.md](paper-photons-to-dynamic-structures.md).
+Plan page for 2–4: [paper-photons-to-dynamic-structures.md](paper-photons-to-dynamic-structures.md). It was written
+for paper 4; its §0 assigns each claim to papers 2, 3 or 4.
 
 **Link to ucfret's Bayesian decay model:** ucfret stage 1 (lifetime basis) and stage 2 (p(R)) are levels L2/L3 here.
 - 184 fixes the donor as a 3-exponential point estimate. ucfret showed that the donor spectrum leaks into p(R): coverage

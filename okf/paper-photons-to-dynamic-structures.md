@@ -18,6 +18,21 @@ Abbreviations for paths:
 **Read §4.7 of PP first.** Of 85 two-state 184 result JSONs, 68 have `hess_min < 0` and 71 have `max_grad > 1`.
 Every number below that comes from a 184 fit is provisional until it is refitted with a convergence criterion.
 
+## 0. Paper series (owner, 2026-12-10) and where this plan's claims go
+
+1. ucfret Bayesian networks: experimental decays to distances, end to end (`/Users/tpeulen/dev/ucfret/okf/paper1-pinn-ucfret-plan.md`).
+2. Photon compression.
+3. Photons of FRET networks to energy landscapes (theory).
+4. FRET networks to dynamic structures. **This page is the plan for paper 4.**
+
+How the claims of §2 split:
+- **Paper 2:** the compression and information claims (bits per photon, codecs, the information hierarchy).
+- **Paper 3:** the theory and simulation claims: which likelihood is exact (MMPP vs conditional), what hidden brightness
+  and volume, dead time and colour memory do, identifiability and overconfidence, from landscapes to rates. Evidence is
+  in the Sep–Nov pages. **A plan page for paper 3 is still to write.**
+- **Paper 4:** the instrument and photophysics model on real data, the challenge twins, T4L 5-44 and the 33 pairs, and
+  the structure step.
+
 ## 1. Working title and story
 
 **Working title:** "From photons to dynamic structures: automated Bayesian photon-by-photon smFRET of the T4 lysozyme
@@ -126,34 +141,15 @@ SI:
 - convergence table for every cited fit (new);
 - part list with on/off identity tests (new, from the `p2p` tests).
 
-## 5. Photon information and compression: inside paper 2
+## 5. Photon information and compression: its own paper (paper 2)
 
-**Decided by the owner on 2026-12-10: two papers, not three.** The information and compression work therefore goes into
-paper 2. The draft `P/paper_photon_information/main.tex` is source material, not a separate manuscript.
+**Decided by the owner on 2026-12-10: four papers.** Photon compression is paper 2, with its own plan still to write.
+This replaces the "inside paper 2 of two" note made earlier the same day.
 
-The arguments weighed before the decision are kept below. They tell how to place the material: theory and the
-toy-model results go to the SI, and the T4L compression result goes in the main text.
-
-The existing draft `P/paper_photon_information/main.tex` ("How much does a photon tell about a molecule?", 7 pages)
-rests on toys (runs 149–160).
-
-**For putting it into paper 2:**
-- "Physics as a codec" is the owner's framing; claims 3 and 4 show that the representation *is* what survives compression.
-- One story, one data set; the draft's theory explains why burst summaries lose the short state (claim 5).
-
-**For keeping it apart:**
-- Different reader: information theory and data coding vs structural biology.
-- Different evidence: toys vs T4L.
-- Different readiness: the draft is nearly whole; paper 2 waits on items 1–8 of §3.
-- Paper 2 is already long: instrument, photophysics, twins, 33 pairs, structure.
-- The draft's open items (references marked "TODO verify", real-data decomposition) do not block paper 2.
-
-**Placement (follows from the decision):** in the main text:
-- the compression result on its own data (claim 4: 8.15 bits/photon, same physics; claim 3 in the SI) as one panel of Fig. 2;
-- one sentence on the bits budget.
-
-The rest of `main.tex` (bits budget, toy decompositions, codecs) goes into the SI, with its "TODO verify" references
-checked.
+- The draft `P/paper_photon_information/main.tex` is the start of paper 2.
+- Paper 4 cites it and keeps only the T4L compression result (8.15 bits/photon, same physics) as one panel.
+- To write for paper 2: the real-data information decomposition (165), the path codec (154) on twins and real data,
+  checking the draft's "TODO verify" references, and refits of the q220 JSONs once the convergence fix exists.
 
 ## 6. Risks
 
