@@ -57,6 +57,13 @@ The work ends in two papers:
 The photon-information / compression results ([photon-information-and-coding.md](photon-information-and-coding.md))
 go into paper 2 (owner: "two papers"). Plan: [paper-photons-to-dynamic-structures.md](paper-photons-to-dynamic-structures.md).
 
+**Link to ucfret's Bayesian decay model:** ucfret stage 1 (lifetime basis) and stage 2 (p(R)) are levels L2/L3 here.
+- 184 fixes the donor as a 3-exponential point estimate. ucfret showed that the donor spectrum leaks into p(R): coverage
+  went from 0/8 to 6/8 once it was confined to the 6 data-determined directions.
+- ucfret's calibration priors are the machinery for the open absolute distance scale.
+- See `/Users/tpeulen/dev/ucfret/okf/bayesian-formulation-status.md` and the paper 1 plan
+  `/Users/tpeulen/dev/ucfret/okf/paper1-pinn-ucfret-plan.md`.
+
 ### Consequences for every step
 
 - **No per-pair hand choices.** The data decide the model parts, PIE or not, Y vs X, and the number of states. The
