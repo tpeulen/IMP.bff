@@ -670,3 +670,25 @@ Key figures are in `.../results/`: `2026_11_23_114_lossy.png`, `2026_11_24_122_c
 - [volume-models.md](volume-models.md): why the focus must be modelled.
 - [bnp-confocal.md](bnp-confocal.md): Pressé-style nonparametrics, and the BNP-FCS outside model.
 - [t4l-network-data.md](t4l-network-data.md): the T4L data and the twins used in §5.
+
+## 2.7 What each detected mark encodes (run 196, 2026-12-10)
+
+Script: `prototypes/fret_network_landscape/2026_12_10_196_marks_fisher.py`. Results:
+`results/2026_12_10_196_marks.{json,png}`. The model computes the per-photon Fisher matrix over (R, ln γ, ln ρ, r∞) for every subset of colour/microtime/polarisation, with ps-PIE at R 40 Å, ρ 1 ns and r∞ 0.1.
+- **Intensities alone determine nothing.** Colour fixes only Eγ. Steady-state anisotropy fixes only one ρ/r∞ combination (the Perrin degeneracy).
+- **Microtime alone** determines R and γ together (the colour mixture of the decay carries γ). Colour + microtime gives R to 1 Å in 187 photons, with γ from the same photons.
+- **Polarisation** adds nothing about R or γ given colour and microtime. It carries all of the ρ and r∞ information.
+  - ρ and r∞ are strongly correlated: the efficient information is 15 % of the diagonal.
+  - ρ to 10 % needs 4.4e5 photons and r∞ to ±0.02 needs 2.5e5, because only donor photons are polarised.
+  - So orientation is an ensemble quantity for a FRET state at 40 Å.
+- **Macrotime (run 152):** 0.137 of 0.147 bits/photon of the occupancy information and no conformation information.
+- **IRF 0.15 ns** keeps 95 % of both the R and the ρ information.
+
+Paper 2: the encoding section is now "Information of a single photon: encoding and detection". Its subsections, in order:
+- framework (`sections/frame.tex`);
+- general measures;
+- detection (`sections/marks.tex` and `sections/balance_split.tex`);
+- encoding (waveforms);
+- photon budget (`sections/balance_bleach.tex`).
+
+Macros are `mk*` from `extract_marks.py`.
