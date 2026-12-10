@@ -54,6 +54,7 @@ shared index.
   December 2026 work**: Bayesian photon-by-photon model (184, parts D A S B I G H M V P X Y K) on real T4L 5-44,
   rules for reading states, compression vs physics, challenge twins, status and next steps.
 * [Paper plan 2: photon compression](paper-photon-compression.md) - claims -> evidence -> status; 8.15 bits/photon is symbol entropy, not a file; missing real-data runs, decoder, PIT.
+* [Paper plan 3: photons of FRET networks to energy landscapes (theory)](paper-photons-to-energy-landscapes.md) - 28 claims with status, 17 retracted/reversed conclusions and their replacements, which results used the faked sub-species PIE simulator and need re-simulation.
 * [Paper plan 4: photons to dynamic structures](paper-photons-to-dynamic-structures.md) - paper 4 of four (owner, 2026-12-10): claims -> evidence -> status (all 184 numbers need refits after the convergence fix), missing pieces with effort, figure plan, risks.
 * The fret_network_landscape prototype, by line of work (newest first; the December page is the entry point):
   * [Landscapes from burst networks (Sep–Oct 2026)](landscapes-from-burst-networks.md) - misspecification chain

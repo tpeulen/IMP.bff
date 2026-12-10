@@ -29,7 +29,7 @@ How the claims of §2 split:
 - **Paper 2:** the compression and information claims (bits per photon, codecs, the information hierarchy).
 - **Paper 3:** the theory and simulation claims: which likelihood is exact (MMPP vs conditional), what hidden brightness
   and volume, dead time and colour memory do, identifiability and overconfidence, from landscapes to rates. Evidence is
-  in the Sep–Nov pages. **A plan page for paper 3 is still to write.**
+  in the Sep–Nov pages. Plan: [paper-photons-to-energy-landscapes.md](paper-photons-to-energy-landscapes.md).
 - **Paper 4:** the instrument and photophysics model on real data, the challenge twins, T4L 5-44 and the 33 pairs, and
   the structure step.
 
