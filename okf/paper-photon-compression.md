@@ -40,7 +40,8 @@ physics) as one panel. Section 6 below covers the overlap.
 
 ## 1. Working title and story
 
-**Working title (from the draft):** "How much does a photon tell about a molecule? Information content of
+**Title (owner, 2026-12-10):** "Information of single photons: optimal coding and information on macromolecules".
+Earlier working title: "How much does a photon tell about a molecule? Information content of
 single-molecule fluorescence and physics-based optimal coding."
 Proposed extension (2026-12-10): "… information content of single-molecule fluorescence, from excitation to
 storage". The paper follows one photon from encoding (excitation waveform) through information (decomposition) to
