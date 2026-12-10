@@ -249,3 +249,41 @@ Script: `prototypes/fret_network_landscape/2026_12_10_194_colour_microtime_balan
   - Bleaching scenarios are anchored to an onset irradiance only.
   - Acceptor bleaching is not in the budget.
   - Only a single R is treated; no distributions.
+
+## 12. FRET-pair photobleaching along the dial (run 195, 2026-12-10)
+
+Literature: `prototypes/fret_network_landscape/side_cw_lifetime/design/literature_bleaching.md` has 28 papers, per-dye parameters and the paywalled papers still to obtain.
+
+**Key measurement (Kong et al. 2007, JACS 129:4643):** in the same instrument, with Alexa488/647 at equal mean power, acceptor bleaching is 4× larger with ps-diode ns-ALEX/PIE than with CW µs-ALEX (E 0.9).
+- Pathway: the FRET-excited acceptor S1 absorbs a donor-laser photon. For Alexa647 the triplet route is negligible.
+- Eggeling 2006 reports ×5 for Rh110/Cy5.
+
+**Model (`2026_12_10_195_fret_bleaching_balance.py`):**
+- ns-scale donor S1 with saturation; acceptor S1 fed by FRET.
+- Acceptor bleaching = b_A ∫ k (k/k_ref)^(β−1) S_A dt.
+- Validation:
+  - β = 1 gives ps/CW 0.63 at 70 ps: the pulse ends before FRET has filled the acceptor's S1.
+  - Kong's ×4 needs β = 1.36, which matches Oracz 2017 (β 1.35–1.89 for red dyes; Atto647N 1.39). Two independent measurements, one model.
+- Donor triplet parameters: Chmyrov thesis (Atto488).
+- Extinction 1000:1.
+- b_A is unknown and scanned over 0 and 1e-5 to 1e-3.
+
+**Results (R 40 Å, information per molecule relative to ps-PIE, γ known):**
+- **CW:** 1.6–2.2× more photons, but only 0.60–0.84 of the information.
+- **Sine 80 MHz:** 0.64–1.00 (40 MHz: 0.54–0.89).
+- **ns windows:**
+  - They beat ps-PIE only when b_A = 0 (2 ns window: 1.16).
+  - From b_A = 1e-5 on, no waveform beats ps pulses.
+  - ns windows (≈ τ_DA) are the worst case for the acceptor: 0.57 at the largest b_A.
+
+**Conclusion:**
+- The hypothesis that bleaching savings from CW or frequency-domain excitation outweigh the lost microtime is not supported under the measured acceptor pathway.
+- Short pulses win twice: they keep the microtime, and they end before the acceptor is excited. This is also why Kong proposes shorter pulses.
+
+**Open:**
+- Measure b_A and β per dye pair (ps vs CW at several E).
+- Model 0.1–0.3 ns windows and fs pulses.
+- Acceptor direct excitation (PIE red pulse) is not yet in the bleaching budget.
+- Only one distance (40 Å) has been treated.
+
+Paper 2 section: `paper_photon_information/sections/balance.tex` (macros `blc*` from `extract_bleach.py`).
