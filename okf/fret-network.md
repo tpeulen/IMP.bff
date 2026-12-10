@@ -23,6 +23,12 @@ All C++ (`include/fret/FRETNetwork.h`, `include/fret/FRETNetworkSimulation.h`,
    `nnz × q × τ` per gap, and `q` is dominated by the grid hopping `D/dq²`.
    OpenMP is off in the local build (see fret-landscape.md). The dense path
    (below) only pays off for small state spaces.
+   *Updated 2026-12-10:* the torch prototype's forward filter on a GPU is much
+   faster. On the Intel Arc it takes seconds per value and gradient, and 74 ms
+   per parameter set at 7200 bursts per pair (step 70); a hand-written adjoint
+   costs 5.4× a forward pass (step 71). See
+   [landscapes-from-burst-networks.md](landscapes-from-burst-networks.md), §7.
+   The C++ has none of this yet.
 2. **Diffusing bursts bias the fit unless brightness is modelled (measured
    2026-09-24).** Bursts simulated by tttrlib had molecules diffusing through
    a 3-D Gaussian focus, with PIE and tttrlib's burst search. The conditional
@@ -41,11 +47,28 @@ All C++ (`include/fret/FRETNetwork.h`, `include/fret/FRETNetworkSimulation.h`,
    per-channel gains, it leaves the channels' ratio, and so the distance,
    alone. The principled fix, a brightness that varies within a burst, is
    the next item.
+   *Corrected 2026-12-10:* one free brightness is enough only at this data
+   size (~0.3 M photons per pair) and under the conditional arrival model. At
+   ~1.2 M photons per pair the prototype needed the exact arrival model, and
+   with it hidden brightness levels (step 25). Free level values under a weak
+   prior gained +969 to +1002 nats without moving the landscape (steps 38, 40).
+   A two-stage brightness calibration from the PIE acceptor photons was
+   dropped, because discrete levels do not transfer between models. See
+   [landscapes-from-burst-networks.md](landscapes-from-burst-networks.md),
+   §2 and §5.4.
 3. **A presence/focus factor is planned, not built.** It is a hidden factor
    (absent / in focus, optionally 0/1/2 molecules), under which only background
    emits. It lets the whole photon stream be one segment: no burst search and
    no selection bias. The factor machinery (`KineticNetwork` amalgamation,
    per-state emission) takes it without an API change.
+   *Updated 2026-12-10:* this is now prototyped in torch, but not in C++. The
+   prototype uses three brightness levels c (fixed at 1, 0.45, 0.2 in step 25,
+   free since step 38), which jump at rate k to a level drawn from weights w.
+   They are crossed with the path (24 × 3 = 72 states) under the exact
+   arrival model. The level block is degenerate, so exp(DEAD·G) needs
+   `matrix_exp`, not `eigh`. A physical model (hidden position in the
+   Gaussian focus) is the planned successor. See
+   [landscapes-from-burst-networks.md](landscapes-from-burst-networks.md), §2.
 4. **Ensemble (MSM) priors: prototyped in PyTorch, not in C++ (2026-09-25).**
    `prototypes/fret_network_landscape/ensemble_prior.py` and script 07 build the
    prior from a conformational ensemble, either time-connected frames (an MSM
@@ -111,6 +134,17 @@ All C++ (`include/fret/FRETNetwork.h`, `include/fret/FRETNetworkSimulation.h`,
    With correct bands, microtimes narrow u(q) 1.8× and the maps 1.3–1.4× on
    1 ms PIE bursts.
 
+9. **The prototype after 2026-10-10 (steps 12–82): see
+   [landscapes-from-burst-networks.md](landscapes-from-burst-networks.md).**
+   It covers:
+   - the photons-only landscape, with its misspecification chain (PIE colour
+     memory in the simulation, then the exact MMPP likelihood with
+     brightness levels);
+   - the hGBP1 six-pair network, which pins U and D on tttrlib photons;
+   - dye photophysics inside the likelihood;
+   - the data-volume rule (7200 bursts per pair);
+   - GPU speed, samplers, and the conclusions that were retracted.
+
 ## Choosing the pairs
 
 Which pairs to measure is decided by `ProbeNetworkSelection`
@@ -141,7 +175,13 @@ so Olga's choice among them is arbitrary for the rates. The mix spends that
 freedom on the rates: on 30 random candidates, the same structural precision
 with a rate variance 2.6x smaller (`examples/labels/plot_network_selection.py`).
 Steady dyes only so far: with blinking dyes the rates of the dyes would have to
-be paid for as well, like the means.
+be paid for as well, like the means. *Note 2026-12-10:* for the landscape
+itself, blinking is not optional. In the torch prototype (step 42), a model
+without dye states read Alexa488/647-like blinking as conformational dynamics
+and destroyed the landscape. The 864-state photophysics model was 51,400 nats
+better and recovered the dye rates within ~7 %. See
+[landscapes-from-burst-networks.md](landscapes-from-burst-networks.md), §5.1.
+The selection term above has not been extended yet.
 
 Homo-oligomers: `ProbeOligomerPairs` turns the dye positions of every site on
 every protomer into the measurable site pairs and their distance mixtures (a
@@ -170,7 +210,12 @@ enters as offsets around the pair's free mean, so its spread is kept.
   not a product of averages. The microtime densities come from
   `PhotophysicsTransferKinetics` (donor decay under FRET, sensitised acceptor
   rise), IRF-convolved and wrapped periodically over the laser period,
-  integrated per bin. Pile-up and dead time are not modelled.
+  integrated per bin. Pile-up and dead time are not modelled in the C++.
+  *Note 2026-12-10:* the prototype applies a 0.5 µs dead time to bursts
+  simulated by tttrlib, and the exact filter carries it as exp(DEAD·K). The
+  reason is a simulation artefact: `tttrlib_pie.py`'s (pulse, channel)
+  sub-species give consecutive photons a colour memory (step 21;
+  [landscapes-from-burst-networks.md](landscapes-from-burst-networks.md), §2).
 - **Two arrival models.** `FRET_ARRIVAL_FULL` kills between photons with
   Λ_tot(s), so the count rate is information: valid for constant brightness
   (immobilised molecules). `FRET_ARRIVAL_CONDITIONAL` (Gopich–Szabo / H2MM)
@@ -180,6 +225,18 @@ enters as offsets around the pair's free mean, so its spread is kept.
   focus modulating the *signal-to-background ratio*: off-centre, background
   is a larger share of the photons than the per-state factors assume. See
   "Where to pick this up", item 2.
+  *Corrected 2026-12-10:* the conditional model is **not** a safe default for
+  large burst data sets. It drops Λ(s)·e^{−Λ(s)τ}, but Λ_tot varies about
+  7 % across states, so the photon times carry state information. At
+  ~1.2 M photons per pair this misspecification split a well (prototype
+  steps 15–24).
+  - The exact MMPP filter fixes it: α·exp(DEAD·K)·exp((K − diag Λ)(τ − DEAD))·diag(E).
+    It stays symmetrisable, and the first photon of a burst gets p0·f/(p0·Λ).
+  - Once the times are used, the focus brightness must be hidden levels
+    (item 3). The full arrival model with *constant* brightness is not
+    enough: it invents dark time (check d).
+  - Neither the exact MMPP nor the levels are in the C++ yet. See
+    [landscapes-from-burst-networks.md](landscapes-from-burst-networks.md), §2.
 - **Propagation between photons** uses uniformization on the sparse joint
   generator: the generator is non-symmetric, block-triangular with bleaching,
   and near-defective, so the landscape model's eigenvector trick is unsafe
@@ -199,6 +256,18 @@ enters as offsets around the pair's free mean, so its spread is kept.
 prototype `prototypes/fret_network_landscape/` (not in git, by the repo's
 `.gitignore`), which draws them. Simulated PIE bursts, 32 microtime bins of
 0.25 ns.
+
+*Trap found 2026-10-12 (prototype step 21):* the prototype's tttrlib PIE
+simulation splits each state into (pulse, channel) sub-species that switch at
+5000 per ms. Consecutive photons less than 0.1 µs apart therefore tend to
+share channel and pulse (P(same) 0.70 vs 0.34). An HMM fits this as two
+fast-exchanging states. Workarounds:
+- simulate with one molecule in the focus (`molecules=6` added
+  two-molecule jumps, step 16);
+- apply a 0.5 µs dead time;
+- or use tttrlib's one-species PIE mode
+  (`/Users/tpeulen/dev/tttrlib/okf/design/sim-light-dependent-rates-branch.md`,
+  not merged yet).
 
 | check | result |
 |---|---|

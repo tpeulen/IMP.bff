@@ -4,9 +4,21 @@ okf_version: "0.2"
 
 # smFRET photons to physics: the automated pipeline (prototype, December 2026)
 
-**Read this first to continue the work.** State on 2026-12-10. Details per run are in
-`/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/PAPER_NOTES.md` (sections 174 onward). That folder is
-gitignored here and has its own local git repository.
+**Read this first to continue the work.** State on 2026-12-10.
+
+- **Run details:** `/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/PAPER_NOTES.md`, sections 174 onward.
+  That folder is gitignored in imp.bff and has its own local git repository, which holds the scripts, queue scripts,
+  logs and result JSONs.
+- **Earlier lines of the same prototype:**
+
+| Page | Covers |
+|---|---|
+| [landscapes-from-burst-networks.md](landscapes-from-burst-networks.md) | Sep–Oct: landscapes from burst networks |
+| [network-fits-november-2026.md](network-fits-november-2026.md) | Nov: identifiability, error bars, brightness, regeneration |
+| [photon-information-and-coding.md](photon-information-and-coding.md) | information content and codecs |
+| [volume-models.md](volume-models.md) | the confocal volume in the likelihood |
+| [bnp-confocal.md](bnp-confocal.md) | Bayesian nonparametric FCS / smFRET |
+| [t4l-network-data.md](t4l-network-data.md) | the T4L deposit and twins |
 
 ## 1. Objective (owner, 2026-12-09)
 
@@ -24,102 +36,174 @@ gitignored here and has its own local git repository.
   - near-lossless TTTR compression
   - a few-kB code per experiment
   - fast physical models
+  - a JPEG-like, user-selected level
+  - background discarded only softly
+  - ideally no burst selection
 - **"Physics as a codec":** the bits that remain after compression *are* the physics.
+- **Owner principles from the coding work** ([photon-information-and-coding.md](photon-information-and-coding.md)):
+  - Compress to a posterior, not to a point network.
+  - "HMM is dangerous, it models max likelihood only."
+  - A formal surrogate is acceptable.
+  - Target: 30 streams to a posterior in 10 min.
 
 ### Consequences for every step
 
 - **No per-pair hand choices.** The data decide the model parts, PIE or not, Y vs X, and the number of states. The
   basis is evidence plus automatic per-state photon checks.
 - **The absolute distance scale is needed.** Structure cannot use a scale-free result. The scale must either be fixed
-  from photons or carried into the representation as a correlated posterior (§4.3).
+  from photons or carried into the representation as a correlated posterior (§4.1).
+- **It must also work on PIE data** (owner, 2026-12-05). The real T4L data are not PIE.
 
 ## 2. Where things are and how to run
 
-### Code and documents
+### Scripts
 
-- **Prototype folder:** `/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/`. Scripts are date-numbered
-  `2026_12_DD_NNN_topic.py`; outputs go to `results/`.
-- **Older documents in the folder:** `CONTINUE.md` and `log.md` cover September to November.
-- **Main model:** `2026_12_08_184_real_photophysics.py` (§3).
-- **Supporting scripts:**
+All in `/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/`, as `2026_12_DD_NNN_*.py`. Outputs go to
+`results/`.
 
-| Script | Purpose |
+| Script | Role |
 |---|---|
-| 183 | references: response per detector, donor-only decay |
-| 187 | detector artifacts |
+| 161 | T4L pair records → `results/2026_12_02_161_pairs.json` |
+| 162 | old twins: double-labelled molecules only |
+| 163 / 164 | codecs / import and bench |
+| 166 / 170 | HMM codecs / padded-burst hybrid |
+| 171 / 172 / 173 | BNP-FCS sampler / Saurabh smFRET VI / diagnostics and published benchmark ([bnp-confocal.md](bnp-confocal.md)) |
+| 174 | species by Dirichlet process over bursts (MDL) |
+| 175 | species BNP-FCS |
+| 176 | hierarchy L1 → L3 physics |
+| 177 | window PDA |
+| 178 | threshold loss from true labels |
+| 179 | first all-photon Gopich fit |
+| 180 | bump figure |
+| 181 | codec physics. `prep` takes `CODEC=raw\|transp_x\|padburst_x\|bnpfcs_2\|burstsum\|hmmvb_n16\|hmm_n16\|dil<x>`. Superseded by 184 for fits. |
+| 182 / 185 | figures |
+| 183 | references: response per detector from water + dye files; ensemble donor-only decay (3 exponentials); writes `results/2026_12_08_183_<pair>_fit.npz` |
+| **184** | **the model (§3)** |
 | 186 | photons per hidden state (figure) |
-| 189 | challenge twins |
+| 187 | detector artifacts (afterpulse and timing-shift kernels) |
 | 188, 190, 191 | figures |
-
-- **Older twin generator:** `2026_12_02_162_network_twins.py`.
+| 189 | challenge twins |
 
 ### Compute and environments
 
 - **Compute host:** `ssh home` (48 cores, Intel Arc Pro B60). The repository copy there is
   `/home/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/`.
-- **Syncing:** copy files with scp. Do not sync with `--delete`.
-- **Login shell:** zsh. Use `ssh home 'bash -s' <<'E' ... E` or bash scripts.
+- **No compute on the laptop** (owner).
+- **Syncing:** copy files with scp or rsync, never with `--delete`. After each queue, copy result JSONs and
+  `results/qNNN/*.log` back and commit them in the prototype repository (raw data and npz are never committed).
+- **Login shell:** zsh. Use `ssh home 'bash -s' <<'E' ... E` or bash scripts. Write a queue as a file; do not launch
+  it through nested heredocs.
 - **Two Python environments on home:**
   - torch (fit), XPU, fp64: `/home/tpeulen/venvs/torch-xpu/bin/python`
   - chisurf/tttrlib (prep, twins; no torch): `/home/tpeulen/.cache/rattler/cache/envs/chisurf-18243488331246841628/envs/test/bin/python`
-- **Run:** `prep` (chisurf env) writes `/tmp/2026_12_08_184_<SRC>_<PAIR>_<CODEC>[_hist][_sK].npz`; then `fit` (torch env).
-- **GPU queues** are tmux scripts `results/qNNN.sh`.
+
+### Running 184
+
+1. **`prep`** (chisurf env) writes `/tmp/2026_12_08_184_<SRC>_<PAIR>_<CODEC>[_hist][_sK].npz`.
+   - For `SRC=real` it subtracts each detector's water-IRF dark-count baseline: the level in the first 1.1 ns, not
+     clipped.
+2. **`fit`** (torch env).
+
+**Standard environment for every queue:** `DEVICE=xpu THREADS=8 LEVELS=12 WARM=200`.
+
+**Real 5-44:**
+- `HIST=1 SRC=real XT=1 DIRECT=1 DONOR=4.1626:0.7086,2.7547:0.2244,0.4836:0.067 SEG=k`
+- two states: `NCONF=2 R2=60` (the C3 test used `R2=25`), `PARTS=DASBIGHMVPY[K]`
+
+**Twins (189):**
+- `XT=1 DIRECT=1` and the same `DONOR`, `PARTS=DASBIMVPY[K]` (no G or H: twins have no detector artifacts or measured
+  background shapes), `NCONF=2 R2=30`
+- c0: `XT=0 FREE_TD=0 TAUD0=4.0 DONOR=4.0:1.0`
+- c4 (PIE): X instead of Y
+- old 162 twin: `SRC=twin1 XT=0 FREE_TD=0 TAUD0=3.98 DONOR=3.98:0.9,2.75:0.05,0.48:0.05`
+
+**Open number of states:** `NCONF=0 NPGRID=18,24,30,36,42,48,54,60,66,120` and **without S**
+(`PARTS=${P/S/}`, see §4.6).
+
+**Compression levels:** `GATES` × `DTBINS` = 32 × 400 (full), 8 × 50, 4 × 15, set at fit time.
+
+### Queues
+
+- **GPU queues** are tmux scripts `results/qNNN.sh`; logs go to `results/qNNN/`.
   - Run one GPU job at a time. CPU jobs may run in parallel.
-  - Queue the next script before the current one ends; each script waits with
-    `while tmux has-session -t "=qPREV"`.
-  - Check GPU load: compare `drm-cycles-ccs` with `drm-total-cycles-ccs` in `/proc/PID/fdinfo` over 5 s.
+  - A queue waits for its predecessors with `while tmux has-session -t "=qA" || tmux has-session -t "=qB"; do sleep 3; done`.
+  - Each queue ends with `rm -f /tmp/2026_12_08_184_*.npz`.
+- **Keep the GPU busy** (owner): queue the next script before the current one ends, and have a replacement ready
+  before stopping one.
+- **Check GPU load:** compare `drm-cycles-ccs` with `drm-total-cycles-ccs` in `/proc/PID/fdinfo` over 5 s.
+- **Waiting:** no chained foreground sleeps. Use a background until-loop that reconnects
+  (`ssh -o ConnectTimeout=20 -o ServerAliveInterval=15`); ssh waiters dropped with exit 255 several times.
 - **Stopping jobs:** `tmux kill-session -t "=NAME"` plus the specific python PIDs, never `pkill -f`.
+- **Other sessions' jobs on home** (e.g. HYDROPRO, kicad) are never touched.
+
+**189 challenge twins:**
+
+```
+env DUR=300 SEED=1 CH=c6[,c7] [PAIRS=5-44] [TAGSUF=s2] <chisurf python> 2026_12_09_189_challenge_twins.py run
+```
+
+- Writes `/home/tpeulen/data/t4l_zenodo_3376527/twins/<pair>/twin_<name><suf>.ht3`, read as `SRC=twin<name><suf>`.
+- Also writes the per-photon truth `/tmp/2026_12_09_189_truth_<pair>_<tag>.npz` and `results/2026_12_09_189_twins.json`.
 
 ### Data
 
-- **Real T4L deposit (read-only):** `/home/tpeulen/work/t4l_vm` and `/data/t4l_fcs/root/records`. Never use
+- **T4L deposit (read-only):** `/home/tpeulen/work/t4l_vm` and `/data/t4l_fcs/root/records`. Never use
   `/data/t4l_fcs/records/`.
-- **Pair records:** `results/2026_12_02_161_pairs.json`.
-- **Twins:** `/home/tpeulen/data/t4l_zenodo_3376527/twins/<pair>/twin_<name>.ht3`, loaded as `SRC=twin<name>`
-  (suffix `_pie` for PIE twins).
-- **Real data:** `SRC=real`, `SEG=k` = the 300 s starting at k/24 of the 2 h measurement.
+- **Re-synced records:** `/data/fret_network_landscape/t4l_records_0M`. **Never `rsync --delete` there:** it keeps
+  46 extra files, the full 2013-08-12 Rh101/Rh110 calibration folders that the deposit trims.
+  - A peer session (t4l.upload) rebuilds the records. Do not re-sync while it works.
+  - Details: [t4l-network-data.md](t4l-network-data.md).
+- **Real 5-44:** 7200 s exist. `SEG=k` is the 300 s starting at k/24 of the file list (about 387 k photons). Only
+  300 s pieces have been used so far.
+- **`peulen.xyz:/mnt/user/Science/Measurements`** is strictly read-only. HBDNA data are never committed.
 
 ### Rules (owner)
 
 - Do not invent calibrations: everything must come from photon counts and physics.
 - Prototype in PyTorch.
+- Always send result figures.
+- Explain plainly, without jargon.
+- Ask only about substantive design choices.
+- When a published method looks bad, reproduce it faithfully before judging it.
 - Name files with full absolute paths.
 - Commit as tpeulen with no AI attribution, and do not push.
-- Raw data and npz files are not committed.
-- The side line (cheap MFD diode excitation) is confidential, and a patent check is needed before any manuscript.
+- The side line (cheap MFD diode excitation) is confidential and stays out of okf. A patent check is needed before any
+  manuscript.
 
 ## 3. The model (184): Markov-modulated Poisson process, photon by photon
 
 ### State space and photons
 
-- **Hidden state:** dark, or (brightness level l of L=12, step 2×) × (species/conformation slot q).
-  - The brightness levels stand in for diffusion through the focus (a birth–death chain).
-  - Slots: J conformations, then donor-only, then the red-only slot, then optionally X.
-- **Photon symbol:** colour × TAC gate (`GATES`, default 32), plus the log gap to the previous photon (`DTBINS`,
-  default 400).
+- **Hidden state:** dark, or (brightness level l of L) × (slot q). The slots are J conformations, then donor-only,
+  then the red-only slot, then optionally X.
+- **Brightness levels:** they stand in for diffusion through the focus (a birth–death chain). Brightness of level l is
+  Bmax·2^(−l·LSTEP).
+- **Why L = 12:** 12 levels instead of 8 gave +1117 nats on the twin with the same physics, because 8 levels cut off
+  the dim edge of the focus.
+  - 16 finer levels added only 5 nats.
+  - Whether discrete levels suffice in general is open: see [volume-models.md](volume-models.md).
+- **Photon symbol:** colour × TAC gate (`GATES`) plus the log gap to the previous photon (`DTBINS`).
 - **Fit:** an exact likelihood of the whole stream, with no burst search. Adam warm-up, then L-BFGS on XPU, fp64.
 
 ### Conformations
 
-- **`NCONF=2`:** two exchanging states R1 and R2, with k12 and k21. Distance Gaussian with width σ, R0 52 Å.
-- **`NCONF=0`:** open number of states on a grid `NPGRID` (e.g. 18,…,66,120 Å; 120 = no transfer). Each grid state
-  has its own share and leaving rate.
+- **`NCONF=2`:** R1 and R2 exchanging with k12 and k21. Distance Gaussian with width σ, R0 52 Å.
+- **`NCONF=0`:** an open grid of states. Each grid state has its own share and leaving rate.
 
 ### Parts (`PARTS` letters)
 
-Each part is switched by a letter in `PARTS`. Every one was checked: the old likelihood is reproduced exactly where it
-should be, and autograd matches finite differences (`CHECK=`).
+Each part was checked: the old likelihood is reproduced exactly, and autograd matches finite differences (`CHECK=`).
 
 | Letter | What it adds |
 |---|---|
-| D | donor decay with the exponentials of the ensemble donor-only decay (`DONOR=tau:x,...`; for 5-44: 4.1626:0.7086, 2.7547:0.2244, 0.4836:0.067), each quenched by the same FRET rate |
+| D | donor decay with the ensemble donor-only exponentials (`DONOR=tau:x,...`), each quenched by the same FRET rate |
 | A | two acceptor lifetimes |
 | S | amounts per state |
 | B | rotation |
-| I | response free within the 183 posterior (water + dye counts), plus a shift per colour |
-| G | background per detector: scatter + fluorescence + constant, amounts fitted in the sample. The raw 60 s buffer histogram was noise in every model decay (chi²/bin 5). |
-| H | afterpulses from measured kernels (187), exact in the likelihood. Needs `HIST=1` in prep and fit, which also removes the red detectors' timing shift (up to −300 ps, 1–300 µs after their own photon). Real data only. |
-| M | haze: constant light of many distant molecules, with the species' decays |
+| I | response free only within the 183 posterior (water + dye counts), plus a shift per colour. A free ns tail in the red response makes false short distances (ucfret lesson), so the response stays tied to the water data. |
+| G | background per detector: scatter (water response) + fluorescence + constant, shapes from the buffer counts, amounts per colour fitted in the sample |
+| H | afterpulses from the 187 kernels, exact in the likelihood (a known intensity from the recorded photons). Needs `HIST=1` in prep and fit, which also removes the red detectors' timing shift photon by photon. Real data only. |
+| M | haze: light of many distant molecules, a constant rate with the species' decays |
 | V | own diffusion speed (dv) and brightness (br) for donor-only and the red-only slot |
 | P | bleaching ∝ level brightness (FRET → donor-only → gone; red-only → gone); stationary state solved |
 | Y | the red-only slot is FRET at its own distance rx, plus direct excitation. **The model for non-PIE data:** without PIE, acceptor-only molecules are not identifiable. |
@@ -133,9 +217,10 @@ should be, and autograd matches finite differences (`CHECK=`).
 - `FREE_TD`, `TAUD0`: donor lifetime fixed or free.
 - `INIT=<json>` with `KEEPCONF=1`: start from a finished fit.
 - `TAG`: output name suffix.
-- `STATES=file.npz`: no fit; photons sorted per hidden state by the posterior (feeds figure 186).
+- `STATES=file.npz` (with `GATES=128`): photons sorted per hidden state by the posterior, for figure 186.
 - `TIME=1`: time one likelihood evaluation.
-- `CHECK=i`: finite-difference gradient check from parameter i.
+- `CHECK=i`: gradient check from parameter i.
+- `LSTEP`: brightness step between levels.
 
 ### Output and acceptance
 
@@ -151,9 +236,8 @@ should be, and autograd matches finite differences (`CHECK=`).
 
 - **Name a state by its own photons, not by its model slot.** Read green/red counts, red share, brightness and timing.
   - Use descriptive names, e.g. "slot 4, red share 0.94", and list the candidates.
-  - Failure that taught this: the "acceptor-only" slot of real 5-44 held very-high-FRET molecules. Red share 0.935,
-    prompt green excess, brightness of about full transfer, E ≈ 0.99. It was missed because the green/red ratio was
-    never computed.
+  - Failure that taught this: the "acceptor-only" slot of real 5-44 had red share 0.935 and a prompt green excess. Its
+    green/red ratio was never computed before naming it.
 - **Without PIE, acceptor-only molecules are invisible** (only weak direct excitation), so their slot is not
   identified. Use Y.
 - **Distances need slack without a fixed scale.**
@@ -163,125 +247,225 @@ should be, and autograd matches finite differences (`CHECK=`).
   - Compare ratios, shares and rates before calling a check failed.
 - **Kinetic scheme (Sanabria et al. 2020):** C1⇋C2 fast (115/134 per ms), C2⇋C3 slow (1.70/3.58 per ms).
   - Relaxation times 4 µs / 230 µs; fractions 0.44/0.38/0.18.
-  - Because C1⇋C2 is fast, C12⇋C3 runs at ≈0.79/3.58 per ms.
+  - C12⇋C3 runs at ≈ 0.79/3.58 per ms.
+- **Twin truth for 5-44:**
+  - C1/C2/C3 at 42.3/42.3/25.1 Å; σ 6 Å, redrawn per photon; R0 52 Å
+  - τD0 4.0 ns, τA 1.2 ns; s_red 0.2475 (from the real red share)
+  - NMOL 4, 300 s
+  - PIE twin species 0.7/0.2/0.1
 
 ### 4.2 Information and the hierarchy (174–182; twins)
 
 - **Information content:** lossless coding is shot-noise bound (22.1 vs floor 21.8 bits/photon). The information is
   0.18–0.35 bits/photon.
-  - About 85% of it is the passage through the focus; about 15% is the conformation.
-- **Speed:** Gopich-type (photon-by-photon HMM) fits are about 10³–10⁴ times cheaper per photon than BNP-FCS.
-- **Hierarchy:** photons → one streaming pass → per-species pseudo-likelihood → physics.
-- **The kinetics level must read the photon sequence, not species sums.** Summed decays lose the short state.
-- **The physics survives compression.** Twin 5-44 at 4 TAC gates × 15 log gap bins (5.8 bits/photon, order-0
-  entropy, not a written file) gives 25.4/42.1 Å, 0.185, 0.76/3.35 per ms.
-  - The same holds on 5 of 8 pairs. 70-119 fails because the two-state model is wrong there.
-- **Lost:** colour-only (distances ±7 Å), burst sums and HMM codecs.
-- **Two molecules at once** appear as a spurious 72 Å state at about 1% (gone at 1/5 concentration).
+  - About 85% is the passage through the focus; about 15% is the conformation.
+  - Details: [photon-information-and-coding.md](photon-information-and-coding.md).
+- **Speed:** Gopich-type fits are about 10³–10⁴ times cheaper per photon than BNP-FCS. The all-photon Gopich fit
+  (179 → 184) superseded the BNP/hierarchy route for physics ([bnp-confocal.md](bnp-confocal.md)).
+
+**Where the short state was lost** (176–178):
+- **Summed species decays lose it:** E 0.99 and τDA inside the IRF; only 0.7 nats.
+- **The burst threshold** drops 42% of FRET photons but is a minor loss.
+- **Colour windows + green decay** (177, 5.6 kB) give 27.1 Å, 13%, rates 2–3× too low.
+- **All photons, no burst search** (179) recover it: 26.6 ± 0.6 Å, 0.185, 0.82/3.62 per ms.
+- **Lesson:** the kinetics level must read the photon sequence, not species sums.
+- **Generic HMM codecs fail by construction.** They cannot represent diffusion through the focus, so FCS fails on all
+  pairs (Δ/σ 5–21). Do not retry them as physics carriers.
+
+**Physics vs bits, twin 5-44** (181/182; truth 25.1/42.3 Å, 0.18, 0.79/3.58):
+
+| Code | Result |
+|---|---|
+| raw | 25.4/42.2 Å, 0.186, 0.82/3.59 |
+| transparent codec (27 → 20.8 bits) | unchanged |
+| 4 gates × 15 log gap bins (5.8 bits/photon, order-0 entropy, no file written) | 25.4/42.1 Å, 0.185, 0.76/3.35; keeps 90% of the second state's gain |
+| colour only | rates and share fine, distances ±7 Å |
+| padded bursts (5.1–5.8 bits) | distances 1.5–3 Å short, share 0.22–0.24 |
+| HMM with 16 states (0.52 bits) | degraded: 28.9/41.9 Å, 0.227, 1.11/3.79 |
+| variational HMM, burst sums, bursts + BNP-FCS | lost |
+
+**Other pairs** (twins, two states, full vs 5.8 bits; 185):
+- **Same physics in five pairs:** 5-44, 19-86, 44-150, 55-119 and 69-86 give the same physics at full and 5.8 bits.
+  - e.g. 19-86: 51.0/31.9 Å (truth 51.0/32.3).
+  - C3 0.18–0.20.
+- **60-132:** shows the fast C1⇋C2 exchange instead (38.1/48.2 Å, 104/114 per ms).
+- **8-132:** needs open states; 2–3 Å off at 5.8 bits.
+- **70-119:** fails (19.9/27.0 Å, σ 13); the two-state model is wrong there.
+
+**Two molecules at once:** in PIE twins, a spurious 72 Å state falls from 1.14% to 0.21% at 1/5 concentration
+(`CODEC=dil5`).
 
 ### 4.3 Real data needs a real instrument and photophysics model (183, 184, 187; real 5-44)
 
-**Instrument and detectors**
+**Instrument**
 
-- **Response:** one spline per detector from water plus dye files. Red detectors peak 2.0–2.3 ns later; they must be
-  aligned photon by photon.
-- **Deposit labels:** parallel and perpendicular look swapped for 5-44 (0,4 / 2,6).
-- **Donor-only decay:** needs 3 exponentials.
-- **Water IRF:** 2/3 of the red counts are dark-count baseline.
-- **Background:** must be modelled (G). The raw buffer histogram made every decay chi² 4.5–6.
+- **Response:** one spline per detector from water plus dye files (deviance/bin 0.94–1.10). Red detectors peak
+  2.01–2.30 ns; they must be aligned photon by photon before summing to colours.
+- **Water IRF dark counts:** 2/3 of the red water-IRF counts are dark-count baseline. Subtracting it in prep gave
+  +20,000 nats and removed σ 0.1 Å, τD 2.7 and τA 0.53 ns.
+- **Background must be modelled (G).** The raw 60 s buffer histogram put its noise into every model decay (chi²/bin
+  4.5–6).
+  - **Every real-data fit of 181/184 before part G is void.** That includes the 181 "no-FRET 118 Å" state, q201,
+    q204 and q208; do not reuse those JSONs.
   - Twins simulated with that histogram could not show the problem.
-- **Afterpulses (H):** 0.1–0.7% of photons within 10 µs; +2684 nats.
-- **Timing shift:** red detectors fire about 250 ps early 1–5 µs after their own photon.
+- **Reference dyes:** the "Rh101" reference file is not a single-lifetime dye (more green than red counts).
+  - Fit it with two exponentials and bounded rotation: Rh110 4.06/1.46 ns, ρ 0.11 ns; "Rh101" 3.47/0.91 ns,
+    ρ 0.23 ns.
+- **Possible polarisation-label swap for 5-44, unconfirmed:**
+  - Channels 1, 3, 5, 7 see about 2× the water scatter.
+  - The rotation of both dyes has the sign of "1, 3, 5, 7 parallel" (2.5 sd each).
+- **Donor-only decay:** needs 3 exponentials (deviance/bin 5.99 / 1.23 / 1.02 for 1 / 2 / 3).
+
+**Detector artifacts (187)**
+
+- **Method:** each detector against its twin detector (0-4, 1-5, 2-6, 3-7) at the same lag, so the molecules are the
+  same.
+- **Afterpulses:** 0.1–0.7% of photons within 10 µs, flat in TAC; +2684 nats.
+- **Timing shift:** red detectors 2, 3 and 7 fire about 250 ps early 1–5 µs after their own photon, about 100 ps early
+  at 15 µs, and the shift is gone by 0.3 ms. Detector 6 differs. Green detectors shift less than 20 ps. 184 models the
+  kernel up to −300 ps.
 - **Dead time:** 80 ns, not modelled.
+- **The same kernel** appears in the Rh101, DNA and protein files.
 
 **Molecules**
 
-- **Haze (M):** +276 nats; removed the red misfit between molecules.
-- **Donor-only differs:** it gives 12–18% fewer photons per visit, so V + P are needed (+212 nats; decay chi² 2.3 → 1.15).
-  - Donor-only diffuses 1.8–3.4× faster than FRET molecules (free dye?).
+- **Haze (M):** +276 nats. It removed the red misfit between molecules (2.92 → 0.68).
+  - First wrong explanation: the dim edge of the focus. 12 levels gave +207 nats but did not fix the misfit.
+- **Donor-only molecules give 12–18% fewer photons per visit,** so V + P are needed (+212 nats).
+  - First wrong explanation: sampling of few molecules. But the misfit appeared in all seven pieces.
+  - Donor-only diffuses 1.8–3.4× faster (free dye?).
+  - Donor-only bleaching is about 1500 per s at the centre; FRET → donor-only 22 per s.
+  - The acceptor-only share falls from 0.058 to 0.042 over the measurement.
+- **Acceptance numbers, seven 300 s pieces with V + P:** decay chi² 1.15–1.28 (green) and 0.97–1.24 (red), was
+  1.8–2.7 / 1.5–2.0. Haze 31–55 / 3–6 / 29–39 per s.
+- **What V + P cost:** the main distance moves 40.9 → 39.7 Å, more than the fit error. Its spread between pieces grows
+  from 0.33 to 0.8 Å.
 
-**Real 5-44 physics** (seven 300 s pieces, two states + V P Y):
+**Real 5-44 physics** (two states + V P Y)
 
-- main state 40.6 Å (39.5–41.7)
-- a slow no-transfer state, about 20%, 0.02–0.03 per ms out and 0.07–0.16 back: a dark/blinking acceptor
-- static very high FRET at 26–28 Å, about 4–5%, does not exchange during a passage
-- donor-only and bleaching as above
-- the per-state check passes; the extra-slot fit's figure is `results/2026_12_09_186_states_extra_slot.png`
-  ("looks perfect", owner)
-
-**No C3 at 25 Å** (q222): starting the second state at 25 Å returns the same 40 Å + ~105 Å solution.
+- **Main state:** 40.6 Å (39.5–41.7).
+- **Slow no-transfer state:** about 20%, 0.02–0.03 per ms out and 0.07–0.16 back. Read as a dark/blinking acceptor.
+- **Red-only slot** ("slot 4/5, red share 0.89", ~4–5%, static during a passage, rx 26–28 Å). This is not proven to
+  be a molecule species:
+  - **Evidence:**
+    - red share 0.89 = model 0.888
+    - prompt green excess (216 seen vs 114 expected; centroid 0.36 ns after the red peak)
+    - brightness 0.32 vs direct excitation 0.047 → E ≈ 0.99
+  - **Candidates:** very high FRET (favoured), or a red contaminant excited at 485 nm. PIE would decide.
+- **Per-state check passes;** the extra-slot fit's figure is `results/2026_12_09_186_states_extra_slot.png`.
+- **No C3 at 25 Å** (q222): a fit started at 25 Å returns the 40 Å + ~105 Å solution. But see §4.5: a C3 at 33 Å would
+  be hidden.
 
 ### 4.4 Compression on real data (q220, figure 190)
 
-| Level | Gates × gap bins | Result |
-|---|---|---|
-| 13.0 bits/photon | 32 × 400 | full photons |
-| 8.15 bits/photon | 8 × 50 | the same physics: distance 39.7–41.8 Å, no-transfer share 0.22–0.32, rates, rx |
-| 5.6 bits/photon | 4 × 15 | the return rate drifts by about 20%; decay chi² is not meaningful with 4 gates; the open-state fit becomes unstable |
+Pieces 0/8/16, two states + Y, without H.
 
-- **Pieces vary more than compression changes the result.**
-- **s_red falls with compression** (scale slack).
-- **Compressed photons have no afterpulse term yet.** Piece 16 needs one.
+| Bits/photon (gates × gap bins) | Main distance | s_red | Decay chi² | Open states |
+|---|---|---|---|---|
+| 13.0 (32 × 400) | 39.7–41.8 Å | 0.46–0.59 | as full | stable |
+| 8.15 (8 × 50) | 39.8–41.0 Å | 0.46–0.55 | as full | as full |
+| 5.6 (4 × 15) | 40.1–41.1 Å | 0.43–0.49 | 10–13, not meaningful with 4 gates | unstable (acceptor-only 0.24–0.38, rx 40 Å) |
+
+- **No-transfer share:** 0.22–0.32 across all levels (0.27 at 5.6 bits in every piece).
+- **Rates:** out 0.022–0.031 per ms. The return rate drifts down about 20% at 5.6 bits.
+- **Pieces vary more than compression changes the result.** s_red falls with compression (scale slack).
+- **Afterpulses:** compressed photons have no afterpulse term yet. Piece 16 needs one: decay chi² 2.28/1.66 without H
+  vs 1.23 with.
+- **One failed uncertainty estimate:** piece 0, 8 × 50, R_sd 5.7 Å.
 
 ### 4.5 Twins: the test must contain the physics
 
 - **The old twin (162) cannot judge photophysics parts.** It has only double-labelled molecules, no bleaching, no
   direct excitation and a single-exponential donor.
-  - The model's spare slots soak up its brightness-profile mismatch (q221).
-  - X on that twin gives a red detection efficiency of 0.02, σ 12 Å and 38/14 Å.
+  - The model's spare slots soak up its brightness-profile mismatch (q221). Their per-state red shares are 0.48–0.60,
+    copies of the FRET molecules.
+  - X on that twin gives s_red 0.02, σ 12 Å and 38/14 Å.
 - **Challenge twins (189)** put in every effect seen in the real fits:
   - three donor components
-  - a donor-only pool (9%, 2.8× faster diffusion)
+  - a donor-only pool (9%, 2.8× faster diffusion, brightness 0.85)
   - acceptor-only 10%
   - direct excitation 0.02
   - crosstalk 0.01
   - bleaching (acceptor 50 per s, donor 10 per s at the focus peak)
   - acceptor blinking (0.025/0.09 per ms)
   - a static species (26.5 Å, 5%)
-  - each photon's true state saved to `/tmp/2026_12_09_189_truth_*.npz`
-- **Truth file:** `results/2026_12_09_189_twins.json`.
+- **Truth:** `results/2026_12_09_189_twins.json`; each photon's state goes to `/tmp`.
 
-**Results** (184, same settings for every twin; figure 191):
+**Results** (184, same settings for every twin; figure 191; scale slack small, s_red 0.22–0.34 vs truth 0.24–0.31):
 
 | Twin | Content | Two-state result | Verdict |
 |---|---|---|---|
 | c0 | ideal | 43.1/26.0 Å, 0.18, 0.80/3.58 | pass |
 | c1 | + species, direct excitation, crosstalk | 41.9/25.1, 0.19, 0.85/3.66 | pass |
-| c2 | + bleaching, blinking | 42.8/26.0, 0.19, 0.84/3.48; blinking goes to the donor-only slot | pass |
-| c3 | + static 26.5 Å | 42.2/24.8, 0.19; static found at 25.8 Å | pass |
+| c2 | + bleaching, blinking | 42.8/26.0, 0.19, 0.84/3.48; blinking goes to the donor-only slot (0.32) | pass |
+| c3 | + static 26.5 Å | 42.2/24.8, 0.19, 0.78/3.38; static found at 25.8 Å | pass |
 | c3, seed 2 | replicate | 42.0/25.8, 0.20, 0.78/3.15 | pass |
-| c4 | c3 + PIE (X) | 41.9/25.0, 0.21; static 25.0 Å; acceptor-only 0.079 | pass |
-| c5 | c3 without C3 | 42.5 Å + ~110 Å no transfer, 0.26, 0.05/0.14; static 27.1 Å | pass, nothing invented. **The real 5-44 pattern.** |
-| c6 | C3 share 0.055 | 26.2 Å, 0.070 | pass |
-| c7 | C3 at 33 Å, 0.18 | 40 Å + ~100 Å: missed | **fail** |
-| c8 | C3 at 33 Å, 0.055 | missed | **fail** |
+| c4 | c3 + PIE (X) | 41.9/25.0, 0.21, 0.92/3.52; static 25.0 Å; acceptor-only 0.079 (truth 0.10) | pass |
+| c5 (+ seed 2) | c3 without C3 | 42.5 Å + ~110 Å no transfer, 0.26, 0.05/0.14; static 27.1 Å | pass, nothing invented. **The real 5-44 pattern.** |
+| c6 | C3 share 0.055 | 26.2 Å, share 0.070, 0.18/2.42 | found; back rate ~30% low |
+| c7 | C3 at 33 Å, 0.18 | 40 Å + ~100 Å | **missed** |
+| c8 | C3 at 33 Å, 0.055 | missed | **missed** |
 
 - **Why c7/c8 fail:** with two exchanging states, the dark acceptor takes the second state and hides C3. Part K is the
-  fix.
-- **Open number of states on c7:** sees only half of it (36 Å, 0.084, 1.95 per ms).
+  fix (q226).
+- **Open number of states** (q225; leaving rates in parentheses):
+
+| Twin | Result |
+|---|---|
+| c3s2 | 24 Å 0.105 (3.9 per ms), share low vs 0.18 |
+| c5s2 | no fast short state, nothing invented |
+| c7 | 36 Å 0.084 (1.95 per ms): about half of the 33 Å C3 |
+
+  In all three, the static species shows at 30 Å, slow.
 - **Meaning for the real data:** "no C3 in real 5-44" holds only for a C3 at about 25 Å, until K is tested.
 - **The open-state fit is the weakest part:**
   - c1: decay chi² 1.94/1.41
   - c4 (PIE): σ 9.4 Å, s_red 0.15
-  - starts differ by about 25 nats; differences below that mean nothing
 
-### 4.6 Technical pitfalls
+### 4.6 Traps and lessons
 
-- `torch.linalg.matrix_exp` backward was wrong for batches with norms 1e-3…1e4. Use plain scaling and squaring.
-- tttrlib H2MM needs coarse time units (1 µs).
-- PIE IRF: the acceptor pulse goes to the red detectors only.
-- The Hessian is sometimes not positive (e.g. an R_sd of 5.7 or 16 Å). Treat such error bars as void.
-- `decay_chi2` (average mixture) is the stricter check. The per-state posterior check assigns photons with the same
-  model, so it is milder.
-- Likelihood gains from extra slots are not evidence by themselves. X/Y gained 93–210 nats on a twin without such a
-  species. Look at the per-state photons.
+- **Open states with per-state photophysics (S) go wrong.** On the twin they gave 79% "18 Å" with a nearly dark
+  acceptor, 900 nats "better". Open-state fits run without S.
+- **Exact bin kernel:** photons start uniformly within a TAC bin. Starting them at the bin edge (half a bin, 0.03 ns,
+  early) shifted the main distance by 1.1 Å.
+- **Starts and optima:**
+  - Starts at 25 Å can swap the acceptor lifetimes (same physics, objective 28 worse).
+  - Second starts end 37–72 nats apart; fits are not at the global optimum. Only with/without differences are stable.
+  - Differences below about 25 nats between open-state fits mean nothing.
+- **Likelihood vs decays:**
+  - Likelihood and decays can disagree. A short-state grid gained 165–254 nats while the decays fit better without it
+    (q213).
+  - Likelihood gains from extra slots are not evidence by themselves. X/Y gained 93–210 nats on a twin without such a
+    species. Check the per-state photons.
+  - `decay_chi2` (average mixture) is the stricter check. The per-state check assigns photons with the same model, so
+    it is milder.
+- **The Hessian is sometimes not positive** (R_sd 5.7 or 16 Å). Treat those error bars as void.
+- **GPU likelihood engineering** (needed before a C++ port):
+  - a custom autograd `Chain` (forward–backward that stores only state vectors);
+  - expm on the GPU with plain scaling and squaring; `torch.linalg.matrix_exp` backward was wrong for norms
+    1e-3…1e4;
+  - per-gap-bin and per-symbol sums in fixed-size padded blocks; `index_add_` with repeated indices was slow;
+  - result: about 1 s per evaluation for 466 k photons (was 8–10 s), 98–99% GPU;
+  - on NaN in the line search, return to the best point; up to 12 L-BFGS rounds;
+  - cast uint16 microtimes to int64: an overflow voided the first dilution test.
+- **PIE IRF:**
+  - `pie_pulses` uses a smoothed (64-bin), baseline-subtracted prominence > 0.35. At 0.02, reflections and
+    afterpulsing gave 4 "pulses".
+  - `irf_components` keeps each pulse's IRF uncut. More than 50% of the T4L water IRF mass is flat baseline; cutting it
+    gave τD0 5.14 ns.
+  - The acceptor pulse goes to the red detectors only. The PIE roll uses the period 15625, not 16384.
+- **tttrlib H2MM** needs coarse time units (1 µs). At 1 µs, 3 states are not identifiable; use 2.
+- **Chunked likelihoods:** each chunk needs a warm-up of 64 uncounted photons.
+- **Identical padded dead slots freeze gradients.**
+- **Transparency of a codec** is tested with PIT. G(τ) and mean log L are blind to symmetric jitter.
+- **tttrlib `Correlator`** with `tttr=` returns x_axis in seconds; with `set_events`, in ticks.
 
 ## 5. Status and next steps (2026-12-10)
 
 **Running:** q226 on home.
 
-- **What it fits:** part K on twins c7, c5, c8, c3, then real 5-44 pieces 0/8/16 (`PARTS=DASBIGHMVPYK`). Logs are in
-  `results/q226/`.
+- **What it fits:** part K on twins c7, c5, c8, c3 (`PARTS=DASBIMVPYK`), then real 5-44 pieces 0/8/16
+  (`PARTS=DASBIGHMVPYK`). Logs are in `results/q226/`.
 - **Pass criteria:**
   - c7/c8 find C3 at 33 Å
   - c5 stays without C3
@@ -296,15 +480,30 @@ should be, and autograd matches finite differences (`CHECK=`).
 3. **The distance scale.** Fix it from photons (donor-only vs FRET brightness, direct excitation, PIE where present),
    or carry s_red/R0 as a correlated posterior into the representation.
 4. **Specify the representation for IMP.bff.** States, p(R) with uncertainty, rates, nuisance photophysics, provenance.
-5. **The whole T4L network.** Run the pipeline on all 33 pairs; compare with the paper's network.
+5. **The whole T4L network.** Run the pipeline on all 33 pairs through 183/187/184; compare with the paper's network.
 6. **Open items:**
    - a more robust open-state fit
-   - an afterpulse term for compressed photons
-   - dead time
+   - afterpulses for compressed photons
+   - dead time (80 ns)
    - afterpulses later than 10 µs
-   - writing a real compressed file (about 5.8–8 bits/photon)
+   - writing a real compressed file (5.8–8 bits/photon)
+   - the physics itself as a codec (~30 numbers)
+   - use more than 300 s of the 7200 s
+   - check whether the old IRF baseline and buffer background affect older real-data analyses
+   - rerun the q190 PIE codec chain with the corrected PIE IRF
+   - species-driven decoder (sCCF)
+   - model two molecules at once
    - ensemble donor–acceptor decay check
+   - real PIE data (MalE/HBDNA PTU, 119)
    - patent check before any manuscript
+   - whether 184's 12 discrete brightness levels bias ⟨R⟩ or intensity E against a continuous, chromatic, elongated
+     volume truth ([volume-models.md](volume-models.md) §4)
+   - the 147 study: bias of colour-only Gopich–Szabo / H2MM with a mismatched volume (designed, never run)
+   - the path codec (154) on twins and real data
+   - information decomposition per pair on real data (165)
+   - the six 0 M records through 161 → 164 ([t4l-network-data.md](t4l-network-data.md))
+   - recheck the chunk warm-up bias in runs 128/133/134/143
+   - remove `/home/tpeulen/tmp/ptolib_py` from home
 
 ## 6. Key figures
 
@@ -312,13 +511,14 @@ All in `/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/results/`:
 
 | File | Shows |
 |---|---|
-| `2026_12_09_188_pieces.png` | seven real pieces: chi², distance, shares, short-state gain |
+| `2026_12_09_188_pieces.png` | seven real pieces |
 | `2026_12_09_186_states_extra_slot.png` | real 5-44, photons per state |
 | `2026_12_09_186_states_twin_VP.png`, `2026_12_09_186_states_twin_VPX.png` | old twin, spare slots |
-| `2026_12_09_190_compressed_physics.png` | real physics vs bits per photon |
-| `2026_12_09_191_challenges.png` | the pipeline on the challenge twins |
+| `2026_12_09_190_compressed_physics.png` | real physics vs bits |
+| `2026_12_09_191_challenges.png` | the challenge twins |
 
 ## See also
 
-- [fret-network.md](fret-network.md): the C++ `FRETNetworkModel` and the earlier prototype line (items 1–8).
+- [fret-network.md](fret-network.md): the C++ `FRETNetworkModel`.
 - [fret-landscape.md](fret-landscape.md): continuous landscapes from photons.
+- The pages in the table at the top.
