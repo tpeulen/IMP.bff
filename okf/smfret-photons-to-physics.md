@@ -495,8 +495,13 @@ classification, C++ and tttrlib branch reviews in the same folder).
   - K with S gives the dark-acceptor copies their own donor amounts.
   - K with NCONF=1 crashes.
   - H does nothing unless prep ran with HIST=1.
-- **The scatter shape inside 184** subtracts the median of the first 40 TAC bins and clips at 0 (184:144). Check that
-  this matches the 183 recipe in tttrlib `okf/design/detector-artifacts-and-response.md` ("not clipped").
+- **Two different baselines, not a contradiction (checked 2026-12-10):**
+  - The 183 response fit (no clipping, baseline a fitted constant in the Poisson model) is what the tttrlib page
+    describes.
+  - 184:144 builds a separate *scatter shape* for the background model: the water histogram minus the median of its
+    first 40 TAC bins, clipped at 0.
+  - Clipping removes the negative noise only, so the effect should be small. It is untested; check it once in the
+    package tests.
 - **Plan (not started):**
   - Record golden nll/gradients from the frozen 184.
   - Build a package `p2p/` (config dataclasses, likelihood core moved verbatim, per-part builders, content-addressed
