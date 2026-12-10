@@ -545,7 +545,19 @@ classification, C++ and tttrlib branch reviews in the same folder).
     first 40 TAC bins, clipped at 0.
   - Clipping removes the negative noise only, so the effect should be small. It is untested; check it once in the
     package tests.
-- **Plan (not started):**
+- **The fix is built: `2026_12_10_192_converged_fit.py` (2026-12-10).**
+  - Same model, prep and parameter order as 184. It reproduces 184's stored nll exactly: twin c3 K, −1520838.9479;
+    there |g| = 11.7, so the stored point is not stationary.
+  - Cause found: the twin fits hit 184's 12-round cap while still gaining 7 → 1 → 0.4 nat per round.
+  - 192 runs L-BFGS until gain < 0.1 nat **and** max|g| < GTOL = 0.05 (cap 60 rounds).
+  - Then saddle-free Newton with a finite-difference Hessian over the free parameters, and up to 2 escapes along a
+    negative eigenvector.
+  - Writes `converged`, `conv` and `provenance` (env, sha256, git rev) into every JSON.
+  - Queue `results/q227.sh` continues every cited 184 two-state fit from its stored point (INIT, KEEPCONF=1):
+    the K twins, the Y twins c0–c8 with seeds and c4_pie, and real 5-44 (R60, R25, K, compression G32/G8/G4 for
+    pieces 0/8/16).
+  - Results go to `results/2026_12_10_192_*.json`, logs to `results/q227/`.
+- **Package plan (not started):**
   - Record golden nll/gradients from the frozen 184.
   - Build a package `p2p/` (config dataclasses, likelihood core moved verbatim, per-part builders, content-addressed
     prep cache, CLI) with `tests/`.
