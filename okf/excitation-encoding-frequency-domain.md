@@ -287,3 +287,34 @@ Literature: `prototypes/fret_network_landscape/side_cw_lifetime/design/literatur
 - Only one distance (40 Å) has been treated.
 
 Paper 2 section: `paper_photon_information/sections/balance.tex` (macros `blc*` from `extract_bleach.py`).
+
+## 13. Pulse train, alternation and head imperfections (runs 200 / 200b, 2026-12-10)
+
+Question from the hardware session (rvzingle.electronics): how to alternate, how long the gates, what the head's imperfections cost. Scripts `prototypes/fret_network_landscape/2026_12_10_200_alternation_head.py` and `2026_12_10_200b_simulated_head.py`; full numbers in `side_cw_lifetime/design/report.md` §16. Paper 2 section: `paper_photon_information/sections/alternation.tex` (macros `nal*` from `extract_alternation.py`).
+
+**Model:** run 194 law (γ free), run 195 bleaching (β 1.36, b_A scanned), dcore µs photophysics integrated through a 1 ms transit with explicit gates; opt10.
+
+**Findings (R 40 Å, Alexa488/647, b_A 1e-5):**
+- **Interleave, don't alternate in µs.** The A window inside every period gives up to 7.2× the information per molecule of 50 µs ALEX, and 1.35× the best µs-ALEX at any gate length (Atto647N 1.35). Cause: Alexa647 goes cis under FRET excitation; only red light returns it. The simple choice is green at 0, red at 8 ns in 16 ns (6.0×).
+- **ps-PIE:** better per photon, but per molecule the best 1 ns interleaving gives 1.15–1.4× ps-PIE.
+- **If µs-ALEX:** keep H 2–5 µs for Alexa647 (H 1 µs 5.3×, 500 µs 0.27×); it hardly matters for Atto647N.
+- **Head imperfections per photon:**
+  - off-level 0.1 %: 0.93;
+  - 1 %: 0.74;
+  - red 0.01 %: 0.999;
+  - known delay: free;
+  - unknown constant delay: 0.60;
+  - jitter 0.25 ns: 0.94;
+  - relaxation spike: 0.92.
+- **Simulated head shapes (NOT measured; ngspice + laser rate equations, green 520 nm assumed):**
+  - Waveform known: 0.89–0.93 of the ideal rectangle per photon.
+  - Per molecule: interleaved 0.89 of ideal, 1.1× ps-PIE, 1.76× the same head in 5 µs ALEX.
+  - Unknown delay drift: 0.60–0.68.
+  - Jitter ≤ 6 ps and gate-on weak pulses (0.05 % of a 5 µs gate): negligible.
+
+**Consequence:** measure the waveform including its delay on scatter (or hold the delay), and interleave.
+
+**Open:**
+- Decompose why run 195 favoured ps pulses (γ known, no dark states) while run 200 favours 1 ns interleaving.
+- Measure b_A at both wavelengths.
+- Replace the simulated head shapes with measured ones.
