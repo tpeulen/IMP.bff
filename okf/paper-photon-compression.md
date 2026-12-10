@@ -294,3 +294,36 @@ bench (claims 1–23) stand without 184.
 - [paper-photons-to-dynamic-structures.md](paper-photons-to-dynamic-structures.md): paper 4 plan.
 - [bnp-confocal.md](bnp-confocal.md), [volume-models.md](volume-models.md), [t4l-network-data.md](t4l-network-data.md).
 - `/Users/tpeulen/dev/tttrlib/okf/design/tttrq-photon-codec.md`: the `.pto` codec stub.
+
+## 8. Draft state 2026-12-10 (restructure + supplement)
+
+Draft: `prototypes/fret_network_landscape/paper_photon_information/` (prototype repo commit be89547):
+`main.tex` (32 p) + `supplement.tex` (80 p), shared `preamble.tex`, topic files `sections/*.tex`, `si/*.tex`.
+Every number is a macro from `make_numbers.py`, which auto-loads `extract_<topic>.py`. The topics are
+`gopich` (gz), `t4l` (tf), `transparent` (tc), `lossy` (pc) and `excitation` (ex); there are about 1300 macros, and the
+generated tables are `gen/tab_*`. Build on home: `bash make_paper.sh` (numbers+pdf). The build host has no bold
+TS1 fonts, so `\S` is redefined as "Sec.". The cross-refs main↔SI use xr-hyper prefixes `SI-`/`M-`.
+Open: 18 TODOs in the main text and 64 in the SI. Most are numbers that exist only in okf prose; the rest are figure 24/25,
+the transparency figure, run 165, the q227 refits and the HBDNA decision.
+
+**Corrections found while extracting (result files win over okf prose):**
+- Volume deficit: 0.03–0.05 bits/photon is 27–41 k bits per refit. "1e5–4e5 bits" is the true-network
+  excess over the HMM, a different quantity.
+- Gopich cost: 4.5–23 s is for 256 networks (17–90 ms per network). The fair comparison with BNP is whole
+  fits per second of data: 600–1600× (not 10³–10⁴×).
+- Final BNP decoder 5-44 (latest `164_twin1.json`): ACF g 4.5 / r 4.0, CCF 4.1, sCCF 3.2, Fano 1.77.
+- T4L bench (home 164): HMM FCS Δ/σ 7–27 vs yardstick 2.3–4.8 (real), 6–35 vs 1.9–5.1 (twins).
+  Transparent codes are not "all pass": real TCSPC lifetime 0.91; twin fFCS 0.64. VB picks n4 in 6/8 twins;
+  real pairs pick n4/n8/n16 in 2/4/2. Padded 2 ms twin ACF pass is 0.52.
+- Twin 181 fits are unconverged too (22/40, incl. the 5-44 reference, max_grad 27), not only 184.
+  H2MM twin posteriors are unconverged in 4/8 pairs. 184 has no chunk warm-up.
+- Transparent: only ε ≤ 0.05 passes the PIT cleanly (ε 0.03 = 15.8 bits). ε 0.1 is borderline. Gates alone
+  cost 4.99 bits (137's 5.8 includes the channel). xz on the coder output adds 61–75 bytes. The 157 context
+  uses the dither bucket only for fixed/rate codes.
+- Lossy: 123 "exact" 1.98 is a density, not a code length. 117 switches mixer at 1.9 M photons. 124 Laplace
+  11–39 k nats. 127 max τ ratio 72×. Scan 1.0–21× slower (C = networks). 154 microtime KS 0.0040 is
+  marginally above fresh 0.0038. 119: 184.6 bits, 143 M records.
+- Excitation: 2037 Bayes runs (not 2028) and 159 SBC runs. Scheme cost vs ps pulses: rect1 1.1–1.8,
+  gain-switched 1.7–2.4, rect2 2.4–4.6, fast ALEX 3.7–6.8, square 39–183. Pairs-only rotation 14–127×.
+  F_ρ 7–27. The CRLB 90 % width is 4.2–5.5 Å, so the 2.8 Å posterior is narrower than the bound
+  (the width prior probably contributes).
