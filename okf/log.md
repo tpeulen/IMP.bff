@@ -1,5 +1,10 @@
 # Update Log
 
+## 2026-12-11
+
+- **The screened-rotamer driver is `ProbeRotamer`; its FRET name is retired** ([cgprobe](cgprobe.md)). Owner decision: the screened-rotamer-library engine is general (dyes, spin labels, crosslinkers), so the class is not named after FRET. Hard migration under PRD-141, no alias. The class and its frame result (`ProbeRotamerFrameResult(s)`) moved out of the fret theme into the probe rotamer family file: `include/probe/ProbeRotamer.h` / `src/probe/ProbeRotamer.cpp` (a new last section after the energy, site and ensemble sections), bindings in `pyext/include/IMP_bff.proberotamer.i`; the fret-theme header, source and `.i` are gone, `fret.h`/`ThemeSources.cpp` regenerated, `test/api_taxonomy.json` updated. FRET-specific outputs (E_static, E_dyn1/2, kappa2, R0) stay methods of the class; the FRETpredict keyword dictionary and output files are unchanged. Historical entries below keep the old name.
+- Screening kernel: `probe_rotamer_interaction_energies` visits only atoms within the cutoffs (cell list, ascending order, Coulomb over charged atoms only) on std::threads; energies bit-identical, Hsp90 A452/B637 8.4/10.6/30.4 ms per structure at cutoff 30/20/10 (was 61/144/961; FRETpredict 156/418/3069).
+
 ## 2026-12-01
 
 - PRD-158: grid-aligned AVs about twice as fast as the anchor-centred (product-speed) volume: the array door rasterises a structure once per thread and reads every volume's window out of it (exact; up to 64 M voxels per raster), and the "fast" stencil relaxes in NEON rows built from its table (test_the_shortcuts_change_no_bit). 1ANF 0.5 A: 15.5-25.5 ms vs 33.5-47.4 ms; 0.9 A: 2.3-4.2 vs 5.3-6.3 ms.

@@ -169,12 +169,10 @@
     ],
     "include/Rotamer.h": [
       "include/probe/ProbeRotamer.h",
-      "include/fret/FRETRotamer.h",
       "include/probe/FPSRotamer.h"
     ],
     "src/Rotamer.cpp": [
       "src/probe/ProbeRotamer.cpp",
-      "src/fret/FRETRotamer.cpp",
       "src/probe/FPSRotamer.cpp"
     ],
     "include/SpectrumNode.h": [
@@ -193,7 +191,6 @@
     ],
     "pyext/include/IMP_bff.rotamer.i": [
       "pyext/include/IMP_bff.proberotamer.i",
-      "pyext/include/IMP_bff.fretrotamer.i",
       "pyext/include/IMP_bff.fpsrotamer.i"
     ],
     "include/Node.h": [
@@ -413,9 +410,9 @@
     "RotamerEnsemble": "ProbeRotamerEnsemble",
     "RotamerEnsembles": "ProbeRotamerEnsembles",
     "MapStringRotamerEnsemble": "MapStringProbeRotamerEnsemble",
-    "RotamerFRET": "FRETRotamer",
-    "FRETFrameResult": "FRETRotamerFrameResult",
-    "FRETFrameResults": "FRETRotamerFrameResults",
+    "RotamerFRET": "ProbeRotamer",
+    "FRETFrameResult": "ProbeRotamerFrameResult",
+    "FRETFrameResults": "ProbeRotamerFrameResults",
     "RotamerPosition": "FPSRotamerPosition",
     "RotamerPositions": "FPSRotamerPositions",
     "RotamerDistance": "FPSRotamerDistance",

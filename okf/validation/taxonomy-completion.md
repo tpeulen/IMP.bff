@@ -11,8 +11,10 @@ public identifiers, and the decisions for conditional investigation rows.
   stage-1 families. Labelizer has independent Features, Score, FRET and IO
   files; generic measurement selection is ProbePairSelection.
 - Probe representations and simulations have their canonical files. Probe
-  rotamer representation/placement is `ProbeRotamer`; its transfer driver
-  is `FRETRotamer`; FPS payloads/workflows are `FPSRotamer`. Probe `.drot`
+  rotamer representation/placement and its two-site transfer driver are
+  `ProbeRotamer` (the driver class was renamed from its FRET name and merged
+  into the probe file on 2026-12-11); FPS payloads/workflows are
+  `FPSRotamer`. Probe `.drot`
   libraries and protein-sidechain/Dunbrack libraries have separate headers,
   sources and bindings. The packer is `pack_protein_sidechains`.
 - Photophysics owns its spectrum, interaction, quenching, photon and crosstalk

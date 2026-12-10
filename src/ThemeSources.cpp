@@ -47,7 +47,6 @@
 #include "fret/FRETNetworkSimulation.cpp"
 #include "fret/FRETNetworkStates.cpp"
 #include "fret/FRETOrientationFactor.cpp"
-#include "fret/FRETRotamer.cpp"
 #include "fret/FRETSpectrumNode.cpp"
 #include "fit/FitChiSquared.cpp"
 #include "fit/FitDataset.cpp"

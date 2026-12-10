@@ -134,7 +134,7 @@ FLAT_NAMES = [
     "create_probe_protein_system",      # topology (C++, ProbeTopology.h)
     "probe_forcefield_system",         # topology (C++, ProbeTopology.h)
     "ProbeRotamerEnsemble",               # rotamer_ensemble (C++, Rotamer.h)
-    "FRETRotamer",                   # rotamer_ensemble (C++, Rotamer.h)
+    "ProbeRotamer",                      # rotamer FRET driver (C++, ProbeRotamer.h)
     "load_probe_rotamer_library",          # rotamer (C++, RotamerSite.h)
     # `build_system_from_specs` was here. It was the `build-system` command's
     # body -- build a system, write the CIF, print what it holds -- so it is
@@ -312,7 +312,7 @@ def test_labelizer_has_no_historical_abbreviations():
 
 
 def test_import_is_lazy_and_click_free():
-    names = ["FRETRotamer", "forster_radius_from_spectra"]
+    names = ["ProbeRotamer", "forster_radius_from_spectra"]
     if DECLARED[BUILD]["layer"]:
         names += ["strip_hierarchy", "attach_probes"]
     code = (

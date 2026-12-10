@@ -16,8 +16,9 @@ files use `Probe*` names; scoring orchestration is `RotamerScoring`.
 `get_probe_data_dir()` still resolves the same shipped `data/cgprobe` data.
 
 The historical discussion below includes retired package paths. The complete
-[PRD-141](prds/prd-141.md) taxonomy now separates `ProbeRotamer`,
-`FRETRotamer`, `FPSRotamer`, `ProbeRotamerLibrary` and
+[PRD-141](prds/prd-141.md) taxonomy now separates `ProbeRotamer`
+(placement, screening and the two-site trajectory driver; the driver class
+carried a FRET name until 2026-12-11), `FPSRotamer`, `ProbeRotamerLibrary` and
 `ProteinSidechainRotamerLibrary`. The packer is `pack_protein_sidechains`.
 Rotamer computation is in bff's C++ implementation; imp-tricks examples are
 consumers. [Completion evidence](validation/taxonomy-completion.md) records
@@ -32,7 +33,7 @@ libraries (FRETpredict's, module data `data/rotamer_library`: one
 self-contained `<stem>_cutoff<N>.drot` per library since 2026-08-24, with the
 `<stem>.pdb` + `<stem>_cutoff<N>.bcif` + weights triple still read — the cutoff
 in a library name is honoured),
-FRETpredict-compatible rotamer FRET (`FRETRotamer`: screened libraries,
+FRETpredict-compatible rotamer FRET (`ProbeRotamer`: screened libraries,
 E_static/E_dyn1/E_dyn2, ⟨κ²⟩, Z; parity pinned to FRETpredict), linker
 sampling (`LinkerSampler`, `generate_linker_rotamers`, torsion/rigid-body
 RRT), Boltzmann / mean-field / kinetic weights, the exact kinetic master
