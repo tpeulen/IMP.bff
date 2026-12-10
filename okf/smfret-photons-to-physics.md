@@ -19,6 +19,7 @@ okf_version: "0.2"
 | [volume-models.md](volume-models.md) | the confocal volume in the likelihood |
 | [bnp-confocal.md](bnp-confocal.md) | Bayesian nonparametric FCS / smFRET |
 | [t4l-network-data.md](t4l-network-data.md) | the T4L deposit and twins |
+| tttrlib `okf/design/detector-artifacts-and-response.md` | afterpulses, timing shift, dead time, IRF and background recipe |
 
 ## 1. Objective (owner, 2026-12-09)
 
