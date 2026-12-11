@@ -28,4 +28,6 @@ IMP_SWIG_VALUE(IMP::bff, Kappa2Motion, Kappa2Motions);
               get_weights);
 IMP_SWIG_VALUE(IMP::bff, WobblingEstimate, WobblingEstimates);
 %include "IMP/bff/fret/FRETDyeWobbling.h"
+IMP_SWIG_VALUE(IMP::bff, Kappa2DecaySettings, Kappa2DecaySettingsList);
+%include "IMP/bff/fret/FRETTimeResolvedKappa2.h"
 %include "IMP/bff/fret/FRETExchange.h"
