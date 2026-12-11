@@ -14,6 +14,7 @@ IMP_SWIG_VALUE(IMP::bff, FRETRegimes, FRETRegimesList);
 // out-parameters, and the class a caller had to build one of is not this
 // module's to give (see `IMP_bff.types.i`).
 IMP_SWIG_VALUE(IMP::bff, Kappa2Distribution, Kappa2Distributions);
+IMP_SWIG_VALUE(IMP::bff, Kappa2Motion, Kappa2Motions);
 
 %include "IMP/bff/fret/FRETOrientationFactor.h"
 

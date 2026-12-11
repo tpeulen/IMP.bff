@@ -7,6 +7,7 @@
 #include <IMP/bff/fret/FRETOrientationFactor.h>
 #include <IMP/bff/util/IMPCompatibility.h>
 #include <IMP/bff/internal/OutputView.h>
+#include <IMP/bff/internal/AxisQuadrature.h>
 
 // The RNG. A byte-identical copy of tttrlib's
 // `modules/math/include/Random.h`, kept in step by
@@ -484,51 +485,264 @@ const double SURROGATE_LOG_MAX = 2.0;
 const int SURROGATE_BINS = 120;
 }  // namespace
 
-Kappa2Distribution simulate_time_averaged_kappa2(
-        double window, double d_donor, double d_acceptor,
+double Kappa2Motion::get_kappa2_axes() const {
+    if (random_axes) return 2.0 / 3.0;
+    const double k = std::sin(theta_donor) * std::sin(theta_acceptor) * std::cos(phi_axes)
+                     - 2.0 * std::cos(theta_donor) * std::cos(theta_acceptor);
+    return k * k;
+}
+
+double Kappa2Motion::get_mean_kappa2() const {
+    if (random_axes) return 2.0 / 3.0;
+    const double cd = std::cos(theta_donor), ca = std::cos(theta_acceptor);
+    const double sd = s_donor, sa = s_acceptor;
+    return 2.0 / 3.0 * (1.0 - sd) * (1.0 - sa)
+           + (1.0 - sd) * sa * (1.0 + 3.0 * ca * ca) / 3.0
+           + sd * (1.0 - sa) * (1.0 + 3.0 * cd * cd) / 3.0
+           + sd * sa * get_kappa2_axes();
+}
+
+double wobbling_potential_strength(double s) {
+    if (!(s >= 0.0) || !(s <= 0.999))
+        IMP_THROW("wobbling_potential_strength: S must be in [0, 0.999]", IMP::ValueException);
+    if (s == 0.0) return 0.0;
+    const auto& q = internal::axis_quadrature();
+    double k = s < 0.5 ? 5.0 * s : 1.0 / (1.0 - s);
+    for (int it = 0; it < 200; ++it) {
+        // moments of P2 under exp(k (P2 - 1)), shifted for overflow
+        double z = 0.0, m1 = 0.0, m2 = 0.0;
+        for (const auto& n : q) {
+            const double p2 = 1.5 * n.first * n.first - 0.5;
+            const double e = n.second * std::exp(k * (p2 - 1.0));
+            z += e; m1 += e * p2; m2 += e * p2 * p2;
+        }
+        m1 /= z; m2 /= z;
+        const double var = std::max(m2 - m1 * m1, 1e-300);
+        double step = (m1 - s) / var;
+        double k_new = k - step;
+        if (k_new <= 0.0) k_new = 0.5 * k;
+        if (std::fabs(k_new - k) < 1e-13 * std::max(1.0, k)) { k = k_new; break; }
+        k = k_new;
+    }
+    return k;
+}
+
+namespace {
+//! One dye: its motion, and the per-step constants.
+struct DyeWalk {
+    double d = 0.0, s = 0.0, k = 0.0;
+    bool frozen = false, restricted = false;
+    double sigma = 0.0, drift = 0.0;
+    double axis[3] = {1.0, 0.0, 0.0};
+
+    void setup(double d_, double s_) {
+        d = d_; s = s_;
+        frozen = s >= 1.0;
+        restricted = s > 0.0 && !frozen;
+        k = restricted ? wobbling_potential_strength(std::min(s, 0.999)) : 0.0;
+    }
+    //! The rate that bounds the step: D (1 + k).
+    double rate() const { return frozen ? 0.0 : d * (1.0 + k); }
+    void set_dt(double dt) {
+        sigma = std::sqrt(2.0 * d * dt);
+        drift = 3.0 * k * d * dt;
+    }
+    //! Equilibrium start about the axis: c = cos(beta) ~ exp(1.5 k c^2) on [0, 1] by
+    //! rejection from the proposal ~ exp(1.5 k c) (c^2 <= c), acceptance exp(-a c (1-c)).
+    void start(double* mu, tttrlib::Random& rng) const {
+        if (frozen) { for (int c = 0; c < 3; ++c) mu[c] = axis[c]; return; }
+        if (!restricted) { isotropic_unit(mu, rng); return; }
+        const double a = 1.5 * k;
+        double c = 0.0;
+        for (;;) {
+            const double u = rng.random_open();
+            c = 1.0 + std::log1p(-u * (-std::expm1(-a))) / a;
+            if (rng.random() < std::exp(-a * c * (1.0 - c))) break;
+        }
+        c = std::min(1.0, std::max(0.0, c));
+        const double phi = 2.0 * M_PI * rng.random();
+        double e1[3], e2[3];
+        frame(e1, e2);
+        const double sn = std::sqrt(std::max(0.0, 1.0 - c * c));
+        for (int j = 0; j < 3; ++j)
+            mu[j] = c * axis[j] + sn * (std::cos(phi) * e1[j] + std::sin(phi) * e2[j]);
+    }
+    void frame(double* e1, double* e2) const {
+        // any unit vector perpendicular to the axis, and the third
+        const double* a = axis;
+        double t[3] = {0.0, 0.0, 0.0};
+        t[std::fabs(a[0]) < 0.9 ? 0 : 1] = 1.0;
+        const double ta = t[0] * a[0] + t[1] * a[1] + t[2] * a[2];
+        double n = 0.0;
+        for (int j = 0; j < 3; ++j) { e1[j] = t[j] - ta * a[j]; n += e1[j] * e1[j]; }
+        n = 1.0 / std::sqrt(n);
+        for (int j = 0; j < 3; ++j) e1[j] *= n;
+        e2[0] = a[1] * e1[2] - a[2] * e1[1];
+        e2[1] = a[2] * e1[0] - a[0] * e1[2];
+        e2[2] = a[0] * e1[1] - a[1] * e1[0];
+    }
+    //! One step. Free: rotate() exactly. Restricted: the tangent noise plus the drift
+    //! of the potential, along the geodesic, accepted by Metropolis--Hastings.
+    void step(double* mu, tttrlib::Random& rng) const {
+        if (frozen) return;
+        if (!restricted) { rotate(mu, sigma, rng); return; }
+        if (sigma <= 0.0) return;
+        double xi[3] = {rng.normal(), rng.normal(), rng.normal()};
+        const double along = xi[0] * mu[0] + xi[1] * mu[1] + xi[2] * mu[2];
+        const double ca = axis[0] * mu[0] + axis[1] * mu[1] + axis[2] * mu[2];
+        double v[3], noise2 = 0.0, vn = 0.0;
+        for (int c = 0; c < 3; ++c) {
+            const double nz = sigma * (xi[c] - along * mu[c]);
+            noise2 += nz * nz;
+            v[c] = nz + drift * ca * (axis[c] - ca * mu[c]);
+            vn += v[c] * v[c];
+        }
+        vn = std::sqrt(vn);
+        if (vn <= 0.0) return;
+        const double cs = std::cos(vn), sn = std::sin(vn);
+        double prop[3], n = 0.0;
+        for (int c = 0; c < 3; ++c) {
+            prop[c] = cs * mu[c] + sn * v[c] / vn;
+            n += prop[c] * prop[c];
+        }
+        n = 1.0 / std::sqrt(n);
+        for (int c = 0; c < 3; ++c) prop[c] *= n;
+        // Metropolis--Hastings on the proposal (MALA on the sphere): the equilibrium is
+        // exactly exp(k P2), whatever the step. The reverse move is the geodesic back,
+        // w = -|v| (d/ds of the geodesic at its end); the exponential map's Jacobian
+        // depends on |v| only and cancels.
+        const double cp = axis[0] * prop[0] + axis[1] * prop[1] + axis[2] * prop[2];
+        double rev2 = 0.0;
+        for (int c = 0; c < 3; ++c) {
+            const double w = -vn * (-sn * mu[c] + cs * v[c] / vn);
+            const double r = w - drift * cp * (axis[c] - cp * prop[c]);
+            rev2 += r * r;
+        }
+        const double s2 = sigma * sigma;
+        const double log_alpha = 1.5 * k * (cp * cp - ca * ca) + (noise2 - rev2) / (2.0 * s2);
+        if (log_alpha < 0.0 && rng.random() >= std::exp(log_alpha)) return;
+        for (int c = 0; c < 3; ++c) mu[c] = prop[c];
+    }
+};
+
+void check_motion(const char* who, const Kappa2Motion& m, double max_step) {
+    if (!(m.d_donor >= 0.0) || !(m.d_acceptor >= 0.0))
+        IMP_THROW(who << ": diffusion coefficients must be >= 0", IMP::ValueException);
+    if (!(m.s_donor >= 0.0 && m.s_donor <= 1.0) || !(m.s_acceptor >= 0.0 && m.s_acceptor <= 1.0))
+        IMP_THROW(who << ": order parameters must be in [0, 1]", IMP::ValueException);
+    if (!(max_step > 0.0))
+        IMP_THROW(who << ": max_step must be positive", IMP::ValueException);
+}
+
+//! The shared simulation. windows ascending; the last one sets the step as
+//! simulate_time_averaged_kappa2 always did (dt = min(T/256, max_step / rate)), so a
+//! single window reproduces it bit for bit. Calls sink(i, j, kbar2).
+template <class Sink>
+void run_kappa2_walk(const std::vector<double>& windows, const Kappa2Motion& m,
+                     int n_trajectories, int seed, double max_step, Sink sink) {
+    DyeWalk wd, wa;
+    wd.setup(m.d_donor, m.s_donor);
+    wa.setup(m.d_acceptor, m.s_acceptor);
+    const bool needs_axis_d = wd.restricted || wd.frozen;
+    const bool needs_axis_a = wa.restricted || wa.frozen;
+    if (!m.random_axes) {
+        wd.axis[0] = std::cos(m.theta_donor); wd.axis[1] = std::sin(m.theta_donor); wd.axis[2] = 0.0;
+        wa.axis[0] = std::cos(m.theta_acceptor);
+        wa.axis[1] = std::sin(m.theta_acceptor) * std::cos(m.phi_axes);
+        wa.axis[2] = std::sin(m.theta_acceptor) * std::sin(m.phi_axes);
+    }
+    const double window = windows.back();
+    const double d_max = std::max(wd.rate(), wa.rate());
+    double dt = window / 256.0;
+    if (d_max > 0.0) dt = std::min(dt, max_step / d_max);
+    const long steps = std::max(1L, static_cast<long>(std::ceil(window / dt)));
+    dt = window / static_cast<double>(steps);
+    wd.set_dt(dt);
+    wa.set_dt(dt);
+    // each window in step units; the last exactly `steps`
+    const std::size_t nw = windows.size();
+    std::vector<double> u(nw);
+    for (std::size_t j = 0; j < nw; ++j) u[j] = windows[j] / dt;
+    u[nw - 1] = static_cast<double>(steps);
+
+    tttrlib::Random rng;
+    rng.seed(static_cast<std::uint32_t>(seed));
+    const int n = std::max(0, n_trajectories);
+    for (int i = 0; i < n; ++i) {
+        if (m.random_axes && needs_axis_d) isotropic_unit(wd.axis, rng);
+        double d[3], a[3];
+        wd.start(d, rng);
+        if (m.random_axes && needs_axis_a) isotropic_unit(wa.axis, rng);
+        wa.start(a, rng);
+        double k_prev = kappa2_x(d, a);
+        // acc = 0.5 k_0 + sum_{1..s-1} k_i: the trapezoid up to step s-1 is acc - 0.5 k_{s-1}
+        double acc = 0.5 * k_prev;
+        std::size_t j = 0;
+        for (long s = 1; s <= steps && j < nw; ++s) {
+            wd.step(d, rng);
+            wa.step(a, rng);
+            const double k_s = kappa2_x(d, a);
+            const double sd = static_cast<double>(s);
+            while (j < nw && u[j] <= sd) {
+                const double f = u[j] - (sd - 1.0);
+                double val;
+                if (f >= 1.0) val = acc + 0.5 * k_s;
+                else val = (acc - 0.5 * k_prev) + f * k_prev + 0.5 * f * f * (k_s - k_prev);
+                sink(i, j, val / u[j]);
+                ++j;
+            }
+            acc += (s == steps ? 0.5 : 1.0) * k_s;
+            k_prev = k_s;
+        }
+    }
+}
+}  // namespace
+
+Kappa2Distribution simulate_restricted_time_averaged_kappa2(
+        double window, const Kappa2Motion& motion,
         int n_trajectories, int n_bins, int seed, double max_step) {
     if (!(window > 0.0))
         IMP_THROW("simulate_time_averaged_kappa2: the window must be positive",
                   IMP::ValueException);
-    if (!(d_donor >= 0.0) || !(d_acceptor >= 0.0))
-        IMP_THROW("simulate_time_averaged_kappa2: diffusion coefficients must be >= 0",
-                  IMP::ValueException);
-    if (!(max_step > 0.0))
-        IMP_THROW("simulate_time_averaged_kappa2: max_step must be positive",
-                  IMP::ValueException);
+    check_motion("simulate_time_averaged_kappa2", motion, max_step);
     Kappa2Distribution out;
     out.scale = bin_edges(n_bins, 0.0, 4.0);
     out.hist.assign(out.scale.empty() ? 0 : out.scale.size() - 1, 0.0);
     const int n = std::max(0, n_trajectories);
     out.values.assign(n, 0.0);
     out.weights.assign(n, 1.0);
-
-    const double d_max = std::max(d_donor, d_acceptor);
-    double dt = window / 256.0;
-    if (d_max > 0.0) dt = std::min(dt, max_step / d_max);
-    const long steps = std::max(1L, static_cast<long>(std::ceil(window / dt)));
-    dt = window / static_cast<double>(steps);
-    const double s_d = std::sqrt(2.0 * d_donor * dt);
-    const double s_a = std::sqrt(2.0 * d_acceptor * dt);
-
-    tttrlib::Random rng;
-    rng.seed(static_cast<std::uint32_t>(seed));
-    for (int i = 0; i < n; ++i) {
-        double d[3], a[3];
-        isotropic_unit(d, rng);
-        isotropic_unit(a, rng);
-        // Trapezoid over the steps + 1 time points.
-        double acc = 0.5 * kappa2_x(d, a);
-        for (long s = 1; s <= steps; ++s) {
-            rotate(d, s_d, rng);
-            rotate(a, s_a, rng);
-            acc += (s == steps ? 0.5 : 1.0) * kappa2_x(d, a);
-        }
-        const double v = acc / static_cast<double>(steps);
-        out.values[i] = v;
-        accumulate(out.hist, out.scale, v, 1.0);
-    }
+    run_kappa2_walk(std::vector<double>{window}, motion, n, seed, max_step,
+                    [&out](int i, std::size_t, double v) {
+                        out.values[i] = v;
+                        accumulate(out.hist, out.scale, v, 1.0);
+                    });
     return out;
+}
+
+Kappa2Distribution simulate_time_averaged_kappa2(
+        double window, double d_donor, double d_acceptor,
+        int n_trajectories, int n_bins, int seed, double max_step) {
+    return simulate_restricted_time_averaged_kappa2(
+            window, Kappa2Motion(d_donor, d_acceptor, 0.0, 0.0),
+            n_trajectories, n_bins, seed, max_step);
+}
+
+void simulate_kappa2_windows(const std::vector<double>& windows, const Kappa2Motion& motion,
+                             int n_trajectories, int seed, double max_step,
+                             double** out_view, int* n_out_view) {
+    if (windows.empty())
+        IMP_THROW("simulate_kappa2_windows: no windows", IMP::ValueException);
+    for (std::size_t j = 0; j < windows.size(); ++j)
+        if (!(windows[j] > 0.0) || (j > 0 && !(windows[j] >= windows[j - 1])))
+            IMP_THROW("simulate_kappa2_windows: windows must be positive and ascending",
+                      IMP::ValueException);
+    check_motion("simulate_kappa2_windows", motion, max_step);
+    const int n = std::max(0, n_trajectories);
+    const std::size_t nw = windows.size();
+    double* out = internal::new_double_view(static_cast<std::size_t>(n) * nw, out_view, n_out_view);
+    if (out == nullptr) return;
+    run_kappa2_walk(windows, motion, n, seed, max_step,
+                    [out, nw](int i, std::size_t j, double v) { out[static_cast<std::size_t>(i) * nw + j] = v; });
 }
 
 std::vector<double> time_averaged_kappa2_range() {
