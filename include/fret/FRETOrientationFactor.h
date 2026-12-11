@@ -256,6 +256,72 @@ IMPBFFEXPORT std::vector<double> s2_delta_from_anisotropy(
         double s2_donor, double s2_acceptor, double r_inf_AD,
         double r_0 = 0.38);
 
+//! \f$p(\bar\kappa^2)\f$ of two freely rotating dyes, averaged over a time window.
+/*!
+    Each transition dipole diffuses isotropically on the sphere with its own
+    rotational diffusion coefficient, \f$\langle\hat\mu(t)\cdot\hat\mu(0)\rangle =
+    e^{-2Dt}\f$ (the anisotropy's correlation time is \f$\rho = 1/(6D)\f$);
+    \f$R_{DA}\f$ is fixed along x. Every trajectory starts at an isotropic
+    orientation and reports \f$\bar\kappa^2 = T^{-1}\int_0^T \kappa^2(t)\,dt\f$
+    (trapezoid rule). This is the distribution between the two textbook limits:
+    \f$TD \to 0\f$ is the static isotropic density
+    (isotropic_kappa2_density()), \f$TD \to \infty\f$ the dynamic delta at 2/3;
+    its mean is 2/3 for every window.
+
+    Only \f$T D_D\f$ and \f$T D_A\f$ matter -- the network of
+    time_averaged_kappa2_distribution() is a function of those two.
+
+    The step is a geodesic random walk: a tangent step \f$v = \sqrt{2D\,dt}\,P_\perp\xi\f$
+    (\f$\xi\f$ three standard normals, \f$P_\perp\f$ the projection onto the tangent
+    plane) followed along the great circle, \f$\hat\mu \leftarrow \cos|v|\,\hat\mu +
+    \sin|v|\,\hat v\f$, so the mean squared angle per step is \f$4D\,dt\f$ exactly.
+    (Normalising \f$\hat\mu + v\f$ instead shortens every step and slows the diffusion
+    by \f$O(D\,dt)\f$.) \f$dt\f$ is the smaller of \f$T/256\f$ and \p max_step
+    \f$/\max(D_D, D_A)\f$; the test suite checks it converged.
+
+    \param[in] window the averaging time T, ns (> 0)
+    \param[in] d_donor,d_acceptor rotational diffusion coefficients, 1/ns (>= 0;
+               0 is a static dye)
+    \param[in] n_trajectories pairs simulated
+    \param[in] n_bins histogram edges over [0, 4]
+    \param[in] seed reproducible; the RNG is the app's (see the .cpp)
+    \param[in] max_step bound on \f$D\,dt\f$
+    \return the per-trajectory \f$\bar\kappa^2\f$, unit weights, edges and counts
+    \throws IMP::ValueException on a non-positive window, a negative coefficient
+            or a non-positive \p max_step
+*/
+IMPBFFEXPORT Kappa2Distribution simulate_time_averaged_kappa2(
+        double window, double d_donor, double d_acceptor,
+        int n_trajectories = 20000, int n_bins = 121, int seed = 0,
+        double max_step = 0.005);
+
+//! The trained range of the time-averaged \f$\kappa^2\f$ surrogate, as
+//! \f$\log_{10}(T D)\f$: two values, lowest and highest.
+/*! Below the lowest a dye turns through less than a thousandth of a radian
+    squared in the window, and is taken at the lowest (the static limit, within
+    the histogram's resolution: tested); above the highest the surrogate refuses
+    rather than extrapolate. */
+IMPBFFEXPORT std::vector<double> time_averaged_kappa2_range();
+
+//! \f$p(\bar\kappa^2)\f$ of two rotating dyes from the shipped network.
+/*!
+    The surrogate of simulate_time_averaged_kappa2(): a bff NeuralNet (two tanh
+    layers) mapping \f$(\log_{10} T D_{min}, \log_{10} T D_{max})\f$ to the
+    logits of the 120-bin histogram over [0, 4]; the result is their softmax.
+    Trained with bff on simulations by
+    `examples/spectroscopy/train_kappa2_surrogate.py`; shipped as
+    `get_data_path("kappa2/time_averaged_kappa2.msgpack")`.
+
+    \param[in] window averaging time T, ns
+    \param[in] d_donor,d_acceptor rotational diffusion coefficients, 1/ns
+    \return #values the bin centres, #weights and #hist the probabilities,
+            #scale the 121 edges
+    \throws IMP::ValueException outside the trained range (see
+            time_averaged_kappa2_range()), or if the shipped network is missing
+*/
+IMPBFFEXPORT Kappa2Distribution time_averaged_kappa2_distribution(
+        double window, double d_donor, double d_acceptor);
+
 IMPBFF_END_NAMESPACE
 
 #endif //IMPBFF_FRETORIENTATIONFACTOR_H

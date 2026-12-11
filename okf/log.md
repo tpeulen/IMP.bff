@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-11
+
+- **PRD-157 steps 2-5: the time-averaged kappa^2 of rotating dyes, simulated and as a shipped network** ([prd-157](prds/prd-157.md)). `simulate_time_averaged_kappa2(T, D_donor, D_acceptor, ...)`: both dipoles diffuse with their own coefficient, kappa^2 averaged over T; a geodesic random walk, because normalised Euler--Maruyama shortens every step (distribution 2-10 % too wide at D dt 0.02-0.1; geodesic converged at D dt 0.05). `time_averaged_kappa2_distribution(T, D_donor, D_acceptor)`: bff NeuralNet (log10 T D_min, log10 T D_max) -> 64 tanh -> 64 tanh -> 120 logits, range log10(T D) in [-3, 2], `data/kappa2/time_averaged_kappa2.msgpack`. Trained with bff only (`examples/spectroscopy/train_kappa2_surrogate.py`: C++ simulator, `train_neural_net` warm start, cross-entropy by Adam through `NeuralNet.backward`, gradient checked to 1e-8): held-out mean TV 0.014 against a 0.019 sampling floor. Trap: a finite-difference gradient check divided by each component flags rounding on tiny components as an error; divide by the largest. `test/photophysics/test_time_averaged_kappa2.py` (16). First consumer: labelizer.org's API (`orientation.*`, `rotational_diffusion`).
+
 ## 2026-12-09
 
 - **optics: folded paths and band averages** ([confocal-optics](confocal-optics.md)). `jones_fold_path`: per wavelength the Jones matrix of a folded path from its geometry (s = d x n, p mirrored on reflection; a tilted element tilts its axes), pupil frame (ex0, ex0 x d0, -d0) = the collection tensor's. `jones_band_average`: a detector sees J only through J^dagger J, so the band average of H is exact for intensities; returns its Hermitian square root. RVZingle twin with Thorlabs PBS/DMLP638/protected-silver spectra: G 0.908 green, 0.879 red; the instrument measures ~0.7 green (main dichroic and detectors not yet in). Tests 15.
