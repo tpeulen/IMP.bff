@@ -89,11 +89,11 @@ IMPBFF_BEGIN_NAMESPACE
  * transfer survival of each distance is written as a non-negative mixture of
  * exponentials (time_resolved_transfer_rates(): exact for the static, dynamic and
  * one-window approximations; a completely monotone fit -- rotational diffusion is
- * reversible -- for the time-resolved one, to `kappa2_t_max`). Settings: the dyes'
- * motion `d_donor`, `d_acceptor` (bare rotational diffusion coefficients, 1/ns),
- * `s_donor`, `s_acceptor` (order parameters S^(2) = <P2>, r_inf/r0 = S^2) -- or, in
- * place of a D, `phi_donor`, `phi_acceptor`: the local correlation time phi_w (ns) that
- * anisotropy measures, turned into D with wobbling_diffusion_coefficient() -- and
+ * reversible -- for the time-resolved one, to `kappa2_t_max`). The dyes' motion
+ * `d_donor`, `d_acceptor` (bare rotational diffusion coefficients, 1/ns),
+ * `s_donor`, `s_acceptor` (order parameters S^(2) = <P2>, r_inf/r0 = S^2) are input
+ * ports, so a fit frees, fixes or links them like R0 and tau0 (a measured phi_w gives D
+ * through wobbling_diffusion_coefficient()). Settings:
  * `kappa2_approximation` (`time_resolved`, `static`, `dynamic`, `window`),
  * `kappa2_window` (ns; 0 = tau0), `kappa2_source` (`network`, `simulation`),
  * `kappa2_rates` (24), `kappa2_t_max` (ns, 50). Random axes (the network's case).
@@ -132,7 +132,8 @@ class IMPBFFEXPORT FRETSpectrumNode : public GraphNode {
   //! The dyes' motion and the time-resolved settings (`time_resolved` only).
   // Qualified: this header is wrapped before the photophysics group declares them.
   void set_kappa2_motion(const IMP::bff::Kappa2Motion& motion);
-  IMP::bff::Kappa2Motion get_kappa2_motion() const { return motion_; }
+  //! The motion the ports hold (the dyes' D and S) with the axes set here.
+  IMP::bff::Kappa2Motion get_kappa2_motion() const;
   void set_kappa2_decay_settings(const IMP::bff::Kappa2DecaySettings& settings);
   IMP::bff::Kappa2DecaySettings get_kappa2_decay_settings() const { return decay_settings_; }
 
@@ -155,6 +156,10 @@ class IMPBFFEXPORT FRETSpectrumNode : public GraphNode {
   GraphPort* forster_radius_port_ = nullptr;
   GraphPort* tau0_port_ = nullptr;
   GraphPort* kappa2_port_ = nullptr;
+  GraphPort* d_donor_port_ = nullptr;
+  GraphPort* d_acceptor_port_ = nullptr;
+  GraphPort* s_donor_port_ = nullptr;
+  GraphPort* s_acceptor_port_ = nullptr;
 };
 
 IMPBFF_END_NAMESPACE

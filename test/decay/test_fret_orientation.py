@@ -128,7 +128,7 @@ def test_a_uniform_distribution_matches_its_closed_form_decay():
     np.testing.assert_allclose(decay, exact, rtol=1e-6)
 
 
-def _family(static, kappa2=None, scalar=None):
+def _family(static, kappa2=None, scalar=None, scalars=None, parameters=None):
     import pathlib
     import sys
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "mcts"))
@@ -142,10 +142,18 @@ def _family(static, kappa2=None, scalar=None):
     spec.set_scalar("dt", dt)
     spec.set_scalar("period", period)
     spec.set_scalar("static_orientation", float(static))
+    for name, value in (scalars or {}).items():
+        spec.set_scalar(name, float(value))
     # The family's default kappa2_bins (512): a delta is still exact, see above.
     if kappa2 is not None:
         spec.set_port("kappa2_distribution", bff.GraphPort(list(kappa2)))
     model = spec.get_model()
+    for name, value in (parameters or {}).items():
+        port = model.get_parameter(name)
+        held = port.fixed
+        port.fixed = False
+        port.value = value
+        port.fixed = held
     if scalar is not None:
         port = model.get_parameter("fret.kappa2")
         held = port.fixed
@@ -164,3 +172,31 @@ def test_a_family_reads_the_distribution_port_and_is_isotropic_without_one():
     np.testing.assert_allclose(delta, dynamic, rtol=1e-12)
     # ... and the dynamic one does follow its scalar, so the equality is not vacuous.
     assert not np.allclose(_family(False, scalar=0.2), dynamic)
+
+
+def _decay(spectrum, t):
+    return np.sum(spectrum[0::2, None] * np.exp(-t[None, :] / spectrum[1::2, None]), axis=0)
+
+
+def test_a_family_switches_to_time_resolved_kappa2():
+    """PRD-161: ``time_resolved_kappa2`` selects kappa^2 averaged over the time since
+    excitation, from the dyes' motion -- the parameters fret.d_donor, fret.d_acceptor
+    (1/ns) and fret.s_donor, fret.s_acceptor, which a fit frees, fixes or links."""
+    t = np.linspace(0.05, 20.0, 400)
+    on = {"time_resolved_kappa2": 1}
+    dynamic = _decay(_family(False, scalar=2.0 / 3.0), t)
+    fast = _decay(_family(False, scalars=on, parameters={"fret.d_donor": 200.0,
+                                                         "fret.d_acceptor": 200.0}), t)
+    # The node writes the survival as a mixture of exponentials: judged as in
+    # test_time_resolved_spectrum_node, against the initial amplitude.
+    assert np.max(np.abs(fast - dynamic)) / dynamic[0] < 2e-3
+    slow_d = {"fret.d_donor": 1 / 24.0, "fret.d_acceptor": 1 / 24.0}
+    slow = _decay(_family(False, scalars=on, parameters=slow_d), t)
+    assert np.max(np.abs(slow - dynamic)) / dynamic[0] > 1e-2
+    # static_orientation does not change the time-resolved form.
+    also = _decay(_family(True, scalars=on, parameters=slow_d), t)
+    np.testing.assert_allclose(also, slow, rtol=1e-12)
+    # Restricted dyes (S > 0) average less: another decay again.
+    held = _decay(_family(False, scalars=on, parameters={**slow_d, "fret.s_donor": 0.6,
+                                                         "fret.s_acceptor": 0.6}), t)
+    assert np.max(np.abs(held - slow)) / slow[0] > 1e-3

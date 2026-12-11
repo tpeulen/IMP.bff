@@ -37,6 +37,13 @@ void FRETSpectrumNode::build_ports() {
   spectrum_node_detail::add_scalar_port(this, "forster_radius", 52.0, &forster_radius_port_);
   spectrum_node_detail::add_scalar_port(this, "tau0", 4.0, &tau0_port_);
   spectrum_node_detail::add_scalar_port(this, "kappa2", 2.0 / 3.0, &kappa2_port_);
+  // The dyes' motion, read under `orientation: "time_resolved"` (PRD-161): rotational
+  // diffusion coefficients (1/ns) and order parameters S^(2). Ports, so a fit can free,
+  // fix or link them like R0 and tau0 -- to an anisotropy fit's, say.
+  spectrum_node_detail::add_scalar_port(this, "d_donor", 1.0 / 3.0, &d_donor_port_);
+  spectrum_node_detail::add_scalar_port(this, "d_acceptor", 1.0 / 3.0, &d_acceptor_port_);
+  spectrum_node_detail::add_scalar_port(this, "s_donor", 0.0, &s_donor_port_);
+  spectrum_node_detail::add_scalar_port(this, "s_acceptor", 0.0, &s_acceptor_port_);
   // Read only under `orientation: "static"`. Empty, the default, is the
   // isotropic distribution: a static average nobody gave a distribution for
   // is the one of randomly and rigidly oriented dipoles.
@@ -88,6 +95,7 @@ void FRETSpectrumNode::evaluate() {
 
   // Each distance (and, for static dipoles, each orientation factor) as a
   // transfer rate: k = 3/2 kappa^2 / tau0 * (R0/r)^6.
+  motion_ = get_kappa2_motion();  // the motion ports, for the time-resolved orientation
   const std::vector<double> fret_rates =
       transfer_rates(distances, forster_radius, tau0, kappa2);
   const std::size_t n_distances = fret_rates.size() / 2;
@@ -161,7 +169,24 @@ void FRETSpectrumNode::set_kappa2_bins(int n) {
 
 void FRETSpectrumNode::set_kappa2_motion(const Kappa2Motion& motion) {
   motion_ = motion;
+  if (d_donor_port_ != nullptr) {
+    d_donor_port_->set_value(motion.d_donor);
+    d_acceptor_port_->set_value(motion.d_acceptor);
+    s_donor_port_->set_value(motion.s_donor);
+    s_acceptor_port_->set_value(motion.s_acceptor);
+  }
   set_valid(false);
+}
+
+Kappa2Motion FRETSpectrumNode::get_kappa2_motion() const {
+  Kappa2Motion motion = motion_;
+  if (d_donor_port_ != nullptr) {
+    motion.d_donor = d_donor_port_->get_value();
+    motion.d_acceptor = d_acceptor_port_->get_value();
+    motion.s_donor = s_donor_port_->get_value();
+    motion.s_acceptor = s_acceptor_port_->get_value();
+  }
+  return motion;
 }
 
 void FRETSpectrumNode::set_kappa2_decay_settings(const Kappa2DecaySettings& settings) {
@@ -181,21 +206,6 @@ void FRETSpectrumNode::configure(const std::string& json_text) {
     kappa2_points_ = n;
     set_valid(false);
   }
-  if (config.has("d_donor")) motion_.d_donor = config.get_double("d_donor");
-  if (config.has("d_acceptor")) motion_.d_acceptor = config.get_double("d_acceptor");
-  if (config.has("s_donor")) motion_.s_donor = config.get_double("s_donor");
-  if (config.has("s_acceptor")) motion_.s_acceptor = config.get_double("s_acceptor");
-  // The local correlation time phi_w (ns) is what anisotropy measures; it sets D
-  // once S is known, so it is converted after both are read.
-  if (config.has("phi_donor") && config.has("d_donor"))
-    throw std::domain_error("FRETSpectrumNode: give d_donor or phi_donor, not both");
-  if (config.has("phi_acceptor") && config.has("d_acceptor"))
-    throw std::domain_error("FRETSpectrumNode: give d_acceptor or phi_acceptor, not both");
-  if (config.has("phi_donor"))
-    motion_.d_donor = wobbling_diffusion_coefficient(config.get_double("phi_donor"), motion_.s_donor);
-  if (config.has("phi_acceptor"))
-    motion_.d_acceptor =
-        wobbling_diffusion_coefficient(config.get_double("phi_acceptor"), motion_.s_acceptor);
   if (config.has("kappa2_approximation"))
     decay_settings_.approximation = config.get_string("kappa2_approximation");
   if (config.has("kappa2_window")) decay_settings_.window = config.get_double("kappa2_window");

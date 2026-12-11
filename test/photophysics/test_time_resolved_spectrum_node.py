@@ -16,10 +16,18 @@ DONOR = [0.7, 4.0, 0.3, 2.0]
 DIST = np.ravel(np.column_stack([[0.2, 0.5, 0.3], [44.0, 52.0, 60.0]]))
 
 
+MOTION = ("d_donor", "d_acceptor", "s_donor", "s_acceptor")
+
+
 def node(settings, x_donly=0.0):
+    """A node with *settings*; the dyes' motion (D, S) goes to its input ports."""
     n = bff.FRETSpectrumNode("fret")
     n.build_ports()
+    settings = dict(settings)
+    motion = {k: settings.pop(k) for k in MOTION if k in settings}
     n.configure(json.dumps(settings))
+    for k, v in motion.items():
+        n.get_input_port(k).value = v
     n.add_output_port("fret", bff.GraphPort([0.0], False, True))
     n.add_output_port("fret_rates", bff.GraphPort([0.0], False, True))
     n.get_input_port("donor_lifetime_spectrum").set_values_array(np.array(DONOR))
@@ -73,11 +81,20 @@ def test_bad_settings_are_refused():
         node({"orientation": "time_resolved", "kappa2_typo": 1})
 
 
-def test_phi_sets_d_through_the_wobbling_model():
-    n = node({"orientation": "time_resolved", "s_donor": 0.5, "s_acceptor": 0.0, "kappa2_approximation": "dynamic",
-              "phi_donor": 0.8, "phi_acceptor": 0.3})
-    m = n.get_kappa2_motion()
-    assert m.d_donor == pytest.approx(bff.wobbling_diffusion_coefficient(0.8, 0.5), rel=1e-12)
-    assert m.d_acceptor == pytest.approx(1 / (6 * 0.3), rel=1e-9)
+def test_the_motion_is_input_ports_a_fit_can_free():
+    n = node({"orientation": "time_resolved", "kappa2_approximation": "dynamic"})
+    for k in MOTION:
+        assert n.get_input_port(k) is not None
+    slow = node({"orientation": "time_resolved", "d_donor": 1 / 24, "d_acceptor": 1 / 24})
+    first = np.asarray(slow.get_output_port("fret").value).copy()
+    slow.get_input_port("d_donor").value = 10.0
+    slow.get_input_port("d_acceptor").value = 10.0
+    slow.update()
+    t = np.linspace(0, 30, 301)
+    assert np.max(np.abs(decay_of(slow.get_output_port("fret").value, t) - decay_of(first, t))) > 1e-3
+    # set_kappa2_motion writes the ports.
+    slow.set_kappa2_motion(bff.Kappa2Motion(0.2, 0.1, 0.3, 0.0))
+    assert slow.get_input_port("d_donor").value == 0.2
+    assert slow.get_input_port("s_donor").value == 0.3
     with pytest.raises(Exception):
-        node({"orientation": "time_resolved", "phi_donor": 0.8, "d_donor": 0.2})
+        node({"orientation": "time_resolved", "phi_donor": 0.8})
