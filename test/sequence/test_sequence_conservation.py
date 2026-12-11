@@ -39,7 +39,10 @@ def msa():
                                               ("rate4site", "rate4site_bg.res")])
 def test_matches_rate4site(msa, preset, reference):
     options = getattr(bff.SequenceConservationOptions, preset)()
-    c = bff.compute_sequence_conservation(msa, options)
+    _assert_matches(bff.compute_sequence_conservation(msa, options), reference)
+
+
+def _assert_matches(c, reference):
     ref, alpha, ll = _read_res(reference)
     assert c.get_n_positions() == len(ref)
     assert c.get_alpha() == pytest.approx(alpha, rel=1e-4)
@@ -54,6 +57,71 @@ def test_matches_rate4site(msa, preset, reference):
     theirs = np.array(bff.get_consurf_grades(list(ref[:, 0]), list(ref[:, 1]), list(ref[:, 2]),
                                              [int(x) for x in ref[:, 4]])).reshape(-1, 4)
     np.testing.assert_array_equal(ours, theirs)
+
+
+@pytest.mark.parametrize("model,reference", [("wag", "rate4site_bn_Mw.res"),
+                                             ("lg", "rate4site_bn_Ml.res"),
+                                             ("dayhoff", "rate4site_bn_Md.res"),
+                                             ("mtrev24", "rate4site_bn_Mr.res"),
+                                             ("cprev45", "rate4site_bn_Mc.res")])
+def test_models_match_rate4site(msa, model, reference):
+    """Every model ConSurf's ProtTest step chooses among, against `-bn -M<x>`."""
+    options = bff.SequenceConservationOptions.consurf()
+    options.model = model
+    _assert_printed_grades_match(bff.compute_sequence_conservation(msa, options), reference)
+
+
+def test_posterior_32_categories_matches_rate4site(msa):
+    """ConSurf's posterior (`-ib -Mj -bn -n 32`) on Rate4Site's own tree (`-t`):
+    with the tree fixed, every printed column agrees."""
+    options = bff.SequenceConservationOptions.consurf()
+    options.n_posterior_categories = 32
+    options.tree = open(os.path.join(DATA, "rate4site_consurf_tree.nwk")).read().strip()
+    _assert_matches(bff.compute_sequence_conservation(msa, options), "rate4site_consurf_n32_tree.res")
+
+
+def test_consurf_command_line_matches_rate4site(msa):
+    """ConSurf's own call, `-ib -zn -Mj -bn -n 32`, neighbour-joining tree included.
+
+    The two NJ trees can differ in where near-identical sequences join (branches
+    of 1e-6); that moves the likelihood by ~1e-4 and alpha in the seventh digit,
+    which can move one of the 32 category boundaries -- Rate4Site bisects them
+    only to 1e-5 in probability -- by one step. What ConSurf reads, the printed
+    table and the grades binned from it, agrees."""
+    options = bff.SequenceConservationOptions.consurf()
+    options.n_posterior_categories = 32
+    _assert_printed_grades_match(bff.compute_sequence_conservation(msa, options),
+                                 "rate4site_consurf_n32.res")
+
+
+def _printed(values):
+    """As Rate4Site prints them, four significant digits: what ConSurf reads."""
+    return [float("%.4g" % v) for v in values]
+
+
+def _assert_printed_grades_match(c, reference):
+    """Scores to Rate4Site's print precision (a bisection step of one gamma
+    boundary allowed: 5e-4), and identical ConSurf grades from both printed tables."""
+    ref, alpha, ll = _read_res(reference)
+    assert c.get_n_positions() == len(ref)
+    assert c.get_alpha() == pytest.approx(alpha, rel=1e-4)
+    assert c.get_log_likelihood() == pytest.approx(ll, abs=0.02)
+    for ours, col in ((c.get_scores(), 0), (c.get_lower(), 1), (c.get_upper(), 2), (c.get_std(), 3)):
+        np.testing.assert_allclose(ours, ref[:, col], rtol=1e-3, atol=5e-4)
+    assert list(c.get_n_data()) == [int(x) for x in ref[:, 4]]
+    n_data = list(c.get_n_data())
+    ours = np.array(bff.get_consurf_grades(_printed(c.get_scores()), _printed(c.get_lower()),
+                                           _printed(c.get_upper()), n_data)).reshape(-1, 4)
+    theirs = np.array(bff.get_consurf_grades(list(ref[:, 0]), list(ref[:, 1]), list(ref[:, 2]),
+                                             [int(x) for x in ref[:, 4]])).reshape(-1, 4)
+    np.testing.assert_array_equal(ours, theirs)
+
+
+def test_unknown_model_is_refused(msa):
+    options = bff.SequenceConservationOptions.consurf()
+    options.model = "blosum62"
+    with pytest.raises(Exception):
+        bff.compute_sequence_conservation(msa, options)
 
 
 def test_scores_are_normalised_and_conserved_is_low(msa):
