@@ -19,10 +19,16 @@
 // TTTR_RNG_SEED / TTTR_RNG_ENGINE discipline instead of a third, independent
 // generator.
 #include <IMP/bff/internal/Random.h>
+#include <IMP/bff/learn/NeuralNet.h>
 
 #include <algorithm>
 #include <cmath>
+#include <fstream>
+#include <iterator>
+#include <memory>
+#include <mutex>
 #include <random>
+#include <sstream>
 
 IMPBFF_BEGIN_NAMESPACE
 
@@ -430,6 +436,177 @@ std::vector<double> s2_delta_from_anisotropy(double s2_donor,
     std::vector<double> out(2);
     out[0] = s2_delta;
     out[1] = std::acos(std::sqrt((2.0 * s2_delta + 1.0) / 3.0));
+    return out;
+}
+
+namespace {
+//! One step of rotational diffusion on the unit sphere: a tangent Gaussian step taken
+//! along the geodesic (the exponential map), so the angle turned is exactly
+//! |sigma P_perp xi| -- normalising mu + sigma P_perp xi instead shortens every step
+//! and slows the diffusion by O(D dt).
+inline void rotate(double* mu, double sigma, tttrlib::Random& rng) {
+    if (sigma <= 0.0) return;
+    double xi[3] = {rng.normal(), rng.normal(), rng.normal()};
+    const double along = xi[0] * mu[0] + xi[1] * mu[1] + xi[2] * mu[2];
+    double v[3], vn = 0.0;
+    for (int c = 0; c < 3; ++c) {
+        v[c] = sigma * (xi[c] - along * mu[c]);
+        vn += v[c] * v[c];
+    }
+    vn = std::sqrt(vn);
+    if (vn <= 0.0) return;
+    const double cs = std::cos(vn), sn = std::sin(vn) / vn;
+    double n = 0.0;
+    for (int c = 0; c < 3; ++c) {
+        mu[c] = cs * mu[c] + sn * v[c];
+        n += mu[c] * mu[c];
+    }
+    n = 1.0 / std::sqrt(n);  // rounding only
+    for (int c = 0; c < 3; ++c) mu[c] *= n;
+}
+
+//! kappa^2 with R_DA along x.
+inline double kappa2_x(const double* d, const double* a) {
+    const double k = d[0] * a[0] + d[1] * a[1] + d[2] * a[2] - 3.0 * d[0] * a[0];
+    return k * k;
+}
+
+inline void isotropic_unit(double* mu, tttrlib::Random& rng) {
+    double n = 0.0;
+    for (int c = 0; c < 3; ++c) { mu[c] = rng.normal(); n += mu[c] * mu[c]; }
+    n = 1.0 / std::sqrt(n);
+    for (int c = 0; c < 3; ++c) mu[c] *= n;
+}
+
+// The surrogate's trained range in log10(T D), and its histogram.
+const double SURROGATE_LOG_MIN = -3.0;
+const double SURROGATE_LOG_MAX = 2.0;
+const int SURROGATE_BINS = 120;
+}  // namespace
+
+Kappa2Distribution simulate_time_averaged_kappa2(
+        double window, double d_donor, double d_acceptor,
+        int n_trajectories, int n_bins, int seed, double max_step) {
+    if (!(window > 0.0))
+        IMP_THROW("simulate_time_averaged_kappa2: the window must be positive",
+                  IMP::ValueException);
+    if (!(d_donor >= 0.0) || !(d_acceptor >= 0.0))
+        IMP_THROW("simulate_time_averaged_kappa2: diffusion coefficients must be >= 0",
+                  IMP::ValueException);
+    if (!(max_step > 0.0))
+        IMP_THROW("simulate_time_averaged_kappa2: max_step must be positive",
+                  IMP::ValueException);
+    Kappa2Distribution out;
+    out.scale = bin_edges(n_bins, 0.0, 4.0);
+    out.hist.assign(out.scale.empty() ? 0 : out.scale.size() - 1, 0.0);
+    const int n = std::max(0, n_trajectories);
+    out.values.assign(n, 0.0);
+    out.weights.assign(n, 1.0);
+
+    const double d_max = std::max(d_donor, d_acceptor);
+    double dt = window / 256.0;
+    if (d_max > 0.0) dt = std::min(dt, max_step / d_max);
+    const long steps = std::max(1L, static_cast<long>(std::ceil(window / dt)));
+    dt = window / static_cast<double>(steps);
+    const double s_d = std::sqrt(2.0 * d_donor * dt);
+    const double s_a = std::sqrt(2.0 * d_acceptor * dt);
+
+    tttrlib::Random rng;
+    rng.seed(static_cast<std::uint32_t>(seed));
+    for (int i = 0; i < n; ++i) {
+        double d[3], a[3];
+        isotropic_unit(d, rng);
+        isotropic_unit(a, rng);
+        // Trapezoid over the steps + 1 time points.
+        double acc = 0.5 * kappa2_x(d, a);
+        for (long s = 1; s <= steps; ++s) {
+            rotate(d, s_d, rng);
+            rotate(a, s_a, rng);
+            acc += (s == steps ? 0.5 : 1.0) * kappa2_x(d, a);
+        }
+        const double v = acc / static_cast<double>(steps);
+        out.values[i] = v;
+        accumulate(out.hist, out.scale, v, 1.0);
+    }
+    return out;
+}
+
+std::vector<double> time_averaged_kappa2_range() {
+    return {SURROGATE_LOG_MIN, SURROGATE_LOG_MAX};
+}
+
+namespace {
+const NeuralNet& kappa2_surrogate() {
+    static std::once_flag once;
+    static std::unique_ptr<NeuralNet> net;
+    static std::string failure;
+    std::call_once(once, [] {
+        std::string path;
+        try {
+            path = get_data_path("kappa2/time_averaged_kappa2.msgpack");
+        } catch (...) {
+            failure = "the shipped kappa^2 surrogate (kappa2/time_averaged_kappa2.msgpack) is missing";
+            return;
+        }
+        std::ifstream in(path.c_str(), std::ios::binary);
+        if (!in) {
+            failure = "cannot read " + path;
+            return;
+        }
+        const MsgpackBytes bytes((std::istreambuf_iterator<char>(in)),
+                                 std::istreambuf_iterator<char>());
+        try {
+            net.reset(new NeuralNet(bytes));
+        } catch (const std::exception& e) {
+            failure = path + ": " + e.what();
+            return;
+        }
+        if (net->get_n_inputs() != 2 || net->get_n_outputs() != SURROGATE_BINS) {
+            failure = path + ": expected 2 inputs and 120 outputs";
+            net.reset();
+        }
+    });
+    if (!net) IMP_THROW(failure, IMP::ValueException);
+    return *net;
+}
+}  // namespace
+
+Kappa2Distribution time_averaged_kappa2_distribution(
+        double window, double d_donor, double d_acceptor) {
+    if (!(window > 0.0) || !(d_donor >= 0.0) || !(d_acceptor >= 0.0))
+        IMP_THROW("time_averaged_kappa2_distribution: window > 0 and coefficients >= 0",
+                  IMP::ValueException);
+    auto reduced = [window](double d) {
+        const double x = d > 0.0 ? std::log10(window * d) : SURROGATE_LOG_MIN;
+        return std::max(x, SURROGATE_LOG_MIN);
+    };
+    double x0 = reduced(d_donor), x1 = reduced(d_acceptor);
+    if (x0 > x1) std::swap(x0, x1);
+    if (x1 > SURROGATE_LOG_MAX + 1e-12) {
+        std::ostringstream msg;
+        msg << "time_averaged_kappa2_distribution: T*D = " << std::pow(10.0, x1)
+            << " is beyond the trained range (at most " << std::pow(10.0, SURROGATE_LOG_MAX)
+            << "); there the distribution is close to the dynamic delta at 2/3";
+        IMP_THROW(msg.str(), IMP::ValueException);
+    }
+    const NeuralNet& net = kappa2_surrogate();
+    double* logits = nullptr;
+    int n_logits = 0;
+    net.predict(std::vector<double>{x0, x1}, 1, &logits, &n_logits);
+    std::vector<double> p(logits, logits + n_logits);
+    std::free(logits);
+    const double m = *std::max_element(p.begin(), p.end());
+    double z = 0.0;
+    for (double& v : p) { v = std::exp(v - m); z += v; }
+    for (double& v : p) v /= z;
+
+    Kappa2Distribution out;
+    out.scale = bin_edges(SURROGATE_BINS + 1, 0.0, 4.0);
+    out.hist = p;
+    out.weights = p;
+    out.values.resize(SURROGATE_BINS);
+    for (int i = 0; i < SURROGATE_BINS; ++i)
+        out.values[i] = 0.5 * (out.scale[i] + out.scale[i + 1]);
     return out;
 }
 
