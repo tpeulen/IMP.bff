@@ -6,8 +6,10 @@
  * The method of Rate4Site (Pupko et al., Bioinformatics 18:S71, 2002;
  * Mayrose et al., MBE 21:1781, 2004), implemented independently:
  *
- * - **Model.** JTT (Jones, Taylor & Thornton, CABIOS 8:275, 1992) with its
- *   own equilibrium frequencies, scaled to one expected substitution per unit
+ * - **Model.** JTT (Jones, Taylor & Thornton, CABIOS 8:275, 1992) by default,
+ *   or WAG, LG, Dayhoff, mtREV24 or cpREV45 (Rate4Site's `-Mw -Ml -Md -Mr
+ *   -Mc`, the models ConSurf's ProtTest step chooses among), each with its own
+ *   equilibrium frequencies, scaled to one expected substitution per unit
  *   branch length; gaps and unknown residues are missing data.
  * - **Rate heterogeneity.** A discrete gamma with K equally probable
  *   categories at their means (Yang, J Mol Evol 39:306, 1994).
@@ -67,6 +69,10 @@ public:
     std::string tree;
     //! A fixed gamma shape (`-d`); 0 estimates it.
     double alpha = 0.0;
+    //! The substitution model: `"jtt"` (`-Mj`, the default), `"wag"` (`-Mw`),
+    //! `"lg"` (`-Ml`), `"dayhoff"` (`-Md`), `"mtrev24"` (`-Mr`) or
+    //! `"cprev45"` (`-Mc`). It is used for the neighbour-joining distances too.
+    std::string model = "jtt";
 
     //! What ConSurf runs (`-ib -zn -Mj -bn`): the default. The Labelizer's
     //! conservation table was fitted on scores made this way, and it is fast.
@@ -78,7 +84,7 @@ public:
     IMP_SHOWABLE_INLINE(SequenceConservationOptions,
                         out << "SequenceConservationOptions(k " << n_categories << ", n "
                             << n_posterior_categories << ", " << branch_lengths << ", "
-                            << rate_inference << ")");
+                            << rate_inference << ", " << model << ")");
 };
 IMP_VALUES(SequenceConservationOptions, SequenceConservationOptionsList);
 
