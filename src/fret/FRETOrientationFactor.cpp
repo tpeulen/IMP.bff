@@ -5,6 +5,7 @@
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 #include <IMP/bff/fret/FRETOrientationFactor.h>
+#include <IMP/bff/fret/FRETDyeWobbling.h>
 #include <IMP/bff/util/IMPCompatibility.h>
 #include <IMP/bff/internal/OutputView.h>
 #include <IMP/bff/internal/AxisQuadrature.h>
@@ -743,6 +744,61 @@ void simulate_kappa2_windows(const std::vector<double>& windows, const Kappa2Mot
     if (out == nullptr) return;
     run_kappa2_walk(windows, motion, n, seed, max_step,
                     [out, nw](int i, std::size_t j, double v) { out[static_cast<std::size_t>(i) * nw + j] = v; });
+}
+
+void simulate_wobbling_correlation(const std::vector<double>& lags, double d, double s,
+                                   int n_trajectories, int seed, double max_step,
+                                   double** out_view, int* n_out_view) {
+    if (lags.empty())
+        IMP_THROW("simulate_wobbling_correlation: no lags", IMP::ValueException);
+    for (std::size_t j = 0; j < lags.size(); ++j)
+        if (!(lags[j] >= 0.0) || (j > 0 && !(lags[j] >= lags[j - 1])))
+            IMP_THROW("simulate_wobbling_correlation: lags must be >= 0 and ascending",
+                      IMP::ValueException);
+    check_motion("simulate_wobbling_correlation", Kappa2Motion(d, 0.0, s, 0.0), max_step);
+    DyeWalk w;
+    w.setup(d, s);
+    w.axis[0] = 0.0; w.axis[1] = 0.0; w.axis[2] = 1.0;
+    const double t_max = std::max(lags.back(), 1e-300);
+    double dt = t_max / 256.0;
+    if (w.rate() > 0.0) dt = std::min(dt, max_step / w.rate());
+    const long steps = std::max(1L, static_cast<long>(std::ceil(t_max / dt)));
+    dt = t_max / static_cast<double>(steps);
+    w.set_dt(dt);
+    // each lag between two steps, linearly interpolated (the mean is linear in the
+    // sample, so this interpolates the correlation itself: O(dt^2), not the O(dt) of
+    // rounding the lag to a step)
+    std::vector<long> lo(lags.size());
+    std::vector<double> wt(lags.size());
+    for (std::size_t j = 0; j < lags.size(); ++j) {
+        const double f = std::min(static_cast<double>(steps), lags[j] / dt);
+        lo[j] = std::min(steps - 1, static_cast<long>(std::floor(f)));
+        wt[j] = f - static_cast<double>(lo[j]);
+    }
+    std::vector<double> acc(lags.size(), 0.0);
+    tttrlib::Random rng;
+    rng.seed(static_cast<std::uint32_t>(seed));
+    const int n = std::max(0, n_trajectories);
+    std::size_t first = 0;
+    for (int i = 0; i < n; ++i) {
+        double mu[3], mu0[3];
+        w.start(mu, rng);
+        for (int c = 0; c < 3; ++c) mu0[c] = mu[c];
+        first = 0;
+        for (long st = 0; st <= steps && first < lags.size(); ++st) {
+            if (st > 0) w.step(mu, rng);
+            const double c = mu[0] * mu0[0] + mu[1] * mu0[1] + mu[2] * mu0[2];
+            const double p2 = 1.5 * c * c - 0.5;
+            for (std::size_t j = first; j < lags.size() && lo[j] <= st; ++j) {
+                if (lo[j] == st) acc[j] += (1.0 - wt[j]) * p2;
+                else if (lo[j] + 1 == st) acc[j] += wt[j] * p2;
+            }
+            while (first < lags.size() && lo[first] + 1 <= st) ++first;
+        }
+    }
+    double* out = internal::new_double_view(lags.size(), out_view, n_out_view);
+    if (out == nullptr) return;
+    for (std::size_t j = 0; j < lags.size(); ++j) out[j] = n > 0 ? acc[j] / n : 0.0;
 }
 
 std::vector<double> time_averaged_kappa2_range() {
