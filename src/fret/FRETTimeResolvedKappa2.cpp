@@ -176,8 +176,23 @@ Dist network_dist(double T, const Kappa2Motion& m) {
         d.dv = DK * f;
         return d;
     }
-    IMP_THROW("time_resolved_fret: no network with order parameters is installed; use "
-              "source \"simulation\"", IMP::ValueException);
+    // order parameters: the restricted network, the window clamped at x_max
+    const std::vector<double> range = restricted_kappa2_range();
+    double Tc = T;
+    for (int pass = 0; pass < 2; ++pass) {
+        double xmax = -1e300;
+        for (int dye = 0; dye < 2; ++dye) {
+            const double d = dye == 0 ? m.d_donor : m.d_acceptor;
+            const double s = dye == 0 ? m.s_donor : m.s_acceptor;
+            if (d > 0.0) xmax = std::max(xmax, std::log10(Tc / wobbling_correlation_time(s, d)));
+        }
+        if (xmax > range[1]) Tc *= std::pow(10.0, range[1] - xmax) * (1.0 - 1e-12);
+    }
+    Kappa2Distribution k = restricted_kappa2_distribution(Tc, m);
+    Dist d;
+    d.w = k.hist;
+    normalise(d.w);
+    return d;
 }
 
 struct Problem {
@@ -469,6 +484,131 @@ double time_resolved_fret_efficiency(const std::vector<double>& donor_spectrum,
         fda_int += weights[i] * fd * eps[i];
     }
     return 1.0 - fda_int / fd_int;
+}
+
+namespace {
+//! Lawson--Hanson non-negative least squares, min |A x - b|, A row-major m x n.
+std::vector<double> nnls(const std::vector<double>& A, const std::vector<double>& b, int m, int n) {
+    std::vector<double> x(n, 0.0);
+    std::vector<char> passive(n, 0);
+    auto gradient = [&](std::vector<double>& w) {
+        std::vector<double> r(m);
+        for (int i = 0; i < m; ++i) {
+            double acc = b[i];
+            for (int j = 0; j < n; ++j) acc -= A[i * n + j] * x[j];
+            r[i] = acc;
+        }
+        w.assign(n, 0.0);
+        for (int j = 0; j < n; ++j)
+            for (int i = 0; i < m; ++i) w[j] += A[i * n + j] * r[i];
+    };
+    // least squares on the passive set by normal equations (Cholesky)
+    auto solve_passive = [&](std::vector<double>& z) {
+        std::vector<int> P;
+        for (int j = 0; j < n; ++j) if (passive[j]) P.push_back(j);
+        const int k = static_cast<int>(P.size());
+        std::vector<double> G(k * k, 0.0), g(k, 0.0);
+        for (int a = 0; a < k; ++a) {
+            for (int c = a; c < k; ++c) {
+                double acc = 0.0;
+                for (int i = 0; i < m; ++i) acc += A[i * n + P[a]] * A[i * n + P[c]];
+                G[a * k + c] = G[c * k + a] = acc;
+            }
+            for (int i = 0; i < m; ++i) g[a] += A[i * n + P[a]] * b[i];
+        }
+        for (int a = 0; a < k; ++a) G[a * k + a] *= 1.0 + 1e-12;
+        // Cholesky
+        for (int a = 0; a < k; ++a) {
+            for (int c = 0; c <= a; ++c) {
+                double acc = G[a * k + c];
+                for (int l = 0; l < c; ++l) acc -= G[a * k + l] * G[c * k + l];
+                if (a == c) G[a * k + a] = std::sqrt(std::max(acc, 1e-300));
+                else G[a * k + c] = acc / G[c * k + c];
+            }
+        }
+        for (int a = 0; a < k; ++a) {
+            double acc = g[a];
+            for (int l = 0; l < a; ++l) acc -= G[a * k + l] * g[l];
+            g[a] = acc / G[a * k + a];
+        }
+        for (int a = k - 1; a >= 0; --a) {
+            double acc = g[a];
+            for (int l = a + 1; l < k; ++l) acc -= G[l * k + a] * g[l];
+            g[a] = acc / G[a * k + a];
+        }
+        z.assign(n, 0.0);
+        for (int a = 0; a < k; ++a) z[P[a]] = g[a];
+    };
+    std::vector<double> w, z;
+    for (int outer = 0; outer < 3 * n; ++outer) {
+        gradient(w);
+        int best = -1;
+        double wmax = 1e-14;
+        for (int j = 0; j < n; ++j)
+            if (!passive[j] && w[j] > wmax) { wmax = w[j]; best = j; }
+        if (best < 0) break;
+        passive[best] = 1;
+        for (int inner = 0; inner < 3 * n; ++inner) {
+            solve_passive(z);
+            bool ok = true;
+            for (int j = 0; j < n; ++j) if (passive[j] && z[j] <= 0.0) ok = false;
+            if (ok) { x = z; break; }
+            double alpha = 1.0;
+            for (int j = 0; j < n; ++j)
+                if (passive[j] && z[j] <= 0.0) alpha = std::min(alpha, x[j] / (x[j] - z[j]));
+            for (int j = 0; j < n; ++j) {
+                if (!passive[j]) continue;
+                x[j] += alpha * (z[j] - x[j]);
+                if (x[j] <= 1e-15) { x[j] = 0.0; passive[j] = 0; }
+            }
+        }
+    }
+    return x;
+}
+}  // namespace
+
+void time_resolved_transfer_rates(const std::vector<double>& distances, double forster_radius,
+                                  double tau0, const Kappa2Motion& motion,
+                                  const Kappa2DecaySettings& settings, double t_max, int n_rates,
+                                  double** out_view, int* n_out_view) {
+    if (!(t_max > 0.0) || n_rates < 2)
+        IMP_THROW("time_resolved_transfer_rates: t_max > 0 and n_rates >= 2", IMP::ValueException);
+    const auto pr = pairs(distances, "distances", true);
+    std::vector<double> rs;
+    std::vector<double> ps;
+    for (const auto& x : pr) { ps.push_back(x.first); rs.push_back(x.second); }
+    // fitting times: log-spaced and linear, so both the early decay and the bulk count
+    std::vector<double> t;
+    const int nlog = 64, nlin = 64;
+    for (int i = 0; i < nlog; ++i) t.push_back(t_max * 1e-4 * std::pow(1e4, i / (nlog - 1.0)));
+    for (int i = 1; i <= nlin; ++i) t.push_back(t_max * i / nlin);
+    std::sort(t.begin(), t.end());
+    double* kv = nullptr;
+    int nk = 0;
+    time_resolved_transfer_kernel(t, rs, forster_radius, tau0, motion, settings, &kv, &nk);
+    const int m = static_cast<int>(t.size()), nr = static_cast<int>(rs.size());
+    std::vector<double> kappa(n_rates, 0.0);
+    for (int j = 1; j < n_rates; ++j)
+        kappa[j] = 0.005 * std::pow(4.0 / 0.005, (j - 1.0) / std::max(1, n_rates - 2));
+    std::vector<double> out;
+    for (int r = 0; r < nr; ++r) {
+        const double k = 1.5 / tau0 * std::pow(forster_radius / rs[r], 6);
+        std::vector<double> A(m * n_rates), b(m);
+        for (int i = 0; i < m; ++i) {
+            b[i] = kv[i * nr + r];
+            for (int j = 0; j < n_rates; ++j) A[i * n_rates + j] = std::exp(-k * kappa[j] * t[i]);
+        }
+        const std::vector<double> c = nnls(A, b, m, n_rates);
+        for (int j = 0; j < n_rates; ++j) {
+            if (!(c[j] > 0.0)) continue;
+            out.push_back(ps[r] * c[j]);
+            out.push_back(k * kappa[j]);
+        }
+    }
+    std::free(kv);
+    double* o = internal::new_double_view(out.size(), out_view, n_out_view);
+    if (o == nullptr) return;
+    std::copy(out.begin(), out.end(), o);
 }
 
 IMPBFF_END_NAMESPACE

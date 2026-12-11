@@ -5,6 +5,7 @@
 #include <limits>
 #include <IMP/bff/internal/NodeConfig.h>
 #include <IMP/bff/fret/FRETOrientationFactor.h>
+#include <IMP/bff/fret/FRETDyeWobbling.h>
 #include "../internal/SpectrumNodeHelpers.h"
 #include <IMP/bff/spectroscopy/PhotophysicsLifetimeSpectrum.h>
 #include <algorithm>
@@ -141,10 +142,10 @@ std::string FRETSpectrumNode::get_node_type() const { return "FRETSpectrumNode";
 
 void FRETSpectrumNode::set_orientation(const std::string& orientation) {
   if (orientation != "dynamic" && orientation != "static" &&
-      orientation != "static_isotropic") {
+      orientation != "static_isotropic" && orientation != "time_resolved") {
     throw std::domain_error("FRETSpectrumNode '" + get_name() +
-                            "': orientation is 'dynamic', 'static' or "
-                            "'static_isotropic', not '" + orientation + "'");
+                            "': orientation is 'dynamic', 'static', "
+                            "'static_isotropic' or 'time_resolved', not '" + orientation + "'");
   }
   orientation_ = orientation;
   set_valid(false);
@@ -155,6 +156,16 @@ void FRETSpectrumNode::set_kappa2_bins(int n) {
     throw std::domain_error("FRETSpectrumNode::set_kappa2_bins: 0 or more");
   }
   kappa2_bins_ = n;
+  set_valid(false);
+}
+
+void FRETSpectrumNode::set_kappa2_motion(const Kappa2Motion& motion) {
+  motion_ = motion;
+  set_valid(false);
+}
+
+void FRETSpectrumNode::set_kappa2_decay_settings(const Kappa2DecaySettings& settings) {
+  decay_settings_ = settings;
   set_valid(false);
 }
 
@@ -170,6 +181,28 @@ void FRETSpectrumNode::configure(const std::string& json_text) {
     kappa2_points_ = n;
     set_valid(false);
   }
+  if (config.has("d_donor")) motion_.d_donor = config.get_double("d_donor");
+  if (config.has("d_acceptor")) motion_.d_acceptor = config.get_double("d_acceptor");
+  if (config.has("s_donor")) motion_.s_donor = config.get_double("s_donor");
+  if (config.has("s_acceptor")) motion_.s_acceptor = config.get_double("s_acceptor");
+  // The local correlation time phi_w (ns) is what anisotropy measures; it sets D
+  // once S is known, so it is converted after both are read.
+  if (config.has("phi_donor") && config.has("d_donor"))
+    throw std::domain_error("FRETSpectrumNode: give d_donor or phi_donor, not both");
+  if (config.has("phi_acceptor") && config.has("d_acceptor"))
+    throw std::domain_error("FRETSpectrumNode: give d_acceptor or phi_acceptor, not both");
+  if (config.has("phi_donor"))
+    motion_.d_donor = wobbling_diffusion_coefficient(config.get_double("phi_donor"), motion_.s_donor);
+  if (config.has("phi_acceptor"))
+    motion_.d_acceptor =
+        wobbling_diffusion_coefficient(config.get_double("phi_acceptor"), motion_.s_acceptor);
+  if (config.has("kappa2_approximation"))
+    decay_settings_.approximation = config.get_string("kappa2_approximation");
+  if (config.has("kappa2_window")) decay_settings_.window = config.get_double("kappa2_window");
+  if (config.has("kappa2_source")) decay_settings_.source = config.get_string("kappa2_source");
+  if (config.has("kappa2_rates")) kappa2_rates_ = config.get_int("kappa2_rates");
+  if (config.has("kappa2_t_max")) kappa2_t_max_ = config.get_double("kappa2_t_max");
+  set_valid(false);
   config.apply_common(*this);
   config.require_all_used();
 }
@@ -183,6 +216,20 @@ std::vector<double> FRETSpectrumNode::transfer_rates(
     const double ratio3 = ratio * ratio * ratio;
     return 1.5 * k2 / tau0 * ratio3 * ratio3;
   };
+  if (orientation_ == "time_resolved") {
+    double* view = nullptr;
+    int n_view = 0;
+    try {
+      time_resolved_transfer_rates(distances, forster_radius, tau0, motion_, decay_settings_,
+                                   kappa2_t_max_, kappa2_rates_, &view, &n_view);
+    } catch (const std::exception& e) {
+      std::free(view);
+      throw std::domain_error("FRETSpectrumNode '" + get_name() + "': " + e.what());
+    }
+    std::vector<double> rates(view, view + n_view);
+    std::free(view);
+    return rates;
+  }
   if (orientation_ == "dynamic") {
     std::vector<double> rates(2 * n_distances);
     for (std::size_t i = 0; i < n_distances; ++i) {

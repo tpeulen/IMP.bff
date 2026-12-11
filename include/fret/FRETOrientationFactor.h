@@ -447,6 +447,44 @@ IMPBFFEXPORT std::vector<double> time_averaged_kappa2_range();
 IMPBFFEXPORT Kappa2Distribution time_averaged_kappa2_distribution(
         double window, double d_donor, double d_acceptor);
 
+//! The trained range of the order-parameter surrogate: \f$x_{min}\f$, \f$x_{max}\f$ of
+//! \f$x = \log_{10}(T/\phi_w)\f$ per dye, and the largest S.
+/*! Below \f$x_{min}\f$ (T = phi_w / 100) a dye is taken at \f$x_{min}\f$ -- with random
+    axes its dipole is then isotropic and static whatever its S; above \f$x_{max}\f$
+    (T = 1000 phi_w) and above S_max the network refuses. */
+IMPBFFEXPORT std::vector<double> restricted_kappa2_range();
+
+//! The network's inputs for a window and a motion: \f$(x_1, x_2, S_1, S_2)\f$.
+/*! \f$x_i = \log_{10}(T/\phi_w(S_i, D_i))\f$ (wobbling_correlation_time()), clamped
+    below at \f$x_{min}\f$, the dyes ordered by x (then S) -- \f$\kappa^2\f$ is symmetric
+    in donor and acceptor. Public so that the training program builds its inputs with
+    the same code that evaluates them.
+    \throws IMP::ValueException for fixed axes, S outside [0, S_max] or x above x_max */
+IMPBFFEXPORT std::vector<double> restricted_kappa2_inputs(double window,
+                                                         const Kappa2Motion& motion);
+
+//! \f$p(\bar\kappa^2_T)\f$ with order parameters, random axes, from the shipped network.
+/*!
+    The surrogate of simulate_restricted_time_averaged_kappa2() with
+    Kappa2Motion::random_axes: a bff NeuralNet mapping restricted_kappa2_inputs() to
+    the logits of the 120-bin histogram on [0, 4]. Its S = 0 slice is
+    time_averaged_kappa2_distribution() (\f$\phi_w = 1/(6D)\f$, tested).
+
+    **Why T/phi_w, and why random axes.** \f$T/\phi_w\f$ puts every S on the scale on
+    which the dipole decorrelates, so one input range covers static to dynamic for all
+    S. Random axes keep the network at four inputs: with fixed axes the distribution
+    needs three more (two angles to \f$R_{DA}\f$ and a dihedral) and, at large S,
+    collapses toward a site-specific narrow peak that a 120-bin histogram over [0, 4]
+    resolves poorly. A site with known axes takes simulate_kappa2_windows() (the
+    decay's `source = "simulation"`) and its dynamic limit is the closed form
+    Kappa2Motion::get_mean_kappa2().
+
+    Trained by `examples/spectroscopy/train_restricted_kappa2_surrogate.py`, shipped as
+    `get_data_path("kappa2/restricted_kappa2.msgpack")`.
+*/
+IMPBFFEXPORT Kappa2Distribution restricted_kappa2_distribution(
+        double window, const Kappa2Motion& motion);
+
 IMPBFF_END_NAMESPACE
 
 #endif //IMPBFF_FRETORIENTATIONFACTOR_H

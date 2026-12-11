@@ -806,38 +806,70 @@ std::vector<double> time_averaged_kappa2_range() {
 }
 
 namespace {
-const NeuralNet& kappa2_surrogate() {
-    static std::once_flag once;
-    static std::unique_ptr<NeuralNet> net;
-    static std::string failure;
-    std::call_once(once, [] {
+//! A shipped network document, loaded once; null with the reason in `failure`.
+struct ShippedNet {
+    std::once_flag once;
+    std::unique_ptr<NeuralNet> net;
+    std::string failure;
+};
+
+const NeuralNet& shipped_net(ShippedNet& slot, const char* rel, int n_in, int n_out) {
+    std::call_once(slot.once, [&] {
         std::string path;
         try {
-            path = get_data_path("kappa2/time_averaged_kappa2.msgpack");
+            path = get_data_path(rel);
         } catch (...) {
-            failure = "the shipped kappa^2 surrogate (kappa2/time_averaged_kappa2.msgpack) is missing";
+            slot.failure = std::string("the shipped kappa^2 surrogate (") + rel + ") is missing";
             return;
         }
         std::ifstream in(path.c_str(), std::ios::binary);
         if (!in) {
-            failure = "cannot read " + path;
+            slot.failure = "cannot read " + path;
             return;
         }
         const MsgpackBytes bytes((std::istreambuf_iterator<char>(in)),
                                  std::istreambuf_iterator<char>());
         try {
-            net.reset(new NeuralNet(bytes));
+            slot.net.reset(new NeuralNet(bytes));
         } catch (const std::exception& e) {
-            failure = path + ": " + e.what();
+            slot.failure = path + ": " + e.what();
             return;
         }
-        if (net->get_n_inputs() != 2 || net->get_n_outputs() != SURROGATE_BINS) {
-            failure = path + ": expected 2 inputs and 120 outputs";
-            net.reset();
+        if (slot.net->get_n_inputs() != n_in || slot.net->get_n_outputs() != n_out) {
+            std::ostringstream msg;
+            msg << path << ": expected " << n_in << " inputs and " << n_out << " outputs";
+            slot.failure = msg.str();
+            slot.net.reset();
         }
     });
-    if (!net) IMP_THROW(failure, IMP::ValueException);
-    return *net;
+    if (!slot.net) IMP_THROW(slot.failure, IMP::ValueException);
+    return *slot.net;
+}
+
+const NeuralNet& kappa2_surrogate() {
+    static ShippedNet slot;
+    return shipped_net(slot, "kappa2/time_averaged_kappa2.msgpack", 2, SURROGATE_BINS);
+}
+
+//! The softmax of a network's logits as a 120-bin distribution on [0, 4].
+Kappa2Distribution softmax_distribution(const NeuralNet& net, const std::vector<double>& x) {
+    double* logits = nullptr;
+    int n_logits = 0;
+    net.predict(x, 1, &logits, &n_logits);
+    std::vector<double> p(logits, logits + n_logits);
+    std::free(logits);
+    const double m = *std::max_element(p.begin(), p.end());
+    double z = 0.0;
+    for (double& v : p) { v = std::exp(v - m); z += v; }
+    for (double& v : p) v /= z;
+    Kappa2Distribution out;
+    out.scale = bin_edges(SURROGATE_BINS + 1, 0.0, 4.0);
+    out.hist = p;
+    out.weights = p;
+    out.values.resize(SURROGATE_BINS);
+    for (int i = 0; i < SURROGATE_BINS; ++i)
+        out.values[i] = 0.5 * (out.scale[i] + out.scale[i + 1]);
+    return out;
 }
 }  // namespace
 
@@ -859,25 +891,55 @@ Kappa2Distribution time_averaged_kappa2_distribution(
             << "); there the distribution is close to the dynamic delta at 2/3";
         IMP_THROW(msg.str(), IMP::ValueException);
     }
-    const NeuralNet& net = kappa2_surrogate();
-    double* logits = nullptr;
-    int n_logits = 0;
-    net.predict(std::vector<double>{x0, x1}, 1, &logits, &n_logits);
-    std::vector<double> p(logits, logits + n_logits);
-    std::free(logits);
-    const double m = *std::max_element(p.begin(), p.end());
-    double z = 0.0;
-    for (double& v : p) { v = std::exp(v - m); z += v; }
-    for (double& v : p) v /= z;
+    return softmax_distribution(kappa2_surrogate(), std::vector<double>{x0, x1});
+}
 
-    Kappa2Distribution out;
-    out.scale = bin_edges(SURROGATE_BINS + 1, 0.0, 4.0);
-    out.hist = p;
-    out.weights = p;
-    out.values.resize(SURROGATE_BINS);
-    for (int i = 0; i < SURROGATE_BINS; ++i)
-        out.values[i] = 0.5 * (out.scale[i] + out.scale[i + 1]);
-    return out;
+// --- with order parameters (PRD-161) -----------------------------------------
+
+namespace {
+const double RESTRICTED_X_MIN = -2.0;
+const double RESTRICTED_X_MAX = 3.0;
+const double RESTRICTED_S_MAX = 0.9;
+
+const NeuralNet& restricted_surrogate() {
+    static ShippedNet slot;
+    return shipped_net(slot, "kappa2/restricted_kappa2.msgpack", 4, SURROGATE_BINS);
+}
+}  // namespace
+
+std::vector<double> restricted_kappa2_range() {
+    return {RESTRICTED_X_MIN, RESTRICTED_X_MAX, RESTRICTED_S_MAX};
+}
+
+std::vector<double> restricted_kappa2_inputs(double window, const Kappa2Motion& m) {
+    if (!(window > 0.0) || !(m.d_donor >= 0.0) || !(m.d_acceptor >= 0.0))
+        IMP_THROW("restricted_kappa2_distribution: window > 0 and coefficients >= 0",
+                  IMP::ValueException);
+    if (!m.random_axes)
+        IMP_THROW("restricted_kappa2_distribution: the network is trained on isotropic random "
+                  "axes; simulate a site's fixed axes (simulate_kappa2_windows)",
+                  IMP::ValueException);
+    for (double s : {m.s_donor, m.s_acceptor})
+        if (!(s >= 0.0) || !(s <= RESTRICTED_S_MAX + 1e-12))
+            IMP_THROW("restricted_kappa2_distribution: S = " << s << " is outside the trained [0, "
+                      << RESTRICTED_S_MAX << "]", IMP::ValueException);
+    auto reduced = [window](double d, double s) {
+        if (!(d > 0.0)) return RESTRICTED_X_MIN;
+        return std::max(RESTRICTED_X_MIN, std::log10(window / wobbling_correlation_time(s, d)));
+    };
+    double x0 = reduced(m.d_donor, m.s_donor), x1 = reduced(m.d_acceptor, m.s_acceptor);
+    double s0 = m.s_donor, s1 = m.s_acceptor;
+    if (x0 > x1 || (x0 == x1 && s0 > s1)) { std::swap(x0, x1); std::swap(s0, s1); }
+    if (x1 > RESTRICTED_X_MAX + 1e-9)
+        IMP_THROW("restricted_kappa2_distribution: T/phi_w = " << std::pow(10.0, x1)
+                  << " is beyond the trained range (at most " << std::pow(10.0, RESTRICTED_X_MAX)
+                  << ")", IMP::ValueException);
+    return {x0, x1, s0, s1};
+}
+
+Kappa2Distribution restricted_kappa2_distribution(double window, const Kappa2Motion& motion) {
+    const std::vector<double> x = restricted_kappa2_inputs(window, motion);
+    return softmax_distribution(restricted_surrogate(), x);
 }
 
 IMPBFF_END_NAMESPACE

@@ -19,7 +19,7 @@
  *
  * \par Where p(kbar2(t)) comes from
  * `source = "network"`: the shipped surrogate (time_averaged_kappa2_distribution() for
- * S = 0; with order parameters the network of PRD-161 step 5), random axes only.
+ * S = 0; restricted_kappa2_distribution() with order parameters), random axes only.
  * `source = "simulation"`: simulate_kappa2_windows() at the grid times, any
  * Kappa2Motion (fixed axes too) -- the reference, ~10^3 times slower.
  *
@@ -120,6 +120,23 @@ IMPBFFEXPORT double time_resolved_fret_efficiency(
         const std::vector<double>& donor_spectrum, const std::vector<double>& distances,
         double forster_radius, double tau0, const Kappa2Motion& motion,
         const Kappa2DecaySettings& settings);
+
+//! The transfer survival as a mixture of exponentials: interleaved `(p, k)`, ns^-1.
+/*!
+    For the lifetime-spectrum graph (FRETSpectrumNode orientation `"time_resolved"`):
+    per distance, \f$\varepsilon_R(t) \approx \sum_j c_j e^{-k_j t}\f$, \f$c_j \ge 0\f$, fitted by
+    non-negative least squares on the time grid up to \p t_max over \p n_rates rates
+    \f$k_R\kappa^2_j\f$, \f$\kappa^2_j\f$ geometric on [0.005, 4] plus 0. A positive
+    mixture exists: rotational diffusion is reversible, so the survival
+    \f$\langle\sqrt{p}, e^{-Ht}\sqrt{p}\rangle\f$ (H symmetric, positive) is completely
+    monotone. The static, dynamic and window approximations are positive mixtures
+    exactly. The weights are \f$p_R c_j\f$.
+    \param[out] out_view,n_out_view interleaved (weight, rate), rates of zero weight dropped
+*/
+IMPBFFEXPORT void time_resolved_transfer_rates(
+        const std::vector<double>& distances, double forster_radius, double tau0,
+        const Kappa2Motion& motion, const Kappa2DecaySettings& settings, double t_max,
+        int n_rates, double** out_view, int* n_out_view);
 
 IMPBFF_END_NAMESPACE
 
