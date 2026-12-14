@@ -431,7 +431,8 @@ the transparency figure, run 165, the q227 refits and the HBDNA decision.
 
 **Owner's input (2026-12-14):** limit the TAC range; the Q344C data come from an old, poor setup; the hGBP1 donor has at
 least two lifetimes and two rotation times; ~120 Å means donor-only / FRET-inactive; source lives on the laptop, home is
-a mirror (tttrlib: git remote `home`, `git push home dev`; installed in `~/venvs/torch-xpu`).
+a mirror (tttrlib: git remote `home`, `git push home dev`; installed in `~/venvs/torch-xpu`). On home the prototype's
+`results/` is a link to `/data/fret_network_landscape/results` (3 TB disk); sync with `rsync -K` so the link survives.
 
 **Scripts** (`prototypes/fret_network_landscape/`): `2026_12_14_203_hgbp1_joint_day.py` (one model per day: code widths,
 responses, dyes, sample), `2026_12_14_204_afterpulsing.py`, `2026_12_14_205_local_lifetime.py`. 201/202 are superseded.
