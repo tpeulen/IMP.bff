@@ -486,3 +486,20 @@ Scripts in `prototypes/fret_network_landscape/`, results in `results/` (on home:
 rotation independent of transfer, depolarised acceptor. It fails for homo-FRET (polarisation is then the only mark that
 reports the transfer rate) and when k_FRET and rotation are correlated (through kappa^2 or the conformation). The paper
 now says so (abstract, `sections/frame.tex`, `sections/marks.tex`, SI excitation). Neither case has been computed.
+
+### Equation audit (owner, 2026-12-14; runs 209, 210)
+
+All displayed equations of paper 2 and the SI and the main inline formulas were re-derived; numeric checks in run 210.
+Corrected:
+- Homo-FRET r(t): the short form r_rot (1 + e^-2kt)/2 is wrong unless the second dye is depolarised and kappa^2 is
+  averaged; replaced by the orientation average over both dyes. Photon simulation (209): chi2/pt 0.7-1.7; short form off
+  by up to 0.07 in r.
+- Shot-noise description length: state-resolved (count rate, channel and microtime entropy per state), reproduces run 152.
+- Colour fixes gamma E/(1-E), not gamma E.
+- Conformation formula: only the photon term is a bound; the molecule term is an estimate (exceeds the bound by 1/ln 2
+  for fast exchange).
+- Clarke-Barron: expectation over the prior also on log det F. Ideal code length: density times the tick.
+- Photon law with waveform: written as a convolution with explicit background; polarisation factors on donor only.
+- <tau^3>/<tau^2> (CW pairs) vs <tau^2>/<tau> (pulsed): averages over pairs vs over photons.
+Unchanged and checked: chain rule, MMPP likelihood, log-gap code, CW pair information 2(zeta(3)-1) I tau, modulation
+budget, kernels, data-processing inequality. Not simulated: anisotropy with coupled hetero-FRET.
