@@ -479,3 +479,10 @@ Scripts in `prototypes/fret_network_landscape/`, results in `results/` (on home:
   weights 0.02–0.19; sequential mixture +1.1 bits, bits-back +0.1 bits from −log2 Z, both decode exactly.
   Trap: 129's stream has another truth (128000 + EP) than 127's networks (99100, brightness × 2); 208 patches this.
 - **GPU (Arc B60, torch-xpu):** double-precision `index_add_` of many rows into few rows stalls the device. Sum on the CPU.
+
+### Scope of the polarisation result (owner, 2026-12-14)
+
+"Polarisation carries no distance information" holds only in the model of runs 193/196: hetero-FRET, fixed kappa^2,
+rotation independent of transfer, depolarised acceptor. It fails for homo-FRET (polarisation is then the only mark that
+reports the transfer rate) and when k_FRET and rotation are correlated (through kappa^2 or the conformation). The paper
+now says so (abstract, `sections/frame.tex`, `sections/marks.tex`, SI excitation). Neither case has been computed.
