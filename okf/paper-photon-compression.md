@@ -461,3 +461,21 @@ responses, dyes, sample), `2026_12_14_204_afterpulsing.py`, `2026_12_14_205_loca
 - Tables for the hGBP1 re-deposit (`t4l.upload` owns it): one CSV per setup, day and routing channel incl. red 9/1, relative
   widths only, flat-light vs decay-derived marked, raw `.spc` unchanged; final tables only, the owner publishes.
 - Then: responses, widths and the FRET-inactive species into 199.
+
+## 11. Simulations of 2026-12-14 (runs 206–208)
+
+Scripts in `prototypes/fret_network_landscape/`, results in `results/` (on home: 3 TB disk, see §10).
+
+- **206 `2026_12_14_206_molecule_overlap.py`** (GPU, 256 data sets × 120 s per rate): the upward bias of ln k_R in run 197's
+  photon-by-photon fits comes from bursts with a second molecule (11 % of the bursts). Bias of ln k_R at k = 30 /s:
+  all bursts +0.495 ± 0.014, background removed +0.470, single-molecule bursts +0.071, both −0.002 ± 0.009. The rest in
+  single-molecule bursts is the constant background share per burst (local share: +0.011). A molecule-change rate fixed
+  at the measured burst rate does not repair it (+0.349). Needed: a model with the number of molecules in the focus, or
+  a more dilute sample. Relevant for T4L and hGBP1 where k_R is not much larger than the burst rate.
+- **207 `2026_12_14_207_decomposition_fitted.py`** (plan item 4, done): posterior-path decomposition with parameters fitted
+  to the same stream, 8 streams of the volume toy: I_conf 0.0455 exact, difference +0.0002 (sd 0.0005); occupancy 0.3015,
+  difference 0.0000 (sd 0.0019). The model structure was the true one.
+- **208 `2026_12_14_208_posterior_code_mdl.py`** (plan item 8, done): 13 networks of 127's MDL set, 167,424 fresh photons,
+  weights 0.02–0.19; sequential mixture +1.1 bits, bits-back +0.1 bits from −log2 Z, both decode exactly.
+  Trap: 129's stream has another truth (128000 + EP) than 127's networks (99100, brightness × 2); 208 patches this.
+- **GPU (Arc B60, torch-xpu):** double-precision `index_add_` of many rows into few rows stalls the device. Sum on the CPU.
