@@ -577,6 +577,24 @@ classification, C++ and tttrlib branch reviews in the same folder).
   - Leave the numerics (`Chain`, `expm`), the parameter order and the optimiser untouched until the golden test
     passes.
 
+### 4.5c Part K converged: segments agree, the ~26 Å state is still not proven (q227, q228, 2026-12-14)
+
+- **Owner (2026-12-14):** a fitted state near 120 Å is donor-only, i.e. the FRET-inactive species. Without K every real
+  5-44 fit puts its second state at 118–132 Å; with K (dark acceptor) it is gone and −lnL is 135–270 lower.
+- **Cross-started fits** (`results/q228/run.sh` on home; each 300 s segment started from another segment's solution;
+  all converged):
+
+  | Segment | Best start | R (Å) | short share | −lnL gain over the q227 fit |
+  |---|---|---|---|---|
+  | 0 | own (from 8: same optimum) | 40.4 / 26.1 | 0.10 | – |
+  | 8 | from 0 or 16 | 41.5 / 24.8, 41.3 / 26.6 | 0.10 | 43 / 38 |
+  | 16 | own (from 8: 41.9 / 34.9, worse by 45) | 40.5 / 28.9 | 0.11 | – |
+
+  The 45.6 / 40.6 Å of segment 8 was a local optimum. Always start each segment from the others' solutions.
+- **Caution:** on twin c5, which has no short state, the converged K fit still gives 42.4 / 26.6 Å (share 0.06). The
+  ~26 Å state of the real data (share 0.10) is therefore reproducible but not shown to be a conformation.
+- **Next:** find what in c5 the 26 Å state absorbs (photons of that state: colour ratio, lifetime, duration).
+
 ## 5. Status and next steps (2026-12-10)
 
 **Running:** q226 on home.

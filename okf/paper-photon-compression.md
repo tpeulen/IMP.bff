@@ -426,3 +426,37 @@ the transparency figure, run 165, the q227 refits and the HBDNA decision.
   - A request to add the record to the "fluorescence-spectroscopy" community has been open since today.
   - The T4L production upload runs on home until about Sunday (2026-12-13), so keep heavy network jobs there
     throttled.
+
+## 10. hGBP1 instrument model: TAC linearity, responses, donor decays (runs 201–205, 2026-12-14)
+
+**Owner's input (2026-12-14):** limit the TAC range; the Q344C data come from an old, poor setup; the hGBP1 donor has at
+least two lifetimes and two rotation times; ~120 Å means donor-only / FRET-inactive; source lives on the laptop, home is
+a mirror (tttrlib: git remote `home`, `git push home dev`; installed in `~/venvs/torch-xpu`).
+
+**Scripts** (`prototypes/fret_network_landscape/`): `2026_12_14_203_hgbp1_joint_day.py` (one model per day: code widths,
+responses, dyes, sample), `2026_12_14_204_afterpulsing.py`, `2026_12_14_205_local_lifetime.py`. 201/202 are superseded.
+
+**Facts**
+- **Room light exists:** 2011-12-01 (`/data/hgbp1/share/Singlem/singlem11-4/December/01_hgbp1_TP_YA_MR/Roomlight`) and
+  2010-10-27 (`/data/hgbp1/flatlight/Singlem/singlem10-4/October/27_Klenow MR/Roomlight`), found by `t4l.upload`. The
+  2011 one is flat to ~1 % over codes 600–3200; the last ~350 codes widen to ~4x. No slope.
+- **Time axis (model-free, 205):** Rh110 divided by the room light decays with 3.9–4.0 ns at the nominal 4.069 ps per
+  code, constant over codes 1100–3200, both days, 39 kHz to 1.16 MHz. Nominal code width and Rh110 = 4.0 ns both hold.
+  This replaces the older note in §9 that Rh110 gives 2.8–3.0 ns.
+- **Afterpulses (204):** ~0.5 % (routing 8) and ~1 % (routing 0) per photon.
+
+**Wrong turns, do not repeat**
+- A prior of 3.69 ps ± 5 % on the code width (from Rh110 tail fits) bent the Q344C widths into a 30 % slope. Any
+  decay-only width table with a slope is suspect; check it against flat light.
+- One common fit window: the Q344C sample starts ~70 codes later in routing 0. Use a start per measurement.
+- A free constant background took 8–10 % of the dye photons (measured: ≤ ~1 %) and gave Rh110 = 3.1 ns.
+- A 10 ps limit on the shift between measurements: dyes at high count rate arrive ~0.1 ns later than water. Own shift and
+  broadening per measurement: objective better by 335, and the slope vanishes without room light (4.07 ± 0.02 ps).
+
+**Open**
+- With the Rh110 lifetime free the fit still gives 3.68 ns and 3 % afterpulses; a response tail is the suspect.
+- 2010 days (Q525C, FRET sample): no flat light with the same TAC window; their ±4 % waves come from dyes only. Test
+  whether the structure of the 2010-10-27 room light carries over.
+- Tables for the hGBP1 re-deposit (`t4l.upload` owns it): one CSV per setup, day and routing channel incl. red 9/1, relative
+  widths only, flat-light vs decay-derived marked, raw `.spc` unchanged; final tables only, the owner publishes.
+- Then: responses, widths and the FRET-inactive species into 199.
