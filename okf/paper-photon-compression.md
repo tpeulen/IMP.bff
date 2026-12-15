@@ -503,3 +503,30 @@ Corrected:
 - <tau^3>/<tau^2> (CW pairs) vs <tau^2>/<tau> (pulsed): averages over pairs vs over photons.
 Unchanged and checked: chain rule, MMPP likelihood, log-gap code, CW pair information 2(zeta(3)-1) I tau, modulation
 budget, kernels, data-processing inequality. Not simulated: anisotropy with coupled hetero-FRET.
+
+## 12. Lean formalisation (2026-12-16, SI section S25)
+
+- **Setup on home:** Lean 4.37.0 + Mathlib b19a33db33 in `/data/lean` (elan in `/data/lean/elan`, Lake project
+  `/data/lean/photon_info`, 3.6 GB). `/home` is nearly full (~9 GB free), so **always export
+  `ELAN_HOME=/data/lean/elan`**; without it elan silently installs a second toolchain into `~/.elan`.
+- **Source:** `prototypes/fret_network_landscape/lean/PhotonInfo/*.lean` (laptop is the source). `lean/check.sh`
+  copies the sources into the Lake project, builds each module, and `lean/audit.py` runs `#print axioms` on every
+  theorem → `results/2026_12_15_211_lean.json`. Proved = no `sorryAx`. It is wired into `make_paper.sh sims()`;
+  `extract_lean.py` writes `gen/tab_lean.tex` and the `nLean*` macros.
+- **Result:** 34 theorems + 13 helpers, all proved, using only propext, Classical.choice and Quot.sound.
+  Modules:
+  - Elementary: log-gap error and no drift, modulation-budget bounds, conformation-formula molecule term
+    (bound and limit), 1−H_b(1/4), forward filter = likelihood, magic-angle sum.
+  - Info: entropy split, CMI ≥ 0, DPI, two- and N-photon memoryless bound (photon term of Eq. law).
+  - Analysis: kernel areas, CW ζ(3) integral, macrotime and microtime shot-noise limits, two-site homo-FRET.
+  - Budget: Parseval.
+  - Fisher: pulsed lifetime 1/τ².
+  - Compression: Gibbs, Kraft, Shannon code.
+  - Mismatch: cross entropy = H + KL.
+- **Not formalised (and why):** physical models (the photon law, MMPP, the general homo-FRET orientation average,
+  pgm) are definitions. Clarke–Barron and Cramér–Rao need regularity conditions and asymptotics that Mathlib
+  does not have. The lossy limit (channel simulation) is not formalised. Eq. law as a whole is a heuristic; only
+  its parts are theorems.
+- **Phrasing rules (SI S25.1):** "≈" becomes a limit or an explicit remainder; numbers become rational bounds;
+  assumptions become explicit hypotheses (finite alphabet, positivity); model and theorem are kept apart.
+- **Next:** finite-orientation homo-FRET model, i.e. a proof of Eq. homofret for discrete orientations.
