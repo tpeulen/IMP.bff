@@ -251,6 +251,34 @@ simulator map (§3); C++ parity table.
   symmetry breaker.
 - **Patent:** patent check by the owner before any manuscript.
 
+## 8b. Formal proofs in Lean (owner decision, 2026-12-15)
+
+**Owner, 2026-12-15:** paper 3 uses Lean for proofs ("tell paper 3 to use lean"). Recorded here by claude-code/Opus 5.5
+from the ucfret paper 1 session. That session's assessment was that Lean helps little in paper 1, where the errors
+were numerical and attributional. It does help here, because paper 3's central claims are exact statements about
+likelihoods and symmetries, and a machine-checked proof makes them unarguable.
+
+Toolchain: Lean 4 + Mathlib, through elan/lake. Not installed on the laptop as of 2026-12-15; Mathlib's prebuilt
+cache is about 5 GB. Suggested place: a Lake project `lean/` inside the prototype folder
+`/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/` (own local git; prototypes are exempt from the C++
+rule). Pin the Mathlib version in `lake-manifest.json`. **The owner decides the location before setup.** Every
+theorem is cited by name in the paper's `.tex`, and the paper states which claims are machine-checked and which are
+numerical.
+
+Candidate theorems, in order of value. Each corresponds to a claim in §2.1:
+
+| Claim | Statement to prove | Notes |
+|---|---|---|
+| 2 | The exact MMPP photon likelihood: the forward variable α' = α·exp((K − diag Λ)τ)·diag(E) gives the probability density of the observed arrival times and colours. The first photon uses p0·f/(p0·Λ). With dead time, exp(DEAD·K) is the no-detection propagation over the dead window. | Matrix exponential and Markov semigroup; Mathlib has `NormedSpace.exp`. The hardest and most valuable one |
+| 1 | The conditional (Gopich–Szabo/H2MM) likelihood equals the exact one iff Λ_tot(s) is the same in all states. Otherwise it drops the factor Λ(s)·e^{−Λ(s)τ}. | Follows from claim 2; makes the misspecification a theorem, not a simulation finding |
+| 16 | Exact symmetries: q → 1 − q (with U, D and every map reversed) leaves logL unchanged. A monotone reparametrisation g(q) leaves the likelihood of the discretised chain unchanged up to the stated terms. Only gauge-invariant quantities are identified. | Algebraic; good first target |
+| 17 | The mirrored cross-pair arrangements of separately measured pairs have identical likelihood, so no data from separate pairs can tell them apart. | Product-likelihood argument; short |
+| 25 | Fixed-count burst truncation is ignorable: the stopping rule does not depend on the parameters, so the likelihood is unchanged up to a constant. Burst *selection* with P(pass \| θ) is not ignorable. | Likelihood principle; short |
+| 24 | The frozen-conformation emission differs from the excited-state operator by KL = O((κτ_D)²) per photon. | Asymptotic bound; harder (analysis) |
+
+Not for Lean: anything numerical, such as the nats gaps, coverage, the overconfidence z, or the "7–9 effective
+states". Those stay numerical results, with the fit statistic and convergence rules.
+
 ## 9. How to continue
 
 1. Read LB §2, §6; NF §2–5; VM; this page's §3.
