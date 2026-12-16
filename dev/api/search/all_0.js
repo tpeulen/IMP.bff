@@ -203,5 +203,6 @@ var searchData=
   ['avrotamerpair_200',['AVRotamerPair',['../struct_a_v_rotamer_pair.html',1,'AVRotamerPair'],['../struct_a_v_rotamer_pair.html#aa613ecdab5444a5a5e9713fc97ee0e8b',1,'AVRotamerPair::AVRotamerPair()']]],
   ['avrotamerposition_201',['AVRotamerPosition',['../struct_a_v_rotamer_position.html',1,'AVRotamerPosition'],['../struct_a_v_rotamer_position.html#a392e4ce82190e76cce57b9a3c11f2e35',1,'AVRotamerPosition::AVRotamerPosition()']]],
   ['avvoxel_202',['AVVoxel',['../_states_8h.html#a1c1efaecfa42a71dc7d6d6abe1f325cf',1,'States.h']]],
-  ['axis_5felement_203',['axis_element',['../struct_probe_trajectory_density_options.html#a01a13908521774cefa2ae9addc176765',1,'ProbeTrajectoryDensityOptions']]]
+  ['axelrod_5fcollection_5ffactors_203',['axelrod_collection_factors',['../_confocal_optics_8h.html#aa0090b30bda862cf1d80d282f8a0de86',1,'ConfocalOptics.h']]],
+  ['axis_5felement_204',['axis_element',['../struct_probe_trajectory_density_options.html#a01a13908521774cefa2ae9addc176765',1,'ProbeTrajectoryDensityOptions']]]
 ];

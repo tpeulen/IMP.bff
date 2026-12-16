@@ -19,5 +19,6 @@ var searchData=
   ['operator_3d_3d_16',['operator==',['../struct_probe_position.html#a621cbbe48bd75591af283c4532845bb3',1,'ProbePosition::operator==()'],['../struct_atom_bond.html#a4d656b2d3b40297cdf20b5e91825df86',1,'AtomBond::operator==()']]],
   ['options_17',['options',['../class_nuts_kernel.html#ad5f29d9da209b9c6740f3b9433e9f6e3',1,'NutsKernel']]],
   ['order_18',['order',['../class_bayesian_p_spline_prior.html#a5f9dde09917094e7b01c87163f8230bc',1,'BayesianPSplinePrior']]],
-  ['outer_5fproduct_5fhistogram_19',['outer_product_histogram',['../_photophysics_lifetime_spectrum_8h.html#ade2e4f827f1b07b4a52bff9fe361b2b3',1,'PhotophysicsLifetimeSpectrum.h']]]
+  ['orientation_5faverage_19',['orientation_average',['../_confocal_optics_8h.html#a0b8b94038e122f57cd488bc37c786971',1,'ConfocalOptics.h']]],
+  ['outer_5fproduct_5fhistogram_20',['outer_product_histogram',['../_photophysics_lifetime_spectrum_8h.html#ade2e4f827f1b07b4a52bff9fe361b2b3',1,'PhotophysicsLifetimeSpectrum.h']]]
 ];

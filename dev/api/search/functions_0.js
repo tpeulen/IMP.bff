@@ -115,5 +115,6 @@ var searchData=
   ['avrebuildoptimizerstate_112',['AVRebuildOptimizerState',['../class_a_v_rebuild_optimizer_state.html#a97c61073ecb9954ddcdec2e611eab2b3',1,'AVRebuildOptimizerState']]],
   ['avrotamerexperiment_113',['AVRotamerExperiment',['../struct_a_v_rotamer_experiment.html#a29b34e83406a1a841bc64de187f9e523',1,'AVRotamerExperiment']]],
   ['avrotamerpair_114',['AVRotamerPair',['../struct_a_v_rotamer_pair.html#aa613ecdab5444a5a5e9713fc97ee0e8b',1,'AVRotamerPair']]],
-  ['avrotamerposition_115',['AVRotamerPosition',['../struct_a_v_rotamer_position.html#a392e4ce82190e76cce57b9a3c11f2e35',1,'AVRotamerPosition']]]
+  ['avrotamerposition_115',['AVRotamerPosition',['../struct_a_v_rotamer_position.html#a392e4ce82190e76cce57b9a3c11f2e35',1,'AVRotamerPosition']]],
+  ['axelrod_5fcollection_5ffactors_116',['axelrod_collection_factors',['../_confocal_optics_8h.html#aa0090b30bda862cf1d80d282f8a0de86',1,'ConfocalOptics.h']]]
 ];
