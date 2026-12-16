@@ -496,27 +496,40 @@ def _fetch_text(url: str, timeout: float = 120.0) -> str:
         return response.read().decode()
 
 
+def _labelizer_rpc(method: str, timeout: float = 60.0, **params):
+    """A call to labelizer.org's JSON-RPC API (https://labelizer.org/docs/api/)."""
+    body = json.dumps({"jsonrpc": "2.0", "method": method, "params": params, "id": 1}).encode()
+    request = urllib.request.Request("https://labelizer.org/backend/rpc", data=body,
+                                     headers={**_CONSURF_UA, "Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        answer = json.load(response)
+    if "error" in answer:
+        raise OSError(f"labelizer.org refused {method}: {answer['error'].get('message')}")
+    return answer["result"]
+
+
 def _consurf_from_labelizer_org(pdb_id: str = HGBP1_CRYSTAL):
     """Grades from the paper's webserver, or ``None`` when it holds none.
 
-    The REST contract is the one ``ipynb/example`` interfaces: the entry id
-    from ``load_pdb``, the chains that have grades from ``conservationscore``,
-    then the grades PDB itself -- the normalised grade in the B-factor
-    column, on the entry's own numbering.
+    labelizer.org's JSON-RPC API, as ``ipynb/example`` uses it: the entry
+    from ``structure.fetch``, the chains that have grades (each with the URL
+    of its file) from ``structure.get``, then the grades PDB itself -- the
+    normalised grade in the B-factor column, on the entry's own numbering.
     """
     try:
-        api = "https://labelizer.org/backend/"
-        entry = _fetch_json(f"{api}load_pdb/{pdb_id}?db=PDB")
-        chains = _fetch_json(f"{api}conservationscore/{entry['id']}")["chains"]
-        if not chains:
+        entry = _labelizer_rpc("structure.fetch", identifier=pdb_id)["structure"]
+        graded = _labelizer_rpc("structure.get", uid=entry["uid"])["conservation"]
+        if not graded:
             return None
-        text = _fetch_text(f"{api}conservationscore/{entry['id']}/{chains[0]}")
+        chain = graded[0]["chain"]
+        text = _fetch_text(graded[0]["url"])
     except OSError as error:
         print(f"labelizer.org unreachable ({error}); trying ConSurf-DB")
         return None
     scores, resnames = {}, {}
     for line in text.splitlines():
-        if not line.startswith("ATOM") or len(line) < 66:
+        # the file holds the whole entry; only the graded chain has grades
+        if not line.startswith("ATOM") or len(line) < 66 or line[21] != chain or not line[60:66].strip():
             continue
         position = int(line[22:26])
         scores[position] = float(line[60:66])
