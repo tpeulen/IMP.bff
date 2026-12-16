@@ -53,7 +53,7 @@ var searchData=
   ['dye1_50',['dye1',['../struct_n_p_s_measurement.html#a14cdc288e82accf09a2deb11f6a92270',1,'NPSMeasurement']]],
   ['dye2_51',['dye2',['../struct_n_p_s_measurement.html#a0fc12f4590cf8b9e3cb5c43ad5d3d08d',1,'NPSMeasurement']]],
   ['dynamic_52',['dynamic',['../struct_f_r_e_t_regimes.html#a4968bffb17862a04381e2f4577c04ac9',1,'FRETRegimes']]],
-  ['dynamic1_53',['dynamic1',['../struct_f_r_e_t_pair_efficiencies.html#a432d2e4f24e69aef59e1566405540678',1,'FRETPairEfficiencies::dynamic1'],['../struct_f_r_e_t_rotamer_frame_result.html#a8916c00bb2fccc3d3595a0d9e7c60ac2',1,'FRETRotamerFrameResult::dynamic1']]],
-  ['dynamic2_54',['dynamic2',['../struct_f_r_e_t_pair_efficiencies.html#a10645fa690b7451c03eb49519c3131b9',1,'FRETPairEfficiencies::dynamic2'],['../struct_f_r_e_t_rotamer_frame_result.html#adaf821a21e249bfe3a767d0f95495405',1,'FRETRotamerFrameResult::dynamic2']]],
+  ['dynamic1_53',['dynamic1',['../struct_f_r_e_t_pair_efficiencies.html#a432d2e4f24e69aef59e1566405540678',1,'FRETPairEfficiencies::dynamic1'],['../struct_probe_rotamer_frame_result.html#a4102fa1cb90b3e97bca44bc4cd9c1104',1,'ProbeRotamerFrameResult::dynamic1']]],
+  ['dynamic2_54',['dynamic2',['../struct_f_r_e_t_pair_efficiencies.html#a10645fa690b7451c03eb49519c3131b9',1,'FRETPairEfficiencies::dynamic2'],['../struct_probe_rotamer_frame_result.html#a7a90ccc3f45ea5505a0a73dc47afe4a4',1,'ProbeRotamerFrameResult::dynamic2']]],
   ['dynamic_5fplus_55',['dynamic_plus',['../struct_f_r_e_t_regimes.html#a47800afc51ff1b94d77bb322d0efef3a',1,'FRETRegimes']]]
 ];

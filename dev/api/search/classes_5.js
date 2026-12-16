@@ -61,9 +61,7 @@ var searchData=
   ['fretpairgeometry_58',['FRETPairGeometry',['../struct_f_r_e_t_pair_geometry.html',1,'']]],
   ['fretphotondata_59',['FRETPhotonData',['../class_f_r_e_t_photon_data.html',1,'']]],
   ['fretregimes_60',['FRETRegimes',['../struct_f_r_e_t_regimes.html',1,'']]],
-  ['fretrotamer_61',['FRETRotamer',['../class_f_r_e_t_rotamer.html',1,'']]],
-  ['fretrotamerframeresult_62',['FRETRotamerFrameResult',['../struct_f_r_e_t_rotamer_frame_result.html',1,'']]],
-  ['fretsimulationoptions_63',['FRETSimulationOptions',['../class_f_r_e_t_simulation_options.html',1,'']]],
-  ['fretspectrumnode_64',['FRETSpectrumNode',['../class_f_r_e_t_spectrum_node.html',1,'']]],
-  ['fretterm_65',['FRETTerm',['../class_f_r_e_t_term.html',1,'']]]
+  ['fretsimulationoptions_61',['FRETSimulationOptions',['../class_f_r_e_t_simulation_options.html',1,'']]],
+  ['fretspectrumnode_62',['FRETSpectrumNode',['../class_f_r_e_t_spectrum_node.html',1,'']]],
+  ['fretterm_63',['FRETTerm',['../class_f_r_e_t_term.html',1,'']]]
 ];

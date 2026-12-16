@@ -90,26 +90,29 @@ $(function() {
 <code>#include &lt;IMP/bff/spectroscopy/States.h&gt;</code><br />
 <code>#include &lt;IMP/bff/structure/HierarchyFrame.h&gt;</code><br />
 <code>#include &lt;map&gt;</code><br />
+<code>#include &lt;IMP/bff/fret/FRET.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for ProbeRotamer.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="_probe_rotamer_8h__incl.png" border="0" usemap="#a_2home_2runner_2work_2_i_m_p_8bff_2_i_m_p_8bff_2include_2probe_2_probe_rotamer_8h" loading="lazy" alt=""/></div>
 <map name="a_2home_2runner_2work_2_i_m_p_8bff_2_i_m_p_8bff_2include_2probe_2_probe_rotamer_8h" id="a_2home_2runner_2work_2_i_m_p_8bff_2_i_m_p_8bff_2include_2probe_2_probe_rotamer_8h">
-<area shape="rect" title=" " alt="" coords="424,5,615,67"/>
+<area shape="rect" title=" " alt="" coords="489,5,680,67"/>
 <area shape="rect" title=" " alt="" coords="5,124,151,151"/>
-<area shape="poly" title=" " alt="" coords="424,60,164,118,145,122,144,117,163,112,423,55"/>
+<area shape="poly" title=" " alt="" coords="486,54,336,83,164,118,145,122,144,117,163,112,335,78,491,53"/>
 <area shape="rect" title=" " alt="" coords="175,124,237,151"/>
-<area shape="poly" title=" " alt="" coords="426,60,338,87,250,117,245,119,243,114,248,113,337,82,421,61"/>
+<area shape="poly" title=" " alt="" coords="486,54,373,81,250,118,245,119,243,114,248,112,372,76,491,53"/>
 <area shape="rect" title=" " alt="" coords="261,115,466,160"/>
-<area shape="poly" title=" " alt="" coords="474,67,411,109,409,104,469,68"/>
+<area shape="poly" title=" " alt="" coords="520,67,427,111,425,106,514,68"/>
 <area shape="rect" title=" " alt="" coords="490,124,548,151"/>
-<area shape="poly" title=" " alt="" coords="521,66,521,109,517,106,517,69"/>
+<area shape="poly" title=" " alt="" coords="567,66,538,113,535,108,562,69"/>
 <area shape="rect" title=" " alt="" coords="573,115,730,160"/>
-<area shape="poly" title=" " alt="" coords="560,65,613,106,608,105,559,70"/>
+<area shape="poly" title=" " alt="" coords="606,65,631,103,626,101,604,70"/>
 <area shape="rect" title=" " alt="" coords="754,115,949,160"/>
-<area shape="poly" title=" " alt="" coords="616,63,767,110,762,110,615,69"/>
+<area shape="poly" title=" " alt="" coords="667,65,781,109,776,109,666,70"/>
 <area shape="rect" title=" " alt="" coords="973,124,1023,151"/>
-<area shape="poly" title=" " alt="" coords="616,42,780,65,872,85,962,112,967,117,961,116,960,118,871,91,779,71,615,48"/>
+<area shape="poly" title=" " alt="" coords="681,46,816,71,890,89,962,112,967,117,961,116,960,118,888,94,815,76,681,52"/>
+<area shape="rect" title=" " alt="" coords="1047,124,1189,151"/>
+<area shape="poly" title=" " alt="" coords="681,49,847,76,1036,112,1057,120,1052,119,1035,118,846,82,681,54"/>
 </map>
 </div>
 </div>
@@ -121,6 +124,10 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">How a library is screened at a site: the scoring parameters.  <a href="struct_probe_rotamer_site_options.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ProbeRotamerEnsemble" id="r_ProbeRotamerEnsemble"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_probe_rotamer_ensemble.html">ProbeRotamerEnsemble</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A rotamer library placed and screened at one labelling site.  <a href="class_probe_rotamer_ensemble.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ProbeRotamerFrameResult" id="r_ProbeRotamerFrameResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_probe_rotamer_frame_result.html">ProbeRotamerFrameResult</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">FRET over a trajectory from two screened rotamer libraries.  <a href="struct_probe_rotamer_frame_result.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ProbeRotamer" id="r_ProbeRotamer"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_probe_rotamer.html">ProbeRotamer</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">FRET over a trajectory from two screened rotamer libraries.  <a href="class_probe_rotamer.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -174,6 +181,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:aaf0ae353244136ff1aafd71c4912cafa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Weighted mean, standard deviation and standard error of <span class="tt">values</span>.  <br /></td></tr>
 <tr class="memitem:a53ee5c607650c992b06653ae5e8983d5" id="r_a53ee5c607650c992b06653ae5e8983d5"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53ee5c607650c992b06653ae5e8983d5">effective_frame_fraction</a> (double *weights, int n_weights)</td></tr>
 <tr class="memdesc:a53ee5c607650c992b06653ae5e8983d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The effective number of contributing frames, <span class="tt">exp</span> of the entropy.  <br /></td></tr>
+<tr class="memitem:affcac65eeeaf5be4257ad7c9078672b7" id="r_affcac65eeeaf5be4257ad7c9078672b7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#affcac65eeeaf5be4257ad7c9078672b7">IMP_VALUES</a> (<a class="el" href="struct_probe_rotamer_frame_result.html">ProbeRotamerFrameResult</a>, ProbeRotamerFrameResults)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -312,7 +320,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="a0af426c547c916086db24ca0827ee0f2" name="a0af426c547c916086db24ca0827ee0f2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0af426c547c916086db24ca0827ee0f2">&#9670;&#160;</a></span>IMP_VALUES() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0af426c547c916086db24ca0827ee0f2">&#9670;&#160;</a></span>IMP_VALUES() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -332,8 +340,29 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="affcac65eeeaf5be4257ad7c9078672b7" name="affcac65eeeaf5be4257ad7c9078672b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#affcac65eeeaf5be4257ad7c9078672b7">&#9670;&#160;</a></span>IMP_VALUES() <span class="overload">[2/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMP_VALUES </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_probe_rotamer_frame_result.html">ProbeRotamerFrameResult</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ProbeRotamerFrameResults</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ad9731af521617382d1d32f7ec196f2b4" name="ad9731af521617382d1d32f7ec196f2b4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad9731af521617382d1d32f7ec196f2b4">&#9670;&#160;</a></span>IMP_VALUES() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9731af521617382d1d32f7ec196f2b4">&#9670;&#160;</a></span>IMP_VALUES() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -493,7 +522,7 @@ Variables</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">index_a,index_b</td><td>atom indices of each pair </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">rmin,eps</td><td>combined parameters per pair </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">n_frames,n_atoms,n_pairs</td><td>shapes </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">repulsive_only</td><td>drop the attractive tail beyond <picture><source srcset="form_201_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{min}$" src="form_201.png"/></picture> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">repulsive_only</td><td>drop the attractive tail beyond <picture><source srcset="form_223_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{min}$" src="form_223.png"/></picture> </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">r_floor</td><td>distance clamp keeping the energy finite </td></tr>
   </table>
   </dd>
@@ -636,7 +665,7 @@ Variables</h2></td></tr>
 
 <p>Repulsive-only LJ energy between every pair of conformers of two sets. </p>
 <p>The mean-field weight update needs the interaction energy of conformer <em>i</em> of one dye against conformer <em>j</em> of another (or against a protein, which is one "conformer"). Those energies <b>do not depend on the weights</b>, so they are computed once here and the iteration becomes a matrix-vector product. Recomputing the matrix inside the iteration loop instead is ten times the work for the same answer.</p>
-<p>Repulsive-only: the attractive tail ( <picture><source srcset="form_351_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$r \ge R_{min}$" src="form_351.png"/></picture>) is dropped, which is what the mean-field treatment wants &ndash; it is asking what is <em>blocked</em>, not what is bound.</p>
+<p>Repulsive-only: the attractive tail ( <picture><source srcset="form_373_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$r \ge R_{min}$" src="form_373.png"/></picture>) is dropped, which is what the mean-field treatment wants &ndash; it is asking what is <em>blocked</em>, not what is bound.</p>
 <p>Conformer pairs whose padded axis-aligned bounding boxes do not overlap are skipped entirely, which is most of them once two dyes are more than a linker apart.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -757,7 +786,7 @@ Variables</h2></td></tr>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">rotamer_coords,n_rotamer_coords</td><td>flat, <span class="tt">n_rotamers * n_probe_atoms * 3</span>. A raw buffer, so numpy's array passes straight through &ndash; see <a class="el" href="_brownian_walk_8h.html#a61066d088aa4161c98d04caaf30fad10" title="One Brownian trajectory of a point particle confined to an occupancy grid.">brownian_walk_in_volume</a> on why. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">protein_coords,n_protein_coords</td><td>flat, <span class="tt">n_protein_atoms * 3</span> </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">rmin_ij</td><td>combined <picture><source srcset="form_201_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{min}$" src="form_201.png"/></picture> per (dye atom, protein atom), flat <span class="tt">n_probe_atoms * n_protein_atoms</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">rmin_ij</td><td>combined <picture><source srcset="form_223_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{min}$" src="form_223.png"/></picture> per (dye atom, protein atom), flat <span class="tt">n_probe_atoms * n_protein_atoms</span> </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">eps_ij</td><td>combined well depth, same shape </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">q_probe</td><td>per dye atom, or <b>empty</b> to skip electrostatics </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">q_protein</td><td>per protein atom, or empty </td></tr>
@@ -1021,7 +1050,7 @@ Variables</h2></td></tr>
 <li>bonds are atom pairs closer than the sum of their covalent radii plus 0.45 A (C 0.76, N 0.71, O 0.66, S 1.05, H 0.31; others 0.8);</li>
 <li>the chromophore is the largest fused ring system of <code class="param">dye_residue</code> (a bond is in a ring when the graph without it still joins its atoms), and its centre the mean of its heavy atoms;</li>
 <li>the route is the shortest bond path from the linker's CB (the carbon on <code class="param">linker_residue's</code> CA that is bonded to a sulphur) to the ring atom nearest it in bonds;</li>
-<li>along the route a flexible bond counts its length times <picture><source srcset="form_352_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\sin(109.5^\circ / 2)$" src="form_352.png"/></picture>, the all-trans zig-zag projection; a run of ring bonds counts the straight distance across it; and the entry atom-to-centre distance is added.</li>
+<li>along the route a flexible bond counts its length times <picture><source srcset="form_374_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\sin(109.5^\circ / 2)$" src="form_374.png"/></picture>, the all-trans zig-zag projection; a run of ring bonds counts the straight distance across it; and the entry atom-to-centre distance is added.</li>
 </ol>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -1178,7 +1207,7 @@ Variables</h2></td></tr>
 
 <p>A rotamer library placed and screened at one labelling site. </p>
 <p>(formerly IMP/bff/ProbeRotamerEnsemble.h, now a section of this file) </p>
-<p>The fps.json position type <span class="tt">R1</span> (PRD-108): a FRETpredict-style 1:1 rotamer library transformed into a residue's backbone frame and Boltzmann-screened against the protein. Per rotamer the chromophore centre, the transition dipole and the weight are kept &ndash; and every atom, so nothing downstream has to re-derive them &ndash; which is what a FRET <em>rate</em> distribution over a pair of labels needs ( <picture><source srcset="form_353_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{ij}$" src="form_353.png"/></picture>, <picture><source srcset="form_354_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\kappa^2_{ij}$" src="form_354.png"/></picture>, <picture><source srcset="form_355_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$w_i w_j$" src="form_355.png"/></picture>), and not just a mean position.</p>
+<p>The fps.json position type <span class="tt">R1</span> (PRD-108): a FRETpredict-style 1:1 rotamer library transformed into a residue's backbone frame and Boltzmann-screened against the protein. Per rotamer the chromophore centre, the transition dipole and the weight are kept &ndash; and every atom, so nothing downstream has to re-derive them &ndash; which is what a FRET <em>rate</em> distribution over a pair of labels needs ( <picture><source srcset="form_375_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{ij}$" src="form_375.png"/></picture>, <picture><source srcset="form_376_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\kappa^2_{ij}$" src="form_376.png"/></picture>, <picture><source srcset="form_377_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$w_i w_j$" src="form_377.png"/></picture>), and not just a mean position.</p>
 <p>A <b>sibling</b> of #IMP::bff::ProbeAccessibleVolume, not a subclass: both are #IMP::bff::States, so every distance and FRET helper takes either, while an ensemble is spared the grid an AV has and it does not.</p>
 <dl class="section author"><dt>Authors</dt><dd>Thomas-Otavio Peulen Copyright 2007-2026 <a class="el" href="namespace_i_m_p.html">IMP</a> Inventors. All rights reserved. fps.json <span class="tt">simulation_type</span> of a screened 1:1 rotamer library. </dd></dl>
 

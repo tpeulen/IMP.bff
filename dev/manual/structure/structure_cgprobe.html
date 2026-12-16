@@ -710,7 +710,7 @@ also lossless: rebuilding a conformer reproduces the source to ~1e-6 Å, which i
 imp_bff traj2drot raw.dcd  lib.drot --top lib.pdb --cluster 1.0
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">--cluster</span> <span class="pre">A</span></code> takes PRD-118’s raw-MD path: the frames are leader-clustered by <code class="docutils literal notranslate"><span class="pre">cluster_frames_leader</span></code> — the algorithm FRETpredict’s own libraries were built with — the leaders become the rotamers and the cluster populations the weights. A path is a library name everywhere a name is taken, so a library you just built drops straight into <code class="docutils literal notranslate"><span class="pre">ProbeRotamerEnsemble.from_site</span></code> and <code class="docutils literal notranslate"><span class="pre">FRETRotamer</span></code>; <code class="docutils literal notranslate"><span class="pre">examples/structure/drot_rotamer_library.py</span></code> runs that path end to end.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--cluster</span> <span class="pre">A</span></code> takes PRD-118’s raw-MD path: the frames are leader-clustered by <code class="docutils literal notranslate"><span class="pre">cluster_frames_leader</span></code> — the algorithm FRETpredict’s own libraries were built with — the leaders become the rotamers and the cluster populations the weights. A path is a library name everywhere a name is taken, so a library you just built drops straight into <code class="docutils literal notranslate"><span class="pre">ProbeRotamerEnsemble.from_site</span></code> and <code class="docutils literal notranslate"><span class="pre">ProbeRotamer</span></code>; <code class="docutils literal notranslate"><span class="pre">examples/structure/drot_rotamer_library.py</span></code> runs that path end to end.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
 </pre></div>
@@ -761,13 +761,13 @@ collinear kappa2 = 4.0
 </section>
 <section id="4.-Rotamer-FRET-(FRETpredict-compatible)">
 <h2>4. Rotamer FRET (FRETpredict-compatible)<a class="headerlink" href="#4.-Rotamer-FRET-(FRETpredict-compatible)" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">FRETRotamer</span></code> places two libraries on two sites of a structure (PDB, multi-MODEL PDB, or RMF trajectory), screens every rotamer against the protein (Lennard-Jones, optional Debye–Hückel), and reports per frame the static, dynamic-1 and dynamic-2 efficiencies, ⟨κ²⟩ and the partition functions.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ProbeRotamer</span></code> places two libraries on two sites of a structure (PDB, multi-MODEL PDB, or RMF trajectory), screens every rotamer against the protein (Lennard-Jones, optional Debye–Hückel), and reports per frame the static, dynamic-1 and dynamic-2 efficiencies, ⟨κ²⟩ and the partition functions.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IMP.bff</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_structure_dir</span>
-<span class="n">fret</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">FRETRotamer</span><span class="p">(</span>
+<span class="n">fret</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">ProbeRotamer</span><span class="p">(</span>
     <span class="nb">str</span><span class="p">(</span><span class="n">get_structure_dir</span><span class="p">(</span><span class="s2">"148L.pdb"</span><span class="p">)),</span> <span class="p">[</span><span class="mi">22</span><span class="p">,</span> <span class="mi">137</span><span class="p">],</span> <span class="n">chains</span><span class="o">=</span><span class="p">[</span><span class="s2">"E"</span><span class="p">,</span> <span class="s2">"E"</span><span class="p">],</span>   <span class="c1"># T4 lysozyme, chain E</span>
     <span class="n">donor</span><span class="o">=</span><span class="s2">"AlexaFluor 488"</span><span class="p">,</span> <span class="n">acceptor</span><span class="o">=</span><span class="s2">"AlexaFluor 594"</span><span class="p">,</span>
     <span class="n">libname_1</span><span class="o">=</span><span class="s2">"AlexaFluor 488 C1R cutoff30"</span><span class="p">,</span> <span class="n">libname_2</span><span class="o">=</span><span class="s2">"AlexaFluor 594 C1R cutoff30"</span><span class="p">,</span>

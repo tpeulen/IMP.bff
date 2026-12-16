@@ -128,6 +128,11 @@ Functions</h2></td></tr>
 <tr class="memitem:a6d33a5a7490a945b4027159fe09f502d" id="r_a6d33a5a7490a945b4027159fe09f502d"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d33a5a7490a945b4027159fe09f502d">kappa2_isotropic</a> ()</td></tr>
 <tr class="memitem:a80a39fdda06a507d2bedc67be176980f" id="r_a80a39fdda06a507d2bedc67be176980f"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a80a39fdda06a507d2bedc67be176980f">s2_delta_from_anisotropy</a> (double s2_donor, double s2_acceptor, double r_inf_AD, double r_0=0.38)</td></tr>
 <tr class="memdesc:a80a39fdda06a507d2bedc67be176980f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The order parameter of the inter-dye angle, from the residual anisotropies.  <br /></td></tr>
+<tr class="memitem:aec4e4f8da10e7b3d37a78e6167db257f" id="r_aec4e4f8da10e7b3d37a78e6167db257f"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_kappa2_distribution.html">Kappa2Distribution</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec4e4f8da10e7b3d37a78e6167db257f">simulate_time_averaged_kappa2</a> (double window, double d_donor, double d_acceptor, int n_trajectories=20000, int n_bins=121, int seed=0, double max_step=0.005)</td></tr>
+<tr class="memdesc:aec4e4f8da10e7b3d37a78e6167db257f"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_66_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$p(\bar\kappa^2)$" src="form_66.png"/></picture> of two freely rotating dyes, averaged over a time window.  <br /></td></tr>
+<tr class="memitem:a881ce17ea548aef681cee5483a0cde9b" id="r_a881ce17ea548aef681cee5483a0cde9b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a881ce17ea548aef681cee5483a0cde9b">time_averaged_kappa2_range</a> ()</td></tr>
+<tr class="memitem:afdcb05f5d4f26166186a430fc95e3f30" id="r_afdcb05f5d4f26166186a430fc95e3f30"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_kappa2_distribution.html">Kappa2Distribution</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afdcb05f5d4f26166186a430fc95e3f30">time_averaged_kappa2_distribution</a> (double window, double d_donor, double d_acceptor)</td></tr>
+<tr class="memdesc:afdcb05f5d4f26166186a430fc95e3f30"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_66_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$p(\bar\kappa^2)$" src="form_66.png"/></picture> of two rotating dyes from the shipped network.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a8e54a43934bbd41439f6e838dbd1c569" name="a8e54a43934bbd41439f6e838dbd1c569"></a>
@@ -474,6 +479,139 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="aec4e4f8da10e7b3d37a78e6167db257f" name="aec4e4f8da10e7b3d37a78e6167db257f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec4e4f8da10e7b3d37a78e6167db257f">&#9670;&#160;</a></span>simulate_time_averaged_kappa2()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT <a class="el" href="struct_kappa2_distribution.html">Kappa2Distribution</a> simulate_time_averaged_kappa2 </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>window</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>d_donor</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>d_acceptor</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_trajectories</em></span><span class="paramdefsep"> = </span><span class="paramdefval">20000</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_bins</em></span><span class="paramdefsep"> = </span><span class="paramdefval">121</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>seed</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>max_step</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.005</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><picture><source srcset="form_66_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$p(\bar\kappa^2)$" src="form_66.png"/></picture> of two freely rotating dyes, averaged over a time window. </p>
+<p>Each transition dipole diffuses isotropically on the sphere with its own rotational diffusion coefficient,  <picture><source srcset="form_67_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\langle\hat\mu(t)\cdot\hat\mu(0)\rangle =
+e^{-2Dt}$" src="form_67.png"/></picture> (the anisotropy's correlation time is <picture><source srcset="form_68_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\rho = 1/(6D)$" src="form_68.png"/></picture>); <picture><source srcset="form_51_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{DA}$" src="form_51.png"/></picture> is fixed along x. Every trajectory starts at an isotropic orientation and reports <picture><source srcset="form_69_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\bar\kappa^2 = T^{-1}\int_0^T \kappa^2(t)\,dt$" src="form_69.png"/></picture> (trapezoid rule). This is the distribution between the two textbook limits: <picture><source srcset="form_70_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$TD \to 0$" src="form_70.png"/></picture> is the static isotropic density (<a class="el" href="#a2be8d4a8db98adebd8a4032f53a3518f" title="for isotropically oriented, static dipoles.">isotropic_kappa2_density()</a>), <picture><source srcset="form_71_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$TD \to \infty$" src="form_71.png"/></picture> the dynamic delta at 2/3; its mean is 2/3 for every window.</p>
+<p>Only <picture><source srcset="form_72_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$T D_D$" src="form_72.png"/></picture> and <picture><source srcset="form_73_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$T D_A$" src="form_73.png"/></picture> matter &ndash; the network of <a class="el" href="#afdcb05f5d4f26166186a430fc95e3f30" title="of two rotating dyes from the shipped network.">time_averaged_kappa2_distribution()</a> is a function of those two.</p>
+<p>The step is a geodesic random walk: a tangent step <picture><source srcset="form_74_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$v = \sqrt{2D\,dt}\,P_\perp\xi$" src="form_74.png"/></picture> ( <picture><source srcset="form_75_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\xi$" src="form_75.png"/></picture> three standard normals, <picture><source srcset="form_76_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$P_\perp$" src="form_76.png"/></picture> the projection onto the tangent plane) followed along the great circle,  <picture><source srcset="form_77_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\hat\mu \leftarrow \cos|v|\,\hat\mu +
+\sin|v|\,\hat v$" src="form_77.png"/></picture>, so the mean squared angle per step is <picture><source srcset="form_78_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$4D\,dt$" src="form_78.png"/></picture> exactly. (Normalising <picture><source srcset="form_79_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\hat\mu + v$" src="form_79.png"/></picture> instead shortens every step and slows the diffusion by <picture><source srcset="form_80_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$O(D\,dt)$" src="form_80.png"/></picture>.) <picture><source srcset="form_81_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$dt$" src="form_81.png"/></picture> is the smaller of <picture><source srcset="form_82_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$T/256$" src="form_82.png"/></picture> and <code class="param">max_step</code> <picture><source srcset="form_83_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$/\max(D_D, D_A)$" src="form_83.png"/></picture>; the test suite checks it converged.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">window</td><td>the averaging time T, ns (&gt; 0) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">d_donor,d_acceptor</td><td>rotational diffusion coefficients, 1/ns (&gt;= 0; 0 is a static dye) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">n_trajectories</td><td>pairs simulated </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">n_bins</td><td>histogram edges over [0, 4] </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">seed</td><td>reproducible; the RNG is the app's (see the .cpp) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">max_step</td><td>bound on <picture><source srcset="form_84_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$D\,dt$" src="form_84.png"/></picture> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the per-trajectory <picture><source srcset="form_85_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\bar\kappa^2$" src="form_85.png"/></picture>, unit weights, edges and counts </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">IMP::ValueException</td><td>on a non-positive window, a negative coefficient or a non-positive <code class="param">max_step</code> </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="afdcb05f5d4f26166186a430fc95e3f30" name="afdcb05f5d4f26166186a430fc95e3f30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afdcb05f5d4f26166186a430fc95e3f30">&#9670;&#160;</a></span>time_averaged_kappa2_distribution()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT <a class="el" href="struct_kappa2_distribution.html">Kappa2Distribution</a> time_averaged_kappa2_distribution </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>window</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>d_donor</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>d_acceptor</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><picture><source srcset="form_66_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$p(\bar\kappa^2)$" src="form_66.png"/></picture> of two rotating dyes from the shipped network. </p>
+<p>The surrogate of <a class="el" href="#aec4e4f8da10e7b3d37a78e6167db257f" title="of two freely rotating dyes, averaged over a time window.">simulate_time_averaged_kappa2()</a>: a bff <a class="el" href="class_neural_net.html" title="A dense multilayer perceptron: evaluated in batches, and differentiable.">NeuralNet</a> (two tanh layers) mapping <picture><source srcset="form_87_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$(\log_{10} T D_{min}, \log_{10} T D_{max})$" src="form_87.png"/></picture> to the logits of the 120-bin histogram over [0, 4]; the result is their softmax. Trained with bff on simulations by <span class="tt">examples/spectroscopy/train_kappa2_surrogate.py</span>; shipped as <span class="tt">get_data_path("kappa2/time_averaged_kappa2.msgpack")</span>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">window</td><td>averaging time T, ns </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">d_donor,d_acceptor</td><td>rotational diffusion coefficients, 1/ns </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>#values the bin centres, #weights and #hist the probabilities, #scale the 121 edges </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">IMP::ValueException</td><td>outside the trained range (see <a class="el" href="#a881ce17ea548aef681cee5483a0cde9b">time_averaged_kappa2_range()</a>), or if the shipped network is missing </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a881ce17ea548aef681cee5483a0cde9b" name="a881ce17ea548aef681cee5483a0cde9b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a881ce17ea548aef681cee5483a0cde9b">&#9670;&#160;</a></span>time_averaged_kappa2_range()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT std::vector&lt; double &gt; time_averaged_kappa2_range </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The trained range of the time-averaged <picture><source srcset="form_26_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\kappa^2$" src="form_26.png"/></picture> surrogate, as <picture><source srcset="form_86_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\log_{10}(T D)$" src="form_86.png"/></picture>: two values, lowest and highest.</p>
+<p>Below the lowest a dye turns through less than a thousandth of a radian squared in the window, and is taken at the lowest (the static limit, within the histogram's resolution: tested); above the highest the surrogate refuses rather than extrapolate. </p>
 
 </div>
 </div>

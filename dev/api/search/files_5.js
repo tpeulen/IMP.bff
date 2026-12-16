@@ -22,6 +22,5 @@ var searchData=
   ['fretnetwork_2eh_19',['FRETNetwork.h',['../_f_r_e_t_network_8h.html',1,'']]],
   ['fretnetworksimulation_2eh_20',['FRETNetworkSimulation.h',['../_f_r_e_t_network_simulation_8h.html',1,'']]],
   ['fretorientationfactor_2eh_21',['FRETOrientationFactor.h',['../_f_r_e_t_orientation_factor_8h.html',1,'']]],
-  ['fretrotamer_2eh_22',['FRETRotamer.h',['../_f_r_e_t_rotamer_8h.html',1,'']]],
-  ['fretspectrumnode_2eh_23',['FRETSpectrumNode.h',['../_f_r_e_t_spectrum_node_8h.html',1,'']]]
+  ['fretspectrumnode_2eh_22',['FRETSpectrumNode.h',['../_f_r_e_t_spectrum_node_8h.html',1,'']]]
 ];
