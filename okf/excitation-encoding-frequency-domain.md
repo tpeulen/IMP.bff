@@ -6,13 +6,8 @@ description: One frequency-domain forward model for every excitation scheme (ps-
 
 # Excitation as the encoder: frequency-domain MFD simulation and optimal waveforms (study 2026-11-09, integrated 2026-12-10)
 
-> **Disclosure status (read first).** This was the confidential "side_cw_lifetime / cheap-diode MFD" side line.
-> On 2026-12-10 the owner lifted the keep-out-of-okf rule so the work can go into paper 2.
-> - The patent check is still open. The prior-art notes say Europe has essentially no grace period.
-> - imp.bff (`fork` = github.com/tpeulen/imp.bff, upstream Fluorescence-Tools/IMP.bff) is **public**. Pushing the
->   commit that adds this page is a public disclosure.
-> - **Do not push imp.bff `dev` past this commit until the owner has decided on filing.** A local pre-push hook in
->   `/Users/tpeulen/dev/imp.bff/.git/hooks/pre-push` refuses pushes that contain this file.
+> **Disclosure status.** This was the confidential "side_cw_lifetime / cheap-diode MFD" side line. On 2026-12-16
+> the owner decided against a patent and released it; it is public with imp.bff `dev` and goes into paper 2.
 
 Source study (prototype repo, no remote):
 `/Users/tpeulen/dev/imp.bff/prototypes/fret_network_landscape/side_cw_lifetime/`. It has four reports:
