@@ -529,4 +529,14 @@ budget, kernels, data-processing inequality. Not simulated: anisotropy with coup
   its parts are theorems.
 - **Phrasing rules (SI S25.1):** "≈" becomes a limit or an explicit remainder; numbers become rational bounds;
   assumptions become explicit hypotheses (finite alphabet, positivity); model and theorem are kept apart.
+- **Added 2026-12-16 (SI S25.2; prototype commit 1c5ef0b; 72/72 theorems proved, 46 in Table S58):**
+  - Factorization: f_DA = f_D·ε if quenching and FRET are uncorrelated (w_ij = x_i p_j, Peulen 2017); for any
+    joint weights f_DA − f_D·ε = Cov_w(e^{−k_D t}, e^{−k_RET t}), so it holds iff that covariance is 0.
+  - MLE: single exponential, τ is the MLE iff τ = t̄ (no hypothesis on where the data came from).
+    Finite window: score n(1/λ − T/(e^{λT}−1) − t̄). Multi-exponential with free x_i and τ_i: Σx̂τ̂ = t̄ at every
+    maximum. Proof: the path τ_i + sτ_i², x_i(1 + s(τ_i − μ)) has derivative Σ_k(t_k − μ). With lifetimes
+    fixed, this does NOT hold (script 212: 2.617 vs t̄ = 2.658 ns).
+  - Moments: histogram = polynomial, m0 = p(1), m1 = p'(1). Means add under linear convolution. tttrlib
+    TTTR::compute_mean_lifetime (both background branches) returns the mean arrival time of the decay exactly.
+    Conditions: linear convolution (no wrap-around from the previous pulse), correct background fraction.
 - **Next:** finite-orientation homo-FRET model, i.e. a proof of Eq. homofret for discrete orientations.
