@@ -540,3 +540,17 @@ budget, kernels, data-processing inequality. Not simulated: anisotropy with coup
     TTTR::compute_mean_lifetime (both background branches) returns the mean arrival time of the decay exactly.
     Conditions: linear convolution (no wrap-around from the previous pulse), correct background fraction.
 - **Next:** finite-orientation homo-FRET model, i.e. a proof of Eq. homofret for discrete orientations.
+
+## 13. Orientation factor moved to ucfret paper 1 (owner, 2026-12-16)
+
+Owner: "take the k2 out of photon theory paper. place in ucfret". Done 2026-12-16 by claude-code/Opus 5.5:
+- `sections/frame.tex`: the homo-FRET equation (eq:homofret) and the coupled transfer--rotation paragraph replaced by
+  a short pointer to ucfret paper 1; the uncoupled-model statement stays.
+- `si/excitation.tex`: run-209 subsection and figure removed; `si/lean.tex`: homo-FRET sentences removed;
+  `extract_lean.py`, `gen/tab_lean.tex`: the two homo-FRET rows removed; `lean/PhotonInfo/Analysis.lean`: the two
+  homo-FRET theorems removed. **Rerun `lean/check.sh` on home** so results/2026_12_15_211_lean.json drops them
+  (until then the helper count in the Lean macros is 2 too high).
+- Kept: run 209's script and results (extract_eqcheck.py still reads the JSON; its \neqHomo macros are now unused).
+- New home: ucfret `paper/paper1/paper1_si.tex` (section "Polarisation, homo-FRET and coupled rotation"),
+  `paper/paper1/lean/Kappa2/Polarisation.lean`, `investigation/kappa2_time_resolved/s03_homofret_anisotropy.py`.
+- Paper 2 was not recompiled here (its generated tables carry another session's uncommitted edits).
