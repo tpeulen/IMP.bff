@@ -112,7 +112,7 @@ struct BayesianDecayPart {
   std::size_t out = 0;          //!< the data histogram it adds to
   std::size_t amp_index = 0;    //!< its position in the amplitude vector (`keys` order)
   std::size_t response = 0, scope = 0;
-  int colour = 0, pol = 0;      //!< 0 green / 1 red; 0 VV / 1 VH
+  int colour = 0, pol = 0;      //!< 0 green / 1 red; 0 VV / 1 VH / 2 magic angle (no anisotropy, no g)
   std::string channel, det, phys, sample;   //!< det may be a pulse's view of the physical detector `phys`
   double offset_ns = 0.0;       //!< the pulse delay of that view
 };
@@ -288,6 +288,8 @@ inline void bayesian_decay_experiment_from_manifest(
     pt.out = p["out"].get<std::size_t>(); pt.amp_index = p["amp_index"].get<std::size_t>();
     pt.response = p["response"].get<std::size_t>(); pt.scope = p["scope"].get<std::size_t>();
     pt.colour = p["colour"].get<int>(); pt.pol = p["pol"].get<int>();
+    if (pt.pol < 0 || pt.pol > 2)
+      throw std::runtime_error("bayesian decay manifest: part pol must be 0 (VV), 1 (VH) or 2 (magic angle)");
     pt.channel = str(p["channel"]); pt.det = str(p["det"]); pt.phys = str(p["phys"]); pt.sample = str(p["sample"]);
     pt.offset_ns = p["offset_ns"].get<double>();
     ex.parts.push_back(pt);
@@ -380,6 +382,11 @@ inline const internal::TCSPCInstrumentSettings& bayesian_decay_instrument_settin
 // the parameters: theta -> constrained values by name
 // ---------------------------------------------------------------------------
 using BayesianDecayValues = std::map<std::string, std::vector<double>>;
+
+//! The manifest's `pol` code as a channel: 0 VV, 1 VH, 2 magic angle (validated on load).
+inline PolarisedChannel bayesian_decay_polarisation(int pol) {
+  return pol == 1 ? POL_VH : (pol == 2 ? POL_MAGIC : POL_VV);
+}
 
 inline double bayesian_decay_scalar(const BayesianDecayValues& v, const std::string& name, double missing = 0.0) {
     auto it = v.find(name);
@@ -562,9 +569,11 @@ inline std::vector<double> bayesian_decay_amplitudes(const BayesianDecayExperime
         const BayesianDecayPart& pt = *part_of.at(keys[ic]);
         const BayesianDecayScope& sc = f.scopes[pt.scope];
         const Species& S = sp[pt.scope];
-        const bool vh = pt.pol == 1, red = pt.colour == 1;
-        //: the polarised channel weight through PhotophysicsPolarisation.h: 2 - 3 l1 (VV), -1 + 3 l2 (VH)
-        const double sign = anisotropy_weight(vh ? POL_VH : POL_VV, bayesian_decay_scalar(v, "l1"), bayesian_decay_scalar(v, "l2"));
+        const PolarisedChannel pc = bayesian_decay_polarisation(pt.pol);
+        const bool vh = pc == POL_VH, red = pt.colour == 1;
+        //: the polarised channel weight through PhotophysicsPolarisation.h: 2 - 3 l1 (VV), -1 + 3 l2 (VH),
+        //: 0 at the magic angle (the anisotropy term vanishes; g is not applied)
+        const double sign = anisotropy_weight(pc, bayesian_decay_scalar(v, "l1"), bayesian_decay_scalar(v, "l2"));
         const double gf = vh ? (red && v.count("g_r") ? bayesian_decay_scalar(v, "g_r") : bayesian_decay_scalar(v, "g")) : 1.0;
         const bool is_ref = sc.r0 == "r0_ref";
         const std::vector<double>& Srho = is_ref ? Srho_ref : Srho_d;
@@ -859,10 +868,11 @@ inline std::vector<double> bayesian_decay_amplitude_jacobian(const BayesianDecay
     internal::bayesian_parallel_for(nkeys, [&](std::size_t ic) {
         const BayesianDecayPart& pt = *part_of.at(f.keys[ic]);
         const std::size_t si = pt.scope; const BayesianDecayScope& sc = f.scopes[si]; const Blocks& B = blk[si];
-        const bool vh = pt.pol == 1, red = pt.colour == 1;
+        const PolarisedChannel pc = bayesian_decay_polarisation(pt.pol);
+        const bool vh = pc == POL_VH, vv = pc == POL_VV, red = pt.colour == 1;
         const bool has_don = !sc.spectrum.empty(), has_acc = sc.has_acc;
-        //: the polarised channel weight through PhotophysicsPolarisation.h: 2 - 3 l1 (VV), -1 + 3 l2 (VH)
-        const double sign = anisotropy_weight(vh ? POL_VH : POL_VV, bayesian_decay_scalar(v, "l1"), bayesian_decay_scalar(v, "l2"));
+        //: the polarised channel weight through PhotophysicsPolarisation.h: 2 - 3 l1 (VV), -1 + 3 l2 (VH), 0 (magic)
+        const double sign = anisotropy_weight(pc, bayesian_decay_scalar(v, "l1"), bayesian_decay_scalar(v, "l2"));
         const std::string gname = (vh && red && v.count("g_r")) ? "g_r" : "g";
         const double gf = vh ? bayesian_decay_scalar(v, gname) : 1.0;
         const std::string r0n = sc.r0, rhon = sc.rho;
@@ -914,7 +924,7 @@ inline std::vector<double> bayesian_decay_amplitude_jacobian(const BayesianDecay
         const BayesianDecayVariableInfo v_l1 = VI("l1"), v_l2 = VI("l2");
         for (std::size_t k = 0; k < K; ++k) {
             const double dms = Gc * dmix_dsign_c * (CD * r0 * rot_dn[k] * (has_don ? 1.0 : 0.0) + CA * r0_a * B.accr[k] * (has_acc ? 1.0 : 0.0));
-            if (!vh && v_l1.present) Jk[M(k, v_l1.off)] += dms * (-3.0) * bayesian_decay_dxdz(v_l1, bayesian_decay_scalar(v, "l1"));
+            if (vv && v_l1.present) Jk[M(k, v_l1.off)] += dms * (-3.0) * bayesian_decay_dxdz(v_l1, bayesian_decay_scalar(v, "l1"));
             if (vh && v_l2.present) Jk[M(k, v_l2.off)] += dms * 3.0 * bayesian_decay_dxdz(v_l2, bayesian_decay_scalar(v, "l2"));
         }
         const BayesianDecayVariableInfo v_g = VI(gname), v_cd = VI(cdn), v_ca = VI(can), v_gc = VI(gn);
