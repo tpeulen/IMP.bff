@@ -12,7 +12,6 @@ the shipped surrogate, pinned by the simulator.
 import numpy as np
 import pytest
 
-import IMP
 import IMP.bff as bff
 
 
@@ -62,9 +61,9 @@ def test_the_step_is_converged():
 
 def test_reproducible_and_refuses_nonsense():
     np.testing.assert_array_equal(_sim(1.0, 2.0, n=200, seed=5)[0], _sim(1.0, 2.0, n=200, seed=5)[0])
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(ValueError):
         bff.simulate_time_averaged_kappa2(0.0, 1.0, 1.0)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(ValueError):
         bff.simulate_time_averaged_kappa2(1.0, -1.0, 1.0)
 
 
@@ -84,7 +83,7 @@ def test_the_surrogate_is_a_distribution_symmetric_in_the_two_dyes():
 
 def test_the_surrogate_refuses_beyond_its_range_and_takes_slow_dyes_as_static():
     lo, hi = bff.time_averaged_kappa2_range()
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(ValueError):
         _net(1.0, 10 ** (hi + 0.5), 1.0)
     np.testing.assert_allclose(_net(1.0, 0.0, 0.0), _net(1.0, 10 ** lo, 10 ** lo), atol=1e-12)
 
