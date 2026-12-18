@@ -609,7 +609,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>FRET-rate field of a donor volume against a whole acceptor volume. </p>
-<p>This is the harmonic mean** &ndash; the acceptor-weighted mean transfer <em>time</em> is accumulated and inverted, not the mean rate. That is the static limit, in which the acceptor does not move within the donor's excited-state lifetime. The arithmetic mean of rates is the fast-exchange limit and is what <span class="tt"><a class="el" href="fret_2_f_r_e_t_8h.html#a9ab3072d46ed150339489c1b88ce8fc3" title="Per-frame FRET rate (1/ns) along a donor trajectory, acceptor averaged.">fret_rate_trace</a></span> computes along a trajectory. The two are different physics and differ measurably; neither is a variant of the other.</p>
+<p>This is the harmonic mean** &ndash; the acceptor-weighted mean transfer <em>time</em> is accumulated and inverted, not the mean rate. That is the static limit, in which the acceptor does not move within the donor's excited-state lifetime. The arithmetic mean of rates is the fast-exchange limit and is what <span class="tt"><a class="el" href="fret_2fret_8h.html#a9ab3072d46ed150339489c1b88ce8fc3" title="Per-frame FRET rate (1/ns) along a donor trajectory, acceptor averaged.">fret_rate_trace</a></span> computes along a trajectory. The two are different physics and differ measurably; neither is a variant of the other.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">density_d,density_a</td><td>the two densities, flat </td></tr>
@@ -687,7 +687,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>A fixed donor position does not have <em>a</em> FRET rate: it has a distribution of them, one per accessible acceptor position. This approximates that sum by a single exponential whose rate is the reciprocal of the <b>mean transfer time</b> &ndash; the <em>harmonic</em> mean, dominated by the slow, distant acceptor positions. <a class="el" href="fret_2_f_r_e_t_8h.html#a9ab3072d46ed150339489c1b88ce8fc3" title="Per-frame FRET rate (1/ns) along a donor trajectory, acceptor averaged.">fret_rate_trace()</a> takes the arithmetic mean instead, because it models a fast-exchanging acceptor where the <em>rates</em> average.</p>
+<p>A fixed donor position does not have <em>a</em> FRET rate: it has a distribution of them, one per accessible acceptor position. This approximates that sum by a single exponential whose rate is the reciprocal of the <b>mean transfer time</b> &ndash; the <em>harmonic</em> mean, dominated by the slow, distant acceptor positions. <a class="el" href="fret_2fret_8h.html#a9ab3072d46ed150339489c1b88ce8fc3" title="Per-frame FRET rate (1/ns) along a donor trajectory, acceptor averaged.">fret_rate_trace()</a> takes the arithmetic mean instead, because it models a fast-exchanging acceptor where the <em>rates</em> average.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">kf</td><td>the donor's radiative rate, <picture><source srcset="form_303_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$1/\tau_0$" src="form_303.png"/></picture> </td></tr>

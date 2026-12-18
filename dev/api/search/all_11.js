@@ -95,7 +95,7 @@ var searchData=
   ['refine_5fdocking_92',['refine_docking',['../_docking_8h.html#a934a8fc1db91158de34e88daa8c8631b',1,'Docking.h']]],
   ['refine_5fprobe_5fmodel_93',['refine_probe_model',['../struct_labelizer_f_r_e_t_options.html#a55c5c09e1fd0bb1fa2b84ada0c3eb720',1,'LabelizerFRETOptions']]],
   ['refine_5fsmlm_5frigid_94',['refine_smlm_rigid',['../_s_m_l_m_particles_8h.html#a3a5a24157fd86f3c204eb4bc3859708f',1,'SMLMParticles.h']]],
-  ['refine_5fsmlm_5ftranslation_95',['refine_smlm_translation',['../smlm_2smlm_8h.html#a8f52cd3e95f20f6f7db9df9bedee687f',1,'SMLM.h']]],
+  ['refine_5fsmlm_5ftranslation_95',['refine_smlm_translation',['../smlm_2_s_m_l_m_8h.html#a8f52cd3e95f20f6f7db9df9bedee687f',1,'SMLM.h']]],
   ['refresh_5fcloud_5fsoa_96',['refresh_cloud_soa',['../class_probe_accessible_volume_decorator.html#adb51e1161d79802df536c8ffc4508a01',1,'ProbeAccessibleVolumeDecorator']]],
   ['refresh_5fsnapshot_97',['refresh_snapshot',['../class_probe_accessible_volume_occupancy_registry.html#a11fa07be522f359a15680917dcc56dc4',1,'ProbeAccessibleVolumeOccupancyRegistry']]],
   ['region_5fcolor_98',['region_color',['../struct_component_template_1_1_feature.html#a3e511cd778f8c465528ab470a3f58f4d',1,'ComponentTemplate::Feature']]],

@@ -108,7 +108,7 @@ var searchData=
   ['av_5frotamer_5fz_5fcutoff_105',['av_rotamer_z_cutoff',['../_probe_model_comparison_8h.html#aa067511d93aa259f509589020531de01',1,'ProbeModelComparison.h']]],
   ['available_5fprobes_106',['available_probes',['../_probe_library_8h.html#ad480d146bb43fbe8f9900acda0913759',1,'ProbeLibrary.h']]],
   ['average_5fdistance_107',['average_distance',['../_states_8h.html#ad2900a174c9a84d14f7d6c1e12c67877',1,'States.h']]],
-  ['average_5fsmlm_5fparticles_108',['average_smlm_particles',['../smlm_2smlm_8h.html#ad4a18e3cacd8b10c62228814ae768c0e',1,'SMLM.h']]],
+  ['average_5fsmlm_5fparticles_108',['average_smlm_particles',['../smlm_2_s_m_l_m_8h.html#ad4a18e3cacd8b10c62228814ae768c0e',1,'SMLM.h']]],
   ['avflatbottomrestraint_109',['AVFlatBottomRestraint',['../class_a_v_flat_bottom_restraint.html#a53a18f125298a1afc11e23033af0bdd8',1,'AVFlatBottomRestraint']]],
   ['avgrid_110',['AVGrid',['../class_a_v_grid.html#aa7403bd2717db83586eb46a194fcf13c',1,'AVGrid::AVGrid(const std::vector&lt; int &gt; &amp;shape=std::vector&lt; int &gt;(3, 0), const std::vector&lt; double &gt; &amp;origin=std::vector&lt; double &gt;(3, 0.0), double disc_step=1.0)'],['../class_a_v_grid.html#ac75ae6100f8607d1dcdd688426ed0418',1,'AVGrid::AVGrid(std::vector&lt; float &gt; &amp;&amp;grid, const std::vector&lt; double &gt; &amp;origin, const std::vector&lt; int &gt; &amp;shape, double disc_step)']]],
   ['avmeasurement_111',['AVMeasurement',['../struct_a_v_measurement.html#ade6907ef885b59169c4d1c7c29fe5f99',1,'AVMeasurement']]],
