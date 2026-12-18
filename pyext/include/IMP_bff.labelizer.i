@@ -24,6 +24,28 @@ IMP_SWIG_VALUE(IMP::bff, LabelizerConservation, LabelizerConservations);
 /* The three Mfdb* value types are declared in swig.i-in now, ahead of
    ProbeRotamerLibrary.h, which needs MfdbTags for `write_probe_rotamer_drot_with_provenance`. */
 
+/* The Biopython-compatible kernels take plain float64/int32 arrays zero-copy
+   and hand back managed views (labelizer_half_sphere_exposure_cb,
+   labelizer_neighbour_mean). */
+%apply(double* IN_ARRAY2, int DIM1, int DIM2) {
+    (const double* in_backbone, int n_backbone, int n_backbone_cols),
+    (const double* in_ca_alt, int n_ca_alt, int n_ca_alt_cols),
+    (const double* in_xyz, int n_atoms, int n_xyz_dim),
+    (const double* in_points, int n_points, int n_point_dim)
+};
+%apply(int* IN_ARRAY1, int DIM1) {
+    (const int* in_ca_alt_residue, int n_ca_alt_residue)
+};
+%apply(int** ARGOUTVIEWM_ARRAY2, int* DIM1, int* DIM2) {
+    (int** out_hse, int* n_hse_rows, int* n_hse_cols)
+};
+%apply(double** ARGOUTVIEWM_ARRAY2, int* DIM1, int* DIM2) {
+    (double** out_mean, int* n_mean_rows, int* n_mean_cols)
+};
+%apply(int** ARGOUTVIEWM_ARRAY1, int* DIM1) {
+    (int** out_count, int* n_count)
+};
+
 %include "IMP/bff/fret/LabelizerFeatures.h"
 %include "IMP/bff/fret/LabelizerScore.h"
 %include "IMP/bff/fret/LabelizerFRET.h"

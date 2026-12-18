@@ -20,6 +20,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <cctype>
+#include <limits>
 #include <set>
 #include <sstream>
 
@@ -343,6 +345,344 @@ void labelizer_half_sphere_exposure(const LabelizerStructure& s, double radius,
         out[2 * i + 1] = down;
     }
 }
+
+// ---------------------------------------------------------------------------
+// Biopython-compatible geometry: HSExposureCB and the NeighborSearch mean
+// ---------------------------------------------------------------------------
+
+// No FMA contraction below: these must round where NumPy and Biopython's
+// kdtrees.c round, once per multiply and once per add. Scoped, because IMP
+// compiles bff as one unity translation unit: clang's pragma sits at the top
+// of each function body; GCC's is pushed here and popped after the last one.
+#if defined(__clang__)
+#define IMPBFF_LABELIZER_NO_FMA _Pragma("clang fp contract(off)")
+#elif defined(__GNUC__)
+#define IMPBFF_LABELIZER_NO_FMA
+#pragma GCC push_options
+#pragma GCC optimize("fp-contract=off")
+#else
+#define IMPBFF_LABELIZER_NO_FMA
+#endif
+
+// Named, not anonymous: IMP compiles bff as one unity translation unit.
+namespace labelizer_bio_detail {
+
+struct V3 { double x, y, z; };
+
+inline bool finite3(const double* p) {
+    return std::isfinite(p[0]) && std::isfinite(p[1]) && std::isfinite(p[2]);
+}
+
+// Vector.norm(): np.sqrt(sum(a * a)) -- Python's sum, left to right from 0.
+inline double bio_norm(const V3& a) {
+    IMPBFF_LABELIZER_NO_FMA
+    const double xx = a.x * a.x, yy = a.y * a.y, zz = a.z * a.z;
+    return std::sqrt((xx + yy) + zz);
+}
+
+// Vector.__mul__: sum(a * b).
+inline double bio_dot(const V3& a, const V3& b) {
+    IMPBFF_LABELIZER_NO_FMA
+    const double xx = a.x * b.x, yy = a.y * b.y, zz = a.z * b.z;
+    return (xx + yy) + zz;
+}
+
+// is_aa(residue, standard=True): f"{name:<3s}".upper() in protein_letters_3to1.
+bool bio_is_standard_aa(const std::string& name) {
+    static const char* const aa[] = {
+            "ALA", "ARG", "ASN", "ASP", "CYS", "GLN", "GLU", "GLY", "HIS", "ILE",
+            "LEU", "LYS", "MET", "PHE", "PRO", "SER", "THR", "TRP", "TYR", "VAL"};
+    std::string s = name;
+    while (s.size() < 3) s.push_back(' ');
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        s[i] = static_cast<char>(std::toupper(static_cast<unsigned char>(s[i])));
+    }
+    for (std::size_t i = 0; i < 20; ++i) {
+        if (s == aa[i]) return true;
+    }
+    return false;
+}
+
+// Atom.__sub__ on float32 coordinates: diff, dot, sqrt all in float32; the
+// comparison with the Python float 4.3 is then exact either way (float32(4.3)
+// rounds up, so f < 4.3 <=> f < float32(4.3)).
+inline bool bio_ca_close(const double* a, const double* b, double radius) {
+    IMPBFF_LABELIZER_NO_FMA
+    const float dx = static_cast<float>(a[0]) - static_cast<float>(b[0]);
+    const float dy = static_cast<float>(a[1]) - static_cast<float>(b[1]);
+    const float dz = static_cast<float>(a[2]) - static_cast<float>(b[2]);
+    const float xx = dx * dx, yy = dy * dy, zz = dz * dz;
+    const float d = std::sqrt((xx + yy) + zz);
+    return static_cast<double>(d) < radius;
+}
+
+// HSExposure._get_gly_cb_vector: N - CA rotated by -120 degrees about C - CA
+// (vectors.rotaxis2m, then left_multiply = np.dot(rot, n)), left at the origin.
+V3 bio_gly_cb_vector(const double* n, const double* ca, const double* c) {
+    IMPBFF_LABELIZER_NO_FMA
+    const V3 nv = {n[0] - ca[0], n[1] - ca[1], n[2] - ca[2]};
+    V3 cv = {c[0] - ca[0], c[1] - ca[1], c[2] - ca[2]};
+    const double theta = (-M_PI * 120.0) / 180.0;
+    const double cn = bio_norm(cv);
+    if (cn != 0.0) { cv.x = cv.x / cn; cv.y = cv.y / cn; cv.z = cv.z / cn; }
+    const double cs = std::cos(theta), sn = std::sin(theta), t = 1 - cs;
+    const double x = cv.x, y = cv.y, z = cv.z;
+    double r[3][3];
+    r[0][0] = t * x * x + cs; r[0][1] = t * x * y - sn * z; r[0][2] = t * x * z + sn * y;
+    r[1][0] = t * x * y + sn * z; r[1][1] = t * y * y + cs; r[1][2] = t * y * z - sn * x;
+    r[2][0] = t * x * z - sn * y; r[2][1] = t * y * z + sn * x; r[2][2] = t * z * z + cs;
+    V3 out;
+    double* o[3] = {&out.x, &out.y, &out.z};
+    for (int i = 0; i < 3; ++i) {
+        const double a = r[i][0] * nv.x, b = r[i][1] * nv.y, d = r[i][2] * nv.z;
+        *o[i] = (a + b) + d;
+    }
+    return out;
+}
+
+}  // namespace labelizer_bio_detail
+
+void labelizer_half_sphere_exposure_cb(
+        const std::vector<std::string>& chain_ids,
+        const std::vector<std::string>& residue_names,
+        const double* in_backbone, int n_backbone, int n_backbone_cols,
+        const double* in_ca_alt, int n_ca_alt, int n_ca_alt_cols,
+        const int* in_ca_alt_residue, int n_ca_alt_residue,
+        double radius,
+        int** out_hse, int* n_hse_rows, int* n_hse_cols) {
+    IMPBFF_LABELIZER_NO_FMA
+    using namespace labelizer_bio_detail;
+    const int n = n_backbone;
+    if (n_backbone_cols != 12) {
+        IMP_THROW("labelizer_half_sphere_exposure_cb: backbone must be (n, 12) "
+                  "N CA C CB, got " << n_backbone_cols << " columns",
+                  ValueException);
+    }
+    if (static_cast<int>(chain_ids.size()) != n ||
+        static_cast<int>(residue_names.size()) != n) {
+        IMP_THROW("labelizer_half_sphere_exposure_cb: " << chain_ids.size()
+                  << " chain ids and " << residue_names.size()
+                  << " residue names for " << n << " residues", ValueException);
+    }
+    if (n_ca_alt > 0 && n_ca_alt_cols != 3) {
+        IMP_THROW("labelizer_half_sphere_exposure_cb: alternate CAs must be (m, 3)",
+                  ValueException);
+    }
+    if (n_ca_alt_residue != n_ca_alt) {
+        IMP_THROW("labelizer_half_sphere_exposure_cb: " << n_ca_alt
+                  << " alternate CAs but " << n_ca_alt_residue << " residue indices",
+                  ValueException);
+    }
+    int* out = internal::new_int_view(2 * static_cast<std::size_t>(n), out_hse,
+                                      n_hse_rows);
+    if (out_hse != nullptr && n_hse_rows != nullptr) {
+        *n_hse_rows = out ? n : 0;
+        if (n_hse_cols) *n_hse_cols = 2;
+    }
+    if (!out) return;
+    for (int i = 0; i < 2 * n; ++i) out[i] = -1;
+    if (n == 0) return;
+
+    const double* bb = in_backbone;
+    auto atom = [bb](int r, int k) { return bb + 12 * r + 3 * k; };  // 0 N 1 CA 2 C 3 CB
+    auto has = [&](int r, int k) { return finite3(atom(r, k)); };
+
+    // Alternate CA positions per residue (disordered_get_list()).
+    std::vector<std::vector<int> > alt(n);
+    for (int a = 0; a < n_ca_alt; ++a) {
+        const int r = in_ca_alt_residue[a];
+        if (r < 0 || r >= n) {
+            IMP_THROW("labelizer_half_sphere_exposure_cb: alternate CA " << a
+                      << " names residue " << r << " of " << n, IndexException);
+        }
+        alt[r].push_back(a);
+    }
+    auto connected = [&](int p, int q) {  // CaPPBuilder._is_connected
+        if (!has(p, 1) || !has(q, 1)) return false;
+        std::vector<const double*> pl, ql;
+        if (alt[q].empty()) ql.push_back(atom(q, 1));
+        for (int a : alt[q]) ql.push_back(in_ca_alt + 3 * a);
+        if (alt[p].empty()) pl.push_back(atom(p, 1));
+        for (int a : alt[p]) pl.push_back(in_ca_alt + 3 * a);
+        for (const double* nn : ql)
+            for (const double* pp : pl)
+                if (bio_ca_close(nn, pp, 4.3)) return true;
+        return false;
+    };
+    std::vector<char> accept(n);
+    for (int i = 0; i < n; ++i) accept[i] = bio_is_standard_aa(residue_names[i]);
+
+    // _PPBuilder.build_peptides: polypeptides as lists of residue indices.
+    std::vector<std::vector<int> > ppl;
+    int start = 0;
+    while (start < n) {
+        int end = start + 1;
+        while (end < n && chain_ids[end] == chain_ids[start]) ++end;
+        int it = start;
+        while (it < end && !accept[it]) ++it;
+        if (it < end) {
+            int prev = it;
+            bool open = false;
+            for (int next = it + 1; next < end; ++next) {
+                if (accept[prev] && accept[next] && connected(prev, next)) {
+                    if (!open) {
+                        ppl.push_back(std::vector<int>(1, prev));
+                        open = true;
+                    }
+                    ppl.back().push_back(next);
+                } else {
+                    open = false;
+                }
+                prev = next;
+            }
+        }
+        start = end;
+    }
+
+    // Every polypeptide CA, in ppl order (all of them have one).
+    std::vector<int> members;
+    for (const auto& pp : ppl) members.insert(members.end(), pp.begin(), pp.end());
+
+    const double half_pi = M_PI / 2;
+    for (const auto& pp : ppl) {
+        for (int r2 : pp) {
+            V3 pcb;
+            bool pcb_none = false;
+            if (residue_names[r2] == "GLY") {
+                if (has(r2, 0) && has(r2, 2)) {
+                    pcb = bio_gly_cb_vector(atom(r2, 0), atom(r2, 1), atom(r2, 2));
+                } else {
+                    pcb_none = true;
+                }
+            } else if (has(r2, 3)) {
+                const double* cb = atom(r2, 3);
+                const double* ca = atom(r2, 1);
+                pcb = V3{cb[0] - ca[0], cb[1] - ca[1], cb[2] - ca[2]};
+            } else {
+                continue;  // _get_cb returned None: no key
+            }
+            const double* ca2 = atom(r2, 1);
+            int up = 0, down = 0;
+            for (int ro : members) {
+                if (ro == r2) continue;
+                const double* cao = atom(ro, 1);
+                const V3 d = {cao[0] - ca2[0], cao[1] - ca2[1], cao[2] - ca2[2]};
+                const double dn = bio_norm(d);
+                if (!(dn < radius)) continue;
+                if (pcb_none) {
+                    IMP_THROW("labelizer_half_sphere_exposure_cb: glycine "
+                              << chain_ids[r2] << " #" << r2
+                              << " lacks N or C and has a neighbour (Biopython "
+                              "raises AttributeError here)", ValueException);
+                }
+                double c = bio_dot(d, pcb) / (dn * bio_norm(pcb));
+                if (1 < c) c = 1;                 // min(c, 1)
+                const double cc = (c > -1) ? c : -1;  // max(-1, c); NaN -> -1
+                if (std::acos(cc) < half_pi) ++up; else ++down;
+            }
+            out[2 * r2 + 0] = up;
+            out[2 * r2 + 1] = down;
+        }
+    }
+}
+
+void labelizer_neighbour_mean(
+        const double* in_xyz, int n_atoms, int n_xyz_dim,
+        const double* in_points, int n_points, int n_point_dim,
+        double radius,
+        double** out_mean, int* n_mean_rows, int* n_mean_cols,
+        int** out_count, int* n_count) {
+    IMPBFF_LABELIZER_NO_FMA
+    if ((n_atoms > 0 && n_xyz_dim != 3) || (n_points > 0 && n_point_dim != 3)) {
+        IMP_THROW("labelizer_neighbour_mean: coordinates and points must be (n, 3)",
+                  ValueException);
+    }
+    const std::size_t m = n_points > 0 ? static_cast<std::size_t>(n_points) : 0;
+    double* mean = internal::new_double_view(3 * m, out_mean, n_mean_rows);
+    if (out_mean != nullptr && n_mean_rows != nullptr) {
+        *n_mean_rows = mean ? static_cast<int>(m) : 0;
+        if (n_mean_cols) *n_mean_cols = 3;
+    }
+    int* count = internal::new_int_view(m, out_count, n_count);
+    if (!mean || !count) return;
+
+    // Atoms bucketed on a lattice of the radius; each query gathers the
+    // candidates of its 27 cells, keeps those Biopython's KD-tree keeps, and
+    // sums them in ascending atom index whatever order the cells gave them.
+    const double cell = radius > 1e-6 ? radius : 1.0;
+    double lo[3] = {0, 0, 0}, hi[3] = {0, 0, 0};
+    for (int i = 0; i < n_atoms; ++i) {
+        for (int k = 0; k < 3; ++k) {
+            const double v = in_xyz[3 * i + k];
+            if (i == 0 || v < lo[k]) lo[k] = v;
+            if (i == 0 || v > hi[k]) hi[k] = v;
+        }
+    }
+    int dim[3];
+    for (int k = 0; k < 3; ++k) {
+        dim[k] = std::max(1, std::min(1024, static_cast<int>((hi[k] - lo[k]) / cell) + 1));
+    }
+    auto cell_of = [&](double v, int k) {
+        int c = static_cast<int>(std::floor((v - lo[k]) / cell));
+        return std::max(0, std::min(dim[k] - 1, c));
+    };
+    std::vector<std::vector<int> > cells(
+            static_cast<std::size_t>(dim[0]) * dim[1] * dim[2]);
+    for (int i = 0; i < n_atoms; ++i) {
+        const double* p = in_xyz + 3 * i;
+        cells[(static_cast<std::size_t>(cell_of(p[0], 0)) * dim[1] +
+               cell_of(p[1], 1)) * dim[2] + cell_of(p[2], 2)].push_back(i);
+    }
+    const double r2 = radius * radius;
+    std::vector<int> hit;
+    for (std::size_t q = 0; q < m; ++q) {
+        const double* c = in_points + 3 * q;
+        hit.clear();
+        if (n_atoms > 0 && labelizer_bio_detail::finite3(c)) {
+            int c0[3], c1[3];
+            for (int k = 0; k < 3; ++k) {
+                c0[k] = cell_of(c[k] - radius, k);
+                c1[k] = cell_of(c[k] + radius, k);
+            }
+            for (int i = c0[0]; i <= c1[0]; ++i)
+                for (int j = c0[1]; j <= c1[1]; ++j)
+                    for (int k = c0[2]; k <= c1[2]; ++k) {
+                        const std::vector<int>& b =
+                                cells[(static_cast<std::size_t>(i) * dim[1] + j) * dim[2] + k];
+                        for (int a : b) {
+                            const double* p = in_xyz + 3 * a;
+                            // kdtrees.c KDTree_dist: sum += dif*dif from 0
+                            double sum = 0;
+                            for (int d = 0; d < 3; ++d) {
+                                const double dif = c[d] - p[d];
+                                const double sq = dif * dif;
+                                sum = sum + sq;
+                            }
+                            if (sum <= r2) hit.push_back(a);
+                        }
+                    }
+            std::sort(hit.begin(), hit.end());
+        }
+        count[q] = static_cast<int>(hit.size());
+        if (hit.empty()) {
+            mean[3 * q + 0] = mean[3 * q + 1] = mean[3 * q + 2] =
+                    std::numeric_limits<double>::quiet_NaN();
+            continue;
+        }
+        double s[3] = {0, 0, 0};
+        for (int a : hit) {
+            for (int d = 0; d < 3; ++d) s[d] = s[d] + in_xyz[3 * a + d];
+        }
+        for (int d = 0; d < 3; ++d) {
+            mean[3 * q + d] = s[d] / static_cast<double>(hit.size());
+        }
+    }
+}
+
+#if !defined(__clang__) && defined(__GNUC__)
+#pragma GCC pop_options
+#endif
+#undef IMPBFF_LABELIZER_NO_FMA
 
 // ---------------------------------------------------------------------------
 // Secondary structure -- Kabsch and Sander (1983)

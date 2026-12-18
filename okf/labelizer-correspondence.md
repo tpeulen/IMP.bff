@@ -26,12 +26,12 @@ operation you call; the Python API remains flat under `IMP.bff`.
 | `labeling_score.py` | 286 | `labelizer_labeling_score`, `LabelizerParameter`, `labelizer_model_paper` | the weighted geometric mean |
 | `cysteine_resemblance.py` | 85 | `labelizer_parameter_scores`, tag `cr` | pure lookup |
 | `secondary_structure.py` | 158 | **`labelizer_dssp`** + tag `ss` | the DSSP *binary* became C++ |
-| `solvent_exposure.py` | 163 | **`labelizer_residue_depth`**, `labelizer_relative_solvent_accessibility`, `labelizer_half_sphere_exposure` + tag `se` | the MSMS *binary* became C++ |
+| `solvent_exposure.py` | 163 | **`labelizer_residue_depth`**, `labelizer_relative_solvent_accessibility`, `labelizer_half_sphere_exposure` + tag `se` | the MSMS *binary* became C++; `labelizer_half_sphere_exposure_cb` is Biopython 1.84's `HSExposureCB` count for count, on arrays from labelizer.org's own reader (its `I_SE*_HSE*` models) |
 | `conservation_score.py` | 155 | `labelizer_read_consurf`, `labelizer_read_consurf_records`, **`labelizer_conservation_from_msa`** + tag `cs` | ConSurf import, or computed natively from an alignment (below) |
 | `methionin_exclusion.py` | 100 | `labelizer_parameter_scores`, tag `me` | |
 | `tryptophan_proximity.py` | 234 | `labelizer_parameter_scores`, tag `tp` | ported *working*; raises in the reference |
 | `charge_environment.py` | 351 | `labelizer_parameter_scores`, tag `ce` | ported *working*; raises in the reference |
-| `fret_score.py` | 978 | `LabelizerFRET.h` in full | the biggest module |
+| `fret_score.py` | 978 | `LabelizerFRET.h` in full; `labelizer_neighbour_mean` for labelizer.org's GEBHARDT pre-screen (`NeighborSearch.search` atom set, float64 index-order mean) | the biggest module |
 | `measurement_score.py` | 196 | `LabelizerPairScore`, `labelizer_pair_scores*` | the CSV base class is gone |
 | `fluorophore.py` | 218 | **not ported** — `ProbeLibrary.h` already had it | see *Not ported*, below |
 | `label_lib_functions.py` | 148 | **not ported** — `ProbeAccessibleVolumeBuilder.h` / `StatesDistance.h` | LabelLib is banned here |

@@ -142,6 +142,90 @@ IMPBFFEXPORT void labelizer_cbeta_position(const LabelizerStructure& s, int resi
 IMPBFFEXPORT void labelizer_half_sphere_exposure(const LabelizerStructure& s, double radius,
                                           double** out_view, int* n_out_view);
 
+//! Biopython 1.84's `HSExposureCB`, count for count, on plain arrays.
+/*!
+    #labelizer_half_sphere_exposure is this module's own reading of the
+    measure. This one is Biopython's (`Bio/PDB/HSExposure.py`, as labelizer.org
+    called it for its `I_SE*_HSE*` models) restated rule for rule, so a caller
+    that reads the structure itself gets the same integers and the same
+    residues as `HSExposureCB(model, radius)`:
+
+    * **Which residues take part** is decided by `CaPPBuilder().build_peptides`:
+      within one chain, consecutive residues whose names are among the twenty
+      standard amino acids (`is_aa(standard=True)`) and whose CA atoms are
+      closer than 4.3 A form a polypeptide. The CA-CA distance is evaluated as
+      Biopython does, in single precision (`Atom.__sub__` on float32
+      coordinates), over every alternate location of either CA. A residue in
+      no polypeptide of at least two residues gets no value **and is nobody's
+      neighbour**.
+    * **The side-chain direction** is CB - CA; for a residue named `GLY` it is
+      the pseudo-CB (N rotated by -120 degrees about CA->C, centred on CA)
+      even when the file has a CB. A non-glycine without CB gets no value.
+    * **The counts**: every CA of every other polypeptide residue with
+      `|d| < radius` (strict) is `up` when `arccos(d.pcb / (|d||pcb|)) < pi/2`
+      (strict; a NaN cosine counts as -1, i.e. `down`, as Python's
+      `max(-1, min(c, 1))` makes it), else `down`. Arithmetic in double on
+      the given coordinates, summed in Biopython's order, without contraction
+      into fused multiply-adds.
+
+    Biopython raises (`AttributeError`) for a glycine lacking N or C that has
+    any neighbour; so does this, with IMP::ValueException.
+
+    \param[in] chain_ids one per residue, residues in the order
+               `for chain in model: for residue in chain` visits them; a
+               change of id between neighbours starts a new chain
+    \param[in] residue_names `Residue.get_resname()`, one per residue
+    \param[in] in_backbone,n_backbone,n_backbone_cols `(n, 12)` float64:
+               N, CA, C, CB coordinates (the selected alternate location);
+               NaN in a row's three columns marks the atom absent
+    \param[in] in_ca_alt,n_ca_alt,n_ca_alt_cols `(m, 3)` every alternate
+               location of disordered CA atoms (`disordered_get_list()`); may
+               be `(0, 3)`
+    \param[in] in_ca_alt_residue,n_ca_alt_residue `(m,)` int32, the residue
+               each alternate CA belongs to; a residue listed here is
+               connected over these positions instead of its CA column
+    \param[in] radius sphere radius in A (Biopython's default 12;
+               labelizer.org's `I_SE4_HSE1_10A` uses 10)
+    \param[out] out_hse,n_hse_rows,n_hse_cols `(n, 2)` int32, `(up, down)`
+                per residue, `(-1, -1)` where Biopython has no key
+*/
+IMPBFFEXPORT void labelizer_half_sphere_exposure_cb(
+        const std::vector<std::string>& chain_ids,
+        const std::vector<std::string>& residue_names,
+        const double* in_backbone, int n_backbone, int n_backbone_cols,
+        const double* in_ca_alt, int n_ca_alt, int n_ca_alt_cols,
+        const int* in_ca_alt_residue, int n_ca_alt_residue,
+        double radius,
+        int** out_hse, int* n_hse_rows, int* n_hse_cols);
+
+//! Mean position of the atoms within a radius of each query point.
+/*!
+    labelizer.org's GEBHARDT FRET pre-screen took
+    `NeighborSearch(atoms).search(point, R)` and averaged the coordinates it
+    found. The atom set is Biopython's exactly: `|x - point|^2 <= R^2`
+    (boundary **included**, `Bio/PDB/kdtrees.c` `KDTree_report_point`), the
+    squared distance summed over x, y, z in double, no fused multiply-add.
+
+    The mean is **not** bit-identical to the old one, on purpose: NumPy summed
+    float32 coordinates in float32 in KD-tree visiting order. Here the sum is
+    float64 in ascending atom index, divided by the count in float64 -- the
+    order no longer depends on the tree, and the result moves by the float32
+    rounding of the old sum (~1e-7 relative).
+
+    \param[in] in_xyz,n_atoms,n_xyz_dim `(n, 3)` float64 atom coordinates
+    \param[in] in_points,n_points,n_point_dim `(m, 3)` float64 query points
+    \param[in] radius search radius in A (labelizer.org: `AV_CALC_RADIUS`, 20)
+    \param[out] out_mean,n_mean_rows,n_mean_cols `(m, 3)` float64 means; NaN
+                for a point with no atom in range
+    \param[out] out_count,n_count `(m,)` int32, atoms in range per point
+*/
+IMPBFFEXPORT void labelizer_neighbour_mean(
+        const double* in_xyz, int n_atoms, int n_xyz_dim,
+        const double* in_points, int n_points, int n_point_dim,
+        double radius,
+        double** out_mean, int* n_mean_rows, int* n_mean_cols,
+        int** out_count, int* n_count);
+
 // ---------------------------------------------------------------------------
 // Secondary structure
 // ---------------------------------------------------------------------------
