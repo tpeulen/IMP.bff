@@ -16,11 +16,13 @@ var searchData=
   ['fret_2eh_13',['FRET.h',['../fret_2fret_8h.html',1,'']]],
   ['fret_2eh_14',['fret.h',['../fret_8h.html',1,'']]],
   ['fretacceptordensity_2eh_15',['FRETAcceptorDensity.h',['../_f_r_e_t_acceptor_density_8h.html',1,'']]],
-  ['fretexchange_2eh_16',['FRETExchange.h',['../_f_r_e_t_exchange_8h.html',1,'']]],
-  ['fretlandscape_2eh_17',['FRETLandscape.h',['../_f_r_e_t_landscape_8h.html',1,'']]],
-  ['fretlandscapegrid_2eh_18',['FRETLandscapeGrid.h',['../_f_r_e_t_landscape_grid_8h.html',1,'']]],
-  ['fretnetwork_2eh_19',['FRETNetwork.h',['../_f_r_e_t_network_8h.html',1,'']]],
-  ['fretnetworksimulation_2eh_20',['FRETNetworkSimulation.h',['../_f_r_e_t_network_simulation_8h.html',1,'']]],
-  ['fretorientationfactor_2eh_21',['FRETOrientationFactor.h',['../_f_r_e_t_orientation_factor_8h.html',1,'']]],
-  ['fretspectrumnode_2eh_22',['FRETSpectrumNode.h',['../_f_r_e_t_spectrum_node_8h.html',1,'']]]
+  ['fretdyewobbling_2eh_16',['FRETDyeWobbling.h',['../_f_r_e_t_dye_wobbling_8h.html',1,'']]],
+  ['fretexchange_2eh_17',['FRETExchange.h',['../_f_r_e_t_exchange_8h.html',1,'']]],
+  ['fretlandscape_2eh_18',['FRETLandscape.h',['../_f_r_e_t_landscape_8h.html',1,'']]],
+  ['fretlandscapegrid_2eh_19',['FRETLandscapeGrid.h',['../_f_r_e_t_landscape_grid_8h.html',1,'']]],
+  ['fretnetwork_2eh_20',['FRETNetwork.h',['../_f_r_e_t_network_8h.html',1,'']]],
+  ['fretnetworksimulation_2eh_21',['FRETNetworkSimulation.h',['../_f_r_e_t_network_simulation_8h.html',1,'']]],
+  ['fretorientationfactor_2eh_22',['FRETOrientationFactor.h',['../_f_r_e_t_orientation_factor_8h.html',1,'']]],
+  ['fretspectrumnode_2eh_23',['FRETSpectrumNode.h',['../_f_r_e_t_spectrum_node_8h.html',1,'']]],
+  ['frettimeresolvedkappa2_2eh_24',['FRETTimeResolvedKappa2.h',['../_f_r_e_t_time_resolved_kappa2_8h.html',1,'']]]
 ];

@@ -147,9 +147,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae8eb6566230d8868f65f37d4495f5480" id="r_ae8eb6566230d8868f65f37d4495f5480"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae8eb6566230d8868f65f37d4495f5480">dRDA</a> (const <a class="el" href="class_states.html">States</a> &amp;other, int n_samples=50000) const</td></tr>
 <tr class="memdesc:ae8eb6566230d8868f65f37d4495f5480"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_0_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\langle R_{DA}\rangle$" src="form_0.png"/></picture> &ndash; the mean over sampled point pairs, A.  <br /></td></tr>
 <tr class="memitem:a85ab642198e01b398aea40558bfffb96" id="r_a85ab642198e01b398aea40558bfffb96"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a85ab642198e01b398aea40558bfffb96">dRDAE</a> (const <a class="el" href="class_states.html">States</a> &amp;other, double <a class="el" href="_probe_library_8h.html#a6fcc551b0710fa70fa792baf8cf4790e">forster_radius</a>, int n_samples=50000) const</td></tr>
-<tr class="memdesc:a85ab642198e01b398aea40558bfffb96"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_97_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_E$" src="form_97.png"/></picture> &ndash; the FRET-averaged distance, A.  <br /></td></tr>
+<tr class="memdesc:a85ab642198e01b398aea40558bfffb96"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_184_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_E$" src="form_184.png"/></picture> &ndash; the FRET-averaged distance, A.  <br /></td></tr>
 <tr class="memitem:a95e14190ed25fea14ca6a3b752798d31" id="r_a95e14190ed25fea14ca6a3b752798d31"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95e14190ed25fea14ca6a3b752798d31">pRDA</a> (const <a class="el" href="class_states.html">States</a> &amp;other, const std::vector&lt; double &gt; &amp;axis, int n_samples, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>) const</td></tr>
-<tr class="memdesc:a95e14190ed25fea14ca6a3b752798d31"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_161_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$p(R_{DA})$" src="form_161.png"/></picture> on <code class="param">axis</code> (bin edges), normalised to sum 1.  <br /></td></tr>
+<tr class="memdesc:a95e14190ed25fea14ca6a3b752798d31"><td class="mdescLeft">&#160;</td><td class="mdescRight"><picture><source srcset="form_248_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$p(R_{DA})$" src="form_248.png"/></picture> on <code class="param">axis</code> (bin edges), normalised to sum 1.  <br /></td></tr>
 <tr class="memitem:a32ab3d258a6bc8c962db3c19d5b3cfc0" id="r_a32ab3d258a6bc8c962db3c19d5b3cfc0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a32ab3d258a6bc8c962db3c19d5b3cfc0">IMP_SHOWABLE_INLINE</a> (<a class="el" href="class_states.html">States</a>, out&lt;&lt; &quot;States(&quot;&lt;&lt; get_n_points()&lt;&lt; &quot; states&quot;&lt;&lt;(position_name_.empty() ? std::string() :&quot;, \&quot;&quot;+<a class="el" href="#adcbda3cb82d684adf038fb179cb4e610">position_name_</a>+&quot;\&quot;&quot;)&lt;&lt; &quot;)&quot;)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
@@ -290,8 +290,8 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p><picture><source srcset="form_97_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_E$" src="form_97.png"/></picture> &ndash; the FRET-averaged distance, A. </p>
-<p>The <em>efficiency</em> is averaged and then inverted, not the distance: <picture><source srcset="form_99_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$1/R^6$" src="form_99.png"/></picture> weights close pairs far more heavily, so this is always the shorter of the two averages and it is the one a measured efficiency corresponds to. </p>
+<p><picture><source srcset="form_184_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_E$" src="form_184.png"/></picture> &ndash; the FRET-averaged distance, A. </p>
+<p>The <em>efficiency</em> is averaged and then inverted, not the distance: <picture><source srcset="form_186_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$1/R^6$" src="form_186.png"/></picture> weights close pairs far more heavily, so this is always the shorter of the two averages and it is the one a measured efficiency corresponds to. </p>
 
 </div>
 </div>
@@ -615,7 +615,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p><picture><source srcset="form_161_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$p(R_{DA})$" src="form_161.png"/></picture> on <code class="param">axis</code> (bin edges), normalised to sum 1. </p>
+<p><picture><source srcset="form_248_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$p(R_{DA})$" src="form_248.png"/></picture> on <code class="param">axis</code> (bin edges), normalised to sum 1. </p>
 
 </div>
 </div>

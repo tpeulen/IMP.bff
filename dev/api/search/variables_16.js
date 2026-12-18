@@ -10,5 +10,6 @@ var searchData=
   ['weighted_5flog_5flikelihood_7',['weighted_log_likelihood',['../struct_s_m_l_m_likelihood_result.html#abf1be8bf5f7814e77b781cd7264d4ae4',1,'SMLMLikelihoodResult']]],
   ['weighted_5fresiduals_8',['weighted_residuals',['../struct_poisson_histogram_fit.html#a2c5610480bfe639764885bc18d41ab0d',1,'PoissonHistogramFit']]],
   ['weights_9',['weights',['../struct_kappa2_distribution.html#aed3c833a221412120ea6475100c8dd60',1,'Kappa2Distribution::weights'],['../struct_probe_rotamer_library.html#a002ee2f8e94079449e25e05970007494',1,'ProbeRotamerLibrary::weights'],['../struct_rotamer_score_result.html#a68323a48e7832011fc665167c4fd274a',1,'RotamerScoreResult::weights']]],
-  ['write_5fevery_10',['write_every',['../struct_probe_system_simulation_options.html#a2d52339cbd83fdd11b5950b730518a3a',1,'ProbeSystemSimulationOptions::write_every'],['../struct_f_f_sampling.html#a733aac85d157b6a1ec0c69fbdab1c716',1,'FFSampling::write_every']]]
+  ['window_10',['window',['../struct_kappa2_decay_settings.html#ae507f506280d85a1179e67c06d997d96',1,'Kappa2DecaySettings']]],
+  ['write_5fevery_11',['write_every',['../struct_probe_system_simulation_options.html#a2d52339cbd83fdd11b5950b730518a3a',1,'ProbeSystemSimulationOptions::write_every'],['../struct_f_f_sampling.html#a733aac85d157b6a1ec0c69fbdab1c716',1,'FFSampling::write_every']]]
 ];

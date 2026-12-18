@@ -85,13 +85,13 @@ Inheritance diagram for FRETSpectrumNode:</div>
 <div class="dyncontent">
 <div class="center"><img src="class_f_r_e_t_spectrum_node__inherit__graph.png" border="0" usemap="#a_f_r_e_t_spectrum_node_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="a_f_r_e_t_spectrum_node_inherit__map" id="a_f_r_e_t_spectrum_node_inherit__map">
-<area shape="rect" title=" " alt="" coords="76,693,242,1033"/>
+<area shape="rect" title=" " alt="" coords="51,693,268,1122"/>
 <area shape="rect" href="class_graph_node.html" title="A function over named ports, evaluated lazily when its inputs settle." alt="" coords="81,327,237,645"/>
-<area shape="poly" title=" " alt="" coords="160,657,162,694,157,693,159,662"/>
+<area shape="poly" title=" " alt="" coords="160,657,162,693,157,693,159,662"/>
 <area shape="rect" href="class_graph_object.html" title="The identity half of chinet&#39;s GraphObject: a name and a uid." alt="" coords="5,5,134,279"/>
 <area shape="poly" title=" " alt="" coords="109,290,121,327,115,327,109,296"/>
 <area shape="rect" title=" " alt="" coords="158,97,341,187"/>
-<area shape="poly" title=" " alt="" coords="235,199,204,328,198,326,234,204"/>
+<area shape="poly" title=" " alt="" coords="234,204,204,328,198,326,235,199"/>
 </map>
 </div>
 <div class="dynheader">
@@ -99,13 +99,13 @@ Collaboration diagram for FRETSpectrumNode:</div>
 <div class="dyncontent">
 <div class="center"><img src="class_f_r_e_t_spectrum_node__coll__graph.png" border="0" usemap="#a_f_r_e_t_spectrum_node_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_f_r_e_t_spectrum_node_coll__map" id="a_f_r_e_t_spectrum_node_coll__map">
-<area shape="rect" title=" " alt="" coords="76,693,242,1033"/>
+<area shape="rect" title=" " alt="" coords="51,693,268,1122"/>
 <area shape="rect" href="class_graph_node.html" title="A function over named ports, evaluated lazily when its inputs settle." alt="" coords="81,327,237,645"/>
-<area shape="poly" title=" " alt="" coords="160,657,162,694,157,693,159,662"/>
+<area shape="poly" title=" " alt="" coords="160,657,162,693,157,693,159,662"/>
 <area shape="rect" href="class_graph_object.html" title="The identity half of chinet&#39;s GraphObject: a name and a uid." alt="" coords="5,5,134,279"/>
 <area shape="poly" title=" " alt="" coords="109,290,121,327,115,327,109,296"/>
 <area shape="rect" title=" " alt="" coords="158,97,341,187"/>
-<area shape="poly" title=" " alt="" coords="235,199,204,328,198,326,234,204"/>
+<area shape="poly" title=" " alt="" coords="234,204,204,328,198,326,235,199"/>
 </map>
 </div>
 <table class="memberdecls">
@@ -126,6 +126,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aaca063d345d826305597a899711b8588" id="r_aaca063d345d826305597a899711b8588"><td class="memItemLeft" align="right" valign="top">const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaca063d345d826305597a899711b8588">get_orientation</a> () const</td></tr>
 <tr class="memitem:a9df14adab0eef72d547d3a3ee17ffba5" id="r_a9df14adab0eef72d547d3a3ee17ffba5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9df14adab0eef72d547d3a3ee17ffba5">set_kappa2_bins</a> (int n)</td></tr>
 <tr class="memitem:ab670259518ebd25378ce618950b4eb31" id="r_ab670259518ebd25378ce618950b4eb31"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab670259518ebd25378ce618950b4eb31">get_kappa2_bins</a> () const</td></tr>
+<tr class="memitem:ac9d20b315c8af50f7d93fa6dcfad2826" id="r_ac9d20b315c8af50f7d93fa6dcfad2826"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9d20b315c8af50f7d93fa6dcfad2826">set_kappa2_motion</a> (const IMP::bff::Kappa2Motion &amp;motion)</td></tr>
+<tr class="memdesc:ac9d20b315c8af50f7d93fa6dcfad2826"><td class="mdescLeft">&#160;</td><td class="mdescRight">The dyes' motion and the time-resolved settings (<span class="tt">time_resolved</span> only).  <br /></td></tr>
+<tr class="memitem:ab082bffe2aac15cfc74c32d06bec27ca" id="r_ab082bffe2aac15cfc74c32d06bec27ca"><td class="memItemLeft" align="right" valign="top">IMP::bff::Kappa2Motion&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab082bffe2aac15cfc74c32d06bec27ca">get_kappa2_motion</a> () const</td></tr>
+<tr class="memdesc:ab082bffe2aac15cfc74c32d06bec27ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">The motion the ports hold (the dyes' D and S) with the axes set here.  <br /></td></tr>
+<tr class="memitem:a7388f251df5894dd6142cd8820ff433d" id="r_a7388f251df5894dd6142cd8820ff433d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7388f251df5894dd6142cd8820ff433d">set_kappa2_decay_settings</a> (const IMP::bff::Kappa2DecaySettings &amp;settings)</td></tr>
+<tr class="memitem:a750e5e63d472c02e75ae33fd199c76ea" id="r_a750e5e63d472c02e75ae33fd199c76ea"><td class="memItemLeft" align="right" valign="top">IMP::bff::Kappa2DecaySettings&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a750e5e63d472c02e75ae33fd199c76ea">get_kappa2_decay_settings</a> () const</td></tr>
 <tr class="inherit_header pub_methods_class_graph_node"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_class_graph_node')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="class_graph_node.html">GraphNode</a></td></tr>
 <tr class="memitem:af802625df9e11bf8b886077860a6b76d inherit pub_methods_class_graph_node" id="r_af802625df9e11bf8b886077860a6b76d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_graph_node.html#af802625df9e11bf8b886077860a6b76d">GraphNode</a> (const std::string &amp;name=&quot;&quot;)</td></tr>
 <tr class="memdesc:af802625df9e11bf8b886077860a6b76d inherit pub_methods_class_graph_node"><td class="mdescLeft">&#160;</td><td class="mdescRight">An empty node, invalid until evaluated.  <br /></td></tr>
@@ -253,6 +259,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 <dl class="section user"><dt>R0 and tau0 are a pair</dt><dd>The transfer rate uses the node's own <span class="tt"><a class="el" href="_photophysics_quenching_8h.html#aab203d22f49bddb68aa12b76344dc73e">tau0</a></span> &ndash; the donor lifetime at which <span class="tt"><a class="el" href="_probe_library_8h.html#a6fcc551b0710fa70fa792baf8cf4790e" title="R0 in Angstrom for a pair of dyes, in a medium.">forster_radius</a></span> was determined &ndash; for every donor component, never each component's lifetime: R0^6 scales with the donor quantum yield and Q_D/tau_D is the radiative rate, so one (R0, tau0) pair fixes k_FRET at a distance. Pass the two together. <a class="el" href="_photophysics_transfer_kinetics_8h.html">PhotophysicsTransferKinetics.h</a> takes these rates.</dd></dl>
 <dl class="section user"><dt>Orientation</dt><dd><span class="tt">kappa2</span> is one orientation factor for every molecule &ndash; dipoles that reorient fast against the donor's lifetime (<span class="tt">orientation: "dynamic"</span>, the default). For dipoles that stay put (<span class="tt">"static"</span>), each molecule has its own kappa^2 from a distribution, and a distance and an orientation factor make one transfer rate together, <span class="tt">k = 3/2 kappa^2 / <a class="el" href="_photophysics_quenching_8h.html#aab203d22f49bddb68aa12b76344dc73e">tau0</a> (R0/r)^6</span>. The distribution arrives on the port <span class="tt">kappa2_distribution</span> as interleaved <span class="tt">(w, kappa^2)</span> &ndash; a histogram or weighted samples, any normalisation, such as one computed from accessible-volume orientations &ndash; or is the isotropic one: the density on <span class="tt">kappa2_points</span> points over <span class="tt">[0.01, 4]</span>, 128 as ChiSurf samples it. <span class="tt">"static"</span> with the port empty (its default) is isotropic, and <span class="tt">"static_isotropic"</span> is isotropic whatever the port holds. With <span class="tt">kappa2_bins</span> 0 every pair is its own species; otherwise the pairs are histogrammed by apparent distance <span class="tt">r (&lt;kappa^2&gt;/kappa^2)^(1/6)</span> into that many linear bins, whose rates use <span class="tt">&lt;kappa^2&gt;</span> &ndash; the same rate for a pair at a bin centre, and far fewer species for the instrument to reconvolve. Only where there are more pairs than bins: fewer pairs stay exact, so a delta distribution at <span class="tt">kappa^2</span> is the dynamic model at <span class="tt">kappa^2</span>.</dd></dl>
+<dl class="section user"><dt>Time-resolved orientation (PRD-161)</dt><dd><span class="tt">orientation: "time_resolved"</span>: each molecule's transfer has averaged kappa^2 only over the time since excitation, <span class="tt">p(kbar2(t))</span> at every t (<a class="el" href="_f_r_e_t_time_resolved_kappa2_8h.html#a085a2aa5aa0d5c2268db5d01339694f5" title="The transfer kernel .">time_resolved_transfer_kernel()</a>). The node's output is a lifetime spectrum, so the transfer survival of each distance is written as a non-negative mixture of exponentials (<a class="el" href="_f_r_e_t_time_resolved_kappa2_8h.html#a5e879efb7183f9b2939ba152ada8ebd6" title="The transfer survival as a mixture of exponentials: interleaved (p, k), ns^-1.">time_resolved_transfer_rates()</a>: exact for the static, dynamic and one-window approximations; a completely monotone fit &ndash; rotational diffusion is reversible &ndash; for the time-resolved one, to <span class="tt">kappa2_t_max</span>). The dyes' motion <span class="tt">d_donor</span>, <span class="tt">d_acceptor</span> (bare rotational diffusion coefficients, 1/ns), <span class="tt">s_donor</span>, <span class="tt">s_acceptor</span> (order parameters S^(2) = &lt;P2&gt;, r_inf/r0 = S^2) are input ports, so a fit frees, fixes or links them like R0 and tau0 (a measured phi_w gives D through <a class="el" href="_f_r_e_t_dye_wobbling_8h.html#a164ae6c73cddb09e5e5627dd01cb799c" title="The inverse: D such that  = phi_w, 1/ns.">wobbling_diffusion_coefficient()</a>). Settings: <span class="tt">kappa2_approximation</span> (<span class="tt">time_resolved</span>, <span class="tt">static</span>, <span class="tt">dynamic</span>, <span class="tt">window</span>), <span class="tt">kappa2_window</span> (ns; 0 = tau0), <span class="tt">kappa2_source</span> (<span class="tt">network</span>, <span class="tt">simulation</span>), <span class="tt">kappa2_rates</span> (24), <span class="tt">kappa2_t_max</span> (ns, 50). Random axes (the network's case).</dd></dl>
 <p>Besides the lifetime spectrum (the output keyed by the node's name), an output named <span class="tt">fret_rates</span>, where one exists, receives the interleaved <span class="tt">(p, k_FRET)</span> transfer rates per distance, before any donor is combined. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a0510a0a0c3ef6dedc687a82dcd123a84" name="a0510a0a0c3ef6dedc687a82dcd123a84"></a>
@@ -322,7 +329,7 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Settings: <span class="tt">orientation</span> (<span class="tt">dynamic</span>, <span class="tt">static</span>, <span class="tt">static_isotropic</span>), <span class="tt">kappa2_bins</span> (0 exact), <span class="tt">kappa2_points</span>. </p>
+<p>Settings: <span class="tt">orientation</span> (<span class="tt">dynamic</span>, <span class="tt">static</span>, <span class="tt">static_isotropic</span>, <span class="tt">time_resolved</span>), <span class="tt">kappa2_bins</span> (0 exact), <span class="tt">kappa2_points</span>, and for <span class="tt">time_resolved</span> the motion and kappa2_* settings documented above. </p>
 
 <p>Reimplemented from <a class="el" href="class_graph_node.html#adf76f72a923bac79f2458e177f016bc6">GraphNode</a>.</p>
 
@@ -450,6 +457,50 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a750e5e63d472c02e75ae33fd199c76ea" name="a750e5e63d472c02e75ae33fd199c76ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a750e5e63d472c02e75ae33fd199c76ea">&#9670;&#160;</a></span>get_kappa2_decay_settings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMP::bff::Kappa2DecaySettings FRETSpectrumNode::get_kappa2_decay_settings </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab082bffe2aac15cfc74c32d06bec27ca" name="ab082bffe2aac15cfc74c32d06bec27ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab082bffe2aac15cfc74c32d06bec27ca">&#9670;&#160;</a></span>get_kappa2_motion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMP::bff::Kappa2Motion FRETSpectrumNode::get_kappa2_motion </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The motion the ports hold (the dyes' D and S) with the axes set here. </p>
+
+</div>
+</div>
 <a id="a35d05441aedbb94050d246d4a5c3230c" name="a35d05441aedbb94050d246d4a5c3230c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a35d05441aedbb94050d246d4a5c3230c">&#9670;&#160;</a></span>get_node_type()</h2>
 
@@ -546,6 +597,42 @@ Additional Inherited Members</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7388f251df5894dd6142cd8820ff433d" name="a7388f251df5894dd6142cd8820ff433d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7388f251df5894dd6142cd8820ff433d">&#9670;&#160;</a></span>set_kappa2_decay_settings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FRETSpectrumNode::set_kappa2_decay_settings </td>
+          <td>(</td>
+          <td class="paramtype">const IMP::bff::Kappa2DecaySettings &amp;</td>          <td class="paramname"><span class="paramname"><em>settings</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac9d20b315c8af50f7d93fa6dcfad2826" name="ac9d20b315c8af50f7d93fa6dcfad2826"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9d20b315c8af50f7d93fa6dcfad2826">&#9670;&#160;</a></span>set_kappa2_motion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FRETSpectrumNode::set_kappa2_motion </td>
+          <td>(</td>
+          <td class="paramtype">const IMP::bff::Kappa2Motion &amp;</td>          <td class="paramname"><span class="paramname"><em>motion</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The dyes' motion and the time-resolved settings (<span class="tt">time_resolved</span> only). </p>
 
 </div>
 </div>
