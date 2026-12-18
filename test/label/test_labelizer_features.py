@@ -612,8 +612,9 @@ def test_the_imported_spectra_peak_where_the_dye_says_they_do(name, ex_nm, em_nm
 
 
 def test_every_dye_shares_one_wavelength_grid():
-    """`spectral_overlap` throws if two dyes disagree, so an import that used
-    its own grid would break every pair involving it rather than just itself."""
+    """The bundled library keeps one grid, so every library R0 integrates on
+    the shared grid (forster_radius_from_curves takes its fast path, bit for
+    bit as before it accepted different grids)."""
     grids = set()
     for name in bff.available_probes():
         spectrum = bff.get_probe(name).spectrum

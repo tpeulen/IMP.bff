@@ -56,9 +56,9 @@ def test_other_grids_give_the_same_radius():
 
 
 def test_a_closed_form():
-    """Box emission on [500, 600] and a box excitation on [550, 650] of height
-    1: J = eps * (650^5... ) -- the integral of lambda^4 over the overlap
-    [550, 600], divided by the emission integral 100."""
+    """Box emission on [500, 600], box excitation on [550, 650], height 1:
+    J = eps x (trapezoid of lambda^4 on the overlap [550, 600]) / 100, the
+    emission integral."""
     wd = np.array([500.0, 600.0])
     emd = np.array([1.0, 1.0])
     wa = np.array([550.0, 650.0])
