@@ -161,8 +161,12 @@ Functions</h2></td></tr>
 <tr class="memdesc:a3c01a584dbaf1162cc3f5e196caf427f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every dye in a library CIF, keyed by chromophore name.  <br /></td></tr>
 <tr class="memitem:a82cb9ea04e5b914dd76beea93419ff13" id="r_a82cb9ea04e5b914dd76beea93419ff13"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT unsigned int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82cb9ea04e5b914dd76beea93419ff13">probe_library_cache_size</a> ()</td></tr>
 <tr class="memdesc:a82cb9ea04e5b914dd76beea93419ff13"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many parsed libraries the cache is holding. For tests.  <br /></td></tr>
+<tr class="memitem:a90763a86529d1cebd110538430e95d6c" id="r_a90763a86529d1cebd110538430e95d6c"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90763a86529d1cebd110538430e95d6c">spectral_overlap_from_curves</a> (const std::vector&lt; double &gt; &amp;donor_wavelength, const std::vector&lt; double &gt; &amp;donor_emission, const std::vector&lt; double &gt; &amp;acceptor_wavelength, const std::vector&lt; double &gt; &amp;acceptor_excitation, double acceptor_extinction_coefficient)</td></tr>
+<tr class="memdesc:a90763a86529d1cebd110538430e95d6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The overlap integral J of any two measured curves, in M^-1 cm^-1 nm^4.  <br /></td></tr>
+<tr class="memitem:a929d5bc4d37a8d012889610b122b4731" id="r_a929d5bc4d37a8d012889610b122b4731"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a929d5bc4d37a8d012889610b122b4731">forster_radius_from_curves</a> (const std::vector&lt; double &gt; &amp;donor_wavelength, const std::vector&lt; double &gt; &amp;donor_emission, double donor_quantum_yield, const std::vector&lt; double &gt; &amp;acceptor_wavelength, const std::vector&lt; double &gt; &amp;acceptor_excitation, double acceptor_extinction_coefficient, double k2=2.0/3.0, double refractive_index=1.4)</td></tr>
+<tr class="memdesc:a929d5bc4d37a8d012889610b122b4731"><td class="mdescLeft">&#160;</td><td class="mdescRight">R0 in <b>Angstrom</b> from any two measured curves.  <br /></td></tr>
 <tr class="memitem:a6747f8b6f17dfd375a815cf889a85e24" id="r_a6747f8b6f17dfd375a815cf889a85e24"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6747f8b6f17dfd375a815cf889a85e24">spectral_overlap</a> (const <a class="el" href="struct_probe.html">Probe</a> &amp;donor, const <a class="el" href="struct_probe.html">Probe</a> &amp;acceptor)</td></tr>
-<tr class="memdesc:a6747f8b6f17dfd375a815cf889a85e24"><td class="mdescLeft">&#160;</td><td class="mdescRight">The overlap integral J, in M^-1 cm^-1 nm^4.  <br /></td></tr>
+<tr class="memdesc:a6747f8b6f17dfd375a815cf889a85e24"><td class="mdescLeft">&#160;</td><td class="mdescRight">The overlap integral J of two library dyes, in M^-1 cm^-1 nm^4.  <br /></td></tr>
 <tr class="memitem:a6fcc551b0710fa70fa792baf8cf4790e" id="r_a6fcc551b0710fa70fa792baf8cf4790e"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6fcc551b0710fa70fa792baf8cf4790e">forster_radius</a> (const <a class="el" href="struct_probe.html">Probe</a> &amp;donor, const <a class="el" href="struct_probe.html">Probe</a> &amp;acceptor, double k2=2.0/3.0, double refractive_index=1.4)</td></tr>
 <tr class="memdesc:a6fcc551b0710fa70fa792baf8cf4790e"><td class="mdescLeft">&#160;</td><td class="mdescRight">R0 in <b>Angstrom</b> for a pair of dyes, in a medium.  <br /></td></tr>
 <tr class="memitem:ad0c9b8897150656670fce09a7ec68810" id="r_ad0c9b8897150656670fce09a7ec68810"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_probe.html">Probe</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0c9b8897150656670fce09a7ec68810">get_probe</a> (std::string name, std::string library_cif=&quot;&quot;, std::string template_cif=&quot;&quot;)</td></tr>
@@ -356,6 +360,68 @@ timestep_fs, n_steps, write_every, minimize_steps}</span>). Missing keys take th
 
 <p>The flrCIF items for an R0 derivation's inputs and output. </p>
 <p><span class="tt">index_of_refraction</span> and <span class="tt">kappa_squared</span> are not in the upstream IHM-FLR dictionary &ndash; they are added by <span class="tt">mmfdb_flr_ext.dic</span>, which is what makes a stored R0 reproducible rather than a bare number. </p>
+
+</div>
+</div>
+<a id="a929d5bc4d37a8d012889610b122b4731" name="a929d5bc4d37a8d012889610b122b4731"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a929d5bc4d37a8d012889610b122b4731">&#9670;&#160;</a></span>forster_radius_from_curves()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT double forster_radius_from_curves </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>donor_wavelength</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>donor_emission</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>donor_quantum_yield</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>acceptor_wavelength</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>acceptor_excitation</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>acceptor_extinction_coefficient</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>k2</em></span><span class="paramdefsep"> = </span><span class="paramdefval">2.0/3.0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>refractive_index</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1.4</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>R0 in <b>Angstrom</b> from any two measured curves. </p>
+<p><picture><source srcset="form_443_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0 = 0.2108\,(\kappa^2\, \Phi_D\, n^{-4}\, J)^{1/6}$" src="form_443.png"/></picture> Angstrom, J from <a class="el" href="#a90763a86529d1cebd110538430e95d6c" title="The overlap integral J of any two measured curves, in M^-1 cm^-1 nm^4.">spectral_overlap_from_curves</a>. No overlap (J &lt;= 0) gives 0. Every other Forster radius in this package is this one, on a library dye's curves.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">donor_quantum_yield</td><td><picture><source srcset="form_444_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\Phi_D$" src="form_444.png"/></picture> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">k2</td><td>orientation factor; the isotropic 2/3 by default </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">refractive_index</td><td>of the medium between the dyes </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -1139,8 +1205,68 @@ timestep_fs, n_steps, write_every, minimize_steps}</span>). Missing keys take th
       </table>
 </div><div class="memdoc">
 
-<p>The overlap integral J, in M^-1 cm^-1 nm^4. </p>
-<p>Donor emission against acceptor extinction, weighted by lambda^4 and normalised by the donor's emission integral. Trapezoidal, on the shared wavelength grid. </p>
+<p>The overlap integral J of two library dyes, in M^-1 cm^-1 nm^4. </p>
+<p><a class="el" href="#a90763a86529d1cebd110538430e95d6c" title="The overlap integral J of any two measured curves, in M^-1 cm^-1 nm^4.">spectral_overlap_from_curves</a> on the dyes' curves. </p>
+
+</div>
+</div>
+<a id="a90763a86529d1cebd110538430e95d6c" name="a90763a86529d1cebd110538430e95d6c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a90763a86529d1cebd110538430e95d6c">&#9670;&#160;</a></span>spectral_overlap_from_curves()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT double spectral_overlap_from_curves </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>donor_wavelength</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>donor_emission</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>acceptor_wavelength</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>acceptor_excitation</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>acceptor_extinction_coefficient</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The overlap integral J of any two measured curves, in M^-1 cm^-1 nm^4. </p>
+<p>The general form: a donor's emission and an acceptor's excitation (absorption) as measured, each on its own wavelength grid &ndash; a datasheet, a spectrometer file, a dye that is in no library.</p>
+<p class="formulaDsp">
+<picture><source srcset="form_442_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaDsp" alt="\&zwj;[ J = \frac{\int F_D(\lambda)\, \varepsilon_A\, E_A(\lambda)\, \lambda^4\, d\lambda}
+             {\int F_D(\lambda)\, d\lambda} \&zwj;]" src="form_442.png"/></picture>
+</p>
+<p>Trapezoidal. The emission integral is taken on the donor's own grid, so the donor's scale cancels. The numerator is taken where both curves are measured: on the union of the two grids' points inside the overlap of their ranges, each curve linear between its points. On one shared grid this is the plain trapezoid on that grid. Outside its range a curve is zero; no curve is extrapolated.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">donor_wavelength</td><td>nm, strictly increasing </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">donor_emission</td><td>any scale (it cancels) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">acceptor_wavelength</td><td>nm, strictly increasing </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">acceptor_excitation</td><td>normalised to 1 where <code class="param">acceptor_extinction_coefficient</code> was measured (usually the maximum) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">acceptor_extinction_coefficient</td><td>M^-1 cm^-1 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">ValueException</td><td>on mismatched lengths, fewer than two points, a grid that does not increase, or a non-finite value </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
