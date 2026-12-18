@@ -205,6 +205,16 @@ def test_i0_array_agrees_with_the_scalar():
     assert np.allclose(i0_array(x), [i0(v) for v in x], rtol=0, atol=0)
 
 
+def test_gamma_q_array_agrees_with_the_scalar():
+    import IMP.bff as bff
+    x = np.concatenate(([-1.0, 0.0], np.linspace(1e-3, 60.0, 200)))
+    for a in (0.5, 1.0, 2.5, 7.0):
+        got = bff.gamma_q_array(a, x)
+        assert got.shape == x.shape
+        assert got[0] == 1.0 and got[1] == 1.0  # no misfit: weight one
+        assert np.array_equal(got[2:], [bff.gamma_q(a, v) for v in x[2:]])
+
+
 def test_the_worm_like_chain_extends_as_it_stiffens():
     """The regression, stated as physics rather than as a number.
 

@@ -62,6 +62,18 @@ double gamma_q(double a, double x) {
   return boost::math::gamma_q(a, x);
 }
 
+void gamma_q_array(double a, const std::vector<double>& x, double** out_view,
+                   int* n_out_view) {
+  if (!(a > 0.0)) {
+    throw std::domain_error("gamma_q_array: the shape must be positive");
+  }
+  std::vector<double> out(x.size());
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    out[i] = x[i] > 0.0 ? boost::math::gamma_q(a, x[i]) : 1.0;
+  }
+  internal::copy_to_view(out, out_view, n_out_view);
+}
+
 double chi2_p_value(double chi2, double dof) {
   if (!(dof > 0.0)) {
     // No degrees of freedom left: the model can reach the data exactly and

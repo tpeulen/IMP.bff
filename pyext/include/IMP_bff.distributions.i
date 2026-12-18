@@ -24,6 +24,7 @@
 %ignore IMP::bff::distance_between_gaussian(const std::vector<double>&, double, double, bool, double**);
 %ignore IMP::bff::gaussian_distance_mixture(const std::vector<double>&, const std::vector<double>&, const std::vector<double>&, const std::vector<double>&, const std::vector<double>&, int, bool, bool, double**);
 %ignore IMP::bff::i0_array(const std::vector<double>&, double**);
+%ignore IMP::bff::gamma_q_array(double, const std::vector<double>&, double**);
 %ignore IMP::bff::worm_like_chain(const std::vector<double>&, double, double, bool, bool, double**);
 %ignore IMP::bff::worm_like_chain_linker(const std::vector<double>&, double, double, double, bool, double**);
 %ignore IMP::bff::ising_chain(const std::vector<double>&, int, double, double, double, double, int, double**);

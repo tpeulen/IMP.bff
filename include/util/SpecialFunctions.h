@@ -91,6 +91,23 @@ IMPBFFEXPORT void i0_array(
         double** out_view = 0, int* n_out_view = 0
 );
 
+//! gamma_q() over an axis, at one shape \p a.
+/*!
+    Labelizer's FRET-network selection weighs every pair of conformations by
+    the chi-squared tail \f$Q(\nu/2, \chi^2/2)\f$ (Dimura's weighting), a
+    whole frames-by-frames matrix per candidate pair: one call per matrix,
+    not one per element. Arguments below zero count as zero (no misfit, weight
+    one), as the selection clips them.
+
+    \param[in] a shape, positive
+    \param[in] x the arguments
+    \param[out] out_view,n_out_view \f$Q(a, x_i)\f$, as a managed view
+*/
+IMPBFFEXPORT void gamma_q_array(
+        double a, const std::vector<double>& x,
+        double** out_view = 0, int* n_out_view = 0
+);
+
 IMPBFF_END_NAMESPACE
 
 #endif //IMPBFF_SPECIALFUNCTIONS_H
