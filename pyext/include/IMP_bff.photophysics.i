@@ -14,6 +14,7 @@ IMP_SWIG_VALUE(IMP::bff, FRETRegimes, FRETRegimesList);
 // out-parameters, and the class a caller had to build one of is not this
 // module's to give (see `IMP_bff.types.i`).
 IMP_SWIG_VALUE(IMP::bff, Kappa2Distribution, Kappa2Distributions);
+IMP_SWIG_VALUE(IMP::bff, Kappa2Motion, Kappa2Motions);
 
 %include "IMP/bff/fret/FRETOrientationFactor.h"
 
@@ -25,4 +26,8 @@ IMP_SWIG_VALUE(IMP::bff, Kappa2Distribution, Kappa2Distributions);
               get_hist);
 %attribute_np(IMP::bff::Kappa2Distribution, std::vector<double>, weights,
               get_weights);
+IMP_SWIG_VALUE(IMP::bff, WobblingEstimate, WobblingEstimates);
+%include "IMP/bff/fret/FRETDyeWobbling.h"
+IMP_SWIG_VALUE(IMP::bff, Kappa2DecaySettings, Kappa2DecaySettingsList);
+%include "IMP/bff/fret/FRETTimeResolvedKappa2.h"
 %include "IMP/bff/fret/FRETExchange.h"

@@ -7,6 +7,7 @@
 #include <IMP/bff/bff_config.h>
 #include <IMP/bff/graph/GraphNode.h>
 #include <IMP/bff/graph/GraphPort.h>
+#include <IMP/bff/fret/FRETTimeResolvedKappa2.h>
 #include <string>
 #include <vector>
 
@@ -81,6 +82,22 @@ IMPBFF_BEGIN_NAMESPACE
  * where there are more pairs than bins: fewer pairs stay exact, so a delta
  * distribution at `kappa^2` is the dynamic model at `kappa^2`.
  *
+ * \par Time-resolved orientation (PRD-161)
+ * `orientation: "time_resolved"`: each molecule's transfer has averaged
+ * kappa^2 only over the time since excitation, `p(kbar2(t))` at every t
+ * (time_resolved_transfer_kernel()). The node's output is a lifetime spectrum, so the
+ * transfer survival of each distance is written as a non-negative mixture of
+ * exponentials (time_resolved_transfer_rates(): exact for the static, dynamic and
+ * one-window approximations; a completely monotone fit -- rotational diffusion is
+ * reversible -- for the time-resolved one, to `kappa2_t_max`). The dyes' motion
+ * `d_donor`, `d_acceptor` (bare rotational diffusion coefficients, 1/ns),
+ * `s_donor`, `s_acceptor` (order parameters S^(2) = <P2>, r_inf/r0 = S^2) are input
+ * ports, so a fit frees, fixes or links them like R0 and tau0 (a measured phi_w gives D
+ * through wobbling_diffusion_coefficient()). Settings:
+ * `kappa2_approximation` (`time_resolved`, `static`, `dynamic`, `window`),
+ * `kappa2_window` (ns; 0 = tau0), `kappa2_source` (`network`, `simulation`),
+ * `kappa2_rates` (24), `kappa2_t_max` (ns, 50). Random axes (the network's case).
+ *
  * Besides the lifetime spectrum (the output keyed by the node's name), an
  * output named `fret_rates`, where one exists, receives the interleaved
  * `(p, k_FRET)` transfer rates per distance, before any donor is combined.
@@ -103,14 +120,22 @@ class IMPBFFEXPORT FRETSpectrumNode : public GraphNode {
   std::string describe() const;
 
   std::string get_node_type() const override;
-  //! Settings: `orientation` (`dynamic`, `static`, `static_isotropic`),
-  //! `kappa2_bins` (0 exact), `kappa2_points`.
+  //! Settings: `orientation` (`dynamic`, `static`, `static_isotropic`,
+  //! `time_resolved`), `kappa2_bins` (0 exact), `kappa2_points`, and for
+  //! `time_resolved` the motion and kappa2_* settings documented above.
   void configure(const std::string& json_text) override;
 
   void set_orientation(const std::string& orientation);
   const std::string& get_orientation() const { return orientation_; }
   void set_kappa2_bins(int n);
   int get_kappa2_bins() const { return kappa2_bins_; }
+  //! The dyes' motion and the time-resolved settings (`time_resolved` only).
+  // Qualified: this header is wrapped before the photophysics group declares them.
+  void set_kappa2_motion(const IMP::bff::Kappa2Motion& motion);
+  //! The motion the ports hold (the dyes' D and S) with the axes set here.
+  IMP::bff::Kappa2Motion get_kappa2_motion() const;
+  void set_kappa2_decay_settings(const IMP::bff::Kappa2DecaySettings& settings);
+  IMP::bff::Kappa2DecaySettings get_kappa2_decay_settings() const { return decay_settings_; }
 
  private:
   //! The transfer rates `(p, k)` of the distances under the orientation.
@@ -120,6 +145,10 @@ class IMPBFFEXPORT FRETSpectrumNode : public GraphNode {
   std::string orientation_ = "dynamic";
   int kappa2_bins_ = 0;
   int kappa2_points_ = 128;
+  Kappa2Motion motion_;
+  Kappa2DecaySettings decay_settings_;
+  int kappa2_rates_ = 24;
+  double kappa2_t_max_ = 50.0;
   std::vector<double> spectrum_;
   GraphPort* donor_port_ = nullptr;
   GraphPort* distance_port_ = nullptr;
@@ -127,6 +156,10 @@ class IMPBFFEXPORT FRETSpectrumNode : public GraphNode {
   GraphPort* forster_radius_port_ = nullptr;
   GraphPort* tau0_port_ = nullptr;
   GraphPort* kappa2_port_ = nullptr;
+  GraphPort* d_donor_port_ = nullptr;
+  GraphPort* d_acceptor_port_ = nullptr;
+  GraphPort* s_donor_port_ = nullptr;
+  GraphPort* s_acceptor_port_ = nullptr;
 };
 
 IMPBFF_END_NAMESPACE

@@ -64,6 +64,10 @@
     "label": "Static κ²",
     "kind": "flag"
    },
+   "time_resolved_kappa2": {
+    "label": "Time-resolved κ²",
+    "kind": "flag"
+   },
    "kappa2_bins": {
     "label": "κ² apparent-distance bins (0 exact)"
    },
@@ -237,6 +241,7 @@
   "polarization": 0,
   "rotations": 1,
   "static_orientation": 0,
+  "time_resolved_kappa2": 0,
   "kappa2_bins": 512,
   "max_components": 3,
   "autoscale": 0,
@@ -413,6 +418,38 @@
    "initial": 4.0,
    "lower": 0.001,
    "upper": 1000.0,
+   "group": "fret",
+   "free": false
+  },
+  "fret.d_donor": {
+   "name": "d_donor",
+   "initial": 0.3333333333333333,
+   "lower": 0.0001,
+   "upper": 1000.0,
+   "group": "fret",
+   "free": false
+  },
+  "fret.d_acceptor": {
+   "name": "d_acceptor",
+   "initial": 0.3333333333333333,
+   "lower": 0.0001,
+   "upper": 1000.0,
+   "group": "fret",
+   "free": false
+  },
+  "fret.s_donor": {
+   "name": "s_donor",
+   "initial": 0.0,
+   "lower": 0.0,
+   "upper": 0.9,
+   "group": "fret",
+   "free": false
+  },
+  "fret.s_acceptor": {
+   "name": "s_acceptor",
+   "initial": 0.0,
+   "lower": 0.0,
+   "upper": 0.9,
    "group": "fret",
    "free": false
   },
@@ -673,11 +710,14 @@
     "type": "FRETSpectrumNode",
     "config_rules": {
      "orientation": {
+      "_comment": "dynamic, static, or with time_resolved_kappa2 kappa^2 averaged over the time since excitation (PRD-161), from the dyes' motion fret.d_* and fret.s_*; that form holds the static and dynamic limits itself, so static_orientation does not change it",
       "options": [
        "dynamic",
-       "static"
+       "static",
+       "time_resolved",
+       "time_resolved"
       ],
-      "index": "static_orientation"
+      "index": "static_orientation + 2 * time_resolved_kappa2"
      },
      "kappa2_bins": "kappa2_bins"
     },
@@ -687,7 +727,11 @@
      "forster_radius": "#fret.forster_radius",
      "tau0": "#fret.tau0",
      "kappa2": "#fret.kappa2",
-     "kappa2_distribution": "$kappa2_distribution"
+     "kappa2_distribution": "$kappa2_distribution",
+     "d_donor": "#fret.d_donor",
+     "d_acceptor": "#fret.d_acceptor",
+     "s_donor": "#fret.s_donor",
+     "s_acceptor": "#fret.s_acceptor"
     },
     "outputs": {
      "@name": "float_vector",

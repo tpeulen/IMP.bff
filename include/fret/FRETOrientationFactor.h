@@ -295,6 +295,131 @@ IMPBFFEXPORT Kappa2Distribution simulate_time_averaged_kappa2(
         int n_trajectories = 20000, int n_bins = 121, int seed = 0,
         double max_step = 0.005);
 
+//! How the two dyes move: restricted rotational diffusion about fixed axes (PRD-161).
+/*!
+    Each transition dipole diffuses on the sphere with the bare rotational
+    diffusion coefficient \p d_donor / \p d_acceptor (1/ns) in the restoring
+    potential \f$U(\beta)/k_BT = -k\,P_2(\cos\beta)\f$ about its wobbling axis
+    (Maier--Saupe form), \f$\beta\f$ the angle to the axis. \f$k\f$ is set so that the
+    equilibrium order parameter \f$\langle P_2(\cos\beta)\rangle\f$ is \p s_donor /
+    \p s_acceptor (wobbling_potential_strength()).
+
+    **S is \f$S^{(2)} = \langle P_2\rangle\f$**, the second-rank order parameter of the
+    dipole about its axis, with \f$r_\infty/r_0 = S^2\f$ for the local anisotropy -- the
+    S of s2_delta_from_anisotropy() (Sindbert 2011), not the Lipari--Szabo \f$S^2\f$.
+    S = 0 is free rotation, S = 1 a frozen dipole along its axis.
+
+    **Why a potential and not a cone with a reflecting wall.** (1) S = 0 is free
+    rotation exactly (k = 0: the same random walk, the same random stream, as
+    simulate_time_averaged_kappa2()); a cone of half-angle 90 degrees is a reflected
+    hemisphere, which is not free rotation for a head--tail symmetric observable. (2)
+    The drift is smooth, so the step converges at first order in dt; a reflecting wall
+    adds an \f$O(\sqrt{dt})\f$ boundary error that needs a much finer step. (3) Its
+    equilibrium is a closed form, so S is set exactly and \f$\phi_w(S, D)\f$ follows
+    from the same Smoluchowski operator (wobbling_correlation_time()). The second
+    moments of the dipole -- all that the dynamic limit and \f$r_\infty\f$ depend on --
+    are those of any axially symmetric distribution with the same S; the two models
+    differ only in the shape of the static distribution at the same S.
+
+    Axes: with \p random_axes (the default) each trajectory draws both axes
+    isotropically and independently -- the case of unknown site geometry; then the
+    instantaneous dipoles are isotropic for every S, the static limit is
+    isotropic_kappa2_density() and the mean is 2/3. Otherwise \f$\hat r\f$ is along x,
+    the donor axis \f$(\cos\theta_D, \sin\theta_D, 0)\f$ and the acceptor axis
+    \f$(\cos\theta_A, \sin\theta_A\cos\phi, \sin\theta_A\sin\phi)\f$.
+*/
+struct IMPBFFEXPORT Kappa2Motion {
+    //! Bare rotational diffusion coefficients, 1/ns (free rotation: \f$\rho = 1/(6D)\f$).
+    double d_donor;
+    double d_acceptor;
+    //! Order parameters \f$S^{(2)} = \langle P_2\rangle\f$ about the axes, in [0, 1].
+    double s_donor;
+    double s_acceptor;
+    //! Draw both axes isotropically per molecule (true), or use the angles below.
+    bool random_axes;
+    //! Angles of the donor and acceptor axes to \f$R_{DA}\f$, and the dihedral between
+    //! them about \f$R_{DA}\f$, radians.
+    double theta_donor;
+    double theta_acceptor;
+    double phi_axes;
+
+    Kappa2Motion(double d_donor_ = 0.0, double d_acceptor_ = 0.0,
+                 double s_donor_ = 0.0, double s_acceptor_ = 0.0)
+        : d_donor(d_donor_), d_acceptor(d_acceptor_), s_donor(s_donor_),
+          s_acceptor(s_acceptor_), random_axes(true), theta_donor(0.0),
+          theta_acceptor(0.0), phi_axes(0.0) {}
+
+    //! Fix the axes (sets random_axes false).
+    void set_axes(double theta_donor_, double theta_acceptor_, double phi_axes_) {
+        theta_donor = theta_donor_; theta_acceptor = theta_acceptor_;
+        phi_axes = phi_axes_; random_axes = false;
+    }
+
+    //! \f$\kappa^2\f$ of the two axes (fixed axes only; 2/3 for random axes, the mean).
+    double get_kappa2_axes() const;
+
+    //! The dynamic-limit \f$\langle\kappa^2\rangle\f$ (paper eq. 7); 2/3 for random axes.
+    /*! \f$\frac23(1-S_D)(1-S_A) + \frac13(1-S_D)S_A(1+3\cos^2\theta_A)
+        + \frac13 S_D(1-S_A)(1+3\cos^2\theta_D) + S_D S_A\kappa^2_{ax}\f$:
+        it needs only \f$\langle\hat\mu\hat\mu^T\rangle = \frac{1-S}{3}I + S\hat a\hat a^T\f$,
+        so it is the mean of \f$\bar\kappa^2_T\f$ for every window T. */
+    double get_mean_kappa2() const;
+
+    IMP_SHOWABLE_INLINE(Kappa2Motion,
+                        out << "Kappa2Motion(D=" << d_donor << "," << d_acceptor
+                            << " S=" << s_donor << "," << s_acceptor
+                            << (random_axes ? " random axes" : " fixed axes") << ")");
+};
+IMP_VALUES(Kappa2Motion, Kappa2Motions);
+
+//! The strength k of the wobbling potential \f$-k P_2(\cos\beta)\f$ whose equilibrium
+//! \f$\langle P_2\rangle\f$ is \p s.
+/*! 0 at s = 0, about \f$1/(1-s)\f$ as s approaches 1. Newton on
+    \f$dS/dk = \mathrm{Var}(P_2)\f$ with a panel Gauss--Legendre quadrature refined
+    toward the axis (exact to 1e-12 for k up to 1e5).
+    \throws IMP::ValueException for s outside [0, 0.999] */
+IMPBFFEXPORT double wobbling_potential_strength(double s);
+
+//! \f$p(\bar\kappa^2_T)\f$ of two dyes with restricted rotation (Kappa2Motion).
+/*!
+    simulate_time_averaged_kappa2() with order parameters: the geodesic step gains
+    the drift \f$3kD\,dt\,(\hat a\cdot\hat\mu)(\hat a - (\hat a\cdot\hat\mu)\hat\mu)\f$ of
+    the potential and a Metropolis--Hastings test on the geodesic proposal (MALA on the
+    sphere), so the walk's equilibrium is exactly \f$\propto e^{kP_2}\f$ for any step:
+    without the test the Euler drift biased \f$\langle P_2\rangle\f$ by -0.002 at S = 0.5
+    and \f$D(1+k)dt = 0.005\f$ (4 standard errors). The start is drawn from the
+    equilibrium (exactly, by rejection from an exponential proposal), and \f$dt\f$ is bounded by
+    \p max_step \f$/(D(1+k))\f$ -- the potential's relaxation rate is about
+    \f$3kD\f$. S = 0 for both dyes is simulate_time_averaged_kappa2() bit for bit;
+    S = 1 is a frozen dipole along its axis.
+
+    \param[in] window T, ns (> 0)
+    \param[in] motion both dyes' motion
+    \param[in] n_trajectories, n_bins, seed, max_step as in simulate_time_averaged_kappa2()
+    \throws IMP::ValueException on a non-positive window, a negative coefficient,
+            S outside [0, 1] or a non-positive max_step
+*/
+IMPBFFEXPORT Kappa2Distribution simulate_restricted_time_averaged_kappa2(
+        double window, const Kappa2Motion& motion,
+        int n_trajectories = 20000, int n_bins = 121, int seed = 0,
+        double max_step = 0.005);
+
+//! \f$\bar\kappa^2(t)\f$ of every trajectory at many windows, from one simulation.
+/*!
+    The running integral of \f$\kappa^2\f$ along each trajectory, read at every
+    window: piecewise linear between steps, so a window shorter than a step or
+    between two steps is exact for the linear interpolant. This is the "time since
+    excitation" form of the paper's eq. 3: the donor survival of one molecule is
+    \f$\exp(-\frac32(R_0/R)^6\,t\,\bar\kappa^2(t)/\tau_0)\f$.
+
+    \param[in] windows ascending, > 0, ns
+    \param[out] out_view,n_out_view row-major `(n_trajectories, len(windows))`
+*/
+IMPBFFEXPORT void simulate_kappa2_windows(
+        const std::vector<double>& windows, const Kappa2Motion& motion,
+        int n_trajectories, int seed, double max_step,
+        double** out_view, int* n_out_view);
+
 //! The trained range of the time-averaged \f$\kappa^2\f$ surrogate, as
 //! \f$\log_{10}(T D)\f$: two values, lowest and highest.
 /*! Below the lowest a dye turns through less than a thousandth of a radian
@@ -321,6 +446,44 @@ IMPBFFEXPORT std::vector<double> time_averaged_kappa2_range();
 */
 IMPBFFEXPORT Kappa2Distribution time_averaged_kappa2_distribution(
         double window, double d_donor, double d_acceptor);
+
+//! The trained range of the order-parameter surrogate: \f$x_{min}\f$, \f$x_{max}\f$ of
+//! \f$x = \log_{10}(T/\phi_w)\f$ per dye, and the largest S.
+/*! Below \f$x_{min}\f$ (T = phi_w / 100) a dye is taken at \f$x_{min}\f$ -- with random
+    axes its dipole is then isotropic and static whatever its S; above \f$x_{max}\f$
+    (T = 1000 phi_w) and above S_max the network refuses. */
+IMPBFFEXPORT std::vector<double> restricted_kappa2_range();
+
+//! The network's inputs for a window and a motion: \f$(x_1, x_2, S_1, S_2)\f$.
+/*! \f$x_i = \log_{10}(T/\phi_w(S_i, D_i))\f$ (wobbling_correlation_time()), clamped
+    below at \f$x_{min}\f$, the dyes ordered by x (then S) -- \f$\kappa^2\f$ is symmetric
+    in donor and acceptor. Public so that the training program builds its inputs with
+    the same code that evaluates them.
+    \throws IMP::ValueException for fixed axes, S outside [0, S_max] or x above x_max */
+IMPBFFEXPORT std::vector<double> restricted_kappa2_inputs(double window,
+                                                         const Kappa2Motion& motion);
+
+//! \f$p(\bar\kappa^2_T)\f$ with order parameters, random axes, from the shipped network.
+/*!
+    The surrogate of simulate_restricted_time_averaged_kappa2() with
+    Kappa2Motion::random_axes: a bff NeuralNet mapping restricted_kappa2_inputs() to
+    the logits of the 120-bin histogram on [0, 4]. Its S = 0 slice is
+    time_averaged_kappa2_distribution() (\f$\phi_w = 1/(6D)\f$, tested).
+
+    **Why T/phi_w, and why random axes.** \f$T/\phi_w\f$ puts every S on the scale on
+    which the dipole decorrelates, so one input range covers static to dynamic for all
+    S. Random axes keep the network at four inputs: with fixed axes the distribution
+    needs three more (two angles to \f$R_{DA}\f$ and a dihedral) and, at large S,
+    collapses toward a site-specific narrow peak that a 120-bin histogram over [0, 4]
+    resolves poorly. A site with known axes takes simulate_kappa2_windows() (the
+    decay's `source = "simulation"`) and its dynamic limit is the closed form
+    Kappa2Motion::get_mean_kappa2().
+
+    Trained by `examples/spectroscopy/train_restricted_kappa2_surrogate.py`, shipped as
+    `get_data_path("kappa2/restricted_kappa2.msgpack")`.
+*/
+IMPBFFEXPORT Kappa2Distribution restricted_kappa2_distribution(
+        double window, const Kappa2Motion& motion);
 
 IMPBFF_END_NAMESPACE
 
