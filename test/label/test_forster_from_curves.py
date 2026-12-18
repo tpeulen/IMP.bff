@@ -9,7 +9,6 @@ import itertools
 import numpy as np
 import pytest
 
-import IMP
 import IMP.bff as bff
 
 
@@ -90,5 +89,5 @@ def test_no_overlap_is_zero_not_nan():
     ([500.0, 600.0], [1.0, float("nan")], [500.0, 600.0], [1.0, 1.0]),
 ])
 def test_bad_curves_are_refused(args):
-    with pytest.raises((ValueError, IMP.ValueException)):
+    with pytest.raises(ValueError):  # IMP.ValueException is one; the standalone build raises ValueError
         bff.spectral_overlap_from_curves(*args, 1e5)
