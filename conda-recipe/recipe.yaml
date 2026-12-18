@@ -26,7 +26,6 @@ requirements:
     - sccache
     - ${{ compiler('c') }}
     - ${{ compiler('cxx') }}
-    - pooch   # the build fetches the large data (data/registry.json)
     - if: osx
       then: llvm-openmp
     - if: linux

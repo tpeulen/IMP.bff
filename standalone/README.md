@@ -74,7 +74,7 @@ with their paths kept; `IMP_BFF_DATA_URL` overrides), and
 
     python utility/data_registry.py --fetch
 
-restores them into a checkout (`--cache DIR` keeps pooch's copy elsewhere;
+restores them into a checkout (`--cache DIR` keeps the downloads elsewhere;
 CI caches that directory keyed by the registry, tttrlib's pattern). Conda
 builds fetch before packaging and ship all of `data/`; the wheel ships the
 small set and both builds fetch a registry file the first time

@@ -282,7 +282,7 @@ jobs:
             # are not available in this separate test environment.
             "$conda_exe" create -y -n bff-test --strict-channel-priority \
               -c ./imp-bld -c conda-forge \
-              imp pytest pooch ihm scipy nbformat nbclient ipykernel matplotlib biopython \
+              imp pytest ihm scipy nbformat nbclient ipykernel matplotlib biopython \
               swig cxx-compiler && break
             [ "$attempt" -lt 3 ] || exit 1
             echo "retrying test env creation (attempt $attempt failed)"

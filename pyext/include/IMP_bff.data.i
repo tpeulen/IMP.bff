@@ -40,17 +40,65 @@ def _package_data_dir():
     return d if _os.path.isdir(d) else None
 
 
+def _user_cache_dir(app):
+    """The per-user cache directory pooch (platformdirs) uses for `app`, so
+    files fetched by earlier versions are found again."""
+    import sys
+    if sys.platform == "darwin":
+        return _os.path.join(_os.path.expanduser("~/Library/Caches"), app)
+    if sys.platform.startswith("win"):
+        base = _os.environ.get("LOCALAPPDATA") or _os.path.expanduser("~\\AppData\\Local")
+        return _os.path.join(base, app, app, "Cache")
+    base = _os.environ.get("XDG_CACHE_HOME", "").strip() or _os.path.expanduser("~/.cache")
+    return _os.path.join(base, app)
+
+
 def get_data_cache_dir():
-    """Where fetched data files live: IMP_BFF_CACHE, else pooch's per-user
-    cache directory for "imp.bff"."""
+    """Where fetched data files live: IMP_BFF_CACHE, else the per-user cache
+    directory for "imp.bff" (~/.cache/imp.bff, ~/Library/Caches/imp.bff, ...)."""
     d = _os.environ.get("IMP_BFF_CACHE")
     if d:
         return d
+    return _user_cache_dir("imp.bff")
+
+
+def _sha256(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def _fetch_file(name, known_hash, folder, base_url=None):
+    """`folder`/`name`, downloaded from `base_url` + `name` unless it is
+    already there with the registered sum ("sha256:<hex>"). The download
+    goes to a temporary file, is checked, then renamed into place."""
+    import tempfile
+    import urllib.parse
+    import urllib.request
+    algo, _, want = known_hash.partition(":")
+    if algo != "sha256" or not want:
+        raise IOException("unsupported registry hash for %s: %s" % (name, known_hash))
+    dest = _os.path.join(folder, *name.split("/"))
+    if _os.path.isfile(dest) and _sha256(dest) == want:
+        return dest
+    url = (base_url or DATA_URL).rstrip("/") + "/" + urllib.parse.quote(name)
+    _os.makedirs(_os.path.dirname(dest), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=_os.path.dirname(dest), prefix=".fetch-")
     try:
-        import pooch
-        return str(pooch.os_cache("imp.bff"))
-    except ImportError:
-        return _os.path.join(_os.path.expanduser("~"), ".cache", "imp.bff")
+        with _os.fdopen(fd, "wb") as out, urllib.request.urlopen(url, timeout=60) as resp:
+            for block in iter(lambda: resp.read(1 << 20), b""):
+                out.write(block)
+        got = _sha256(tmp)
+        if got != want:
+            raise IOException("%s: downloaded sha256 %s, registry says %s" % (url, got, want))
+        _os.replace(tmp, dest)
+    finally:
+        if _os.path.exists(tmp):
+            _os.remove(tmp)
+    return dest
 
 
 _installed_get_data_path = _IMP_bff.get_data_path
@@ -78,7 +126,8 @@ def get_data_registry():
 
 def fetch_data(file_names=None, progressbar=False):
     """Fetch registry files into the cache (all of them when `file_names` is
-    None) and return their paths. Needs `pooch`.
+    None) and return their paths (urllib; each file checked against its
+    registered sha256). `progressbar` is accepted and ignored.
 
     `academic/` files are refused -- and left out of an all-fetch -- unless
     BFF_ACADEMIC is set: their licence lets a user take them for academic
@@ -101,9 +150,8 @@ def fetch_data(file_names=None, progressbar=False):
                 ", ".join(gated) + " is academic-use data (not "
                 "redistributable); set BFF_ACADEMIC=1 to download it from "
                 + DATA_URL)
-    import pooch
-    pup = pooch.create(path=get_data_cache_dir(), base_url=DATA_URL, registry=registry)
-    return [pup.fetch(n, progressbar=progressbar) for n in file_names]
+    cache = get_data_cache_dir()
+    return [_fetch_file(n, registry[n], cache) for n in file_names]
 
 
 def _registry_names_under(file_name):

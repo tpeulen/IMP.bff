@@ -78,7 +78,7 @@ pip install --pre \
 ```
 
 (`--find-links` adds the release page to the places pip looks; PyPI still
-serves numpy and pooch, so do not add `--no-index`.)
+serves numpy, so do not add `--no-index`.)
 
 **`imp.bff` — the IMP module.** The same library built inside the Integrative
 Modeling Platform, with the connection layer: restraints IMP's optimizers

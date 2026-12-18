@@ -15,7 +15,7 @@ paths kept) and
     python utility/data_registry.py --fetch            # restores data/
     python utility/data_registry.py --fetch --cache D  # via a cache dir (CI)
 
-brings them into a checkout, checked against the sums. Needs pooch.
+brings them into a checkout, checked against the sums (stdlib only).
 test/test_data_registry.py keeps the registry and a fetched tree in step.
 
 `data/academic/` is a third, opt-in set: files whose licence lets a user
@@ -34,6 +34,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -95,9 +96,37 @@ def active(registry, only=None):
             if k.split("/", 1)[0] in tops}
 
 
+def fetch_file(name, known_hash, folder):
+    """`folder`/`name`, downloaded from DATA_URL unless already there with the
+    registered sum ("sha256:<hex>"); written to a temporary file, checked,
+    then renamed into place."""
+    import tempfile
+    import urllib.parse
+    import urllib.request
+    if not known_hash.startswith("sha256:"):
+        raise ValueError(f"unsupported registry hash for {name}: {known_hash}")
+    dest = os.path.join(folder, *name.split("/"))
+    if os.path.isfile(dest) and sha256(dest) == known_hash:
+        return dest
+    url = DATA_URL.rstrip("/") + "/" + urllib.parse.quote(name)
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(dest), prefix=".fetch-")
+    try:
+        with os.fdopen(fd, "wb") as out, urllib.request.urlopen(url, timeout=60) as resp:
+            shutil.copyfileobj(resp, out, 1 << 20)
+        got = sha256(tmp)
+        if got != known_hash:
+            raise OSError(f"{url}: downloaded {got}, registry says {known_hash}")
+        os.replace(tmp, dest)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    return dest
+
+
 def fetch(target, cache=None, quiet=False, only=None):
     """Bring registry files into `target` (a data/ directory), through
-    `cache` when given (pooch keeps its copy there; the file is then copied
+    `cache` when given (the download is kept there; the file is then copied
     into place), checked against the registry's sums.
 
     `only` restricts the fetch to files under the given top-level data/
@@ -105,14 +134,13 @@ def fetch(target, cache=None, quiet=False, only=None):
     reads, not the 229-file rotamer_library too. `academic/` arrives only
     when BFF_ACADEMIC is set, with or without `only`."""
     import shutil
-    import pooch
     with open(REGISTRY) as fh:
         registry = active(json.load(fh), only)
-    pup = pooch.create(path=cache or target, base_url=DATA_URL,
-                       registry=registry)
     n = 0
     for name in sorted(registry):
-        src = pup.fetch(name, progressbar=not quiet)
+        src = fetch_file(name, registry[name], cache or target)
+        if not quiet:
+            print(name)
         dst = os.path.join(target, name)
         if os.path.abspath(src) != os.path.abspath(dst):
             os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -126,7 +154,7 @@ def main(argv=None):
     ap.add_argument("--verify", action="store_true", help="check the tree against the registry")
     ap.add_argument("--fetch", nargs="?", const=DATA, metavar="DIR",
                     help="fetch every registry file into DIR (default: data/)")
-    ap.add_argument("--cache", metavar="DIR", help="with --fetch: pooch's download directory")
+    ap.add_argument("--cache", metavar="DIR", help="with --fetch: download directory (kept as a cache)")
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--only", nargs="+", metavar="DIR",
                     help="with --fetch: top-level data/ directories to take "

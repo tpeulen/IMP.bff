@@ -74,7 +74,6 @@ requirements:
     - ${{ compiler('cxx') }}
     - python
     - numpy
-    - pooch
     - if: osx
       then: llvm-openmp
     - if: linux
