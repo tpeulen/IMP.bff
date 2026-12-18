@@ -346,24 +346,118 @@ unsigned int probe_library_cache_size() {
     return static_cast<unsigned int>(probe_cif::library_cache().size());
 }
 
-double spectral_overlap(const Probe& donor, const Probe& acceptor) {
-    const std::vector<double>& wavelengths = donor.spectrum.wavelength;
-    const std::vector<double>& emission = donor.spectrum.emission;
-    const std::vector<double>& excitation = acceptor.spectrum.excitation;
-    if (excitation.size() != wavelengths.size()) {
-        IMP_THROW("donor and acceptor spectra must share one wavelength grid",
+namespace {
+
+void check_curve(const std::vector<double>& wavelength,
+                 const std::vector<double>& value, const char* what) {
+    if (wavelength.size() != value.size()) {
+        IMP_THROW(what << ": " << wavelength.size() << " wavelengths but "
+                       << value.size() << " values", ValueException);
+    }
+    if (wavelength.size() < 2) {
+        IMP_THROW(what << ": a curve needs at least two points", ValueException);
+    }
+    for (std::size_t i = 0; i < wavelength.size(); ++i) {
+        if (!std::isfinite(wavelength[i]) || !std::isfinite(value[i])) {
+            IMP_THROW(what << ": not finite at point " << i, ValueException);
+        }
+        if (i > 0 && !(wavelength[i] > wavelength[i - 1])) {
+            IMP_THROW(what << ": the wavelengths must increase (point " << i << ")",
+                      ValueException);
+        }
+    }
+}
+
+//! A curve, linear between its points, at \p x inside its range.
+double curve_at(const std::vector<double>& wavelength,
+                const std::vector<double>& value, double x) {
+    const std::size_t j = static_cast<std::size_t>(
+            std::lower_bound(wavelength.begin(), wavelength.end(), x) -
+            wavelength.begin());
+    if (j < wavelength.size() && wavelength[j] == x) return value[j];
+    const double t = (x - wavelength[j - 1]) / (wavelength[j] - wavelength[j - 1]);
+    return value[j - 1] + t * (value[j] - value[j - 1]);
+}
+
+}  // namespace
+
+double spectral_overlap_from_curves(const std::vector<double>& donor_wavelength,
+                                    const std::vector<double>& donor_emission,
+                                    const std::vector<double>& acceptor_wavelength,
+                                    const std::vector<double>& acceptor_excitation,
+                                    double acceptor_extinction_coefficient) {
+    check_curve(donor_wavelength, donor_emission, "donor emission");
+    check_curve(acceptor_wavelength, acceptor_excitation, "acceptor excitation");
+    if (!std::isfinite(acceptor_extinction_coefficient)) {
+        IMP_THROW("the acceptor's extinction coefficient is not finite",
                   ValueException);
     }
-    const double emission_integral = probe_cif::trapezoid(emission, wavelengths);
+    const double emission_integral =
+            probe_cif::trapezoid(donor_emission, donor_wavelength);
     if (emission_integral == 0.0) return 0.0;
 
-    std::vector<double> weighted(wavelengths.size());
-    for (std::size_t i = 0; i < wavelengths.size(); ++i) {
-        const double l2 = wavelengths[i] * wavelengths[i];
-        weighted[i] = emission[i] * acceptor.extinction_coefficient *
-                      excitation[i] * l2 * l2;
+    // Where both curves are measured: one shared grid as it is, else the
+    // union of both grids' points inside the overlap of the two ranges.
+    std::vector<double> grid;
+    if (donor_wavelength == acceptor_wavelength) {
+        grid = donor_wavelength;
+    } else {
+        const double lo = std::max(donor_wavelength.front(), acceptor_wavelength.front());
+        const double hi = std::min(donor_wavelength.back(), acceptor_wavelength.back());
+        if (!(hi > lo)) return 0.0;
+        for (std::size_t i = 0; i < donor_wavelength.size(); ++i)
+            if (donor_wavelength[i] >= lo && donor_wavelength[i] <= hi)
+                grid.push_back(donor_wavelength[i]);
+        for (std::size_t i = 0; i < acceptor_wavelength.size(); ++i)
+            if (acceptor_wavelength[i] >= lo && acceptor_wavelength[i] <= hi)
+                grid.push_back(acceptor_wavelength[i]);
+        grid.push_back(lo);
+        grid.push_back(hi);
+        std::sort(grid.begin(), grid.end());
+        grid.erase(std::unique(grid.begin(), grid.end()), grid.end());
     }
-    return probe_cif::trapezoid(weighted, wavelengths) / emission_integral;
+
+    std::vector<double> weighted(grid.size());
+    for (std::size_t i = 0; i < grid.size(); ++i) {
+        const double emission = curve_at(donor_wavelength, donor_emission, grid[i]);
+        const double excitation =
+                curve_at(acceptor_wavelength, acceptor_excitation, grid[i]);
+        const double l2 = grid[i] * grid[i];
+        weighted[i] = emission * acceptor_extinction_coefficient * excitation * l2 * l2;
+    }
+    return probe_cif::trapezoid(weighted, grid) / emission_integral;
+}
+
+double forster_radius_from_curves(const std::vector<double>& donor_wavelength,
+                                  const std::vector<double>& donor_emission,
+                                  double donor_quantum_yield,
+                                  const std::vector<double>& acceptor_wavelength,
+                                  const std::vector<double>& acceptor_excitation,
+                                  double acceptor_extinction_coefficient,
+                                  double k2, double refractive_index) {
+    if (!(donor_quantum_yield >= 0.0) || !std::isfinite(donor_quantum_yield)) {
+        IMP_THROW("the donor's quantum yield must be finite and non-negative",
+                  ValueException);
+    }
+    if (!(refractive_index > 0.0) || !(k2 >= 0.0)) {
+        IMP_THROW("the refractive index must be positive and k2 non-negative",
+                  ValueException);
+    }
+    const double n4 = refractive_index * refractive_index * refractive_index *
+                      refractive_index;
+    const double overlap = spectral_overlap_from_curves(
+            donor_wavelength, donor_emission, acceptor_wavelength,
+            acceptor_excitation, acceptor_extinction_coefficient);
+    if (!(overlap > 0.0)) return 0.0;
+    return probe_cif::NM_TO_ANGSTROM * probe_cif::R0_FACTOR *
+           std::pow(k2 * donor_quantum_yield / n4 * overlap, 1.0 / 6.0);
+}
+
+double spectral_overlap(const Probe& donor, const Probe& acceptor) {
+    return spectral_overlap_from_curves(
+            donor.spectrum.wavelength, donor.spectrum.emission,
+            acceptor.spectrum.wavelength, acceptor.spectrum.excitation,
+            acceptor.extinction_coefficient);
 }
 
 double forster_radius(const Probe& donor, const Probe& acceptor, double k2,
@@ -393,11 +487,11 @@ double forster_radius(const Probe& donor, const Probe& acceptor, double k2,
         IMP_THROW(acceptor.name << " has no extinction coefficient",
                   ValueException);
     }
-    const double n4 = refractive_index * refractive_index * refractive_index *
-                      refractive_index;
-    const double overlap = spectral_overlap(donor, acceptor);
-    return probe_cif::NM_TO_ANGSTROM * probe_cif::R0_FACTOR *
-           std::pow(k2 * donor.quantum_yield / n4 * overlap, 1.0 / 6.0);
+    return forster_radius_from_curves(
+            donor.spectrum.wavelength, donor.spectrum.emission,
+            donor.quantum_yield, acceptor.spectrum.wavelength,
+            acceptor.spectrum.excitation, acceptor.extinction_coefficient, k2,
+            refractive_index);
 }
 
 std::vector<std::string> normalize_probe_name(std::string probe_name) {

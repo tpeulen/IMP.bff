@@ -205,11 +205,60 @@ IMPBFFEXPORT std::map<std::string, Probe> read_probe_library(std::string path = 
 //! How many parsed libraries the cache is holding. For tests.
 IMPBFFEXPORT unsigned int probe_library_cache_size();
 
-//! The overlap integral J, in M^-1 cm^-1 nm^4.
+//! The overlap integral J of any two measured curves, in M^-1 cm^-1 nm^4.
 /*!
-    Donor emission against acceptor extinction, weighted by lambda^4 and
-    normalised by the donor's emission integral. Trapezoidal, on the shared
-    wavelength grid.
+    The general form: a donor's emission and an acceptor's excitation
+    (absorption) as measured, each on its own wavelength grid -- a datasheet, a
+    spectrometer file, a dye that is in no library.
+
+    \f[ J = \frac{\int F_D(\lambda)\, \varepsilon_A\, E_A(\lambda)\, \lambda^4\, d\lambda}
+                 {\int F_D(\lambda)\, d\lambda} \f]
+
+    Trapezoidal. The emission integral is taken on the donor's own grid, so
+    the donor's scale cancels. The numerator is taken where both curves are
+    measured: on the union of the two grids' points inside the overlap of
+    their ranges, each curve linear between its points. On one shared grid
+    this is the plain trapezoid on that grid. Outside its range a curve is
+    zero; no curve is extrapolated.
+
+    \param[in] donor_wavelength nm, strictly increasing
+    \param[in] donor_emission any scale (it cancels)
+    \param[in] acceptor_wavelength nm, strictly increasing
+    \param[in] acceptor_excitation normalised to 1 where
+        \p acceptor_extinction_coefficient was measured (usually the maximum)
+    \param[in] acceptor_extinction_coefficient M^-1 cm^-1
+    \throw ValueException on mismatched lengths, fewer than two points, a grid
+        that does not increase, or a non-finite value
+*/
+IMPBFFEXPORT double spectral_overlap_from_curves(
+        const std::vector<double>& donor_wavelength,
+        const std::vector<double>& donor_emission,
+        const std::vector<double>& acceptor_wavelength,
+        const std::vector<double>& acceptor_excitation,
+        double acceptor_extinction_coefficient);
+
+//! R0 in **Angstrom** from any two measured curves.
+/*!
+    \f$R_0 = 0.2108\,(\kappa^2\, \Phi_D\, n^{-4}\, J)^{1/6}\f$ Angstrom, J from
+    #spectral_overlap_from_curves. No overlap (J <= 0) gives 0. Every other
+    Forster radius in this package is this one, on a library dye's curves.
+
+    \param[in] donor_quantum_yield \f$\Phi_D\f$
+    \param[in] k2 orientation factor; the isotropic 2/3 by default
+    \param[in] refractive_index of the medium between the dyes
+*/
+IMPBFFEXPORT double forster_radius_from_curves(
+        const std::vector<double>& donor_wavelength,
+        const std::vector<double>& donor_emission,
+        double donor_quantum_yield,
+        const std::vector<double>& acceptor_wavelength,
+        const std::vector<double>& acceptor_excitation,
+        double acceptor_extinction_coefficient,
+        double k2 = 2.0 / 3.0, double refractive_index = 1.4);
+
+//! The overlap integral J of two library dyes, in M^-1 cm^-1 nm^4.
+/*!
+    #spectral_overlap_from_curves on the dyes' curves.
 */
 IMPBFFEXPORT double spectral_overlap(const Probe& donor, const Probe& acceptor);
 
