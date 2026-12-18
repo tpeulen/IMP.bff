@@ -140,6 +140,10 @@ Functions</h2></td></tr>
 <tr class="memdesc:a764518b64d19739659ef500c1c29d629"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Cbeta position of a residue, real or reconstructed for glycine.  <br /></td></tr>
 <tr class="memitem:a1c02f45e75c60c701bbfb7f2d0aa0076" id="r_a1c02f45e75c60c701bbfb7f2d0aa0076"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c02f45e75c60c701bbfb7f2d0aa0076">labelizer_half_sphere_exposure</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, double radius, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
 <tr class="memdesc:a1c02f45e75c60c701bbfb7f2d0aa0076"><td class="mdescLeft">&#160;</td><td class="mdescRight">Half-sphere exposure about Cbeta, the <span class="tt">(up, down)</span> neighbour counts.  <br /></td></tr>
+<tr class="memitem:a0ca4f654f4d58305b08b3386b1863d22" id="r_a0ca4f654f4d58305b08b3386b1863d22"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ca4f654f4d58305b08b3386b1863d22">labelizer_half_sphere_exposure_cb</a> (const std::vector&lt; std::string &gt; &amp;chain_ids, const std::vector&lt; std::string &gt; &amp;residue_names, const double *in_backbone, int n_backbone, int n_backbone_cols, const double *in_ca_alt, int n_ca_alt, int n_ca_alt_cols, const int *in_ca_alt_residue, int n_ca_alt_residue, double radius, int **out_hse, int *n_hse_rows, int *n_hse_cols)</td></tr>
+<tr class="memdesc:a0ca4f654f4d58305b08b3386b1863d22"><td class="mdescLeft">&#160;</td><td class="mdescRight">Biopython 1.84's <span class="tt">HSExposureCB</span>, count for count, on plain arrays.  <br /></td></tr>
+<tr class="memitem:a7a928a48ce5f7eb87be340867a5bbd48" id="r_a7a928a48ce5f7eb87be340867a5bbd48"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a928a48ce5f7eb87be340867a5bbd48">labelizer_neighbour_mean</a> (const double *in_xyz, int n_atoms, int n_xyz_dim, const double *in_points, int n_points, int n_point_dim, double radius, double **out_mean, int *n_mean_rows, int *n_mean_cols, int **out_count, int *n_count)</td></tr>
+<tr class="memdesc:a7a928a48ce5f7eb87be340867a5bbd48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mean position of the atoms within a radius of each query point.  <br /></td></tr>
 <tr class="memitem:a3705849c3621c7d00beeca0c48c712f5" id="r_a3705849c3621c7d00beeca0c48c712f5"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3705849c3621c7d00beeca0c48c712f5">labelizer_dssp</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s)</td></tr>
 <tr class="memdesc:a3705849c3621c7d00beeca0c48c712f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">DSSP secondary structure, one 8-state code per residue.  <br /></td></tr>
 <tr class="memitem:ab306224b9ef8d7eabedd95227aca6509" id="r_ab306224b9ef8d7eabedd95227aca6509"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::map&lt; std::string, double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab306224b9ef8d7eabedd95227aca6509">labelizer_max_asa</a> (<a class="el" href="#ac57bf746a0654a5ed70f4749bdcf8e8e">LabelizerMaxAsa</a> scale)</td></tr>
@@ -515,6 +519,104 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
 
 </div>
 </div>
+<a id="a0ca4f654f4d58305b08b3386b1863d22" name="a0ca4f654f4d58305b08b3386b1863d22"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ca4f654f4d58305b08b3386b1863d22">&#9670;&#160;</a></span>labelizer_half_sphere_exposure_cb()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT void labelizer_half_sphere_exposure_cb </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>chain_ids</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>residue_names</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double *</td>          <td class="paramname"><span class="paramname"><em>in_backbone</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_backbone</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_backbone_cols</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double *</td>          <td class="paramname"><span class="paramname"><em>in_ca_alt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_ca_alt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_ca_alt_cols</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const int *</td>          <td class="paramname"><span class="paramname"><em>in_ca_alt_residue</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_ca_alt_residue</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>radius</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int **</td>          <td class="paramname"><span class="paramname"><em>out_hse</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>n_hse_rows</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>n_hse_cols</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Biopython 1.84's <span class="tt">HSExposureCB</span>, count for count, on plain arrays. </p>
+<p><a class="el" href="#a1c02f45e75c60c701bbfb7f2d0aa0076" title="Half-sphere exposure about Cbeta, the (up, down) neighbour counts.">labelizer_half_sphere_exposure</a> is this module's own reading of the measure. This one is Biopython's (<span class="tt">Bio/PDB/HSExposure.py</span>, as labelizer.org called it for its <span class="tt">I_SE*_HSE*</span> models) restated rule for rule, so a caller that reads the structure itself gets the same integers and the same residues as <span class="tt">HSExposureCB(model, radius)</span>:</p>
+<p><b>Which residues take part</b> is decided by <span class="tt">CaPPBuilder().build_peptides</span>: within one chain, consecutive residues whose names are among the twenty standard amino acids (<span class="tt">is_aa(standard=True)</span>) and whose CA atoms are closer than 4.3 A form a polypeptide. The CA-CA distance is evaluated as Biopython does, in single precision (<span class="tt">Atom.__sub__</span> on float32 coordinates), over every alternate location of either CA. A residue in no polypeptide of at least two residues gets no value <b>and is nobody's neighbour</b>. <b>The side-chain direction</b> is CB - CA; for a residue named <span class="tt">GLY</span> it is the pseudo-CB (N rotated by -120 degrees about CA-&gt;C, centred on CA) even when the file has a CB. A non-glycine without CB gets no value. <b>The counts</b>: every CA of every other polypeptide residue with <span class="tt">|d| &lt; radius</span> (strict) is <span class="tt">up</span> when <span class="tt">arccos(d.pcb / (|d||pcb|)) &lt; pi/2</span> (strict; a NaN cosine counts as -1, i.e. <span class="tt">down</span>, as Python's <span class="tt">max(-1, min(c, 1))</span> makes it), else <span class="tt">down</span>. Arithmetic in double on the given coordinates, summed in Biopython's order, without contraction into fused multiply-adds.</p>
+<p>Biopython raises (<span class="tt">AttributeError</span>) for a glycine lacking N or C that has any neighbour; so does this, with IMP::ValueException.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">chain_ids</td><td>one per residue, residues in the order <span class="tt">for chain in model: for residue in chain</span> visits them; a change of id between neighbours starts a new chain </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">residue_names</td><td><span class="tt">Residue.get_resname()</span>, one per residue </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">in_backbone,n_backbone,n_backbone_cols</td><td><span class="tt">(n, 12)</span> float64: N, CA, C, CB coordinates (the selected alternate location); NaN in a row's three columns marks the atom absent </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">in_ca_alt,n_ca_alt,n_ca_alt_cols</td><td><span class="tt">(m, 3)</span> every alternate location of disordered CA atoms (<span class="tt">disordered_get_list()</span>); may be <span class="tt">(0, 3)</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">in_ca_alt_residue,n_ca_alt_residue</td><td><span class="tt">(m,)</span> int32, the residue each alternate CA belongs to; a residue listed here is connected over these positions instead of its CA column </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">radius</td><td>sphere radius in A (Biopython's default 12; labelizer.org's <span class="tt">I_SE4_HSE1_10A</span> uses 10) </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">out_hse,n_hse_rows,n_hse_cols</td><td><span class="tt">(n, 2)</span> int32, <span class="tt">(up, down)</span> per residue, <span class="tt">(-1, -1)</span> where Biopython has no key </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="ab306224b9ef8d7eabedd95227aca6509" name="ab306224b9ef8d7eabedd95227aca6509"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab306224b9ef8d7eabedd95227aca6509">&#9670;&#160;</a></span>labelizer_max_asa()</h2>
 
@@ -531,6 +633,91 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
 </div><div class="memdoc">
 
 <p>The maximum solvent-accessible area per residue type, Angstrom squared. </p>
+
+</div>
+</div>
+<a id="a7a928a48ce5f7eb87be340867a5bbd48" name="a7a928a48ce5f7eb87be340867a5bbd48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a928a48ce5f7eb87be340867a5bbd48">&#9670;&#160;</a></span>labelizer_neighbour_mean()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT void labelizer_neighbour_mean </td>
+          <td>(</td>
+          <td class="paramtype">const double *</td>          <td class="paramname"><span class="paramname"><em>in_xyz</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_atoms</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_xyz_dim</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double *</td>          <td class="paramname"><span class="paramname"><em>in_points</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_points</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_point_dim</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>radius</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double **</td>          <td class="paramname"><span class="paramname"><em>out_mean</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>n_mean_rows</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>n_mean_cols</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int **</td>          <td class="paramname"><span class="paramname"><em>out_count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>n_count</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Mean position of the atoms within a radius of each query point. </p>
+<p>labelizer.org's GEBHARDT FRET pre-screen took <span class="tt">NeighborSearch(atoms).search(point, R)</span> and averaged the coordinates it found. The atom set is Biopython's exactly: <span class="tt">|x - point|^2 &lt;= R^2</span> (boundary <b>included</b>, <span class="tt">Bio/PDB/kdtrees.c</span> <span class="tt">KDTree_report_point</span>), the squared distance summed over x, y, z in double, no fused multiply-add.</p>
+<p>The mean is <b>not</b> bit-identical to the old one, on purpose: NumPy summed float32 coordinates in float32 in KD-tree visiting order. Here the sum is float64 in ascending atom index, divided by the count in float64 &ndash; the order no longer depends on the tree, and the result moves by the float32 rounding of the old sum (~1e-7 relative).</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">in_xyz,n_atoms,n_xyz_dim</td><td><span class="tt">(n, 3)</span> float64 atom coordinates </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">in_points,n_points,n_point_dim</td><td><span class="tt">(m, 3)</span> float64 query points </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">radius</td><td>search radius in A (labelizer.org: <span class="tt">AV_CALC_RADIUS</span>, 20) </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">out_mean,n_mean_rows,n_mean_cols</td><td><span class="tt">(m, 3)</span> float64 means; NaN for a point with no atom in range </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">out_count,n_count</td><td><span class="tt">(m,)</span> int32, atoms in range per point </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
