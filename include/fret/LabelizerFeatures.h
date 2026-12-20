@@ -313,6 +313,11 @@ IMPBFFEXPORT void labelizer_relative_solvent_accessibility(
     the reference's own published output for 1DDB; the agreement is recorded in
     `okf/validation/labelizer_ab.md`.
 
+    The SES itself (contact *and* reentrant parts, exterior only, with MSMS's
+    radii) is #IMP::bff::SolventExcludedSurface, which reproduces MSMS's
+    depth to 0.06 A rms (`okf/validation/ses_depth_msms.md`); this function is
+    kept as it is because the native score's pins are taken with it.
+
     \param[in] s the structure
     \param[in] probe_radius rolling-probe radius, Angstrom
     \param[in] n_sphere_points points per atom used to build the surface

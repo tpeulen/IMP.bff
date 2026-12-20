@@ -101,7 +101,9 @@ shared index.
   module and function mapped to its `labelizer_*`/`Labelizer*` counterpart, where the
   constants went, what was deliberately not ported, and which reference
   defects are reproduced on purpose. Its measured agreement is in
-  [validation/labelizer_ab.md](validation/labelizer_ab.md).
+  [validation/labelizer_ab.md](validation/labelizer_ab.md). Residue depth
+  without MSMS (`SolventExcludedSurface`, MSMS radii) against MSMS on
+  labelizer's 53-structure sample: [validation/ses_depth_msms.md](validation/ses_depth_msms.md).
 
 # Handovers
 
