@@ -105,7 +105,7 @@ var searchData=
   ['initial_5fscore_102',['initial_score',['../struct_s_m_l_m_registration_result.html#a2beb45cfe3145638c2a81c6f73704d70',1,'SMLMRegistrationResult']]],
   ['initialize_103',['initialize',['../class_nuts_kernel.html#a4c09cba5cb2bca1b832c021605a0c7a6',1,'NutsKernel::initialize()'],['../classinternal_1_1_walker_kernel_base.html#a2cb488e51b1074aa28a7db67156557d8',1,'internal::WalkerKernelBase::initialize()'],['../class_sampler_kernel.html#ab1fa4abcd4694c29847b193774eefdf5',1,'SamplerKernel::initialize()']]],
   ['inputs_5fvalid_104',['inputs_valid',['../class_graph_node.html#a79b29d7bee67901908bf19371be1517e',1,'GraphNode']]],
-  ['insertion_5fcode_105',['insertion_code',['../struct_structure_table.html#adf52d198f2c2ba4163ca3835e8a56306',1,'StructureTable']]],
+  ['insertion_5fcode_105',['insertion_code',['../struct_p_d_b_atom_record.html#a8784e85fa7a20560f7ac94153abf2d4d',1,'PDBAtomRecord::insertion_code'],['../struct_structure_table.html#adf52d198f2c2ba4163ca3835e8a56306',1,'StructureTable::insertion_code']]],
   ['install_106',['Install',['..//home/runner/work/IMP.bff/IMP.bff/README.md#autotoc_md1',1,'']]],
   ['insufficient_107',['insufficient',['../struct_labelizer_conservation.html#a8088cc8bf7da0fa009958941266744f1',1,'LabelizerConservation']]],
   ['integrator_108',['integrator',['../struct_probe_simulation_trajectory.html#a55b1ab5fca158d7ec4395cc3740562d9',1,'ProbeSimulationTrajectory']]],

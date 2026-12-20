@@ -88,14 +88,14 @@ Collaboration diagram for LabelizerFRETOptions:</div>
 <div class="dyncontent">
 <div class="center"><img src="struct_labelizer_f_r_e_t_options__coll__graph.png" border="0" usemap="#a_labelizer_f_r_e_t_options_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_labelizer_f_r_e_t_options_coll__map" id="a_labelizer_f_r_e_t_options_coll__map">
-<area shape="rect" title="The dye and pair settings a FRET pair score needs." alt="" coords="5,474,184,837"/>
+<area shape="rect" title="The dye and pair settings a FRET pair score needs." alt="" coords="5,474,184,770"/>
 <area shape="rect" title=" " alt="" coords="57,144,133,216"/>
-<area shape="poly" title=" " alt="" coords="92,214,88,312,88,457,83,457,83,312,91,219"/>
+<area shape="poly" title=" " alt="" coords="92,214,88,312,89,457,84,457,83,312,91,219"/>
 <area shape="rect" title=" " alt="" coords="215,312,367,401"/>
 <area shape="poly" title=" " alt="" coords="132,212,232,299,227,302,133,218"/>
 <area shape="rect" title=" " alt="" coords="31,5,159,95"/>
 <area shape="poly" title=" " alt="" coords="95,107,97,144,92,144,95,112"/>
-<area shape="poly" title=" " alt="" coords="261,403,196,506,191,503,264,398"/>
+<area shape="poly" title=" " alt="" coords="257,403,197,488,192,485,260,398"/>
 </map>
 </div>
 <table class="memberdecls">
@@ -132,6 +132,9 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:aa52c27a040cc253cea63f0bd0d022a38" id="r_aa52c27a040cc253cea63f0bd0d022a38"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa52c27a040cc253cea63f0bd0d022a38">acceptor_chain</a></td></tr>
 <tr class="memitem:af63655a64b7ef1198dea498593bdd25b" id="r_af63655a64b7ef1198dea498593bdd25b"><td class="memItemLeft" align="right" valign="top">std::map&lt; std::string, std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af63655a64b7ef1198dea498593bdd25b">chain_map</a></td></tr>
 <tr class="memdesc:af63655a64b7ef1198dea498593bdd25b"><td class="mdescLeft">&#160;</td><td class="mdescRight">How the chains of the second conformation map onto the first.  <br /></td></tr>
+<tr class="memitem:af22ae1c2e8c45dface23bf0426184b6a" id="r_af22ae1c2e8c45dface23bf0426184b6a"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af22ae1c2e8c45dface23bf0426184b6a">radius_scale</a></td></tr>
+<tr class="memitem:a93c8a84bb860e46e2fa51c5480f535b7" id="r_a93c8a84bb860e46e2fa51c5480f535b7"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93c8a84bb860e46e2fa51c5480f535b7">allowed_sphere_radius</a></td></tr>
+<tr class="memitem:a504c593c2fcb4354bae58c4def794904" id="r_a504c593c2fcb4354bae58c4def794904"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a504c593c2fcb4354bae58c4def794904">lattice_on_source</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The dye and pair settings a FRET pair score needs. </p>
@@ -173,6 +176,21 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a93c8a84bb860e46e2fa51c5480f535b7" name="a93c8a84bb860e46e2fa51c5480f535b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93c8a84bb860e46e2fa51c5480f535b7">&#9670;&#160;</a></span>allowed_sphere_radius</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double LabelizerFRETOptions::allowed_sphere_radius</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The allowed sphere around the attachment point, A; negative derives it from the linker width as FPS does (<span class="tt">LinkerInitialSphere</span>, half the width). </p>
 
 </div>
 </div>
@@ -305,6 +323,21 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a504c593c2fcb4354bae58c4def794904" name="a504c593c2fcb4354bae58c4def794904"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a504c593c2fcb4354bae58c4def794904">&#9670;&#160;</a></span>lattice_on_source</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool LabelizerFRETOptions::lattice_on_source</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Put a voxel centre on each site's attachment point (FPS's and LabelLib's grid) rather than on the absolute lattice; see #IMP::bff::get_av. On by default: where an attachment point falls inside an absolute voxel is arbitrary, and on labelizer's refinement it doubled the scatter of a distance under a rotation of the structure. </p>
+
+</div>
+</div>
 <a id="af360391be53dec79b73c22c47654c1bf" name="af360391be53dec79b73c22c47654c1bf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af360391be53dec79b73c22c47654c1bf">&#9670;&#160;</a></span>linker_length</h2>
 
@@ -423,6 +456,21 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="af22ae1c2e8c45dface23bf0426184b6a" name="af22ae1c2e8c45dface23bf0426184b6a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af22ae1c2e8c45dface23bf0426184b6a">&#9670;&#160;</a></span>radius_scale</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double LabelizerFRETOptions::radius_scale</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The factor on <a class="el" href="namespace_i_m_p.html">IMP</a>'s atom radii as the obstacle set of a site's accessible volume (#IMP::bff::AV_DEFAULT_RADIUS_SCALE). </p>
 
 </div>
 </div>

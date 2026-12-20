@@ -20,7 +20,7 @@ var searchData=
   ['initial_5fnll_17',['initial_nll',['../struct_s_m_l_m_particle_registration_result.html#acdc8c3628fda3db684a3696e1ee91467',1,'SMLMParticleRegistrationResult']]],
   ['initial_5frmsd_18',['initial_rmsd',['../class_probe_network_design.html#aa483c41d4eddc929d8d0f1f4b0f7c844',1,'ProbeNetworkDesign']]],
   ['initial_5fscore_19',['initial_score',['../struct_s_m_l_m_registration_result.html#a2beb45cfe3145638c2a81c6f73704d70',1,'SMLMRegistrationResult']]],
-  ['insertion_5fcode_20',['insertion_code',['../struct_structure_table.html#adf52d198f2c2ba4163ca3835e8a56306',1,'StructureTable']]],
+  ['insertion_5fcode_20',['insertion_code',['../struct_p_d_b_atom_record.html#a8784e85fa7a20560f7ac94153abf2d4d',1,'PDBAtomRecord::insertion_code'],['../struct_structure_table.html#adf52d198f2c2ba4163ca3835e8a56306',1,'StructureTable::insertion_code']]],
   ['insufficient_21',['insufficient',['../struct_labelizer_conservation.html#a8088cc8bf7da0fa009958941266744f1',1,'LabelizerConservation']]],
   ['integrator_22',['integrator',['../struct_probe_simulation_trajectory.html#a55b1ab5fca158d7ec4395cc3740562d9',1,'ProbeSimulationTrajectory']]],
   ['interpenetration_5fweight_23',['interpenetration_weight',['../struct_a_v_rotamer_position.html#a0446b0af75868bdb511d834da6bc05a7',1,'AVRotamerPosition']]],
