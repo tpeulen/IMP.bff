@@ -180,9 +180,13 @@ ProbeAccessibleVolume labelizer_site_av(const std::string& pdb_path,
                                        const LabelizerFRETOptions& options) {
     const std::vector<PDBAtomRecord> kept =
             labelling_site_obstacles(read_pdb_records(pdb_path), chain, seq_id);
-    // The attachment point: the Cbeta, else the C-alpha.
-    const PDBAtomRecord* cb = 0;
-    const PDBAtomRecord* ca = 0;
+    // The attachment point: the Cbeta; for a glycine, or a residue whose Cbeta
+    // is missing, the ideal one built from N, CA and C
+    // (#labelizer_cbeta_position) -- never the C-alpha, which puts the dye
+    // 1.5 A deeper into the protein.
+    LabelizerStructure site;
+    site.residues.resize(1);
+    LabelizerResidue& residue = site.residues[0];
     std::vector<double> xyzr;
     xyzr.reserve(4 * kept.size());
     for (const PDBAtomRecord& r : kept) {
@@ -191,16 +195,27 @@ ProbeAccessibleVolume labelizer_site_av(const std::string& pdb_path,
         xyzr.push_back(r.z);
         xyzr.push_back(imp_atom_radius(r.res_name, r.atom_name) * options.radius_scale);
         if (r.resseq != seq_id || (!chain.empty() && r.chain != chain) || r.hetatm) continue;
-        if (!cb && r.atom_name == "CB") cb = &r;
-        if (!ca && r.atom_name == "CA") ca = &r;
+        int* slot = r.atom_name == "N" ? &residue.n
+                  : r.atom_name == "CA" ? &residue.ca
+                  : r.atom_name == "C" ? &residue.c
+                  : (r.atom_name == "CB" && r.res_name != "GLY") ? &residue.cb : 0;
+        if (!slot || *slot >= 0) continue;
+        *slot = static_cast<int>(site.vdw.size());
+        site.xyz.push_back(r.x);
+        site.xyz.push_back(r.y);
+        site.xyz.push_back(r.z);
+        site.vdw.push_back(0.0);
     }
-    const PDBAtomRecord* anchor = cb ? cb : ca;
-    if (!anchor) {
-        IMP_THROW("no attachment atom for " << chain << seq_id << " in " << pdb_path,
-                  ValueException);
+    double* cb = 0;
+    int n_cb = 0;
+    labelizer_cbeta_position(site, 0, &cb, &n_cb);
+    if (n_cb != 3) {
+        std::free(cb);
+        IMP_THROW("no Cbeta, and no N, CA and C to build one, for " << chain << seq_id
+                  << " in " << pdb_path, ValueException);
     }
-    std::vector<double> source(3);
-    source[0] = anchor->x; source[1] = anchor->y; source[2] = anchor->z;
+    const std::vector<double> source(cb, cb + 3);
+    std::free(cb);
     return get_av(xyzr.data(), static_cast<int>(kept.size()), 4, source,
                   options.linker_length, options.linker_width, options.r1, options.r2,
                   options.r3, options.grid_resolution, options.allowed_sphere_radius, 0);

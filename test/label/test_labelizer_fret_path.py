@@ -8,6 +8,7 @@ tests guard against:
 * a site's accessible volume collided with crystal waters and every alternate
   location, kept the labelled residue's own side chain, and (in the IMP module
   build) flattened the AV3 weights to one;
+* a glycine's dye was tied to its C-alpha instead of the ideal Cbeta;
 """
 
 import os
@@ -184,3 +185,25 @@ def test_a_site_volume_is_the_av_of_the_site_obstacles():
     # AV3 weights: a voxel reached by k of the three dye spheres weighs k/3
     weights = set(np.round(got[:, 3], 6))
     assert len(weights) > 1 and max(weights) == pytest.approx(1.0)
+
+
+def test_a_glycine_is_labelled_at_its_ideal_cbeta():
+    """A glycine's attachment point is the virtual Cbeta built from N, CA and C,
+    as for the alpha-cone screen and labelizer's production refinement; it was
+    the C-alpha."""
+    pdb = _path("1anf.pdb")
+    structure = bff.labelizer_read_structure(pdb)
+    o = bff.LabelizerFRETOptions()
+    o.grid_resolution = 1.0
+    checked = 0
+    for i, r in enumerate(structure.residues):
+        if r.comp_id not in ("GLY", "ALA") or checked >= 4:
+            continue
+        av = bff.labelizer_site_av(pdb, r.chain, r.seq_id, o)
+        anchor = np.asarray(av.get_attachment_point(), dtype=float)
+        cb = np.asarray(bff.labelizer_cbeta_position(structure, i), dtype=float)
+        np.testing.assert_allclose(anchor, cb, atol=1e-9)
+        ca = np.asarray(structure.xyz[3 * r.ca:3 * r.ca + 3], dtype=float)
+        assert 1.3 < np.linalg.norm(anchor - ca) < 1.6   # a bond away, not on CA
+        checked += 1
+    assert checked == 4

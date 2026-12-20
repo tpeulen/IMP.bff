@@ -380,6 +380,10 @@ IMPBFFEXPORT int labelizer_cbeta_difference_map(const LabelizerStructure& s1,
     * the allowed sphere around the attachment point is
       #LabelizerFRETOptions::allowed_sphere_radius, FPS's
       `LinkerInitialSphere` (half the linker width) by default;
+    * the attachment point is the Cbeta; a glycine, or a residue whose Cbeta
+      is missing, takes the ideal Cbeta built from N, CA and C
+      (#labelizer_cbeta_position, the reference's virtual Cbeta), not the
+      C-alpha;
     * the dye is the options' three radii, and the cloud keeps FPS's AV3
       weights (a voxel reached by k of the three spheres weighs k/3) -- it is
       not flattened to one, which would turn an AV3 into the AV1 of its
@@ -395,7 +399,7 @@ IMPBFFEXPORT int labelizer_cbeta_difference_map(const LabelizerStructure& s1,
     \param[in] pdb_path the structure
     \param[in] chain,seq_id the labelled residue
     \param[in] options the dye, the grid and the obstacle settings
-    \throw ValueException when the residue has no Cbeta and no C-alpha
+    \throw ValueException when the residue has no Cbeta and lacks N, CA or C
 */
 IMPBFFEXPORT ProbeAccessibleVolume labelizer_site_av(const std::string& pdb_path,
                                                     const std::string& chain, int seq_id,
