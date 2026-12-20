@@ -61,7 +61,8 @@ IMPBFFEXPORT SelectionDialect selection_dialect(const std::string& expression);
 //! One atom, as a selection expression sees it.
 /*! The fields a selection expression can name. `resi_text` carries the insertion
     code when there is one (`52A`), which is what `resi 52A` matches; `resi`
-    is the bare number, which is what a range `resi 50-60` compares. */
+    is the bare number, which is what a range `resi 50-60` compares. `resi 52`
+    names residue 52 without an insertion code, as in PyMOL: not 52A. */
 struct IMPBFFEXPORT SelectionAtom {
     std::string name;       //!< atom name -- `name`, `n.`
     std::string resn;       //!< residue name -- `resn`, `resname`, `r.`

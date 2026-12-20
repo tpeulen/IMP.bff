@@ -311,7 +311,7 @@ std::vector<ValueTerm> parse_value(const std::string& raw) {
 
 //! Whether one of \p terms matches \p text (and \p value, for a range).
 bool value_matches(const std::vector<ValueTerm>& terms, const std::string& text,
-                   bool numeric, int value, bool ignore_case) {
+                   bool numeric, int value, bool ignore_case, bool by_number = true) {
     const std::string t = ignore_case ? upper(text) : text;
     for (const ValueTerm& term : terms) {
         if (numeric && term.is_range) {
@@ -323,7 +323,7 @@ bool value_matches(const std::vector<ValueTerm>& terms, const std::string& text,
             if (wildcard_match(p, t)) return true;
         } else if (p == t) {
             return true;
-        } else if (numeric) {
+        } else if (numeric && by_number) {
             // `resi 5` must match the atom whose number is 5 whatever the
             // text spelling is (`5`, ` 5`), so compare numerically too.
             int v = 0;
@@ -759,9 +759,13 @@ bool property_matches(const ParseNode& n, const SelectionAtom& a) {
         case P_CHAIN: return value_matches(n.values, a.chain, false, 0, false);
         case P_SEGI: return value_matches(n.values, a.segi, false, 0, false);
         case P_RESI: {
-            const std::string text = a.resi_text.empty()
-                    ? std::to_string(a.resi) : a.resi_text;
-            return value_matches(n.values, text, true, a.resi, true);
+            // `resi 52` is residue 52 without an insertion code, as in PyMOL:
+            // the number alone is compared only for an atom that has none, so
+            // 52A answers to `resi 52A` and to a range `resi 50-55`, not to
+            // `resi 52` (it did until 2026-12-20).
+            if (!a.resi_text.empty())
+                return value_matches(n.values, a.resi_text, true, a.resi, true, false);
+            return value_matches(n.values, std::to_string(a.resi), true, a.resi, true);
         }
         case P_INDEX:
             return value_matches(n.values, std::to_string(a.index), true,
