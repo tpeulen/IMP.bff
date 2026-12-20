@@ -157,6 +157,7 @@ The alignment itself is still the expensive, external step.
 | a sequence gap | array-indexed turns bridge it silently | `labelizer_dssp` refuses to bridge; see `test_dssp_does_not_infer_a_peptide_bond_across_a_sequence_gap` |
 | matching sites across two conformations | by residue number (`fret_score.py:512`), so chains collide on a multimer | by `(chain, seq_id)`, with `LabelizerFRETOptions::chain_map` when the names differ. The reference's behaviour is not selectable: it returns `distance_2 = 0` for every inter-chain pair, which is not a modelling choice but a defect |
 | the Cbeta difference map on a multimer | indexed by residue number, every chain on the same row | `labelizer_cbeta_difference_map` takes a `chain` |
+| residues with insertion codes (`52`, `52A`, `52B`) | Biopython keys `(hetflag, 52, "A")`, but the residue key `A52` drops the code, so 52A overwrites 52 | three residues, keys `A52`, `A52A`, `A52B` (`labelizer_residue_key(chain, seq_id, insertion_code)`, labelizer.org's keys since 2026-12-20); ConSurf `THR52A:A` and the B-factor PDB read per residue; a numbering-based chain link `52 -> 52A -> 52B -> 53` (`labelizer_residue_follows`); without insertion codes everything is as before |
 | a β-bulge | (the reference's DSSP joins the ladder) | joined by union-find over bridges; without it sheets fragment into isolated `B` |
 | a `G` shorter than three residues | (the reference's DSSP does not emit one) | suppressed — the span must be free, or the residues fall through to `T` |
 | output | 6 CSV + 4 PDB + 1 JSON + zip | one `.mmfdb.pto` |
