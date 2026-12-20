@@ -21,6 +21,7 @@
 #include <regex>
 #include <sstream>
 #include <IMP/bff/internal/json.h>
+#include <IMP/bff/internal/Text.h>
 
 #include <map>
 
@@ -332,6 +333,7 @@ std::vector<LabelizerScore> labelizer_parameter_scores(
             LabelizerScore row;
             row.asym_id = r.chain;
             row.seq_id = r.seq_id;
+            row.insertion_code = r.insertion_code;
             row.comp_id = r.comp_id;
             row.score_type = score_type;
             row.status = "unavailable";
@@ -411,8 +413,7 @@ std::vector<LabelizerScore> labelizer_parameter_scores(
                     const int lo = std::min(static_cast<int>(i), j);
                     const int hi = std::max(static_cast<int>(i), j);
                     for (int k = lo + 1; k <= hi && ok; ++k) {
-                        if (s.residues[k].chain != s.residues[k - 1].chain ||
-                            s.residues[k].seq_id != s.residues[k - 1].seq_id + 1)
+                        if (!labelizer_residue_follows(s.residues[k - 1], s.residues[k]))
                             ok = false;
                     }
                 }
@@ -430,7 +431,8 @@ std::vector<LabelizerScore> labelizer_parameter_scores(
                 // amino acids seen at the position (I_CS5) and whether a
                 // cysteine is among them (C_CS6). The reference implements
                 // only N_CS2; these follow the tables' own keys.
-                const std::string key = labelizer_residue_key(r.chain, r.seq_id);
+                const std::string key =
+                        labelizer_residue_key(r.chain, r.seq_id, r.insertion_code);
                 std::map<std::string, LabelizerConservation>::const_iterator g =
                         conservation.find(key);
                 if (g != conservation.end()) {
@@ -615,7 +617,7 @@ std::vector<LabelizerScore> labelizer_labeling_score(
     std::map<std::string, const LabelizerScore*> exemplar;
     for (std::size_t i = 0; i < parameter_scores.size(); ++i) {
         const LabelizerScore& r = parameter_scores[i];
-        const std::string key = labelizer_residue_key(r.asym_id, r.seq_id);
+        const std::string key = labelizer_residue_key(r.asym_id, r.seq_id, r.insertion_code);
         if (!by_pos.count(key)) { order.push_back(key); exemplar[key] = &r; }
         by_pos[key][r.score_type] = &r;
     }
@@ -628,6 +630,7 @@ std::vector<LabelizerScore> labelizer_labeling_score(
         LabelizerScore row;
         row.asym_id = ex.asym_id;
         row.seq_id = ex.seq_id;
+        row.insertion_code = ex.insertion_code;
         row.comp_id = ex.comp_id;
         row.score_type = "combined";
         row.status = "unavailable";
@@ -706,6 +709,7 @@ std::vector<LabelizerScore> labelizer_score_structure(const std::string& pdb_pat
             LabelizerScore row;
             row.asym_id = r.chain;
             row.seq_id = r.seq_id;
+            row.insertion_code = r.insertion_code;
             row.comp_id = r.comp_id;
             row.score_type = "model_confidence";
             if (r.ca >= 0) {
@@ -761,9 +765,12 @@ std::map<std::string, LabelizerConservation> labelizer_read_consurf_records(
         for (char ch : m[13].str()) {
             if (std::isalpha(static_cast<unsigned char>(ch))) c.variety.push_back(ch);
         }
-        const std::string chain = atom.substr(colon + 1);
-        const int seq = std::atoi(atom.substr(3, colon - 3).c_str());
-        out[labelizer_residue_key(chain, seq)] = c;
+        int seq = 0;
+        std::string icode;   // `THR52A:A`: residue 52, insertion code A
+        if (!internal::residue_number_and_insertion_code(atom.substr(3, colon - 3), &seq,
+                                                         &icode))
+            continue;
+        out[labelizer_residue_key(atom.substr(colon + 1), seq, icode)] = c;
     }
     if (out.empty()) {
         // not the tab layout: fall back to the score-only reader
@@ -778,15 +785,15 @@ std::map<std::string, LabelizerConservation> labelizer_read_consurf_records(
 namespace {
 
 //! The chains of a structure in file order, their one-letter sequences and
-//! residue numbers.
+//! residue keys (#labelizer_residue_key).
 void labelizer_chain_sequences(const LabelizerStructure& s, std::vector<std::string>* chains,
                                std::map<std::string, std::string>* sequence_of,
-                               std::map<std::string, std::vector<int> >* numbers_of) {
+                               std::map<std::string, std::vector<std::string> >* keys_of) {
     for (std::size_t k = 0; k < s.residues.size(); ++k) {
         const LabelizerResidue& r = s.residues[k];
         if (!sequence_of->count(r.chain)) chains->push_back(r.chain);
         (*sequence_of)[r.chain].push_back(labelizer_one_letter(r.comp_id));
-        (*numbers_of)[r.chain].push_back(r.seq_id);
+        (*keys_of)[r.chain].push_back(labelizer_residue_key(r.chain, r.seq_id, r.insertion_code));
     }
 }
 
@@ -794,7 +801,7 @@ void labelizer_chain_sequences(const LabelizerStructure& s, std::vector<std::str
 //! reference; false when the chain is not that reference.
 bool labelizer_chain_records(const SequenceMSA& msa, const SequenceConservation& c,
                              const std::vector<int>& grades, const std::string& chain,
-                             const std::string& seq, const std::vector<int>& numbers,
+                             const std::string& seq, const std::vector<std::string>& keys,
                              double min_identity, double min_coverage,
                              std::map<std::string, LabelizerConservation>* out) {
     const std::string& reference = c.get_residues();
@@ -827,7 +834,7 @@ bool labelizer_chain_records(const SequenceMSA& msa, const SequenceConservation&
             r.n_data = c.get_n_data()[i];
             r.n_sequences = c.get_n_sequences();
             r.variety = get_residue_variety(msa, c.get_columns()[i]);
-            (*out)[labelizer_residue_key(chain, numbers[static_cast<std::size_t>(t)])] = r;
+            (*out)[keys[static_cast<std::size_t>(t)]] = r;
         }
     }
     return true;
@@ -843,11 +850,11 @@ std::map<std::string, LabelizerConservation> labelizer_conservation_from_msa(
     const std::vector<int> grades = get_consurf_grades(c);
     std::vector<std::string> chains;
     std::map<std::string, std::string> sequence_of;
-    std::map<std::string, std::vector<int> > numbers_of;
-    labelizer_chain_sequences(s, &chains, &sequence_of, &numbers_of);
+    std::map<std::string, std::vector<std::string> > keys_of;
+    labelizer_chain_sequences(s, &chains, &sequence_of, &keys_of);
     std::map<std::string, LabelizerConservation> out;
     for (const std::string& chain : chains)
-        labelizer_chain_records(msa, c, grades, chain, sequence_of[chain], numbers_of[chain],
+        labelizer_chain_records(msa, c, grades, chain, sequence_of[chain], keys_of[chain],
                                 min_identity, min_coverage, &out);
     if (out.empty()) {
         IMP_THROW("labelizer_conservation_from_msa: no chain of the structure matches the "
@@ -861,8 +868,8 @@ std::map<std::string, LabelizerConservation> labelizer_conservation_from_databas
         const LabelizerStructure& s, const ConsurfOptions& options) {
     std::vector<std::string> chains;
     std::map<std::string, std::string> sequence_of;
-    std::map<std::string, std::vector<int> > numbers_of;
-    labelizer_chain_sequences(s, &chains, &sequence_of, &numbers_of);
+    std::map<std::string, std::vector<std::string> > keys_of;
+    labelizer_chain_sequences(s, &chains, &sequence_of, &keys_of);
     Strings queries;
     for (const std::string& chain : chains) queries.push_back(sequence_of[chain]);
     const ConsurfResults results = compute_consurf(queries, options);
@@ -876,7 +883,7 @@ std::map<std::string, LabelizerConservation> labelizer_conservation_from_databas
         }
         // the query is the chain itself: every residue maps
         labelizer_chain_records(r.msa, r.conservation, r.grades, chains[k],
-                                sequence_of[chains[k]], numbers_of[chains[k]], 1.0, 1.0, &out);
+                                sequence_of[chains[k]], keys_of[chains[k]], 1.0, 1.0, &out);
     }
     if (out.empty())
         IMP_THROW("labelizer_conservation_from_database: no chain has a ConSurf result;"
@@ -889,7 +896,7 @@ std::map<std::string, double> labelizer_confidence_by_key(
     std::map<std::string, double> out;
     for (const LabelizerScore& r : scores)
         if (r.score_type == "model_confidence" && r.status == "scored")
-            out[labelizer_residue_key(r.asym_id, r.seq_id)] = r.value;
+            out[labelizer_residue_key(r.asym_id, r.seq_id, r.insertion_code)] = r.value;
     return out;
 }
 
@@ -899,7 +906,8 @@ std::map<std::string, double> labelizer_combined_by_key(
     for (std::size_t i = 0; i < scores.size(); ++i) {
         if (scores[i].score_type != "combined") continue;
         if (scores[i].status != "scored") continue;
-        out[labelizer_residue_key(scores[i].asym_id, scores[i].seq_id)] =
+        out[labelizer_residue_key(scores[i].asym_id, scores[i].seq_id,
+                                  scores[i].insertion_code)] =
                 scores[i].value;
     }
     return out;

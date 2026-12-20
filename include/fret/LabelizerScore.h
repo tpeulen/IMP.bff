@@ -208,6 +208,9 @@ struct IMPBFFEXPORT LabelizerScore {
     std::string asym_id;
     //! `_mmfdb_label_score.seq_id` — the residue number.
     int seq_id;
+    //! `_mmfdb_label_score.pdbx_PDB_ins_code` — the insertion code, empty
+    //! when the residue has none (`52A`: #seq_id 52, insertion code `A`).
+    std::string insertion_code;
     //! `_mmfdb_label_score.comp_id` — the residue name.
     std::string comp_id;
     //! `_mmfdb_label_score.score_type` — a dictionary term, e.g.
@@ -220,7 +223,8 @@ struct IMPBFFEXPORT LabelizerScore {
     std::string status;
 
     LabelizerScore() : seq_id(0), value(0.0), status("unavailable") {}
-    IMP_SHOWABLE_INLINE(LabelizerScore, out << "LabelizerScore(" << asym_id << seq_id << " "
+    IMP_SHOWABLE_INLINE(LabelizerScore, out << "LabelizerScore(" << asym_id << seq_id
+                                     << insertion_code << " "
                                      << score_type << "=" << value << ")");
 };
 IMP_VALUES(LabelizerScore, LabelizerScores);
@@ -309,7 +313,7 @@ IMPBFFEXPORT std::vector<LabelizerScore> labelizer_score_structure(
 
 //! The combined score per residue key, for the pair layer.
 /*! \param[in] scores rows from #labelizer_score_structure or #labelizer_labeling_score
-    \return `"<chain><seq_id>" -> value`, only for positions with `status`
+    \return #labelizer_residue_key -> value, only for positions with `status`
             `scored` */
 IMPBFFEXPORT std::map<std::string, double> labelizer_combined_by_key(
         const std::vector<LabelizerScore>& scores);

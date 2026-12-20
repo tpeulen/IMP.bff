@@ -94,6 +94,9 @@ nlohmann::json labelizer_score_row(const LabelizerScore& s) {
     nlohmann::json r;
     r["_mmfdb_label_score.asym_id"] = s.asym_id;
     r["_mmfdb_label_score.seq_id"] = s.seq_id;
+    // only where there is one: a file without insertion codes is written as before
+    if (!s.insertion_code.empty())
+        r["_mmfdb_label_score.pdbx_PDB_ins_code"] = s.insertion_code;
     r["_mmfdb_label_score.comp_id"] = s.comp_id;
     r["_mmfdb_label_score.score_type"] = s.score_type;
     r["_mmfdb_label_score.definition"] = "labelizer";
@@ -114,6 +117,9 @@ std::vector<MfdbColumn> labelizer_score_columns() {
                            "Chain, as the source file spells it (author id)."));
     c.push_back(MfdbColumn("_mmfdb_label_score.seq_id", "",
                            "_mmfdb_label_score.seq_id", "Residue number."));
+    c.push_back(MfdbColumn("_mmfdb_label_score.pdbx_PDB_ins_code", "",
+                           "_mmfdb_label_score.pdbx_PDB_ins_code",
+                           "Insertion code of the residue; absent when it has none."));
     c.push_back(MfdbColumn("_mmfdb_label_score.comp_id", "",
                            "_mmfdb_label_score.comp_id", "Residue name."));
     c.push_back(MfdbColumn("_mmfdb_label_score.score_type", "",
@@ -138,10 +144,14 @@ std::vector<MfdbColumn> labelizer_pair_columns() {
                            "Chain of the first position."));
     c.push_back(MfdbColumn("seq_id_1", "", "_flr_poly_probe_position.seq_id",
                            "Residue number of the first position."));
+    c.push_back(MfdbColumn("insertion_code_1", "", "",
+                           "Insertion code of the first position; absent when it has none."));
     c.push_back(MfdbColumn("asym_id_2", "", "_flr_poly_probe_position.asym_id",
                            "Chain of the second position."));
     c.push_back(MfdbColumn("seq_id_2", "", "_flr_poly_probe_position.seq_id",
                            "Residue number of the second position."));
+    c.push_back(MfdbColumn("insertion_code_2", "", "",
+                           "Insertion code of the second position; absent when it has none."));
     c.push_back(MfdbColumn("value", "dimensionless", "",
                            "The FRET pair score."));
     c.push_back(MfdbColumn("distance", "angstroms",
@@ -208,6 +218,8 @@ void labelizer_write_pto(const std::string& path, const std::string& pdb_path,
         r["seq_id_1"] = p.seq_id_1;
         r["asym_id_2"] = p.asym_id_2;
         r["seq_id_2"] = p.seq_id_2;
+        if (!p.insertion_code_1.empty()) r["insertion_code_1"] = p.insertion_code_1;
+        if (!p.insertion_code_2.empty()) r["insertion_code_2"] = p.insertion_code_2;
         r["value"] = p.value;
         r["distance"] = p.distance;
         // NaN is not JSON; a single-conformation pair simply has no second
@@ -298,6 +310,7 @@ std::vector<LabelizerScore> labelizer_read_pto_scores(const std::string& path) {
         LabelizerScore s;
         s.asym_id = it->at("_mmfdb_label_score.asym_id").get<std::string>();
         s.seq_id = it->at("_mmfdb_label_score.seq_id").get<int>();
+        s.insertion_code = it->value("_mmfdb_label_score.pdbx_PDB_ins_code", std::string());
         s.comp_id = it->at("_mmfdb_label_score.comp_id").get<std::string>();
         s.score_type = it->at("_mmfdb_label_score.score_type").get<std::string>();
         s.status = it->at("_mmfdb_label_score.status").get<std::string>();
@@ -322,6 +335,8 @@ std::vector<LabelizerFRETPairScore> labelizer_read_pto_pairs(const std::string& 
         p.seq_id_1 = it->at("seq_id_1").get<int>();
         p.asym_id_2 = it->at("asym_id_2").get<std::string>();
         p.seq_id_2 = it->at("seq_id_2").get<int>();
+        p.insertion_code_1 = it->value("insertion_code_1", std::string());
+        p.insertion_code_2 = it->value("insertion_code_2", std::string());
         p.value = it->at("value").get<double>();
         p.distance = it->at("distance").get<double>();
         // The writer omits `distance_2` when there is no second conformation

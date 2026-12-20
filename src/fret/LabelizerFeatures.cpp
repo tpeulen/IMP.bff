@@ -12,6 +12,7 @@
 #include <IMP/bff/structure/SolventAccessibleSurface.h>
 #include <IMP/bff/bff_config.h>
 #include <IMP/bff/internal/OutputView.h>
+#include <IMP/bff/internal/Text.h>
 
 #include <IMP/bff/util/IMPCompatibility.h>
 
@@ -186,10 +187,17 @@ const std::vector<std::string>& labelizer_standard_residues() {
     return names;
 }
 
-std::string labelizer_residue_key(const std::string& chain, int seq_id) {
+std::string labelizer_residue_key(const std::string& chain, int seq_id,
+                                  const std::string& insertion_code) {
     std::ostringstream os;
-    os << chain << seq_id;
+    os << chain << seq_id << insertion_code;
     return os.str();
+}
+
+bool labelizer_residue_follows(const LabelizerResidue& previous, const LabelizerResidue& r) {
+    if (r.chain != previous.chain) return false;
+    if (r.seq_id == previous.seq_id + 1) return true;
+    return r.seq_id == previous.seq_id && r.insertion_code > previous.insertion_code;
 }
 
 LabelizerStructure labelizer_read_structure(const std::string& pdb_path, bool protein_only,
@@ -211,6 +219,7 @@ LabelizerStructure labelizer_read_structure(const std::string& pdb_path, bool pr
     for (std::size_t i = 1; i < records.size(); ++i) {
         if (records[i].chain == records[0].chain &&
             records[i].resseq == records[0].resseq &&
+            records[i].insertion_code == records[0].insertion_code &&
             records[i].atom_name == records[0].atom_name) {
             starts.push_back(i);
         }
@@ -228,7 +237,7 @@ LabelizerStructure labelizer_read_structure(const std::string& pdb_path, bool pr
                                    labelizer_standard_residues().end());
 
     LabelizerStructure s;
-    std::string cur_chain;
+    std::string cur_chain, cur_icode;
     int cur_seq = 0;
     bool have_residue = false;
     for (std::size_t i = first; i < last; ++i) {
@@ -236,14 +245,19 @@ LabelizerStructure labelizer_read_structure(const std::string& pdb_path, bool pr
         const std::string res = lf_strip(r.res_name);
         if (protein_only && standard.find(res) == standard.end()) continue;
 
-        if (!have_residue || r.chain != cur_chain || r.resseq != cur_seq) {
+        // A new residue at a new chain, number or insertion code: 52, 52A
+        // and 52B are three residues.
+        if (!have_residue || r.chain != cur_chain || r.resseq != cur_seq ||
+            r.insertion_code != cur_icode) {
             LabelizerResidue nr;
             nr.chain = r.chain;
             nr.seq_id = r.resseq;
+            nr.insertion_code = r.insertion_code;
             nr.comp_id = res;
             s.residues.push_back(nr);
             cur_chain = r.chain;
             cur_seq = r.resseq;
+            cur_icode = r.insertion_code;
             have_residue = true;
         }
         const int idx = static_cast<int>(s.vdw.size());
@@ -715,10 +729,7 @@ std::string labelizer_dssp(const LabelizerStructure& s) {
     // below that may assume i-1 and i are one bond apart.
     std::vector<char> linked(nr, 0);
     for (int i = 1; i < nr; ++i) {
-        linked[i] = (s.residues[i].chain == s.residues[i - 1].chain &&
-                     s.residues[i].seq_id == s.residues[i - 1].seq_id + 1)
-                            ? 1
-                            : 0;
+        linked[i] = labelizer_residue_follows(s.residues[i - 1], s.residues[i]) ? 1 : 0;
     }
     // Residues i .. i+n are one unbroken stretch of chain.
     struct Run {
@@ -1101,13 +1112,15 @@ std::map<std::string, double> labelizer_read_consurf(const std::string& path) {
     std::string line;
     if (is_pdb) {
         // The normalised grade rides in the B-factor column, and the first
-        // atom of a residue carries it (conservation_score.py:107).
+        // atom of a residue carries it (conservation_score.py:107). A residue
+        // is its chain, number and insertion code (column 27).
         std::set<std::string> seen;
         while (std::getline(in, line)) {
             if (line.compare(0, 4, "ATOM") != 0 || line.size() < 66) continue;
             const std::string chain = lf_strip(line.substr(21, 1));
             const int seq = std::atoi(line.substr(22, 4).c_str());
-            const std::string key = labelizer_residue_key(chain, seq);
+            const std::string key =
+                    labelizer_residue_key(chain, seq, lf_strip(line.substr(26, 1)));
             if (!seen.insert(key).second) continue;
             grades[key] = std::atof(line.substr(60, 6).c_str());
         }
@@ -1115,8 +1128,8 @@ std::map<std::string, double> labelizer_read_consurf(const std::string& path) {
     }
 
     // A `.grades` table: fifteen header lines, then whitespace-separated
-    // columns whose third is `ALA123:A` and whose fourth is the score
-    // (conservation_score.py:129).
+    // columns whose third is `ALA123:A` (`THR52A:A` with an insertion code)
+    // and whose fourth is the score (conservation_score.py:129).
     int skipped = 0;
     while (std::getline(in, line)) {
         if (skipped < 15) { ++skipped; continue; }
@@ -1128,9 +1141,12 @@ std::map<std::string, double> labelizer_read_consurf(const std::string& path) {
         const std::string& pos = f[2];
         const std::size_t colon = pos.find(':');
         if (colon == std::string::npos || colon < 4) continue;
-        const std::string seq = pos.substr(3, colon - 3);
-        const std::string chain = pos.substr(colon + 1);
-        grades[labelizer_residue_key(chain, std::atoi(seq.c_str()))] =
+        int seq = 0;
+        std::string icode;
+        if (!internal::residue_number_and_insertion_code(pos.substr(3, colon - 3), &seq,
+                                                         &icode))
+            continue;
+        grades[labelizer_residue_key(pos.substr(colon + 1), seq, icode)] =
                 std::atof(f[3].c_str());
     }
     return grades;

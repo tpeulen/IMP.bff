@@ -179,9 +179,10 @@ void labelizer_alpha_cone_mean_position(const LabelizerStructure& s, int residue
 
 ProbeAccessibleVolume labelizer_site_av(const std::string& pdb_path,
                                        const std::string& chain, int seq_id,
-                                       const LabelizerFRETOptions& options) {
-    const std::vector<PDBAtomRecord> kept =
-            labelling_site_obstacles(read_pdb_records(pdb_path), chain, seq_id);
+                                       const LabelizerFRETOptions& options,
+                                       const std::string& insertion_code) {
+    const std::vector<PDBAtomRecord> kept = labelling_site_obstacles(
+            read_pdb_records(pdb_path), chain, seq_id, insertion_code);
     // The attachment point: the Cbeta; for a glycine, or a residue whose Cbeta
     // is missing, the ideal one built from N, CA and C
     // (#labelizer_cbeta_position) -- never the C-alpha, which puts the dye
@@ -196,7 +197,9 @@ ProbeAccessibleVolume labelizer_site_av(const std::string& pdb_path,
         xyzr.push_back(r.y);
         xyzr.push_back(r.z);
         xyzr.push_back(imp_atom_radius(r.res_name, r.atom_name) * options.radius_scale);
-        if (r.resseq != seq_id || (!chain.empty() && r.chain != chain) || r.hetatm) continue;
+        if (r.resseq != seq_id || r.insertion_code != insertion_code ||
+            (!chain.empty() && r.chain != chain) || r.hetatm)
+            continue;
         int* slot = r.atom_name == "N" ? &residue.n
                   : r.atom_name == "CA" ? &residue.ca
                   : r.atom_name == "C" ? &residue.c
@@ -214,7 +217,7 @@ ProbeAccessibleVolume labelizer_site_av(const std::string& pdb_path,
     if (n_cb != 3) {
         std::free(cb);
         IMP_THROW("no Cbeta, and no N, CA and C to build one, for " << chain << seq_id
-                  << " in " << pdb_path, ValueException);
+                  << insertion_code << " in " << pdb_path, ValueException);
     }
     const std::vector<double> source(cb, cb + 3);
     std::free(cb);
@@ -245,7 +248,8 @@ void labelizer_probe_mean_position(const LabelizerStructure& s, const std::strin
     // "fewer than a thousand grid points" and skips it (fret_score.py:708);
     // here an empty cloud says the same thing without a magic count.
     const LabelizerResidue& r = s.residues[residue];
-    ProbeAccessibleVolume av = labelizer_site_av(pdb_path, r.chain, r.seq_id, options);
+    ProbeAccessibleVolume av =
+            labelizer_site_av(pdb_path, r.chain, r.seq_id, options, r.insertion_code);
     double* mp = 0;
     int n_mp = 0;
     av.get_mean_position(&mp, &n_mp);
@@ -277,7 +281,7 @@ std::vector<LfSite> lf_place_sites(
     std::vector<LfSite> out;
     for (std::size_t i = 0; i < s.residues.size(); ++i) {
         const LabelizerResidue& r = s.residues[i];
-        const std::string key = labelizer_residue_key(r.chain, r.seq_id);
+        const std::string key = labelizer_residue_key(r.chain, r.seq_id, r.insertion_code);
         std::map<std::string, double>::const_iterator it = label_scores.find(key);
         if (it == label_scores.end()) continue;
         if (it->second < options.label_score_threshold) continue;
@@ -293,7 +297,8 @@ std::vector<LfSite> lf_place_sites(
             // attachment point is not placed, so it pairs with nothing.
             ProbeAccessibleVolume built;
             try {
-                built = labelizer_site_av(pdb_path, r.chain, r.seq_id, options);
+                built = labelizer_site_av(pdb_path, r.chain, r.seq_id, options,
+                                          r.insertion_code);
             } catch (const IMP::ValueException&) {
                 continue;
             }
@@ -403,9 +408,10 @@ void lf_erase(std::vector<LabelizerFRETPairScore>* rows, const std::vector<bool>
 
 //! The refined site of a chain and residue, or null when it was not placed.
 const LfSite* lf_find(const std::map<std::string, LfSite>& sites,
-                      const std::string& chain, int seq_id) {
+                      const std::string& chain, int seq_id,
+                      const std::string& insertion_code) {
     std::map<std::string, LfSite>::const_iterator it =
-            sites.find(labelizer_residue_key(chain, seq_id));
+            sites.find(labelizer_residue_key(chain, seq_id, insertion_code));
     return it == sites.end() ? 0 : &it->second;
 }
 
@@ -436,7 +442,9 @@ std::vector<LabelizerFRETPairScore> labelizer_fret_pair_scores(
 
             LabelizerFRETPairScore p;
             p.asym_id_1 = ri.chain; p.seq_id_1 = ri.seq_id;
+            p.insertion_code_1 = ri.insertion_code;
             p.asym_id_2 = rj.chain; p.seq_id_2 = rj.seq_id;
+            p.insertion_code_2 = rj.insertion_code;
             p.joined_label_score = labelizer_joined_label_score(ls, options.model);
             p.distance = lf_pair_distance(sites[i], sites[j], options);
             p.distance_2 = std::numeric_limits<double>::quiet_NaN();
@@ -455,16 +463,20 @@ std::vector<LabelizerFRETPairScore> labelizer_fret_pair_scores(
                 std::min(static_cast<std::size_t>(options.n_refine), out.size());
         std::set<std::string> wanted;
         for (std::size_t k = 0; k < n; ++k) {
-            wanted.insert(labelizer_residue_key(out[k].asym_id_1, out[k].seq_id_1));
-            wanted.insert(labelizer_residue_key(out[k].asym_id_2, out[k].seq_id_2));
+            wanted.insert(labelizer_residue_key(out[k].asym_id_1, out[k].seq_id_1,
+                                                out[k].insertion_code_1));
+            wanted.insert(labelizer_residue_key(out[k].asym_id_2, out[k].seq_id_2,
+                                                out[k].insertion_code_2));
         }
         const std::map<std::string, LfSite> refined =
                 lf_refined_sites(s, pdb_path, label_scores, wanted, options);
         const LabelizerFRETOptions refine_options = lf_refine_options(options);
         std::vector<bool> drop(out.size(), false);
         for (std::size_t k = 0; k < n; ++k) {
-            const LfSite* a = lf_find(refined, out[k].asym_id_1, out[k].seq_id_1);
-            const LfSite* b = lf_find(refined, out[k].asym_id_2, out[k].seq_id_2);
+            const LfSite* a = lf_find(refined, out[k].asym_id_1, out[k].seq_id_1,
+                                      out[k].insertion_code_1);
+            const LfSite* b = lf_find(refined, out[k].asym_id_2, out[k].seq_id_2,
+                                      out[k].insertion_code_2);
             if (!a || !b) {
                 drop[k] = true;
                 continue;
@@ -509,14 +521,15 @@ std::vector<LabelizerFRETPairScore> labelizer_pair_scores_two_states(
     std::map<std::string, std::size_t> by_site;
     for (std::size_t k = 0; k < b.size(); ++k) {
         const LabelizerResidue& r = s2.residues[b[k].residue];
-        by_site[labelizer_residue_key(r.chain, r.seq_id)] = k;
+        by_site[labelizer_residue_key(r.chain, r.seq_id, r.insertion_code)] = k;
     }
 
     std::vector<LabelizerFRETPairScore> out;
     for (std::size_t i = 0; i < a.size(); ++i) {
         const LabelizerResidue& ri = s1.residues[a[i].residue];
         const std::string ki =
-                labelizer_residue_key(lf_mapped_chain(options, ri.chain), ri.seq_id);
+                labelizer_residue_key(lf_mapped_chain(options, ri.chain), ri.seq_id,
+                                      ri.insertion_code);
         if (!by_site.count(ki)) continue;
         for (std::size_t j = i + 1; j < a.size(); ++j) {
             const LabelizerResidue& rj = s1.residues[a[j].residue];
@@ -524,7 +537,8 @@ std::vector<LabelizerFRETPairScore> labelizer_pair_scores_two_states(
                 !lf_chains_wanted(options, rj.chain, ri.chain))
                 continue;
             const std::string kj =
-                    labelizer_residue_key(lf_mapped_chain(options, rj.chain), rj.seq_id);
+                    labelizer_residue_key(lf_mapped_chain(options, rj.chain), rj.seq_id,
+                                          rj.insertion_code);
             if (!by_site.count(kj)) continue;
 
             const LfSite& bi = b[by_site[ki]];
@@ -537,7 +551,9 @@ std::vector<LabelizerFRETPairScore> labelizer_pair_scores_two_states(
 
             LabelizerFRETPairScore p;
             p.asym_id_1 = ri.chain; p.seq_id_1 = ri.seq_id;
+            p.insertion_code_1 = ri.insertion_code;
             p.asym_id_2 = rj.chain; p.seq_id_2 = rj.seq_id;
+            p.insertion_code_2 = rj.insertion_code;
             p.joined_label_score = labelizer_joined_label_score(ls, options.model);
             p.distance = lf_pair_distance(a[i], a[j], options);
             p.distance_2 = lf_pair_distance(bi, bj, options);
@@ -557,12 +573,14 @@ std::vector<LabelizerFRETPairScore> labelizer_pair_scores_two_states(
                 std::min(static_cast<std::size_t>(options.n_refine), out.size());
         std::set<std::string> wanted_1, wanted_2;
         for (std::size_t k = 0; k < n; ++k) {
-            wanted_1.insert(labelizer_residue_key(out[k].asym_id_1, out[k].seq_id_1));
-            wanted_1.insert(labelizer_residue_key(out[k].asym_id_2, out[k].seq_id_2));
+            wanted_1.insert(labelizer_residue_key(out[k].asym_id_1, out[k].seq_id_1,
+                                                  out[k].insertion_code_1));
+            wanted_1.insert(labelizer_residue_key(out[k].asym_id_2, out[k].seq_id_2,
+                                                  out[k].insertion_code_2));
             wanted_2.insert(labelizer_residue_key(lf_mapped_chain(options, out[k].asym_id_1),
-                                                  out[k].seq_id_1));
+                                                  out[k].seq_id_1, out[k].insertion_code_1));
             wanted_2.insert(labelizer_residue_key(lf_mapped_chain(options, out[k].asym_id_2),
-                                                  out[k].seq_id_2));
+                                                  out[k].seq_id_2, out[k].insertion_code_2));
         }
         const std::map<std::string, LfSite> refined_1 =
                 lf_refined_sites(s1, pdb_path_1, label_scores_1, wanted_1, options);
@@ -572,12 +590,12 @@ std::vector<LabelizerFRETPairScore> labelizer_pair_scores_two_states(
         std::vector<bool> drop(out.size(), false);
         for (std::size_t k = 0; k < n; ++k) {
             LabelizerFRETPairScore& p = out[k];
-            const LfSite* a1 = lf_find(refined_1, p.asym_id_1, p.seq_id_1);
-            const LfSite* b1 = lf_find(refined_1, p.asym_id_2, p.seq_id_2);
+            const LfSite* a1 = lf_find(refined_1, p.asym_id_1, p.seq_id_1, p.insertion_code_1);
+            const LfSite* b1 = lf_find(refined_1, p.asym_id_2, p.seq_id_2, p.insertion_code_2);
             const LfSite* a2 = lf_find(refined_2, lf_mapped_chain(options, p.asym_id_1),
-                                       p.seq_id_1);
+                                       p.seq_id_1, p.insertion_code_1);
             const LfSite* b2 = lf_find(refined_2, lf_mapped_chain(options, p.asym_id_2),
-                                       p.seq_id_2);
+                                       p.seq_id_2, p.insertion_code_2);
             if (!a1 || !b1 || !a2 || !b2) {
                 drop[k] = true;
                 continue;
@@ -606,6 +624,9 @@ int labelizer_cbeta_difference_map(const LabelizerStructure& s1, const Labelizer
             // every chain lands on the same row and the last one wins. Taking
             // one chain is the only reading of this map that means anything.
             if (!chain.empty() && s.residues[i].chain != chain) continue;
+            // one row per residue number: 52A and 52B are left out, not
+            // folded onto 52
+            if (!s.residues[i].insertion_code.empty()) continue;
             double* cb = 0;
             int n = 0;
             labelizer_cbeta_position(s, static_cast<int>(i), &cb, &n);

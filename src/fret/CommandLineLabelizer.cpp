@@ -116,7 +116,8 @@ void show(const std::string& path) {
     std::cout << "  best sites\n";
     for (std::size_t i = 0; i < combined.size() && i < 10; ++i) {
       const LabelizerScore& r = combined[i];
-      std::cout << format("    %s%-5d %s  %.4f", r.asym_id.c_str(), r.seq_id,
+      const std::string number = std::to_string(r.seq_id) + r.insertion_code;
+      std::cout << format("    %s%-5s %s  %.4f", r.asym_id.c_str(), number.c_str(),
                           r.comp_id.c_str(), r.value)
                 << "\n";
     }

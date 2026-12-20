@@ -169,6 +169,8 @@ struct IMPBFFEXPORT LabelizerFRETPairScore {
     //! The two positions, as `_flr_poly_probe_position` names a position.
     std::string asym_id_1, asym_id_2;
     int seq_id_1, seq_id_2;
+    //! The insertion codes of the two positions, empty when blank.
+    std::string insertion_code_1, insertion_code_2;
     //! The FRET pair score.
     double value;
     //! The dye-dye distance, Angstrom. With two conformations, the first.
@@ -189,8 +191,9 @@ struct IMPBFFEXPORT LabelizerFRETPairScore {
           distance_2(std::numeric_limits<double>::quiet_NaN()),
           joined_label_score(0.0), probe_model(PROBE_MODEL_CBETA) {}
     IMP_SHOWABLE_INLINE(LabelizerFRETPairScore,
-                        out << "LabelizerFRETPairScore(" << asym_id_1 << seq_id_1 << "_"
-                            << asym_id_2 << seq_id_2 << "=" << value << ")");
+                        out << "LabelizerFRETPairScore(" << asym_id_1 << seq_id_1
+                            << insertion_code_1 << "_" << asym_id_2 << seq_id_2
+                            << insertion_code_2 << "=" << value << ")");
 };
 IMP_VALUES(LabelizerFRETPairScore, LabelizerFRETPairScores);
 
@@ -363,7 +366,9 @@ IMPBFFEXPORT std::vector<LabelizerFRETPairScore> labelizer_pair_scores_two_state
     a conformational change looks like before any dye is involved
     (`fret_score.py:920`).
 
-    The matrix is indexed by residue number, so it describes **one chain**.
+    The matrix is indexed by residue number, so it describes **one chain**,
+    and a residue with an insertion code (`52A`) has no row: it is left out,
+    not folded onto residue 52.
     Leaving \p chain empty on a multimer folds every chain onto the same index
     and the map is meaningless -- give the chain.
 
@@ -417,11 +422,15 @@ IMPBFFEXPORT int labelizer_cbeta_difference_map(const LabelizerStructure& s1,
     \param[in] pdb_path the structure
     \param[in] chain,seq_id the labelled residue
     \param[in] options the dye, the grid and the obstacle settings
+    \param[in] insertion_code the labelled residue's insertion code, empty for
+               none: `52A` is \p seq_id 52 with insertion code `A`, and `52`
+               is residue 52 without one
     \throw ValueException when the residue has no Cbeta and lacks N, CA or C
 */
 IMPBFFEXPORT ProbeAccessibleVolume labelizer_site_av(const std::string& pdb_path,
                                                     const std::string& chain, int seq_id,
-                                                    const LabelizerFRETOptions& options);
+                                                    const LabelizerFRETOptions& options,
+                                                    const std::string& insertion_code = "");
 
 IMPBFF_END_NAMESPACE
 

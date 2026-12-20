@@ -49,6 +49,9 @@ struct IMPBFFEXPORT LabelizerResidue {
     std::string chain;
     //! Author residue number.
     int seq_id;
+    //! The insertion code, PDB column 27; empty when blank. `52`, `52A` and
+    //! `52B` are three residues with the same #seq_id.
+    std::string insertion_code;
     //! Three-letter residue name, e.g. `"TRP"`.
     std::string comp_id;
     //! Indices into #LabelizerStructure::xyz (as triples) and the parallel arrays.
@@ -58,8 +61,8 @@ struct IMPBFFEXPORT LabelizerResidue {
 
     LabelizerResidue() : seq_id(0), n(-1), ca(-1), c(-1), o(-1), cb(-1) {}
     IMP_SHOWABLE_INLINE(LabelizerResidue,
-                        out << "LabelizerResidue(" << chain << seq_id << ":"
-                            << comp_id << ")");
+                        out << "LabelizerResidue(" << chain << seq_id << insertion_code
+                            << ":" << comp_id << ")");
 };
 IMP_VALUES(LabelizerResidue, LabelizerResidues);
 
@@ -86,7 +89,9 @@ IMPBFFEXPORT const std::vector<std::string>& labelizer_standard_residues();
 //! Read a structure and group it into residues.
 /*!
     Reads through #IMP::bff::read_pdb_records, so the parse and its cache are
-    shared with the AV builder.
+    shared with the AV builder. A residue is a chain, a number and an
+    insertion code: `52`, `52A` and `52B` are three residues (they were one,
+    holding the atoms of all three, before 2026-12-20).
 
     \param[in] pdb_path the structure
     \param[in] protein_only keep only the residues named by
@@ -379,7 +384,7 @@ IMPBFFEXPORT void labelizer_global_charge(const LabelizerStructure& s, double** 
 // Conservation, imported
 // ---------------------------------------------------------------------------
 
-//! A conservation grade per residue, keyed `"<chain><seq_id>"`.
+//! A conservation grade per residue, keyed by #labelizer_residue_key.
 /*!
     Nothing here computes conservation: an alignment and a rate estimate are a
     different program, and the reference imports them too
@@ -388,7 +393,12 @@ IMPBFFEXPORT void labelizer_global_charge(const LabelizerStructure& s, double** 
 
     \param[in] path a ConSurf `.grades` table, or a PDB carrying the normalised
                grade in the B-factor column
-    \return grade by residue key; an empty map when the file holds none
+    \return grade by residue key; an empty map when the file holds none. A
+            residue with an insertion code has its own grade (`"A52A"`): from a
+            PDB the B-factor of its first ATOM record, from a table the row
+            `THR52A:A`. Before 2026-12-20 `52`, `52A` and `52B` shared the key
+            `"A52"`, holding the first one's grade from a PDB and the last
+            one's from a table.
     \throw IOException when the file cannot be read
 */
 IMPBFFEXPORT std::map<std::string, double> labelizer_read_consurf(
@@ -455,10 +465,21 @@ IMPBFFEXPORT std::map<std::string, LabelizerConservation> labelizer_conservation
         const LabelizerStructure& s, const ConsurfOptions& options = ConsurfOptions());
 
 //! The residue key the score tables and the reference CSVs are indexed by.
-/*! `"<chain><seq_id>"`, e.g. `"A123"` — the reference's own convention
+/*! `"<chain><seq_id><insertion_code>"`, e.g. `"A123"`, or `"A52A"` for the
+    residue with insertion code `A` -- the reference's own convention
     (`labeling_parameter.py:129`), kept so its output files can be compared
-    row for row. */
-IMPBFFEXPORT std::string labelizer_residue_key(const std::string& chain, int seq_id);
+    row for row, with the insertion code labelizer.org's keys carry since
+    2026-12-20. Without one the key is the reference's. */
+IMPBFFEXPORT std::string labelizer_residue_key(const std::string& chain, int seq_id,
+                                               const std::string& insertion_code = "");
+
+//! Whether residue \p r follows residue \p previous in its chain, by numbering.
+/*! The same chain, and either the next number with any insertion code
+    (`51 -> 52`, `51 -> 52A` when there is no `52`) or the same number with a
+    later insertion code (`52 -> 52A -> 52B`). A gap in the numbering is a
+    chain break; nothing here measures a peptide bond. */
+IMPBFFEXPORT bool labelizer_residue_follows(const LabelizerResidue& previous,
+                                            const LabelizerResidue& r);
 
 IMPBFF_END_NAMESPACE
 

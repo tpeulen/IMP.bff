@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdlib>
 #include <vector>
 #include <limits>
 #include <string>
@@ -55,6 +56,22 @@ inline std::string trimmed(const std::string& s) {
     const std::size_t a = s.find_first_not_of(space);
     if (a == std::string::npos) return std::string();
     return s.substr(a, s.find_last_not_of(space) - a + 1);
+}
+
+//! A residue number as written with its insertion code: `"52"`, `"52A"`, `"-3"`.
+/*! The number, then at most one letter, the insertion code (ConSurf's
+    `THR52A:A`, labelizer's `A52A`). False when \p text is anything else. */
+inline bool residue_number_and_insertion_code(const std::string& text, int* number,
+                                              std::string* insertion_code) {
+    std::size_t end = text.size();
+    if (end > 0 && std::isalpha(static_cast<unsigned char>(text[end - 1]))) --end;
+    std::size_t i = (end > 0 && text[0] == '-') ? 1 : 0;
+    if (i >= end) return false;
+    for (std::size_t k = i; k < end; ++k)
+        if (!std::isdigit(static_cast<unsigned char>(text[k]))) return false;
+    *number = std::atoi(text.substr(0, end).c_str());
+    *insertion_code = text.substr(end);
+    return true;
 }
 
 //! Whether the path names something that can be stat'ed.

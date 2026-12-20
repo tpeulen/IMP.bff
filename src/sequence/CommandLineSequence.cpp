@@ -204,7 +204,8 @@ void consurf(const Args& a) {
       if (chain.empty()) chain = r.chain;
       if (r.chain != chain) continue;
       query.push_back(labelizer_one_letter(r.comp_id));
-      labels.push_back(r.comp_id + std::to_string(r.seq_id) + ":" + r.chain);
+      labels.push_back(r.comp_id + std::to_string(r.seq_id) + r.insertion_code + ":" +
+                       r.chain);
     }
     if (query.empty()) throw SubError("no residues of chain " + chain + " in " + a.input);
   }
