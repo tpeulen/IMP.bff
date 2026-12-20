@@ -73,6 +73,12 @@ IMP_SWIG_VALUE(IMP::bff, ResidueSites, ResidueSitesList);
 };
 
 %include "IMP/bff/structure/SolventAccessibleSurface.h"
+
+/* The solvent-excluded surface's distance kernel (residue depth), the
+   sibling of the accessible surface above: built once from flat coordinates
+   and radii, queried for distances that come back as managed views. */
+IMP_SWIG_VALUE(IMP::bff, SolventExcludedSurface, SolventExcludedSurfaces);
+%include "IMP/bff/structure/SolventExcludedSurface.h"
 %include "IMP/bff/spectroscopy/PhotophysicsQuenching.h"
 
 %template(QuencherMap) std::map<std::string, IMP::bff::Quencher>;

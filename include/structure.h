@@ -22,6 +22,7 @@
 #include <IMP/bff/structure/RotamerScoring.h>
 #include <IMP/bff/structure/SelectionExpression.h>
 #include <IMP/bff/structure/SolventAccessibleSurface.h>
+#include <IMP/bff/structure/SolventExcludedSurface.h>
 #include <IMP/bff/structure/StructureIO.h>
 #include <IMP/bff/structure/StructureTable.h>
 #include <IMP/bff/structure/TrajectoryAnalysis.h>

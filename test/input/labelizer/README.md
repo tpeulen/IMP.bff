@@ -22,6 +22,7 @@ convenience and can replace one without guessing what it was for.
 | `malE_1ANF_reference.csv` | per-residue CS/SE/CR/SS/LS for the holo conformation, 370 rows | Gebhardt *et al.*, *Nat. Commun.* **16**, 3305 (2025), Supplementary Data 1, sheet "MalE - LS", columns `*.1` |
 | `malE_1OMP_reference.csv` | the same for the apo conformation | same sheet, unsuffixed columns |
 | `malE_two_state_reference.csv` | the published combined two-state score and its delta | same sheet, `combined` and `Labeling Score` columns |
+| `1crn_msms_depth.csv` | crambin as MSMS ships it (`1crn.xyzr`, 327 atoms with MSMS's own radii) and each atom's distance to the nearest MSMS vertex, probe 1.5 A, density 1 and 3 | MSMS 2.6.1 (`msms.x86_64Linux2.2.6.1`) in labelizer-backend r52, 2026-12-20; the vertices themselves are not shipped |
 
 The MalE tables are printed to **five decimals**, so comparisons against them
 are at `1e-5`. That is the file's precision, not a tolerance on the port: `cr`

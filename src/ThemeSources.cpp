@@ -155,6 +155,7 @@
 #include "sequence/SequenceSearch.cpp"
 #include "sequence/SequenceServer.cpp"
 #include "structure/SolventAccessibleSurface.cpp"
+#include "structure/SolventExcludedSurface.cpp"
 #include "util/SparseLinearAlgebra.cpp"
 #include "util/SpecialFunctions.cpp"
 #include "fit/SpectrumGrid.cpp"
