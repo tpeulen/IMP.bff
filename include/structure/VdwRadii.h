@@ -170,6 +170,79 @@ IMPBFFEXPORT double get_imp_atom_default_radius();
 //! Number of (residue, atom name) rows in IMP's radius table.
 IMPBFFEXPORT unsigned int get_number_of_imp_atom_radii();
 
+//! MSMS's atom type for an atom, or 0 when none of its rules matches.
+/*! The typing MSMS 2.6.1's `pdb_to_xyzr` does with its `atmtypenumbers`
+    patterns, as Biopython transcribes it (`Bio/PDB/ResidueDepth.py`,
+    `_get_atom_radius`, Biopython 1.84), **rule for rule and
+    in that order**: the first rule that matches decides. Since 2026-12 this is
+    what labelizer's solvent-exposure term hands MSMS, and what a surface built
+    here must use to give the same depths
+    (#IMP::bff::SolventExcludedSurface).
+
+    The names are compared exactly as given, the way Biopython holds them:
+    \p res_name stripped (`Residue.resname`), \p atom_name the stripped name
+    when it has one token and the four columns otherwise (`Atom.name`),
+    \p element upper case (`Atom.element`). Two of the transcribed rules can
+    therefore never match and are kept anyway, because the order is the
+    table: the second `CG` rule for `LEU`, and the `"PC "` rules (a stripped
+    residue name has no trailing blank).
+
+    \param[in] res_name residue name, e.g. `"MET"`
+    \param[in] atom_name atom name, e.g. `"SD"`
+    \param[in] element element symbol, upper case, e.g. `"S"`
+    \param[in] het_flag Biopython's hetero field of the residue id: `" "` (or
+               empty) for an ATOM residue, `"W"` for water (HOH/WAT), anything
+               else (`"H_HEM"`) for another HETATM residue
+*/
+IMPBFFEXPORT int msms_atom_type(const std::string &res_name,
+                                const std::string &atom_name,
+                                const std::string &element,
+                                const std::string &het_flag = " ");
+
+//! MSMS's radius for an atom, in Angstrom.
+/*! The radius of #IMP::bff::msms_atom_type's type, from MSMS's table 1:
+    the **united-atom** column (hydrogens folded into the heavy atom: a CA is
+    2.00 A, a carbonyl O 1.40, a water O 1.60) when \p united, which is what
+    MSMS and labelizer use, else the explicit-hydrogen column. An atom no
+    rule types gets #IMP::bff::get_msms_fallback_radius(), 0.01 A, which is
+    what Biopython returns (with a warning) -- in effect, no obstacle.
+
+    \param[in] res_name,atom_name,element,het_flag as #msms_atom_type
+    \param[in] united united-atom (default) or explicit-hydrogen radii
+*/
+IMPBFFEXPORT double msms_atom_radius(const std::string &res_name,
+                                     const std::string &atom_name,
+                                     const std::string &element,
+                                     const std::string &het_flag = " ",
+                                     bool united = true);
+
+//! The radius MSMS's typing gives an atom it does not know: **0.01 A**.
+IMPBFFEXPORT double get_msms_fallback_radius();
+
+//! One radius per atom from a named radii set, in Angstrom.
+/*! The radii sets of this module side by side, so a caller building a
+    surface or a volume picks one by name instead of reimplementing a table:
+
+    | set | keyed by | what it is |
+    |---|---|---|
+    | `"bondi"` | element | #IMP::bff::vdw_radius (Bondi; 1.70 for an unknown symbol) |
+    | `"msms_united"` | residue, atom, element, hetero flag | #IMP::bff::msms_atom_radius, united-atom column (MSMS, labelizer) |
+    | `"msms_explicit"` | same | the explicit-hydrogen column |
+    | `"imp"` | residue, atom | #IMP::bff::imp_atom_radius (IMP's CHARMM united-atom radii) |
+    | `"olga"` | atom name | #IMP::bff::olga_vdw_radius |
+
+    Arrays a set does not read may be empty; \p het_flags may be empty for
+    an all-ATOM selection.
+
+    \throw ValueException for an unknown set or arrays of different lengths
+*/
+IMPBFFEXPORT std::vector<double> atom_radii(
+        const std::string &radii_set,
+        const std::vector<std::string> &res_names,
+        const std::vector<std::string> &atom_names,
+        const std::vector<std::string> &elements,
+        const std::vector<std::string> &het_flags = std::vector<std::string>());
+
 #ifndef SWIG
 //! The whole table, atom name -> radius in Angstrom.
 IMPBFFEXPORT const std::map<std::string, double> &get_olga_vdw_radii();

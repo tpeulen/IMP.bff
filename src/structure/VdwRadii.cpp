@@ -1,6 +1,7 @@
 /**
  *  \file src/VdwRadii.cpp
- *  \brief Olga's van der Waals table, vendored, and IMP's radii by residue and atom.
+ *  \brief Olga's van der Waals table, vendored, IMP's radii by residue and atom,
+ *         and MSMS's atom typing.
  *
  * \authors Thomas-Otavio Peulen
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
@@ -12,7 +13,11 @@
 #include <IMP/bff/util/IMPCompatibility.h>
 #include <IMP/bff/internal/Text.h>
 
+#include <IMP/bff/probe/ProbeAccessibleVolumeBuilder.h>
+
 #include <algorithm>
+#include <cstring>
+#include <initializer_list>
 #include <cstdio>
 #include <set>
 #include <sstream>
@@ -1406,6 +1411,274 @@ atom_name,radius_angstrom
         out << kv.first << "," << buf << "\n";
     }
     return out.str();
+}
+
+/* MSMS's atom typing (`pdb_to_xyzr` / `atmtypenumbers` of MSMS 2.6.1) as
+   Biopython 1.84 transcribes it in `Bio/PDB/ResidueDepth.py`
+   (`_atomic_radii`, `_get_atom_radius`), rule for rule and in the same
+   order, so an atom gets the radius labelizer has handed MSMS. Rules the
+   transcription can never reach are kept (the second `CG`/`LEU` rule,
+   `"PC "` against a stripped residue name): the order *is* the table. */
+namespace {
+
+//! Table 1: atom type -> (explicit, united) radius, Angstrom.
+bool msms_type_radius(int type, bool united, double &r) {
+    struct Row { int type; double explicit_r, united_r; };
+    static const Row rows[] = {
+        {1, 1.40, 1.40},  {2, 1.40, 1.60},  {3, 1.40, 1.40},  {4, 1.54, 1.70},
+        {5, 1.54, 1.80},  {6, 1.54, 2.00},  {7, 1.74, 2.00},  {8, 1.74, 2.00},
+        {9, 1.74, 2.00},  {10, 1.74, 1.74}, {11, 1.74, 1.86}, {12, 1.80, 1.85},
+        {13, 1.80, 1.80}, {14, 1.54, 1.54}, {15, 1.20, 1.20}, {16, 0.00, 1.50},
+        {17, 5.00, 5.00}, {18, 1.97, 1.97}, {19, 1.40, 1.40}, {20, 1.40, 1.40},
+        {21, 1.30, 1.30}, {22, 1.49, 1.49}, {23, 0.01, 0.01}, {24, 1.20, 0.00},
+        {25, 1.24, 1.24}, {26, 1.60, 1.60}, {27, 1.24, 1.24}, {28, 1.25, 1.25},
+        {29, 2.15, 2.15}, {30, 3.00, 3.00}, {31, 1.15, 1.15}, {38, 1.80, 1.80}};
+    for (const Row &row : rows) {
+        if (row.type == type) {
+            r = united ? row.united_r : row.explicit_r;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool msms_in(const std::string &s, std::initializer_list<const char *> set) {
+    for (const char *x : set) if (s == x) return true;
+    return false;
+}
+
+bool msms_starts(const std::string &s, std::initializer_list<const char *> set) {
+    for (const char *x : set) if (s.compare(0, std::strlen(x), x) == 0) return true;
+    return false;
+}
+
+bool msms_ends(const std::string &s, std::initializer_list<const char *> set) {
+    for (const char *x : set) {
+        const std::size_t n = std::strlen(x);
+        if (s.size() >= n && s.compare(s.size() - n, n, x) == 0) return true;
+    }
+    return false;
+}
+
+//! Table 2: residue, atom and element -> atom type; 0 when no rule matches.
+int msms_rule_type(const std::string &resname, const std::string &at_name,
+                   const std::string &at_elem, const std::string &het_flag) {
+    const bool het = !(het_flag.empty() || het_flag == " ");
+    const bool water = het_flag == "W";
+    const bool fs = msms_in(resname, {"FS3", "FS4"});
+    const bool cof = msms_in(resname, {"FAD", "NAD", "AMX", "APU"});
+    const bool his_all = msms_in(resname, {"HIS", "HID", "HIE", "HIP", "HISL"});
+    if (at_elem == "H" || at_elem == "D") return 15;
+    if (water && at_elem == "O") return 2;
+    if (het && at_elem == "CA") return 18;
+    if (het && at_elem == "CD") return 22;
+    if (resname == "ACE" && at_name == "CA") return 9;
+    if (at_name == "N") return 4;
+    if (at_name == "CA") return 7;
+    if (at_name == "C") return 10;
+    if (at_name == "O") return 1;
+    if (at_name == "P") return 13;
+    if (at_name == "CB" && resname == "ALA") return 9;
+    if (at_name == "CB" && msms_in(resname, {"ILE", "THR", "VAL"})) return 7;
+    if (at_name == "CB") return 8;
+    if (at_name == "CG" &&
+        msms_in(resname, {"ASN", "ASP", "ASX", "HIS", "HIP", "HIE", "HID", "HISN",
+                          "HISL", "LEU", "PHE", "TRP", "TYR"}))
+        return 10;
+    if (at_name == "CG" && resname == "LEU") return 7;  // unreachable, kept
+    if (at_name == "CG") return 8;
+    if (resname == "GLN" && at_elem == "O") return 3;
+    if (resname == "ACE" && at_name == "CH3") return 9;
+    if (resname == "ARG" && at_name == "CD") return 8;
+    if (resname == "ARG" && msms_in(at_name, {"NE", "RE"})) return 4;
+    if (resname == "ARG" && at_name == "CZ") return 10;
+    if (resname == "ARG" && msms_starts(at_name, {"NH", "RH"})) return 5;
+    if (resname == "ASN" && at_name == "OD1") return 1;
+    if (resname == "ASN" && at_name == "ND2") return 5;
+    if (resname == "ASN" && msms_starts(at_name, {"AD"})) return 3;
+    if (resname == "ASP" && msms_starts(at_name, {"OD", "ED"})) return 3;
+    if (resname == "ASX" && msms_starts(at_name, {"OD1"})) return 1;
+    if (resname == "ASX" && at_name == "ND2") return 3;
+    if (resname == "ASX" && msms_starts(at_name, {"OD", "AD"})) return 3;
+    if (msms_in(resname, {"CYS", "CYX", "CYM"}) && at_name == "SG") return 13;
+    if (msms_in(resname, {"CYS", "MET"}) && msms_starts(at_name, {"LP"})) return 13;
+    if (resname == "CUH" && at_name == "SG") return 12;
+    if (resname == "GLU" && msms_starts(at_name, {"OE", "EE"})) return 3;
+    if (msms_in(resname, {"GLU", "GLN", "GLX"}) && at_name == "CD") return 10;
+    if (resname == "GLN" && at_name == "OE1") return 1;
+    if (resname == "GLN" && at_name == "NE2") return 5;
+    if (msms_in(resname, {"GLN", "GLX"}) && msms_starts(at_name, {"AE"})) return 3;
+    if (his_all && msms_in(at_name, {"CE1", "CD2"})) return 11;
+    if (msms_in(resname, {"HIS", "HID", "HIE", "HISL"}) && at_name == "ND1") return 14;
+    if (msms_in(resname, {"HID", "HIP"}) && msms_in(at_name, {"ND1", "RD1"})) return 4;
+    if (msms_in(resname, {"HIS", "HIE", "HIP"}) && msms_in(at_name, {"NE2", "RE2"})) return 4;
+    if (msms_in(resname, {"HID", "HISL"}) && msms_in(at_name, {"NE2", "RE2"})) return 14;
+    if (msms_in(resname, {"HIS", "HID", "HIP", "HISL"}) && msms_starts(at_name, {"AD", "AE"}))
+        return 4;
+    if (resname == "ILE" && at_name == "CG1") return 8;
+    if (resname == "ILE" && at_name == "CG2") return 9;
+    if (resname == "ILE" && msms_in(at_name, {"CD", "CD1"})) return 9;
+    if (resname == "LEU" && msms_starts(at_name, {"CD"})) return 9;
+    if (resname == "LYS" && msms_in(at_name, {"CG", "CD", "CE"})) return 8;
+    if (resname == "LYS" && msms_in(at_name, {"NZ", "KZ"})) return 6;
+    if (resname == "MET" && at_name == "SD") return 13;
+    if (resname == "MET" && at_name == "CE") return 9;
+    if (resname == "PHE" && msms_starts(at_name, {"CD", "CE", "CZ"})) return 11;
+    if (resname == "PRO" && msms_in(at_name, {"CG", "CD"})) return 8;
+    if (resname == "CSO" && msms_in(at_name, {"SE", "SEG"})) return 9;
+    if (resname == "CSO" && msms_starts(at_name, {"OD"})) return 3;
+    if (resname == "SER" && at_name == "OG") return 2;
+    if (resname == "THR" && at_name == "OG1") return 2;
+    if (resname == "THR" && at_name == "CG2") return 9;
+    if (resname == "TRP" && at_name == "CD1") return 11;
+    if (resname == "TRP" && msms_in(at_name, {"CD2", "CE2"})) return 10;
+    if (resname == "TRP" && at_name == "NE1") return 4;
+    if (resname == "TRP" && msms_in(at_name, {"CE3", "CZ2", "CZ3", "CH2"})) return 11;
+    if (resname == "TYR" && msms_in(at_name, {"CD1", "CD2", "CE1", "CE2"})) return 11;
+    if (resname == "TYR" && at_name == "CZ") return 10;
+    if (resname == "TYR" && at_name == "OH") return 2;
+    if (resname == "VAL" && msms_in(at_name, {"CG1", "CG2"})) return 9;
+    if (at_name == "CD") return 8;
+    const bool digit_end = msms_ends(at_name, {"1", "2", "3", "4", "5", "6", "7"});
+    if (fs && msms_starts(at_name, {"FE"}) && digit_end) return 21;
+    if (fs && msms_starts(at_name, {"S"}) && digit_end) return 13;
+    if (resname == "FS3" && at_name == "OXO") return 1;
+    if (resname == "FEO" && msms_in(at_name, {"FE1", "FE2"})) return 21;
+    if (resname == "HEM" && msms_in(at_name, {"O1", "O2"})) return 1;
+    if (resname == "HEM" && at_name == "FE") return 21;
+    if (resname == "HEM" &&
+        msms_in(at_name, {"CHA", "CHB", "CHC", "CHD", "CAB", "CAC", "CBB", "CBC"}))
+        return 11;
+    if (resname == "HEM" &&
+        msms_in(at_name, {"NA", "NB", "NC", "ND", "N A", "N B", "N C", "N D"}))
+        return 14;
+    if (resname == "HEM" &&
+        msms_in(at_name, {"C1A", "C1B", "C1C", "C1D", "C2A", "C2B", "C2C", "C2D",
+                          "C3A", "C3B", "C3C", "C3D", "C4A", "C4B", "C4C", "C4D",
+                          "CGA", "CGD"}))
+        return 10;
+    if (resname == "HEM" && msms_in(at_name, {"CMA", "CMB", "CMC", "CMD"})) return 9;
+    if (resname == "HEM" && at_name == "OH2") return 2;
+    if (resname == "AZI" && msms_in(at_name, {"N1", "N2", "N3"})) return 14;
+    if (resname == "MPD" && msms_in(at_name, {"C1", "C5", "C6"})) return 9;
+    if (resname == "MPD" && at_name == "C2") return 10;
+    if (resname == "MPD" && at_name == "C3") return 8;
+    if (resname == "MPD" && at_name == "C4") return 7;
+    if (resname == "MPD" && msms_in(at_name, {"O7", "O8"})) return 2;
+    if (msms_in(resname, {"SO4", "SUL"}) && at_name == "S") return 13;
+    if (msms_in(resname, {"SO4", "SUL", "PO4", "PHO"}) &&
+        msms_in(at_name, {"O1", "O2", "O3", "O4"}))
+        return 3;
+    if (resname == "PC " && msms_in(at_name, {"O1", "O2", "O3", "O4"})) return 3;
+    if (resname == "PC " && at_name == "P1") return 13;
+    if (resname == "PC " && msms_in(at_name, {"C1", "C2"})) return 8;
+    if (resname == "PC " && msms_in(at_name, {"C3", "C4", "C5"})) return 9;
+    if (resname == "PC " && at_name == "N1") return 14;
+    if (resname == "BIG" && at_name == "BAL") return 17;
+    if (msms_in(resname, {"POI", "DOT"}) && msms_in(at_name, {"POI", "DOT"})) return 23;
+    if (resname == "FMN" && msms_in(at_name, {"N1", "N5", "N10"})) return 4;
+    if (resname == "FMN" &&
+        msms_in(at_name, {"C2", "C4", "C7", "C8", "C10", "C4A", "C5A", "C9A"}))
+        return 10;
+    if (resname == "FMN" && msms_in(at_name, {"O2", "O4"})) return 1;
+    if (resname == "FMN" && at_name == "N3") return 14;
+    if (resname == "FMN" && msms_in(at_name, {"C6", "C9"})) return 11;
+    if (resname == "FMN" && msms_in(at_name, {"C7M", "C8M"})) return 9;
+    if (resname == "FMN" && msms_starts(at_name, {"C1", "C2", "C3", "C4", "C5"})) return 8;
+    if (resname == "FMN" && msms_starts(at_name, {"O2", "O3", "O4"})) return 2;
+    if (resname == "FMN" && msms_starts(at_name, {"O5"})) return 3;
+    if (resname == "FMN" && msms_in(at_name, {"OP1", "OP2", "OP3"})) return 3;
+    if (msms_in(resname, {"ALK", "MYR"}) && at_name == "OT1") return 3;
+    if (msms_in(resname, {"ALK", "MYR"}) && at_name == "C01") return 10;
+    if (resname == "ALK" && at_name == "C16") return 9;
+    if (resname == "MYR" && at_name == "C14") return 9;
+    if (msms_in(resname, {"ALK", "MYR"}) && msms_starts(at_name, {"C"})) return 8;
+    if (at_elem == "CU") return 20;
+    if (at_elem == "ZN") return 19;
+    if (at_elem == "MN") return 27;
+    if (at_elem == "FE") return 25;
+    if (at_elem == "MG") return 26;
+    if (at_elem == "CO") return 28;
+    if (at_elem == "SE") return 29;
+    if (at_elem == "YB") return 31;
+    if (at_name == "SEG") return 9;
+    if (at_name == "OXT") return 3;
+    if (msms_starts(at_name, {"OT", "E"})) return 3;
+    if (msms_starts(at_name, {"S"})) return 13;
+    if (msms_starts(at_name, {"C"})) return 7;
+    if (msms_starts(at_name, {"A"})) return 11;
+    if (msms_starts(at_name, {"O"})) return 1;
+    if (msms_starts(at_name, {"N", "R"})) return 4;
+    if (msms_starts(at_name, {"K"})) return 6;
+    if (msms_in(at_name, {"PA", "PB", "PC", "PD"})) return 13;
+    if (msms_starts(at_name, {"P"})) return 13;
+    if (cof && msms_starts(at_name, {"O"})) return 1;
+    if (cof && msms_starts(at_name, {"N"})) return 4;
+    if (cof && msms_starts(at_name, {"C"})) return 7;
+    if (cof && msms_starts(at_name, {"P"})) return 13;
+    if (cof && msms_starts(at_name, {"H"})) return 15;
+    return 0;
+}
+
+}  // namespace
+
+int msms_atom_type(const std::string &res_name, const std::string &atom_name,
+                   const std::string &element, const std::string &het_flag) {
+    return msms_rule_type(res_name, atom_name, element, het_flag);
+}
+
+double msms_atom_radius(const std::string &res_name, const std::string &atom_name,
+                        const std::string &element, const std::string &het_flag,
+                        bool united) {
+    const int type = msms_atom_type(res_name, atom_name, element, het_flag);
+    double r = get_msms_fallback_radius();
+    if (type != 0) msms_type_radius(type, united, r);
+    return r;
+}
+
+double get_msms_fallback_radius() { return 0.01; }
+
+std::vector<double> atom_radii(const std::string &radii_set,
+                               const std::vector<std::string> &res_names,
+                               const std::vector<std::string> &atom_names,
+                               const std::vector<std::string> &elements,
+                               const std::vector<std::string> &het_flags) {
+    const std::size_t n = atom_names.size();
+    const bool msms_united = radii_set == "msms_united";
+    const bool msms_explicit = radii_set == "msms_explicit";
+    const bool bondi = radii_set == "bondi";
+    const bool imp = radii_set == "imp";
+    const bool olga = radii_set == "olga";
+    if (!(msms_united || msms_explicit || bondi || imp || olga)) {
+        IMP_THROW("atom_radii: unknown radii set '" << radii_set
+                  << "'; one of bondi, msms_united, msms_explicit, imp, olga",
+                  IMP::ValueException);
+    }
+    const bool need_res = msms_united || msms_explicit || imp;
+    const bool need_elem = msms_united || msms_explicit || bondi;
+    if ((need_res && res_names.size() != n) || (need_elem && elements.size() != n) ||
+        (!het_flags.empty() && het_flags.size() != n)) {
+        IMP_THROW("atom_radii: " << n << " atom names but " << res_names.size()
+                  << " residue names, " << elements.size() << " elements and "
+                  << het_flags.size() << " hetero flags",
+                  IMP::ValueException);
+    }
+    static const std::string standard(" ");
+    std::vector<double> out(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        if (bondi) {
+            out[i] = vdw_radius(elements[i]);
+        } else if (olga) {
+            out[i] = olga_vdw_radius(atom_names[i]);
+        } else if (imp) {
+            out[i] = imp_atom_radius(res_names[i], atom_names[i]);
+        } else {
+            out[i] = msms_atom_radius(res_names[i], atom_names[i], elements[i],
+                                      het_flags.empty() ? standard : het_flags[i],
+                                      msms_united);
+        }
+    }
+    return out;
 }
 
 IMPBFF_END_NAMESPACE
