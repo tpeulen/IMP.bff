@@ -1,11 +1,10 @@
-"""The pair screen says which dye model produced each distance.
+"""A pair is measured between two clouds, or not at all.
 
 A pair is scored from the two sites' accessible volumes. When one of them
-comes back empty the screen measures between the two attachment points
-instead -- a reasonable fallback, and a different measurement -- and the row
-used to be labelled as a volume-based distance either way, so nothing
-downstream could separate them. On BmrA's closed state that was 1422 of 7750
-rows resting on a site with no volume while presented as volume-based.
+came back empty the screen measured between the two attachment points
+instead and ranked that row with the volume rows (flagged since 2026-09 as a
+Cbeta row; on BmrA's closed state 1422 of 7750 rows). Since 2026-12-20 a site
+with no volume -- no dye fits there -- pairs with nothing.
 """
 
 import os
@@ -20,12 +19,12 @@ def _path(name):
     return os.path.join(DATA, name)
 
 
-def _build_volume_the_way_the_screen_does(pdb, chain, seq_id, atom, options):
+def _volume(pdb, chain, seq_id, options):
     """The screen builds every site's volume with `labelizer_site_av`."""
     return bff.labelizer_site_av(pdb, chain, seq_id, options)
 
 
-def test_a_pair_measured_between_attachment_points_says_so():
+def test_a_site_without_a_volume_pairs_with_nothing():
     pdb = _path("1DDB-39.pdb")
     structure = bff.labelizer_read_structure(pdb)
 
@@ -42,20 +41,43 @@ def test_a_pair_measured_between_attachment_points_says_so():
 
     has_volume = {}
     for r in residues:
-        atom = "CB" if r.cb >= 0 else "CA"
-        volume = _build_volume_the_way_the_screen_does(
-                pdb, r.chain, r.seq_id, atom, options)
+        volume = _volume(pdb, r.chain, r.seq_id, options)
         has_volume[(r.chain, r.seq_id)] = volume.get_n_points() > 0
 
     # The slice has to contain both kinds of site, or the test proves nothing.
     assert any(has_volume.values()) and not all(has_volume.values())
 
+    paired = set()
     for pair in pairs:
-        both = (has_volume[(pair.asym_id_1, pair.seq_id_1)]
-                and has_volume[(pair.asym_id_2, pair.seq_id_2)])
-        claimed_a_volume = pair.probe_model == bff.PROBE_MODEL_ACCESSIBLE_VOLUME
-        assert claimed_a_volume == both, (
-            f"{pair.asym_id_1}{pair.seq_id_1}-{pair.asym_id_2}{pair.seq_id_2} "
-            f"claims {'a volume' if claimed_a_volume else 'the attachment point'}"
-            f" but {'both sites have' if both else 'a site lacks'} a volume"
-        )
+        assert pair.probe_model == bff.PROBE_MODEL_ACCESSIBLE_VOLUME
+        paired.add((pair.asym_id_1, pair.seq_id_1))
+        paired.add((pair.asym_id_2, pair.seq_id_2))
+    # every site with a volume pairs with every other, and no other site appears
+    with_volume = {k for k, v in has_volume.items() if v}
+    assert paired == with_volume
+    assert len(pairs) == len(with_volume) * (len(with_volume) - 1) // 2
+
+
+def test_a_refined_pair_without_a_volume_is_dropped():
+    """The alpha cone places a dye at every site; the refinement finds that
+    some have no volume. Those top pairs leave the result rather than keep
+    their screened distance or fall back to the attachment points."""
+    pdb = _path("1DDB-39.pdb")
+    structure = bff.labelizer_read_structure(pdb)
+    residues = [r for r in structure.residues if 20 <= r.seq_id <= 44]
+    scores = {bff.labelizer_residue_key(r.chain, r.seq_id): 2.0 for r in residues}
+    options = bff.LabelizerFRETOptions()
+    options.n_refine = 0
+    screened = list(bff.labelizer_fret_pair_scores(pdb, scores, options))
+    options.n_refine = len(screened)          # refine everything
+    refined = list(bff.labelizer_fret_pair_scores(pdb, scores, options))
+
+    empty = {(r.chain, r.seq_id) for r in residues
+             if _volume(pdb, r.chain, r.seq_id, options)
+             .get_n_points() == 0}
+    assert empty
+    expected = [p for p in screened
+                if (p.asym_id_1, p.seq_id_1) not in empty
+                and (p.asym_id_2, p.seq_id_2) not in empty]
+    assert len(refined) == len(expected) < len(screened)
+    assert all(p.probe_model == bff.PROBE_MODEL_ACCESSIBLE_VOLUME for p in refined)

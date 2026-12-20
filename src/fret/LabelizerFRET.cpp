@@ -56,7 +56,9 @@ struct LfSite {
 
 //! The distance between two placed dyes.
 /*! Two clouds give the distance the options ask for; two points can only give
-    the distance between them, which is what the reference's point models do. */
+    the distance between them, which is what the reference's point models do.
+    A volume site without a cloud is never placed (lf_place_sites), so a
+    volume distance is never measured between attachment points. */
 double lf_pair_distance(const LfSite& a, const LfSite& b,
                         const LabelizerFRETOptions& options) {
     if (a.has_av && b.has_av) {
@@ -285,9 +287,16 @@ std::vector<LfSite> lf_place_sites(
 
         if (probe_model == PROBE_MODEL_ACCESSIBLE_VOLUME) {
             // Keep the cloud: the pair distance is a property of the two
-            // distributions, not of their two mean positions.
-            const ProbeAccessibleVolume built =
-                    labelizer_site_av(pdb_path, r.chain, r.seq_id, options);
+            // distributions, not of their two mean positions. A site whose
+            // volume is empty -- no dye fits there -- or that has no
+            // attachment point is not placed, so it pairs with nothing.
+            ProbeAccessibleVolume built;
+            try {
+                built = labelizer_site_av(pdb_path, r.chain, r.seq_id, options);
+            } catch (const IMP::ValueException&) {
+                continue;
+            }
+            if (built.get_n_points() == 0) continue;
 
             double* pts = 0; int n_pts = 0;
             built.get_points(&pts, &n_pts);
@@ -302,10 +311,10 @@ std::vector<LfSite> lf_place_sites(
             double* mp = 0;
             int n_mp = 0;
             site.av.get_mean_position(&mp, &n_mp);
-            if (n_mp == 3) {
+            if (n_mp == 3 && site.av.get_n_points() > 0) {
                 site.mean = LfPoint(mp[0], mp[1], mp[2]);
                 site.placed = true;
-                site.has_av = site.av.get_n_points() > 0;
+                site.has_av = true;
             }
             std::free(mp);
         } else {
@@ -321,19 +330,6 @@ std::vector<LfSite> lf_place_sites(
         if (site.placed) out.push_back(site);
     }
     return out;
-}
-
-//! The model a row's distance actually came from.
-/*! A site whose accessible volume came back empty has no cloud, and
-    lf_pair_distance() then measures between the two attachment points. The row
-    has to say so. It is the only thing standing between "this pair is ranked
-    73rd" and a reader believing a dye was placed there: on hGBP1, 123 of 1953
-    pairs rest on a site with no volume, and on BmrA 247 of 7750 do. */
-ProbeModel lf_row_probe_model(const LabelizerFRETOptions& options,
-                              bool every_site_has_a_cloud) {
-    if (options.probe_model == PROBE_MODEL_ACCESSIBLE_VOLUME && !every_site_has_a_cloud)
-        return PROBE_MODEL_CBETA;
-    return options.probe_model;
 }
 
 bool lf_by_score(const LabelizerFRETPairScore& a, const LabelizerFRETPairScore& b) {
@@ -392,6 +388,18 @@ std::map<std::string, LfSite> lf_refined_sites(
     return out;
 }
 
+//! Remove the rows marked in \p drop.
+/*! A top pair whose refined site has no accessible volume is a pair no dye
+    fits at. It is removed rather than kept at its screened distance or
+    measured between the attachment points: either would rank it next to
+    pairs whose distance came from two clouds. */
+void lf_erase(std::vector<LabelizerFRETPairScore>* rows, const std::vector<bool>& drop) {
+    std::size_t w = 0;
+    for (std::size_t k = 0; k < rows->size(); ++k)
+        if (!drop[k]) (*rows)[w++] = (*rows)[k];
+    rows->resize(w);
+}
+
 //! The refined site of a chain and residue, or null when it was not placed.
 const LfSite* lf_find(const std::map<std::string, LfSite>& sites,
                       const std::string& chain, int seq_id) {
@@ -431,8 +439,7 @@ std::vector<LabelizerFRETPairScore> labelizer_fret_pair_scores(
             p.joined_label_score = labelizer_joined_label_score(ls, options.model);
             p.distance = lf_pair_distance(sites[i], sites[j], options);
             p.distance_2 = std::numeric_limits<double>::quiet_NaN();
-            p.probe_model = lf_row_probe_model(
-                    options, sites[i].has_av && sites[j].has_av);
+            p.probe_model = options.probe_model;
             p.value = labelizer_pair_score_single(p.joined_label_score, p.distance,
                                            options.forster_radius);
             out.push_back(p);
@@ -453,16 +460,21 @@ std::vector<LabelizerFRETPairScore> labelizer_fret_pair_scores(
         const std::map<std::string, LfSite> refined =
                 lf_refined_sites(s, pdb_path, label_scores, wanted, options);
         const LabelizerFRETOptions refine_options = lf_refine_options(options);
+        std::vector<bool> drop(out.size(), false);
         for (std::size_t k = 0; k < n; ++k) {
             const LfSite* a = lf_find(refined, out[k].asym_id_1, out[k].seq_id_1);
             const LfSite* b = lf_find(refined, out[k].asym_id_2, out[k].seq_id_2);
-            if (!a || !b) continue;
+            if (!a || !b) {
+                drop[k] = true;
+                continue;
+            }
             out[k].distance = lf_pair_distance(*a, *b, refine_options);
-            out[k].probe_model = lf_row_probe_model(refine_options, a->has_av && b->has_av);
+            out[k].probe_model = refine_options.probe_model;
             out[k].value = labelizer_pair_score_single(out[k].joined_label_score,
                                                        out[k].distance,
                                                        options.forster_radius);
         }
+        lf_erase(&out, drop);
         std::sort(out.begin(), out.end(), lf_by_score);
     }
     return out;
@@ -528,8 +540,7 @@ std::vector<LabelizerFRETPairScore> labelizer_pair_scores_two_states(
             p.joined_label_score = labelizer_joined_label_score(ls, options.model);
             p.distance = lf_pair_distance(a[i], a[j], options);
             p.distance_2 = lf_pair_distance(bi, bj, options);
-            p.probe_model = lf_row_probe_model(
-                    options, a[i].has_av && a[j].has_av && bi.has_av && bj.has_av);
+            p.probe_model = options.probe_model;
             p.value = labelizer_pair_score_double(p.joined_label_score, p.distance,
                                            p.distance_2, options.forster_radius);
             out.push_back(p);
@@ -557,6 +568,7 @@ std::vector<LabelizerFRETPairScore> labelizer_pair_scores_two_states(
         const std::map<std::string, LfSite> refined_2 =
                 lf_refined_sites(s2, pdb_path_2, label_scores_2, wanted_2, options);
         const LabelizerFRETOptions refine_options = lf_refine_options(options);
+        std::vector<bool> drop(out.size(), false);
         for (std::size_t k = 0; k < n; ++k) {
             LabelizerFRETPairScore& p = out[k];
             const LfSite* a1 = lf_find(refined_1, p.asym_id_1, p.seq_id_1);
@@ -565,14 +577,17 @@ std::vector<LabelizerFRETPairScore> labelizer_pair_scores_two_states(
                                        p.seq_id_1);
             const LfSite* b2 = lf_find(refined_2, lf_mapped_chain(options, p.asym_id_2),
                                        p.seq_id_2);
-            if (!a1 || !b1 || !a2 || !b2) continue;
+            if (!a1 || !b1 || !a2 || !b2) {
+                drop[k] = true;
+                continue;
+            }
             p.distance = lf_pair_distance(*a1, *b1, refine_options);
             p.distance_2 = lf_pair_distance(*a2, *b2, refine_options);
-            p.probe_model = lf_row_probe_model(
-                    refine_options, a1->has_av && b1->has_av && a2->has_av && b2->has_av);
+            p.probe_model = refine_options.probe_model;
             p.value = labelizer_pair_score_double(p.joined_label_score, p.distance,
                                                   p.distance_2, options.forster_radius);
         }
+        lf_erase(&out, drop);
         std::sort(out.begin(), out.end(), lf_by_score);
     }
     return out;

@@ -9,6 +9,8 @@ tests guard against:
   location, kept the labelled residue's own side chain, and (in the IMP module
   build) flattened the AV3 weights to one;
 * a glycine's dye was tied to its C-alpha instead of the ideal Cbeta;
+* a site with no volume was paired by its attachment point and ranked with
+  the volume rows (``test_labelizer_fret.py``);
 """
 
 import os

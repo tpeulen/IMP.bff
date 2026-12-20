@@ -304,6 +304,15 @@ IMPBFFEXPORT void labelizer_probe_mean_position(const LabelizerStructure& s,
     mode quadratic in AV builds rather than linear. That is a pure cost
     difference and changes no number, so it is not behind #LabelizerModel.
 
+    **A site without an accessible volume pairs with nothing.** When the
+    volume model is the screen's, a site whose volume is empty (no dye fits)
+    is left out before pairing; when it is the refinement's, a top pair with
+    such a site is removed from the result. Until 2026-12-20 those pairs were
+    measured between the two attachment points and ranked with the volume
+    rows (flagged #PROBE_MODEL_CBETA). Every row's `probe_model` is therefore
+    the model its distance came from: the refinement's for the refined rows,
+    the screen's for the rest.
+
     \param[in] pdb_path the structure
     \param[in] label_scores combined scores by residue key, from
                #IMP::bff::labelizer_combined_by_key
