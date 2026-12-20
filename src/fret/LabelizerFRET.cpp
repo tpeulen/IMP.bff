@@ -350,6 +350,44 @@ std::string lf_mapped_chain(const LabelizerFRETOptions& options,
     return it == options.chain_map.end() ? chain : it->second;
 }
 
+//! Does the screen have a refinement stage at all?
+bool lf_refines(const LabelizerFRETOptions& options) {
+    return options.n_refine > 0 && options.refine_probe_model != options.probe_model;
+}
+
+//! The options a refined row is measured with.
+LabelizerFRETOptions lf_refine_options(const LabelizerFRETOptions& options) {
+    LabelizerFRETOptions o = options;
+    o.probe_model = options.refine_probe_model;
+    return o;
+}
+
+//! The sites named in \p wanted, placed with the refinement's model, by key.
+std::map<std::string, LfSite> lf_refined_sites(
+        const LabelizerStructure& s, const std::string& pdb_path,
+        const std::map<std::string, double>& label_scores,
+        const std::set<std::string>& wanted, const LabelizerFRETOptions& options) {
+    std::map<std::string, double> subset;
+    for (std::set<std::string>::const_iterator it = wanted.begin(); it != wanted.end();
+         ++it) {
+        std::map<std::string, double>::const_iterator ls = label_scores.find(*it);
+        if (ls != label_scores.end()) subset[*it] = ls->second;
+    }
+    const std::vector<LfSite> placed =
+            lf_place_sites(s, pdb_path, subset, options, options.refine_probe_model);
+    std::map<std::string, LfSite> out;
+    for (std::size_t k = 0; k < placed.size(); ++k) out[placed[k].key] = placed[k];
+    return out;
+}
+
+//! The refined site of a chain and residue, or null when it was not placed.
+const LfSite* lf_find(const std::map<std::string, LfSite>& sites,
+                      const std::string& chain, int seq_id) {
+    std::map<std::string, LfSite>::const_iterator it =
+            sites.find(labelizer_residue_key(chain, seq_id));
+    return it == sites.end() ? 0 : &it->second;
+}
+
 }  // namespace
 
 std::vector<LabelizerFRETPairScore> labelizer_fret_pair_scores(
@@ -392,7 +430,7 @@ std::vector<LabelizerFRETPairScore> labelizer_fret_pair_scores(
 
     // Refine the best few with the expensive dye model. Only the sites those
     // pairs actually use are rebuilt.
-    if (options.n_refine > 0 && options.refine_probe_model != options.probe_model) {
+    if (lf_refines(options)) {
         const std::size_t n =
                 std::min(static_cast<std::size_t>(options.n_refine), out.size());
         std::set<std::string> wanted;
@@ -400,31 +438,18 @@ std::vector<LabelizerFRETPairScore> labelizer_fret_pair_scores(
             wanted.insert(labelizer_residue_key(out[k].asym_id_1, out[k].seq_id_1));
             wanted.insert(labelizer_residue_key(out[k].asym_id_2, out[k].seq_id_2));
         }
-        std::map<std::string, double> subset;
-        for (std::set<std::string>::const_iterator it = wanted.begin();
-             it != wanted.end(); ++it) {
-            subset[*it] = label_scores.find(*it)->second;
-        }
-        const std::vector<LfSite> refined = lf_place_sites(
-                s, pdb_path, subset, options, options.refine_probe_model);
-        std::map<std::string, std::size_t> by_key;
-        for (std::size_t k = 0; k < refined.size(); ++k) {
-            by_key[refined[k].key] = k;
-        }
-        LabelizerFRETOptions refine_options = options;
-        refine_options.probe_model = options.refine_probe_model;
+        const std::map<std::string, LfSite> refined =
+                lf_refined_sites(s, pdb_path, label_scores, wanted, options);
+        const LabelizerFRETOptions refine_options = lf_refine_options(options);
         for (std::size_t k = 0; k < n; ++k) {
-            const std::string k1 = labelizer_residue_key(out[k].asym_id_1, out[k].seq_id_1);
-            const std::string k2 = labelizer_residue_key(out[k].asym_id_2, out[k].seq_id_2);
-            if (!by_key.count(k1) || !by_key.count(k2)) continue;
-            out[k].distance = lf_pair_distance(refined[by_key[k1]],
-                                               refined[by_key[k2]],
-                                               refine_options);
-            out[k].probe_model = lf_row_probe_model(
-                    refine_options, refined[by_key[k1]].has_av && refined[by_key[k2]].has_av);
+            const LfSite* a = lf_find(refined, out[k].asym_id_1, out[k].seq_id_1);
+            const LfSite* b = lf_find(refined, out[k].asym_id_2, out[k].seq_id_2);
+            if (!a || !b) continue;
+            out[k].distance = lf_pair_distance(*a, *b, refine_options);
+            out[k].probe_model = lf_row_probe_model(refine_options, a->has_av && b->has_av);
             out[k].value = labelizer_pair_score_single(out[k].joined_label_score,
-                                                out[k].distance,
-                                                options.forster_radius);
+                                                       out[k].distance,
+                                                       options.forster_radius);
         }
         std::sort(out.begin(), out.end(), lf_by_score);
     }
@@ -499,6 +524,45 @@ std::vector<LabelizerFRETPairScore> labelizer_pair_scores_two_states(
         }
     }
     std::sort(out.begin(), out.end(), lf_by_score);
+
+    // Refine the best few in both conformations, as the single-state screen
+    // does: the sites of those pairs are rebuilt with the refinement's model
+    // in each structure, and both distances and the score are recomputed.
+    if (lf_refines(options)) {
+        const std::size_t n =
+                std::min(static_cast<std::size_t>(options.n_refine), out.size());
+        std::set<std::string> wanted_1, wanted_2;
+        for (std::size_t k = 0; k < n; ++k) {
+            wanted_1.insert(labelizer_residue_key(out[k].asym_id_1, out[k].seq_id_1));
+            wanted_1.insert(labelizer_residue_key(out[k].asym_id_2, out[k].seq_id_2));
+            wanted_2.insert(labelizer_residue_key(lf_mapped_chain(options, out[k].asym_id_1),
+                                                  out[k].seq_id_1));
+            wanted_2.insert(labelizer_residue_key(lf_mapped_chain(options, out[k].asym_id_2),
+                                                  out[k].seq_id_2));
+        }
+        const std::map<std::string, LfSite> refined_1 =
+                lf_refined_sites(s1, pdb_path_1, label_scores_1, wanted_1, options);
+        const std::map<std::string, LfSite> refined_2 =
+                lf_refined_sites(s2, pdb_path_2, label_scores_2, wanted_2, options);
+        const LabelizerFRETOptions refine_options = lf_refine_options(options);
+        for (std::size_t k = 0; k < n; ++k) {
+            LabelizerFRETPairScore& p = out[k];
+            const LfSite* a1 = lf_find(refined_1, p.asym_id_1, p.seq_id_1);
+            const LfSite* b1 = lf_find(refined_1, p.asym_id_2, p.seq_id_2);
+            const LfSite* a2 = lf_find(refined_2, lf_mapped_chain(options, p.asym_id_1),
+                                       p.seq_id_1);
+            const LfSite* b2 = lf_find(refined_2, lf_mapped_chain(options, p.asym_id_2),
+                                       p.seq_id_2);
+            if (!a1 || !b1 || !a2 || !b2) continue;
+            p.distance = lf_pair_distance(*a1, *b1, refine_options);
+            p.distance_2 = lf_pair_distance(*a2, *b2, refine_options);
+            p.probe_model = lf_row_probe_model(
+                    refine_options, a1->has_av && b1->has_av && a2->has_av && b2->has_av);
+            p.value = labelizer_pair_score_double(p.joined_label_score, p.distance,
+                                                  p.distance_2, options.forster_radius);
+        }
+        std::sort(out.begin(), out.end(), lf_by_score);
+    }
     return out;
 }
 

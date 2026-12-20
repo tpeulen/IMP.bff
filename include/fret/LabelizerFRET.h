@@ -311,9 +311,16 @@ IMPBFFEXPORT std::vector<LabelizerFRETPairScore> labelizer_fret_pair_scores(
 /*!
     The pair score is the *change* in transfer efficiency, so this is the mode
     that answers "which pair would report on this conformational change".
-    Positions are matched by residue number between the two structures, which
-    is the reference's convention (`fret_score.py:512`) and means the two files
-    must share a numbering.
+    Positions are matched by chain and residue number between the two
+    structures (#LabelizerFRETOptions::chain_map renames chains), so the two
+    files must share a numbering.
+
+    Screening and refinement work as in #labelizer_fret_pair_scores: the
+    pairs are screened with #LabelizerFRETOptions::probe_model, and the top
+    #LabelizerFRETOptions::n_refine are rebuilt with
+    #LabelizerFRETOptions::refine_probe_model in *both* conformations, so
+    `distance`, `distance_2` and the score of a refined row all come from the
+    refinement's model.
 
     \param[in] pdb_path_1,pdb_path_2 the two conformations
     \param[in] label_scores_1,label_scores_2 combined scores for each
