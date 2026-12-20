@@ -285,7 +285,9 @@ def _read_pdb_atoms(path):
 def test_1ddb_solvent_exposure_scores_against_the_reference():
     """The labelizer reference's own SE output for 1DDB (MSMS, probe 1.5,
     united radii, `N_SE11_MEAN_SURFACE_DIST` at min(depth, 4)): the score is a
-    table bin, so most residues land in exactly the reference's bin."""
+    table bin, so most residues land in exactly the reference's bin: 187 of
+    195 (95.9 %) on 2026-12-20, where the contact-surface
+    labelizer_residue_depth (Bondi radii, probe 1.4) lands 146 (74.9 %)."""
     rows = _read_pdb_atoms(os.path.join(DATA, "1DDB-39.pdb"))
     xyz = np.array([r[5:8] for r in rows])
     radii = bff.atom_radii("msms_united", [r[2] for r in rows], [r[3] for r in rows],
@@ -308,4 +310,4 @@ def test_1ddb_solvent_exposure_scores_against_the_reference():
     same = [abs(bff.labelizer_lookup(table, float(min(d, 4.0))) - reference[k]) < 1e-9
             for k, d in zip(keys, depth) if k in reference]
     assert len(same) == len(reference)
-    assert np.mean(same) > 0.85, "bin-exact fraction %.3f" % np.mean(same)
+    assert np.mean(same) > 0.93, "bin-exact fraction %.3f" % np.mean(same)
