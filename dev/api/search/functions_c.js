@@ -72,6 +72,8 @@ var searchData=
   ['molecularprobesimulation_69',['MolecularProbeSimulation',['../class_molecular_probe_simulation.html#a0cf3751e7cd2ccd1921c70ce27afc2cf',1,'MolecularProbeSimulation']]],
   ['moments_70',['moments',['../class_bayesian_evidence_mixture.html#a304971a96983addd17d3f8a05e080425',1,'BayesianEvidenceMixture']]],
   ['moments_5fvector_71',['moments_vector',['../class_bayesian_evidence_mixture.html#a3225f0ffe8cc37b46461d8fb963db803',1,'BayesianEvidenceMixture']]],
-  ['mu_72',['mu',['../class_ensemble_slice_kernel.html#ad6c3d2bec861d0fef11d3c220638b990',1,'EnsembleSliceKernel']]],
-  ['multiply_73',['multiply',['../class_fit_dataset.html#a9d2677f7fd180dd0ae46ad380a7a0ea1',1,'FitDataset']]]
+  ['msms_5fatom_5fradius_72',['msms_atom_radius',['../_vdw_radii_8h.html#abdf18b7f430a69d9c8d9b13f94e2485f',1,'VdwRadii.h']]],
+  ['msms_5fatom_5ftype_73',['msms_atom_type',['../_vdw_radii_8h.html#a81e44b68ae30be6771d3f9268eeffd19',1,'VdwRadii.h']]],
+  ['mu_74',['mu',['../class_ensemble_slice_kernel.html#ad6c3d2bec861d0fef11d3c220638b990',1,'EnsembleSliceKernel']]],
+  ['multiply_75',['multiply',['../class_fit_dataset.html#a9d2677f7fd180dd0ae46ad380a7a0ea1',1,'FitDataset']]]
 ];

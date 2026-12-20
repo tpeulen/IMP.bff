@@ -908,6 +908,7 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
 <p>Mean distance from a residue's atoms to the solvent-excluded surface. </p>
 <p>The reference's default solvent-exposure term is MSMS residue depth (<span class="tt">N_SE11_MEAN_SURFACE_DIST</span>, <span class="tt">solvent_exposure.py:157</span>), and MSMS does not run on any machine this package is developed on. This computes the same quantity from a numerically-built solvent-excluded surface: the probe centre is rolled over the atoms on the golden-spiral point set #IMP::bff::sphere_points, the points that no atom occludes are kept, and each is pulled back onto the surface by one probe radius.</p>
 <p>It is <em>not</em> MSMS and is not claimed to be. What it is measured against is the reference's own published output for 1DDB; the agreement is recorded in <span class="tt">okf/validation/labelizer_ab.md</span>.</p>
+<p>The SES itself (contact <em>and</em> reentrant parts, exterior only, with MSMS's radii) is #IMP::bff::SolventExcludedSurface, which reproduces MSMS's depth to 0.06 A rms (<span class="tt">okf/validation/ses_depth_msms.md</span>); this function is kept as it is because the native score's pins are taken with it.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">s</td><td>the structure </td></tr>

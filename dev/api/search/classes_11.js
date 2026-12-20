@@ -43,11 +43,12 @@ var searchData=
   ['smlmrestraint_40',['SMLMRestraint',['../class_s_m_l_m_restraint.html',1,'']]],
   ['smlmscoreresult_41',['SMLMScoreResult',['../struct_s_m_l_m_score_result.html',1,'']]],
   ['softsphereoverlappairscore_42',['SoftSphereOverlapPairScore',['../class_soft_sphere_overlap_pair_score.html',1,'']]],
-  ['sparselu_43',['SparseLU',['../class_sparse_l_u.html',1,'']]],
-  ['spectrum_44',['Spectrum',['../struct_spectrum.html',1,'']]],
-  ['spectrumgrid_45',['SpectrumGrid',['../class_spectrum_grid.html',1,'']]],
-  ['states_46',['States',['../class_states.html',1,'']]],
-  ['stretchkernel_47',['StretchKernel',['../class_stretch_kernel.html',1,'']]],
-  ['stripreport_48',['StripReport',['../struct_strip_report.html',1,'']]],
-  ['structuretable_49',['StructureTable',['../struct_structure_table.html',1,'']]]
+  ['solventexcludedsurface_43',['SolventExcludedSurface',['../class_solvent_excluded_surface.html',1,'']]],
+  ['sparselu_44',['SparseLU',['../class_sparse_l_u.html',1,'']]],
+  ['spectrum_45',['Spectrum',['../struct_spectrum.html',1,'']]],
+  ['spectrumgrid_46',['SpectrumGrid',['../class_spectrum_grid.html',1,'']]],
+  ['states_47',['States',['../class_states.html',1,'']]],
+  ['stretchkernel_48',['StretchKernel',['../class_stretch_kernel.html',1,'']]],
+  ['stripreport_49',['StripReport',['../struct_strip_report.html',1,'']]],
+  ['structuretable_50',['StructureTable',['../struct_structure_table.html',1,'']]]
 ];
