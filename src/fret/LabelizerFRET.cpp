@@ -14,6 +14,7 @@
 #include <set>
 #include <IMP/bff/probe/ProbeAccessibleVolumeBuilder.h>
 #include <IMP/bff/probe/ProbeAccessibleVolume.h>
+#include <IMP/bff/structure/VdwRadii.h>
 #include <IMP/bff/internal/OutputView.h>
 
 #include <limits>
@@ -172,35 +173,38 @@ void labelizer_alpha_cone_mean_position(const LabelizerStructure& s, int residue
     }
 }
 
-// -------- the accessible-volume door --------
-namespace {
+// -------- the accessible volume of a site --------
 
-ProbeAccessibleVolume core_av_door(const std::string& pdb_path, const std::string& chain,
-                              int resseq, const std::string& atom_name,
-                              double linker_length, double linker_width,
-                              double r1, double r2, double r3, double grid_resolution) {
-    // the core's file door (ProbeAccessibleVolumeBuilder.h), which is this road made public
-    return get_av_from_pdb(pdb_path, chain, resseq, atom_name, linker_length, linker_width,
-                           r1, r2, r3, grid_resolution, -1.0, 0);
+ProbeAccessibleVolume labelizer_site_av(const std::string& pdb_path,
+                                       const std::string& chain, int seq_id,
+                                       const LabelizerFRETOptions& options) {
+    const std::vector<PDBAtomRecord> kept =
+            labelling_site_obstacles(read_pdb_records(pdb_path), chain, seq_id);
+    // The attachment point: the Cbeta, else the C-alpha.
+    const PDBAtomRecord* cb = 0;
+    const PDBAtomRecord* ca = 0;
+    std::vector<double> xyzr;
+    xyzr.reserve(4 * kept.size());
+    for (const PDBAtomRecord& r : kept) {
+        xyzr.push_back(r.x);
+        xyzr.push_back(r.y);
+        xyzr.push_back(r.z);
+        xyzr.push_back(imp_atom_radius(r.res_name, r.atom_name) * options.radius_scale);
+        if (r.resseq != seq_id || (!chain.empty() && r.chain != chain) || r.hetatm) continue;
+        if (!cb && r.atom_name == "CB") cb = &r;
+        if (!ca && r.atom_name == "CA") ca = &r;
+    }
+    const PDBAtomRecord* anchor = cb ? cb : ca;
+    if (!anchor) {
+        IMP_THROW("no attachment atom for " << chain << seq_id << " in " << pdb_path,
+                  ValueException);
+    }
+    std::vector<double> source(3);
+    source[0] = anchor->x; source[1] = anchor->y; source[2] = anchor->z;
+    return get_av(xyzr.data(), static_cast<int>(kept.size()), 4, source,
+                  options.linker_length, options.linker_width, options.r1, options.r2,
+                  options.r3, options.grid_resolution, options.allowed_sphere_radius, 0);
 }
-
-LabelizerAvDoor& av_door() {
-    static LabelizerAvDoor door;
-    return door;
-}
-std::string& av_door_name() {
-    static std::string name = "core";
-    return name;
-}
-
-}  // namespace
-
-void labelizer_set_av_door(LabelizerAvDoor door) {
-    av_door() = door;
-    av_door_name() = door ? "imp" : "core";
-}
-
-std::string labelizer_get_av_door_name() { return av_door_name(); }
 
 void labelizer_probe_mean_position(const LabelizerStructure& s, const std::string& pdb_path,
                           int residue, const LabelizerFRETOptions& options,
@@ -223,11 +227,7 @@ void labelizer_probe_mean_position(const LabelizerStructure& s, const std::strin
     // "fewer than a thousand grid points" and skips it (fret_score.py:708);
     // here an empty cloud says the same thing without a magic count.
     const LabelizerResidue& r = s.residues[residue];
-    const std::string atom = r.cb >= 0 ? "CB" : "CA";
-    ProbeAccessibleVolume av = (av_door() ? av_door() : LabelizerAvDoor(core_av_door))(
-            pdb_path, r.chain, r.seq_id, atom, options.linker_length,
-            options.linker_width, options.r1, options.r2, options.r3,
-            options.grid_resolution);
+    ProbeAccessibleVolume av = labelizer_site_av(pdb_path, r.chain, r.seq_id, options);
     double* mp = 0;
     int n_mp = 0;
     av.get_mean_position(&mp, &n_mp);
@@ -271,11 +271,8 @@ std::vector<LfSite> lf_place_sites(
         if (probe_model == PROBE_MODEL_ACCESSIBLE_VOLUME) {
             // Keep the cloud: the pair distance is a property of the two
             // distributions, not of their two mean positions.
-            const std::string atom = r.cb >= 0 ? "CB" : "CA";
-            const ProbeAccessibleVolume built = (av_door() ? av_door() : LabelizerAvDoor(core_av_door))(
-                    pdb_path, r.chain, r.seq_id, atom, options.linker_length,
-                    options.linker_width, options.r1, options.r2, options.r3,
-                    options.grid_resolution);
+            const ProbeAccessibleVolume built =
+                    labelizer_site_av(pdb_path, r.chain, r.seq_id, options);
 
             double* pts = 0; int n_pts = 0;
             built.get_points(&pts, &n_pts);

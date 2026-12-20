@@ -99,9 +99,14 @@ struct IMPBFFEXPORT PDBAtomRecord {
     std::string alt_loc;
     //! How many `MODEL` records precede the atom: 0 or 1 is the first model.
     int model;
+    //! The insertion code, column 27; empty when blank. `52` and `52A` are
+    //! two residues with the same `resseq`.
+    std::string insertion_code;
+    //! Occupancy, columns 55-60; 1 when absent or unparseable.
+    double occupancy;
     PDBAtomRecord()
         : serial(0), resseq(0), x(0), y(0), z(0), vdw_radius(1.70), bfactor(0),
-          hetatm(false), model(0) {}
+          hetatm(false), model(0), occupancy(1.0) {}
     IMP_SHOWABLE_INLINE(PDBAtomRecord,
                         out << "PDBAtomRecord(" << chain << resseq << ":"
                             << atom_name << ")");
@@ -120,6 +125,34 @@ IMP_VALUES(PDBAtomRecord, PDBAtomRecords);
 */
 IMPBFFEXPORT std::vector<PDBAtomRecord> read_pdb_records(
         const std::string& pdb_path);
+
+//! The atoms that obstruct a dye attached to one residue, by FPS's rules.
+/*!
+    What an accessible volume at a labelling site should collide with, out of
+    every record of a file:
+
+    * the **first model** only;
+    * **no solvent** (`HOH`, `DOD`, `WAT`, `H2O`, `SOL`, `TIP`, `SPC`): a
+      crystal water is not there in solution. Ligands, ions and other HETATM
+      records stay -- they are;
+    * **one alternate location** per atom: the record with the highest
+      occupancy, the first one on a tie (blank alternate locations are always
+      kept);
+    * the **labelled residue's side chain removed** beyond the Cbeta -- the
+      dye's linker replaces it. The residue's backbone (`N`, `CA`, `C`, `O`,
+      `OXT`, their hydrogens) and its `CB` stay.
+
+    The labelled residue is \p chain and \p resseq with the insertion code of
+    the first record that has them (a file that holds `52` and `52A` names the
+    first of the two).
+
+    \param[in] rows the records, as #read_pdb_records reads them
+    \param[in] chain,resseq the labelled residue; an empty \p chain matches
+               any chain
+    \return the kept records, in file order
+*/
+IMPBFFEXPORT std::vector<PDBAtomRecord> labelling_site_obstacles(
+        const std::vector<PDBAtomRecord>& rows, const std::string& chain, int resseq);
 
 //! `(N, 4)` of x, y, z, radius — the obstacle array the solver takes.
 /*! Every ATOM/HETATM record (#read_pdb_records), its radius **IMP's**
@@ -207,8 +240,9 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av(
     The **file** front door of the core, one call the way labellib's
     `dyeDensityAV3` is one call: the structure's atoms with IMP's radii times
     \p radius_scale (#load_structure_with_vdw), the attachment atom's position
-    (#get_attachment_point), then #get_av. This is the road the Labelizer's
-    AV-mode sites take under the standalone build.
+    (#get_attachment_point), then #get_av. A labelling site's volume, which
+    should not collide with waters or the labelled side chain, is
+    #IMP::bff::labelizer_site_av.
 
     The IMP module build also has #get_av_from_structure (ProbeAccessibleVolumeDecorator.h), which reads
     the structure through IMP::atom. Both roads take IMP's radii times the

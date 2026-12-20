@@ -5,10 +5,14 @@ reference (``okf/validation/labelizer_fret_path.md``) found the defects these
 tests guard against:
 
 * the two-state screen never refined, whatever ``n_refine`` said;
+* a site's accessible volume collided with crystal waters and every alternate
+  location, kept the labelled residue's own side chain, and (in the IMP module
+  build) flattened the AV3 weights to one;
 """
 
 import os
 
+import numpy as np
 import pytest
 
 import IMP.bff as bff
@@ -89,3 +93,94 @@ def test_a_refined_structure_paired_with_itself_still_reports_nothing(mbp_scores
     assert refined
     assert all(p.distance == p.distance_2 for p in refined)
     assert max(p.value for p in pairs) == 0.0
+
+
+def _atom(serial, name, res, chain, resseq, xyz, alt=" ", occ=1.0, het=False, icode=" "):
+    record = "HETATM" if het else "ATOM  "
+    return ("%-6s%5d %-4s%1s%3s %1s%4d%1s   %8.3f%8.3f%8.3f%6.2f%6.2f\n"
+            % (record, serial, " " + name if len(name) < 4 else name, alt, res, chain,
+               resseq, icode, xyz[0], xyz[1], xyz[2], occ, 20.0))
+
+
+@pytest.fixture
+def site_file(tmp_path):
+    """A lysine to label (A10), a neighbour with two conformers, a ligand, a water."""
+    rows = [
+        ("N", "LYS", 10, (0.0, 0.0, 0.0)), ("CA", "LYS", 10, (1.46, 0.0, 0.0)),
+        ("C", "LYS", 10, (2.0, 1.4, 0.0)), ("O", "LYS", 10, (1.3, 2.4, 0.0)),
+        ("CB", "LYS", 10, (2.0, -0.8, 1.2)), ("CG", "LYS", 10, (3.5, -0.8, 1.3)),
+        ("CD", "LYS", 10, (4.0, -1.6, 2.5)), ("NZ", "LYS", 10, (5.5, -1.6, 2.6)),
+    ]
+    lines = [_atom(i + 1, n, r, "A", q, x) for i, (n, r, q, x) in enumerate(rows)]
+    serial = len(lines)
+    # SER 11: OG in two conformers, B more occupied; CB in two at equal occupancy
+    for name, alt, occ, x in (("CA", " ", 1.0, (3.0, 2.0, 0.0)),
+                              ("CB", "A", 0.5, (3.5, 3.0, 1.0)),
+                              ("CB", "B", 0.5, (3.6, 3.1, 1.1)),
+                              ("OG", "A", 0.4, (4.5, 3.5, 1.5)),
+                              ("OG", "B", 0.6, (4.0, 4.0, 2.0))):
+        serial += 1
+        lines.append(_atom(serial, name, "SER", "A", 11, x, alt=alt, occ=occ))
+    serial += 1
+    lines.append(_atom(serial, "C1", "LIG", "A", 101, (-6.0, 0.0, 0.0), het=True))
+    serial += 1
+    lines.append(_atom(serial, "O", "HOH", "A", 201, (-3.0, 3.0, 3.0), het=True))
+    path = tmp_path / "site.pdb"
+    path.write_text("".join(lines) + "END\n")
+    return str(path)
+
+
+def test_the_obstacles_of_a_site_follow_fps(site_file):
+    kept = bff.labelling_site_obstacles(bff.read_pdb_records(site_file), "A", 10)
+    names = [(r.resseq, r.atom_name, r.alt_loc) for r in kept]
+    # the labelled lysine keeps its backbone and Cbeta, nothing beyond
+    assert [n for q, n, _ in names if q == 10] == ["N", "CA", "C", "O", "CB"]
+    # one conformer per atom: OG's better occupied B, CB's first on a tie
+    assert (11, "OG", "B") in names and (11, "OG", "A") not in names
+    assert (11, "CB", "A") in names and (11, "CB", "B") not in names
+    # the ligand is an obstacle, the water is not
+    assert (101, "C1", "") in names
+    assert not any(q == 201 for q, _, _ in names)
+    # another residue's side chain is untouched
+    kept_11 = bff.labelling_site_obstacles(bff.read_pdb_records(site_file), "A", 11)
+    assert [r.atom_name for r in kept_11 if r.resseq == 10] == ["N", "CA", "C", "O", "CB", "CG", "CD", "NZ"]
+
+
+def test_the_record_reader_reads_occupancy_and_insertion_code(tmp_path):
+    path = tmp_path / "icode.pdb"
+    path.write_text(_atom(1, "CA", "GLY", "H", 52, (0, 0, 0), occ=0.35)
+                    + _atom(2, "CA", "GLY", "H", 52, (3.8, 0, 0), icode="A") + "END\n")
+    rows = bff.read_pdb_records(str(path))
+    assert [r.insertion_code for r in rows] == ["", "A"]
+    assert rows[0].occupancy == pytest.approx(0.35) and rows[1].occupancy == 1.0
+
+
+def _xyzr(records, scale):
+    return np.array([[r.x, r.y, r.z, bff.imp_atom_radius(r.res_name, r.atom_name) * scale]
+                     for r in records], dtype=float)
+
+
+def test_a_site_volume_is_the_av_of_the_site_obstacles():
+    """``labelizer_site_av`` is ``get_av`` over ``labelling_site_obstacles``,
+    with FPS's allowed sphere and the AV3 weights kept."""
+    pdb = _path("1DDB-39.pdb")
+    o = bff.LabelizerFRETOptions()
+    o.grid_resolution = 1.0
+    structure = bff.labelizer_read_structure(pdb)
+    residue = next(r for r in structure.residues if r.comp_id == "LYS" and r.cb >= 0)
+    av = bff.labelizer_site_av(pdb, residue.chain, residue.seq_id, o)
+    kept = bff.labelling_site_obstacles(bff.read_pdb_records(pdb), residue.chain,
+                                        residue.seq_id)
+    cb = next(r for r in kept if r.resseq == residue.seq_id and r.atom_name == "CB"
+              and r.chain == residue.chain)
+    expected = bff.get_av(np.ascontiguousarray(_xyzr(kept, o.radius_scale)),
+                          [cb.x, cb.y, cb.z], o.linker_length, o.linker_width,
+                          o.r1, o.r2, o.r3, o.grid_resolution,
+                          0.5 * o.linker_width, 0)
+    got = np.asarray(av.get_points()).reshape(-1, 4)
+    want = np.asarray(expected.get_points()).reshape(-1, 4)
+    assert got.shape[0] > 100
+    np.testing.assert_array_equal(got, want)
+    # AV3 weights: a voxel reached by k of the three dye spheres weighs k/3
+    weights = set(np.round(got[:, 3], 6))
+    assert len(weights) > 1 and max(weights) == pytest.approx(1.0)

@@ -39,6 +39,7 @@
 #include <memory>
 #include <fstream>
 #include <map>
+#include <tuple>
 #include <sstream>
 #include <string>
 #include <sys/stat.h>
@@ -159,6 +160,13 @@ std::vector<PDBAtomRecord> parse_pdb_stream(std::istream& in, const std::string&
         row.y = std::strtod(ys.c_str(), &end); if (*end != '\0') continue;
         row.z = std::strtod(zs.c_str(), &end); if (*end != '\0') continue;
         row.chain = internal::trimmed(line.substr(21, 1));
+        row.insertion_code = internal::trimmed(line.substr(26, 1));
+        {
+            const std::string occ = internal::trimmed(line.substr(54, 6));
+            char* occ_end = 0;
+            const double value = std::strtod(occ.c_str(), &occ_end);
+            if (!occ.empty() && *occ_end == '\0') row.occupancy = value;
+        }
         row.atom_name = internal::trimmed(line.substr(12, 4));
         row.res_name = internal::trimmed(line.substr(17, 3));
         // An optional B-factor must not discard an otherwise valid atom.
@@ -272,6 +280,61 @@ std::vector<PDBAtomRecord> read_pdb_records(const std::string& pdb_path) {
         return rows;
     }
     return avb::parse_pdb(pdb_path);
+}
+
+namespace {
+bool is_solvent_residue(const std::string& res_name) {
+    return res_name == "HOH" || res_name == "DOD" || res_name == "WAT" ||
+           res_name == "H2O" || res_name == "SOL" || res_name == "TIP" ||
+           res_name == "SPC";
+}
+
+//! What a stripped residue keeps: its backbone, the hydrogens on it, the Cbeta.
+bool is_kept_at_a_labelled_residue(const std::string& atom_name) {
+    static const char* const keep[] = {"N",  "CA", "C",   "O",   "OXT", "CB", "H",
+                                       "H1", "H2", "H3",  "HA",  "HA2", "HA3"};
+    for (const char* k : keep)
+        if (atom_name == k) return true;
+    return false;
+}
+}  // namespace
+
+std::vector<PDBAtomRecord> labelling_site_obstacles(
+        const std::vector<PDBAtomRecord>& rows, const std::string& chain, int resseq) {
+    // The labelled residue's insertion code: the first record that names it.
+    std::string site_icode;
+    for (const PDBAtomRecord& r : rows) {
+        if (r.model > 1) break;
+        if (r.resseq == resseq && (chain.empty() || r.chain == chain)) {
+            site_icode = r.insertion_code;
+            break;
+        }
+    }
+    // One alternate location per atom: the best occupancy, the first on a tie.
+    typedef std::tuple<std::string, int, std::string, std::string> AtomKey;
+    std::map<AtomKey, std::size_t> best;
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        const PDBAtomRecord& r = rows[i];
+        if (r.model > 1 || r.alt_loc.empty()) continue;
+        const AtomKey key(r.chain, r.resseq, r.insertion_code, r.atom_name);
+        std::map<AtomKey, std::size_t>::iterator it = best.find(key);
+        if (it == best.end()) best[key] = i;
+        else if (r.occupancy > rows[it->second].occupancy) it->second = i;
+    }
+    std::vector<PDBAtomRecord> out;
+    out.reserve(rows.size());
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        const PDBAtomRecord& r = rows[i];
+        if (r.model > 1 || is_solvent_residue(r.res_name)) continue;
+        if (!r.alt_loc.empty() &&
+            best[AtomKey(r.chain, r.resseq, r.insertion_code, r.atom_name)] != i)
+            continue;
+        const bool at_site = r.resseq == resseq && (chain.empty() || r.chain == chain) &&
+                             r.insertion_code == site_icode;
+        if (at_site && !is_kept_at_a_labelled_residue(r.atom_name)) continue;
+        out.push_back(r);
+    }
+    return out;
 }
 
 void load_structure_with_vdw(const std::string& pdb_path, double** out_view,

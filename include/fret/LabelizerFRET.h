@@ -43,7 +43,6 @@
 
 #include <IMP/bff/fret/LabelizerScore.h>
 #include <IMP/bff/probe/ProbeAccessibleVolume.h>
-#include <functional>
 
 IMPBFF_BEGIN_NAMESPACE
 
@@ -134,6 +133,14 @@ struct IMPBFFEXPORT LabelizerFRETOptions {
     */
     std::map<std::string, std::string> chain_map;
 
+    //! The factor on IMP's atom radii as the obstacle set of a site's
+    //! accessible volume (#IMP::bff::AV_DEFAULT_RADIUS_SCALE).
+    double radius_scale;
+
+    //! The allowed sphere around the attachment point, A; negative derives it
+    //! from the linker width as FPS does (`LinkerInitialSphere`, half the width).
+    double allowed_sphere_radius;
+
     LabelizerFRETOptions()
         : probe_model(PROBE_MODEL_ALPHA_CONE),
           refine_probe_model(PROBE_MODEL_ACCESSIBLE_VOLUME), n_refine(300),
@@ -146,7 +153,8 @@ struct IMPBFFEXPORT LabelizerFRETOptions {
           r1(AV_DEFAULT_AV3_RADIUS1), r2(AV_DEFAULT_AV3_RADIUS2), r3(AV_DEFAULT_AV3_RADIUS3),
           grid_resolution(AV_DEFAULT_SIMULATION_GRID_RESOLUTION), distance_type("RDAMeanE"),
           alpha_cone_radius(20.0), alpha_cone_offset(-1.0),
-          model(LABELIZER_MODEL_PUBLISHED) {}
+          model(LABELIZER_MODEL_PUBLISHED), radius_scale(AV_DEFAULT_RADIUS_SCALE),
+          allowed_sphere_radius(-1.0) {}
 };
 
 //! One scored pair of labelling sites.
@@ -357,24 +365,41 @@ IMPBFFEXPORT int labelizer_cbeta_difference_map(const LabelizerStructure& s1,
                                          double** out_view, int* n_out_view,
                                          const std::string& chain = "");
 
-// -------- the accessible-volume door the site scores use --------
-//! How a labelling site's accessible volume is built from a structure file.
-/*! The core's road reads the PDB itself (ProbeAccessibleVolumeBuilder.h: the records, the van
-    der Waals table, the attachment atom) and runs the array door, get_av().
-    The connection layer installs IMP's road at load -- get_av_from_structure,
-    which reads through IMP::atom and uses the radii IMP assigns -- so an IMP
-    build scores exactly as it did. The two roads differ in the radii they
-    give the obstacles; which table the module should stand on is an open
-    decision (PRD-137, deferred), and until it is made the door says which
-    road is in force. */
-typedef std::function<ProbeAccessibleVolume(
-        const std::string& pdb_path, const std::string& chain, int resseq,
-        const std::string& atom_name, double linker_length, double linker_width,
-        double r1, double r2, double r3, double grid_resolution)> LabelizerAvDoor;
-//! Replace the road (the layer does at load); an empty function restores the core's.
-IMPBFFEXPORT void labelizer_set_av_door(LabelizerAvDoor door);
-//! The road in force: "core" or "imp".
-IMPBFFEXPORT std::string labelizer_get_av_door_name();
+// -------- the accessible volume of a site --------
+
+//! The accessible volume of a dye at one labelling site.
+/*!
+    The volume every accessible-volume site of the pair screen is built from,
+    the same in the IMP module build and the standalone core:
+
+    * the obstacles are #IMP::bff::labelling_site_obstacles -- first model, no
+      solvent (ligands and ions stay), one alternate location per atom
+      (highest occupancy, first on a tie), the labelled residue's side chain
+      removed beyond the Cbeta -- at IMP's radii times
+      #LabelizerFRETOptions::radius_scale;
+    * the allowed sphere around the attachment point is
+      #LabelizerFRETOptions::allowed_sphere_radius, FPS's
+      `LinkerInitialSphere` (half the linker width) by default;
+    * the dye is the options' three radii, and the cloud keeps FPS's AV3
+      weights (a voxel reached by k of the three spheres weighs k/3) -- it is
+      not flattened to one, which would turn an AV3 into the AV1 of its
+      smallest radius.
+
+    Until 2026-12-20 the screen built its volumes through a replaceable door:
+    the core's road read *every* record (crystal waters and all alternate
+    locations as obstacles, the labelled side chain in place), and the IMP
+    road that the module build installed at load (#get_av_from_structure)
+    flattened the AV3 weights. The pip core, which is what labelizer's image
+    installs, never had the IMP road at all.
+
+    \param[in] pdb_path the structure
+    \param[in] chain,seq_id the labelled residue
+    \param[in] options the dye, the grid and the obstacle settings
+    \throw ValueException when the residue has no Cbeta and no C-alpha
+*/
+IMPBFFEXPORT ProbeAccessibleVolume labelizer_site_av(const std::string& pdb_path,
+                                                    const std::string& chain, int seq_id,
+                                                    const LabelizerFRETOptions& options);
 
 IMPBFF_END_NAMESPACE
 

@@ -21,20 +21,8 @@ def _path(name):
 
 
 def _build_volume_the_way_the_screen_does(pdb, chain, seq_id, atom, options):
-    """The screen builds its volumes through the installed AV door.
-
-    An IMP build installs its own door (IMP::atom's reader and radii) over the
-    core one, and the two do not agree site for site -- on this structure one
-    finds 46 sites with no volume and the other 42, agreeing on 39. A check
-    that rebuilt the volume with the wrong builder would be testing the
-    difference between the two readers, not the thing this file is about.
-    """
-    builder = (bff.get_av_from_structure
-               if bff.labelizer_get_av_door_name() == "imp"
-               else bff.get_av_from_pdb)
-    return builder(pdb, chain, seq_id, atom, options.linker_length,
-                   options.linker_width, options.r1, options.r2, options.r3,
-                   options.grid_resolution)
+    """The screen builds every site's volume with `labelizer_site_av`."""
+    return bff.labelizer_site_av(pdb, chain, seq_id, options)
 
 
 def test_a_pair_measured_between_attachment_points_says_so():
