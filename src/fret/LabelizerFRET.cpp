@@ -220,7 +220,8 @@ ProbeAccessibleVolume labelizer_site_av(const std::string& pdb_path,
     std::free(cb);
     return get_av(xyzr.data(), static_cast<int>(kept.size()), 4, source,
                   options.linker_length, options.linker_width, options.r1, options.r2,
-                  options.r3, options.grid_resolution, options.allowed_sphere_radius, 0);
+                  options.r3, options.grid_resolution, options.allowed_sphere_radius, 0,
+                  options.lattice_on_source);
 }
 
 void labelizer_probe_mean_position(const LabelizerStructure& s, const std::string& pdb_path,

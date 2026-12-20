@@ -11,6 +11,8 @@ tests guard against:
 * a glycine's dye was tied to its C-alpha instead of the ideal Cbeta;
 * a site with no volume was paired by its attachment point and ranked with
   the volume rows (``test_labelizer_fret.py``);
+* the lattice was absolute, so where a site fell inside its voxel -- which
+  changes with a rigid motion of the structure -- moved its volume.
 """
 
 import os
@@ -179,7 +181,7 @@ def test_a_site_volume_is_the_av_of_the_site_obstacles():
     expected = bff.get_av(np.ascontiguousarray(_xyzr(kept, o.radius_scale)),
                           [cb.x, cb.y, cb.z], o.linker_length, o.linker_width,
                           o.r1, o.r2, o.r3, o.grid_resolution,
-                          0.5 * o.linker_width, 0)
+                          0.5 * o.linker_width, 0, True)
     got = np.asarray(av.get_points()).reshape(-1, 4)
     want = np.asarray(expected.get_points()).reshape(-1, 4)
     assert got.shape[0] > 100
@@ -209,3 +211,53 @@ def test_a_glycine_is_labelled_at_its_ideal_cbeta():
         assert 1.3 < np.linalg.norm(anchor - ca) < 1.6   # a bond away, not on CA
         checked += 1
     assert checked == 4
+
+
+def _site_array():
+    pdb = _path("1DDB-39.pdb")
+    structure = bff.labelizer_read_structure(pdb)
+    r = next(r for r in structure.residues if r.comp_id == "LYS" and r.cb >= 0)
+    kept = bff.labelling_site_obstacles(bff.read_pdb_records(pdb), r.chain, r.seq_id)
+    cb = next(a for a in kept if a.resseq == r.seq_id and a.atom_name == "CB")
+    return _xyzr(kept, 0.84), np.array([cb.x, cb.y, cb.z])
+
+
+def _cloud(atoms, source, on_source, step=0.8):
+    av = bff.get_av(np.ascontiguousarray(atoms), [float(x) for x in source], 20.5, 4.5,
+                    8.1, 4.2, 1.5, step, 2.25, 0, on_source)
+    return av, np.asarray(av.get_points(), dtype=float).reshape(-1, 4)
+
+
+def test_the_lattice_on_the_source_has_a_node_there():
+    atoms, source = _site_array()
+    av, pts = _cloud(atoms, source, True)
+    offsets = (pts[:, :3] - source) / 0.8
+    np.testing.assert_allclose(offsets, np.rint(offsets), atol=1e-6)
+    np.testing.assert_allclose(av.get_attachment_point(), source)
+    assert av.get_params()["lattice_on_source"] == "1"
+
+
+def test_the_lattice_on_the_source_moves_with_the_structure():
+    """A rigid translation of the structure translates the volume exactly; on
+    the absolute lattice it does not (the voxels stay where they were)."""
+    atoms, source = _site_array()
+    shift = np.array([0.317, -0.211, 0.533])
+    moved = atoms.copy()
+    moved[:, :3] += shift
+    _, a = _cloud(atoms, source, True)
+    _, b = _cloud(moved, source + shift, True)
+    assert a.shape == b.shape
+    np.testing.assert_allclose(b[:, :3], a[:, :3] + shift, atol=1e-6)
+    np.testing.assert_array_equal(b[:, 3], a[:, 3])
+    _, c = _cloud(atoms, source, False)
+    _, d = _cloud(moved, source + shift, False)
+    assert c.shape != d.shape or not np.allclose(d[:, :3], c[:, :3] + shift)
+
+
+def test_the_absolute_lattice_is_still_the_array_doors_default():
+    atoms, source = _site_array()
+    plain = bff.get_av(np.ascontiguousarray(atoms), [float(x) for x in source], 20.5, 4.5,
+                       8.1, 4.2, 1.5, 0.8, 2.25, 0)
+    _, off = _cloud(atoms, source, False)
+    np.testing.assert_array_equal(np.asarray(plain.get_points()).reshape(-1, 4), off)
+    assert "lattice_on_source" not in plain.get_params()

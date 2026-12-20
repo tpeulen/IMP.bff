@@ -744,7 +744,38 @@ ProbeAccessibleVolume get_av(double* atoms_xyzr, int n_atoms, int n_cols,
                             double linker_length, double linker_width,
                             double r1, double r2, double r3,
                             double grid_resolution,
-                            double allowed_sphere_radius, int search_stencil) {
+                            double allowed_sphere_radius, int search_stencil,
+                            bool lattice_on_source) {
+    if (lattice_on_source && n_cols == 4 && source_xyz.size() == 3 &&
+        grid_resolution > 0.0) {
+        // Move everything by less than a voxel so that the attachment point
+        // sits on a lattice node, search there, and move the volume back.
+        // std::nearbyint rounds half to even, as numpy's rint does.
+        const double h = grid_resolution;
+        double shift[3];
+        std::vector<double> source(3);
+        for (int k = 0; k < 3; ++k) {
+            shift[k] = source_xyz[k] - h * std::nearbyint(source_xyz[k] / h);
+            source[k] = source_xyz[k] - shift[k];
+        }
+        std::vector<double> atoms(atoms_xyzr, atoms_xyzr + static_cast<std::size_t>(n_atoms) * 4);
+        for (int i = 0; i < n_atoms; ++i)
+            for (int k = 0; k < 3; ++k) atoms[static_cast<std::size_t>(i) * 4 + k] -= shift[k];
+        const ProbeAccessibleVolume on_node =
+                get_av(atoms.data(), n_atoms, 4, source, linker_length, linker_width, r1, r2,
+                       r3, grid_resolution, allowed_sphere_radius, search_stencil, false);
+        std::vector<double> points = on_node.get_points_vector();
+        for (std::size_t i = 0; i + 4 <= points.size(); i += 4)
+            for (int k = 0; k < 3; ++k) points[i + k] += shift[k];
+        std::vector<double> origin = on_node.get_grid_origin_vector();
+        for (std::size_t k = 0; k < origin.size() && k < 3; ++k) origin[k] += shift[k];
+        ProbeAccessibleVolume av(points, on_node.get_density_vector(), origin,
+                                 on_node.get_grid_step(), "", source_xyz);
+        std::map<std::string, std::string> params = on_node.get_params();
+        params["lattice_on_source"] = "1";
+        av.set_params(params);
+        return av;
+    }
     if (n_cols != 4) {
         IMP_THROW("obstacles must be (N, 4) of x, y, z, radius, not (" << n_atoms
                           << ", " << n_cols << ")",

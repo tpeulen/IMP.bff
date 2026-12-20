@@ -222,6 +222,16 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av_lattice(
                (#IMP::bff::AV_DEFAULT_ALLOWED_SPHERE); < 0 derives it from the linker width
                (#IMP::bff::av_derived_allowed_sphere_radius)
     \param[in] search_stencil see #IMP::bff::resample_av
+    \param[in] lattice_on_source put a voxel centre on the attachment point
+               (LabelLib's and FPS's grid) instead of on the absolute lattice
+               `k * grid_resolution`. The obstacles are moved by less than a
+               voxel for the search and the volume is moved back, so the
+               cloud, the grid origin and the attachment point are in the
+               caller's frame. On the absolute lattice where the attachment
+               point falls inside its voxel is arbitrary and adds
+               orientation noise to a distance (half of it, measured on
+               labelizer's refinement: `okf/validation/labelizer_fret_path.md`);
+               off by default, which keeps this door's volumes as they were.
 */
 IMPBFFEXPORT ProbeAccessibleVolume get_av(
         double* atoms_xyzr, int n_atoms, int n_cols,
@@ -230,7 +240,8 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av(
         double linker_width = IMP::bff::AV_DEFAULT_LINKER_WIDTH,
         double r1 = IMP::bff::AV_DEFAULT_RADIUS1, double r2 = 0.0, double r3 = 0.0,
         double grid_resolution = IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION,
-        double allowed_sphere_radius = IMP::bff::AV_DEFAULT_ALLOWED_SPHERE, int search_stencil = 0);
+        double allowed_sphere_radius = IMP::bff::AV_DEFAULT_ALLOWED_SPHERE, int search_stencil = 0,
+        bool lattice_on_source = false);
 
 
 

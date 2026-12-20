@@ -141,6 +141,13 @@ struct IMPBFFEXPORT LabelizerFRETOptions {
     //! from the linker width as FPS does (`LinkerInitialSphere`, half the width).
     double allowed_sphere_radius;
 
+    //! Put a voxel centre on each site's attachment point (FPS's and
+    //! LabelLib's grid) rather than on the absolute lattice; see
+    //! #IMP::bff::get_av. On by default: where an attachment point falls
+    //! inside an absolute voxel is arbitrary, and on labelizer's refinement it
+    //! doubled the scatter of a distance under a rotation of the structure.
+    bool lattice_on_source;
+
     LabelizerFRETOptions()
         : probe_model(PROBE_MODEL_ALPHA_CONE),
           refine_probe_model(PROBE_MODEL_ACCESSIBLE_VOLUME), n_refine(300),
@@ -154,7 +161,7 @@ struct IMPBFFEXPORT LabelizerFRETOptions {
           grid_resolution(AV_DEFAULT_SIMULATION_GRID_RESOLUTION), distance_type("RDAMeanE"),
           alpha_cone_radius(20.0), alpha_cone_offset(-1.0),
           model(LABELIZER_MODEL_PUBLISHED), radius_scale(AV_DEFAULT_RADIUS_SCALE),
-          allowed_sphere_radius(-1.0) {}
+          allowed_sphere_radius(-1.0), lattice_on_source(true) {}
 };
 
 //! One scored pair of labelling sites.
@@ -393,6 +400,8 @@ IMPBFFEXPORT int labelizer_cbeta_difference_map(const LabelizerStructure& s1,
       is missing, takes the ideal Cbeta built from N, CA and C
       (#labelizer_cbeta_position, the reference's virtual Cbeta), not the
       C-alpha;
+    * the lattice has a node on the attachment point
+      (#LabelizerFRETOptions::lattice_on_source, on by default);
     * the dye is the options' three radii, and the cloud keeps FPS's AV3
       weights (a voxel reached by k of the three spheres weighs k/3) -- it is
       not flattened to one, which would turn an AV3 into the AV1 of its
