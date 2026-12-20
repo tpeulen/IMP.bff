@@ -104,6 +104,9 @@ shared index.
   [validation/labelizer_ab.md](validation/labelizer_ab.md). Residue depth
   without MSMS (`SolventExcludedSurface`, MSMS radii) against MSMS on
   labelizer's 53-structure sample: [validation/ses_depth_msms.md](validation/ses_depth_msms.md).
+  The FRET pair path (site volumes, refinement, ranking) against labelizer's
+  production refinement and an FPS-definition reference:
+  [validation/labelizer_fret_path.md](validation/labelizer_fret_path.md).
 
 # Handovers
 

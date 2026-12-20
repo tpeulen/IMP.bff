@@ -104,6 +104,11 @@ one.
 
 ### Which builder drew the volume: the screen does not always use the core one
 
+*Since 2026-12-20 this no longer applies:* the door is gone, and both builds
+build a site's volume with `labelizer_site_av` (FPS's obstacle rules, AV3
+weights kept); see [labelizer_fret_path.md](labelizer_fret_path.md). Kept as
+the record of why it was removed.
+
 Worth knowing before comparing one build's screen against another's, and the
 thing that made the first version of this fix's test fail. `IMP.bff` installs
 an accessible-volume *door*, and an IMP build replaces the core builder with
