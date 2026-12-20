@@ -20,7 +20,7 @@ var searchData=
   ['default_5frefractive_5findex_17',['DEFAULT_REFRACTIVE_INDEX',['../_probe_library_8h.html#a488b78a3911b9bf2c7d4c0b0ec1d53c8',1,'ProbeLibrary.h']]],
   ['default_5fsigmas_18',['default_sigmas',['../struct_s_m_l_m_c_s_v_options.html#a74640c12d7037d01c8389809c7dcc5cf',1,'SMLMCSVOptions']]],
   ['default_5fsphere_5fpoints_19',['DEFAULT_SPHERE_POINTS',['../_solvent_accessible_surface_8h.html#a4a74344eca0be51e9aefc3278e0f994a',1,'SolventAccessibleSurface.h']]],
-  ['default_5fstrip_5fmask_20',['default_strip_mask',['../_strip_mask_8h.html#aeaa1aa69dd868a93d8180efae933449b',1,'StripMask.h']]],
+  ['default_5fstrip_5fmask_20',['default_strip_mask',['../_strip_mask_8h.html#a5e4d9399010e2c3483ea10a21274b8c6',1,'StripMask.h']]],
   ['default_5ftrajectory_5fcount_21',['default_trajectory_count',['../_probe_sampling_8h.html#a61b95e81f3bb47784350bb3747843843',1,'ProbeSampling.h']]],
   ['default_5fz_22',['default_z',['../struct_s_m_l_m_c_s_v_options.html#ac10c277bde0d7e1e0aa12b0fa429cabd',1,'SMLMCSVOptions']]],
   ['delta_23',['delta',['../structinternal_1_1_transfer_pair.html#ae27c43e2c0760da43dc15707695ffe1b',1,'internal::TransferPair']]],

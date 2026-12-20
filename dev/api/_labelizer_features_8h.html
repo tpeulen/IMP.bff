@@ -159,15 +159,17 @@ Functions</h2></td></tr>
 <tr class="memitem:abddced6ab44ad239a7d8c630c11b4583" id="r_abddced6ab44ad239a7d8c630c11b4583"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abddced6ab44ad239a7d8c630c11b4583">labelizer_global_charge</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
 <tr class="memdesc:abddced6ab44ad239a7d8c630c11b4583"><td class="mdescLeft">&#160;</td><td class="mdescRight">The whole protein's formal charge: net, positive and negative.  <br /></td></tr>
 <tr class="memitem:aa06ed8d7efc590ab3d703a5459583bd6" id="r_aa06ed8d7efc590ab3d703a5459583bd6"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::map&lt; std::string, double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa06ed8d7efc590ab3d703a5459583bd6">labelizer_read_consurf</a> (const std::string &amp;path)</td></tr>
-<tr class="memdesc:aa06ed8d7efc590ab3d703a5459583bd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">A conservation grade per residue, keyed <span class="tt">"&lt;chain&gt;&lt;seq_id&gt;"</span>.  <br /></td></tr>
+<tr class="memdesc:aa06ed8d7efc590ab3d703a5459583bd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">A conservation grade per residue, keyed by <a class="el" href="#af4f8266952acd7a10c682903862ba40b" title="The residue key the score tables and the reference CSVs are indexed by.">labelizer_residue_key</a>.  <br /></td></tr>
 <tr class="memitem:a1606b2850b0201b333a9b4a099e447fd" id="r_a1606b2850b0201b333a9b4a099e447fd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1606b2850b0201b333a9b4a099e447fd">IMP_VALUES</a> (<a class="el" href="struct_labelizer_conservation.html">LabelizerConservation</a>, LabelizerConservations)</td></tr>
 <tr class="memitem:aaf1b1450f45d583f76980362221bdd31" id="r_aaf1b1450f45d583f76980362221bdd31"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::map&lt; std::string, <a class="el" href="struct_labelizer_conservation.html">LabelizerConservation</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf1b1450f45d583f76980362221bdd31">labelizer_read_consurf_records</a> (const std::string &amp;path)</td></tr>
 <tr class="memdesc:aaf1b1450f45d583f76980362221bdd31"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every ConSurf field per residue key, from a <span class="tt">.grades</span> table or a B-factor PDB.  <br /></td></tr>
 <tr class="memitem:a8d4c529992a85956034c996274e2fc7e" id="r_a8d4c529992a85956034c996274e2fc7e"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::map&lt; std::string, <a class="el" href="struct_labelizer_conservation.html">LabelizerConservation</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d4c529992a85956034c996274e2fc7e">labelizer_conservation_from_msa</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, const std::string &amp;msa_path, double min_identity=0.9, double min_coverage=0.5)</td></tr>
 <tr class="memdesc:a8d4c529992a85956034c996274e2fc7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">ConSurf's records computed from an alignment, for the chains of a structure.  <br /></td></tr>
 <tr class="memitem:ae710a8f00a54b5d9608adfd65864262a" id="r_ae710a8f00a54b5d9608adfd65864262a"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::map&lt; std::string, <a class="el" href="struct_labelizer_conservation.html">LabelizerConservation</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae710a8f00a54b5d9608adfd65864262a">labelizer_conservation_from_database</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, const <a class="el" href="class_consurf_options.html">ConsurfOptions</a> &amp;options=<a class="el" href="class_consurf_options.html">ConsurfOptions</a>())</td></tr>
-<tr class="memitem:a24daaf4f7aa4b1c0cc8527612a253d71" id="r_a24daaf4f7aa4b1c0cc8527612a253d71"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24daaf4f7aa4b1c0cc8527612a253d71">labelizer_residue_key</a> (const std::string &amp;chain, int seq_id)</td></tr>
-<tr class="memdesc:a24daaf4f7aa4b1c0cc8527612a253d71"><td class="mdescLeft">&#160;</td><td class="mdescRight">The residue key the score tables and the reference CSVs are indexed by.  <br /></td></tr>
+<tr class="memitem:af4f8266952acd7a10c682903862ba40b" id="r_af4f8266952acd7a10c682903862ba40b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4f8266952acd7a10c682903862ba40b">labelizer_residue_key</a> (const std::string &amp;chain, int seq_id, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:af4f8266952acd7a10c682903862ba40b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The residue key the score tables and the reference CSVs are indexed by.  <br /></td></tr>
+<tr class="memitem:a294b0eaba6fbe41a68bd18bac4f3d22f" id="r_a294b0eaba6fbe41a68bd18bac4f3d22f"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a294b0eaba6fbe41a68bd18bac4f3d22f">labelizer_residue_follows</a> (const <a class="el" href="struct_labelizer_residue.html">LabelizerResidue</a> &amp;previous, const <a class="el" href="struct_labelizer_residue.html">LabelizerResidue</a> &amp;r)</td></tr>
+<tr class="memdesc:a294b0eaba6fbe41a68bd18bac4f3d22f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether residue <code class="param">r</code> follows residue <code class="param">previous</code> in its chain, by numbering.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -736,7 +738,7 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
       </table>
 </div><div class="memdoc">
 
-<p>A conservation grade per residue, keyed <span class="tt">"&lt;chain&gt;&lt;seq_id&gt;"</span>. </p>
+<p>A conservation grade per residue, keyed by <a class="el" href="#af4f8266952acd7a10c682903862ba40b" title="The residue key the score tables and the reference CSVs are indexed by.">labelizer_residue_key</a>. </p>
 <p>Nothing here computes conservation: an alignment and a rate estimate are a different program, and the reference imports them too (<span class="tt">conservation_score.py</span>, whose ConSurf call lives in the web backend, not in the package). Both shapes the reference reads are supported.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -744,7 +746,7 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>grade by residue key; an empty map when the file holds none </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>grade by residue key; an empty map when the file holds none. A residue with an insertion code has its own grade (<span class="tt">"A52A"</span>): from a PDB the B-factor of its first ATOM record, from a table the row <span class="tt">THR52A:A</span>. Before 2026-12-20 <span class="tt">52</span>, <span class="tt">52A</span> and <span class="tt">52B</span> shared the key <span class="tt">"A52"</span>, holding the first one's grade from a PDB and the last one's from a table. </dd></dl>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
     <tr><td class="paramname">IOException</td><td>when the file cannot be read </td></tr>
@@ -799,7 +801,7 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
 </div><div class="memdoc">
 
 <p>Read a structure and group it into residues. </p>
-<p>Reads through #IMP::bff::read_pdb_records, so the parse and its cache are shared with the AV builder.</p>
+<p>Reads through #IMP::bff::read_pdb_records, so the parse and its cache are shared with the AV builder. A residue is a chain, a number and an insertion code: <span class="tt">52</span>, <span class="tt">52A</span> and <span class="tt">52B</span> are three residues (they were one, holding the atoms of all three, before 2026-12-20).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">pdb_path</td><td>the structure </td></tr>
@@ -921,8 +923,32 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
 
 </div>
 </div>
-<a id="a24daaf4f7aa4b1c0cc8527612a253d71" name="a24daaf4f7aa4b1c0cc8527612a253d71"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a24daaf4f7aa4b1c0cc8527612a253d71">&#9670;&#160;</a></span>labelizer_residue_key()</h2>
+<a id="a294b0eaba6fbe41a68bd18bac4f3d22f" name="a294b0eaba6fbe41a68bd18bac4f3d22f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a294b0eaba6fbe41a68bd18bac4f3d22f">&#9670;&#160;</a></span>labelizer_residue_follows()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT bool labelizer_residue_follows </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="struct_labelizer_residue.html">LabelizerResidue</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>previous</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="struct_labelizer_residue.html">LabelizerResidue</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>r</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether residue <code class="param">r</code> follows residue <code class="param">previous</code> in its chain, by numbering. </p>
+<p>The same chain, and either the next number with any insertion code (<span class="tt">51 -&gt; 52</span>, <span class="tt">51 -&gt; 52A</span> when there is no <span class="tt">52</span>) or the same number with a later insertion code (<span class="tt">52 -&gt; 52A -&gt; 52B</span>). A gap in the numbering is a chain break; nothing here measures a peptide bond. </p>
+
+</div>
+</div>
+<a id="af4f8266952acd7a10c682903862ba40b" name="af4f8266952acd7a10c682903862ba40b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4f8266952acd7a10c682903862ba40b">&#9670;&#160;</a></span>labelizer_residue_key()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -935,13 +961,18 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>seq_id</em></span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>seq_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>The residue key the score tables and the reference CSVs are indexed by. </p>
-<p><span class="tt">"&lt;chain&gt;&lt;seq_id&gt;"</span>, e.g. <span class="tt">"A123"</span> — the reference's own convention (<span class="tt">labeling_parameter.py:129</span>), kept so its output files can be compared row for row. </p>
+<p><span class="tt">"&lt;chain&gt;&lt;seq_id&gt;&lt;insertion_code&gt;"</span>, e.g. <span class="tt">"A123"</span>, or <span class="tt">"A52A"</span> for the residue with insertion code <span class="tt">A</span> &ndash; the reference's own convention (<span class="tt">labeling_parameter.py:129</span>), kept so its output files can be compared row for row, with the insertion code labelizer.org's keys carry since 2026-12-20. Without one the key is the reference's. </p>
 
 </div>
 </div>

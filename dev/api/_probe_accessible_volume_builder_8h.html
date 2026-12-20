@@ -144,20 +144,20 @@ Functions</h2></td></tr>
 <tr class="memitem:af4b479e4d1fb0e1133fe4d5209698632" id="r_af4b479e4d1fb0e1133fe4d5209698632"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4b479e4d1fb0e1133fe4d5209698632">IMP_VALUES</a> (<a class="el" href="struct_p_d_b_atom_record.html">PDBAtomRecord</a>, PDBAtomRecords)</td></tr>
 <tr class="memitem:ab06aa386821d917bdecc43c408f4782c" id="r_ab06aa386821d917bdecc43c408f4782c"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_p_d_b_atom_record.html">PDBAtomRecord</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab06aa386821d917bdecc43c408f4782c">read_pdb_records</a> (const std::string &amp;pdb_path)</td></tr>
 <tr class="memdesc:ab06aa386821d917bdecc43c408f4782c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every ATOM/HETATM record of a PDB, with a van der Waals radius each.  <br /></td></tr>
-<tr class="memitem:a3d3965ace55a0fcc636ae73d90ca3fc0" id="r_a3d3965ace55a0fcc636ae73d90ca3fc0"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_p_d_b_atom_record.html">PDBAtomRecord</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d3965ace55a0fcc636ae73d90ca3fc0">labelling_site_obstacles</a> (const std::vector&lt; <a class="el" href="struct_p_d_b_atom_record.html">PDBAtomRecord</a> &gt; &amp;rows, const std::string &amp;chain, int resseq)</td></tr>
-<tr class="memdesc:a3d3965ace55a0fcc636ae73d90ca3fc0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The atoms that obstruct a dye attached to one residue, by FPS's rules.  <br /></td></tr>
+<tr class="memitem:a73e88d2e80a6cfad2133a6ddb6eaaebd" id="r_a73e88d2e80a6cfad2133a6ddb6eaaebd"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_p_d_b_atom_record.html">PDBAtomRecord</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73e88d2e80a6cfad2133a6ddb6eaaebd">labelling_site_obstacles</a> (const std::vector&lt; <a class="el" href="struct_p_d_b_atom_record.html">PDBAtomRecord</a> &gt; &amp;rows, const std::string &amp;chain, int resseq, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a73e88d2e80a6cfad2133a6ddb6eaaebd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The atoms that obstruct a dye attached to one residue, by FPS's rules.  <br /></td></tr>
 <tr class="memitem:a1a71056a850cfac00306a7d9878c2e66" id="r_a1a71056a850cfac00306a7d9878c2e66"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a71056a850cfac00306a7d9878c2e66">load_structure_with_vdw</a> (const std::string &amp;pdb_path, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>, double radius_scale=<a class="el" href="_probe_accessible_volume_defaults_8h.html#ab4957a6cc32e3a2c9bcd3033b60d0d35">IMP::bff::AV_DEFAULT_RADIUS_SCALE</a>)</td></tr>
 <tr class="memdesc:a1a71056a850cfac00306a7d9878c2e66"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">(N, 4)</span> of x, y, z, radius — the obstacle array the solver takes.  <br /></td></tr>
-<tr class="memitem:aef494df3eeb1eea22dda0045842243db" id="r_aef494df3eeb1eea22dda0045842243db"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aef494df3eeb1eea22dda0045842243db">get_attachment_point</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
-<tr class="memdesc:aef494df3eeb1eea22dda0045842243db"><td class="mdescLeft">&#160;</td><td class="mdescRight">The coordinates of an attachment atom, resolved by identity.  <br /></td></tr>
+<tr class="memitem:aa52fb6ab3fef1352b2c2a964e358872e" id="r_aa52fb6ab3fef1352b2c2a964e358872e"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa52fb6ab3fef1352b2c2a964e358872e">get_attachment_point</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:aa52fb6ab3fef1352b2c2a964e358872e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The coordinates of an attachment atom, resolved by identity.  <br /></td></tr>
 <tr class="memitem:a482eff863d2d7ac2d7ccaa22299e2cdc" id="r_a482eff863d2d7ac2d7ccaa22299e2cdc"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a482eff863d2d7ac2d7ccaa22299e2cdc">get_av_lattice</a> (const std::vector&lt; IMP::algebra::Vector4D &gt; &amp;spheres, const IMP::algebra::Vector3D &amp;source, double source_radius, double linker_length, double linker_width, double r1, double r2, double r3, double grid_resolution, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, int search_stencil=0, double contact_volume_thickness=0.0, double contact_volume_trapped_fraction=-1.0)</td></tr>
 <tr class="memdesc:a482eff863d2d7ac2d7ccaa22299e2cdc"><td class="mdescLeft">&#160;</td><td class="mdescRight">The accessible-volume search over spheres, without an IMP::Model.  <br /></td></tr>
 <tr class="memitem:a20a9a6b2c3b45154bb2df83c2c8379d6" id="r_a20a9a6b2c3b45154bb2df83c2c8379d6"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a20a9a6b2c3b45154bb2df83c2c8379d6">get_av</a> (double *atoms_xyzr, int n_atoms, int n_cols, const std::vector&lt; double &gt; &amp;source_xyz, double linker_length=<a class="el" href="_probe_accessible_volume_defaults_8h.html#abe628c824d5dab09823c0a23cd03ac17">IMP::bff::AV_DEFAULT_LINKER_LENGTH</a>, double linker_width=<a class="el" href="_probe_accessible_volume_defaults_8h.html#adc3fbeea39a87d62be6a4a92947464e9">IMP::bff::AV_DEFAULT_LINKER_WIDTH</a>, double r1=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a6251807bb95b133c9bbcaf0c64f9ae70">IMP::bff::AV_DEFAULT_RADIUS1</a>, double r2=0.0, double r3=0.0, double grid_resolution=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a1ad1e30da300bcc2b034c4ef3d3998ce">IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION</a>, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, int search_stencil=0, bool lattice_on_source=false)</td></tr>
 <tr class="memdesc:a20a9a6b2c3b45154bb2df83c2c8379d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">An accessible volume from raw atomic coordinates.  <br /></td></tr>
-<tr class="memitem:a99b0b00c3b1fdfaa239861163a006caf" id="r_a99b0b00c3b1fdfaa239861163a006caf"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99b0b00c3b1fdfaa239861163a006caf">get_av_from_pdb</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, double linker_length=<a class="el" href="_probe_accessible_volume_defaults_8h.html#abe628c824d5dab09823c0a23cd03ac17">IMP::bff::AV_DEFAULT_LINKER_LENGTH</a>, double linker_width=<a class="el" href="_probe_accessible_volume_defaults_8h.html#adc3fbeea39a87d62be6a4a92947464e9">IMP::bff::AV_DEFAULT_LINKER_WIDTH</a>, double r1=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a6251807bb95b133c9bbcaf0c64f9ae70">IMP::bff::AV_DEFAULT_RADIUS1</a>, double r2=0.0, double r3=0.0, double grid_resolution=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a1ad1e30da300bcc2b034c4ef3d3998ce">IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION</a>, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, int search_stencil=0, double radius_scale=<a class="el" href="_probe_accessible_volume_defaults_8h.html#ab4957a6cc32e3a2c9bcd3033b60d0d35">IMP::bff::AV_DEFAULT_RADIUS_SCALE</a>)</td></tr>
-<tr class="memdesc:a99b0b00c3b1fdfaa239861163a006caf"><td class="mdescLeft">&#160;</td><td class="mdescRight">An accessible volume from a PDB file and an attachment atom, with no <a class="el" href="namespace_i_m_p.html">IMP</a>.  <br /></td></tr>
-<tr class="memitem:a9159db56bf14197516e861c13228e3ab" id="r_a9159db56bf14197516e861c13228e3ab"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9159db56bf14197516e861c13228e3ab">get_av_from_structure</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, double linker_length, double linker_width, double r1, double r2, double r3, double disc_step=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a1ad1e30da300bcc2b034c4ef3d3998ce">IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION</a>, const std::string &amp;strip_mask=&quot;&quot;, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, double contact_volume_thickness=0.0, double contact_volume_trapped_fraction=-1.0, double radius_scale=<a class="el" href="_probe_accessible_volume_defaults_8h.html#ab4957a6cc32e3a2c9bcd3033b60d0d35">IMP::bff::AV_DEFAULT_RADIUS_SCALE</a>, int search_stencil=0)</td></tr>
-<tr class="memdesc:a9159db56bf14197516e861c13228e3ab"><td class="mdescLeft">&#160;</td><td class="mdescRight">An accessible volume from a structure as <a class="el" href="namespace_i_m_p.html">IMP</a> reads it: the <b>structure</b> front door.  <br /></td></tr>
+<tr class="memitem:ab175397cb42db0c5fee96cc059ee3c09" id="r_ab175397cb42db0c5fee96cc059ee3c09"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab175397cb42db0c5fee96cc059ee3c09">get_av_from_pdb</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, double linker_length=<a class="el" href="_probe_accessible_volume_defaults_8h.html#abe628c824d5dab09823c0a23cd03ac17">IMP::bff::AV_DEFAULT_LINKER_LENGTH</a>, double linker_width=<a class="el" href="_probe_accessible_volume_defaults_8h.html#adc3fbeea39a87d62be6a4a92947464e9">IMP::bff::AV_DEFAULT_LINKER_WIDTH</a>, double r1=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a6251807bb95b133c9bbcaf0c64f9ae70">IMP::bff::AV_DEFAULT_RADIUS1</a>, double r2=0.0, double r3=0.0, double grid_resolution=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a1ad1e30da300bcc2b034c4ef3d3998ce">IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION</a>, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, int search_stencil=0, double radius_scale=<a class="el" href="_probe_accessible_volume_defaults_8h.html#ab4957a6cc32e3a2c9bcd3033b60d0d35">IMP::bff::AV_DEFAULT_RADIUS_SCALE</a>, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:ab175397cb42db0c5fee96cc059ee3c09"><td class="mdescLeft">&#160;</td><td class="mdescRight">An accessible volume from a PDB file and an attachment atom, with no <a class="el" href="namespace_i_m_p.html">IMP</a>.  <br /></td></tr>
+<tr class="memitem:aafce754fbb69c4eead7c3610c897c0a4" id="r_aafce754fbb69c4eead7c3610c897c0a4"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aafce754fbb69c4eead7c3610c897c0a4">get_av_from_structure</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, double linker_length, double linker_width, double r1, double r2, double r3, double disc_step=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a1ad1e30da300bcc2b034c4ef3d3998ce">IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION</a>, const std::string &amp;strip_mask=&quot;&quot;, double allowed_sphere_radius=<a class="el" href="_probe_accessible_volume_defaults_8h.html#a4d3a8366a6b819e3ee1aaf6378935cd2">IMP::bff::AV_DEFAULT_ALLOWED_SPHERE</a>, double contact_volume_thickness=0.0, double contact_volume_trapped_fraction=-1.0, double radius_scale=<a class="el" href="_probe_accessible_volume_defaults_8h.html#ab4957a6cc32e3a2c9bcd3033b60d0d35">IMP::bff::AV_DEFAULT_RADIUS_SCALE</a>, int search_stencil=0, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:aafce754fbb69c4eead7c3610c897c0a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">An accessible volume from a structure as <a class="el" href="namespace_i_m_p.html">IMP</a> reads it: the <b>structure</b> front door.  <br /></td></tr>
 <tr class="memitem:aabdd58b7162cb14db06c99dfeb8776ac" id="r_aabdd58b7162cb14db06c99dfeb8776ac"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aabdd58b7162cb14db06c99dfeb8776ac">get_av_from_structure</a> (const std::string &amp;pdb_path, const std::string &amp;position_json, double disc_step=-1.0)</td></tr>
 <tr class="memdesc:aabdd58b7162cb14db06c99dfeb8776ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same front door, from an fps.json <span class="tt">Positions</span> entry.  <br /></td></tr>
 <tr class="memitem:ac535f094fb6ec730435bf28e08a4e406" id="r_ac535f094fb6ec730435bf28e08a4e406"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT IMP::algebra::Vector3D&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac535f094fb6ec730435bf28e08a4e406">av_position_radii</a> (const std::string &amp;position_json)</td></tr>
@@ -317,8 +317,8 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
 
 </div>
 </div>
-<a id="aef494df3eeb1eea22dda0045842243db" name="aef494df3eeb1eea22dda0045842243db"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aef494df3eeb1eea22dda0045842243db">&#9670;&#160;</a></span>get_attachment_point()</h2>
+<a id="aa52fb6ab3fef1352b2c2a964e358872e" name="aa52fb6ab3fef1352b2c2a964e358872e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa52fb6ab3fef1352b2c2a964e358872e">&#9670;&#160;</a></span>get_attachment_point()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -351,7 +351,12 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>n_out_view</em></span>&#160;)</td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>n_out_view</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -364,6 +369,7 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
     <tr><td class="paramdir">[in]</td><td class="paramname">chain</td><td>empty matches any chain </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">resseq,atom_name</td><td>the site </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">out_view,n_out_view</td><td>three coordinates, or zero-length </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the site residue's insertion code, empty for none: <span class="tt">52A</span> is <code class="param">resseq</code> 52 with <span class="tt">A</span>, and <span class="tt">52</span> is not 52A </td></tr>
   </table>
   </dd>
 </dl>
@@ -462,8 +468,8 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
 
 </div>
 </div>
-<a id="a99b0b00c3b1fdfaa239861163a006caf" name="a99b0b00c3b1fdfaa239861163a006caf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a99b0b00c3b1fdfaa239861163a006caf">&#9670;&#160;</a></span>get_av_from_pdb()</h2>
+<a id="ab175397cb42db0c5fee96cc059ee3c09" name="ab175397cb42db0c5fee96cc059ee3c09"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab175397cb42db0c5fee96cc059ee3c09">&#9670;&#160;</a></span>get_av_from_pdb()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -531,14 +537,19 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>radius_scale</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="_probe_accessible_volume_defaults_8h.html#ab4957a6cc32e3a2c9bcd3033b60d0d35">IMP::bff::AV_DEFAULT_RADIUS_SCALE</a></span>&#160;)</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>radius_scale</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="_probe_accessible_volume_defaults_8h.html#ab4957a6cc32e3a2c9bcd3033b60d0d35">IMP::bff::AV_DEFAULT_RADIUS_SCALE</a></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>An accessible volume from a PDB file and an attachment atom, with no <a class="el" href="namespace_i_m_p.html">IMP</a>. </p>
-<p>The <b>file</b> front door of the core, one call the way labellib's <span class="tt">dyeDensityAV3</span> is one call: the structure's atoms with <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii times <code class="param">radius_scale</code> (<a class="el" href="#a1a71056a850cfac00306a7d9878c2e66" title="(N, 4) of x, y, z, radius — the obstacle array the solver takes.">load_structure_with_vdw</a>), the attachment atom's position (<a class="el" href="#aef494df3eeb1eea22dda0045842243db" title="The coordinates of an attachment atom, resolved by identity.">get_attachment_point</a>), then <a class="el" href="#a20a9a6b2c3b45154bb2df83c2c8379d6" title="An accessible volume from raw atomic coordinates.">get_av</a>. A labelling site's volume, which should not collide with waters or the labelled side chain, is #IMP::bff::labelizer_site_av.</p>
-<p>The <a class="el" href="namespace_i_m_p.html">IMP</a> module build also has <a class="el" href="#a9159db56bf14197516e861c13228e3ab" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a> (<a class="el" href="_probe_accessible_volume_decorator_8h.html">ProbeAccessibleVolumeDecorator.h</a>), which reads the structure through IMP::atom. Both roads take <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii times the same scale (owner, 2026-10-12: one atom-radius set); they still differ in which atoms they read &ndash; this door reads every record, waters and all, while the structure door drops waters and strips the attachment residue.</p>
+<p>The <b>file</b> front door of the core, one call the way labellib's <span class="tt">dyeDensityAV3</span> is one call: the structure's atoms with <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii times <code class="param">radius_scale</code> (<a class="el" href="#a1a71056a850cfac00306a7d9878c2e66" title="(N, 4) of x, y, z, radius — the obstacle array the solver takes.">load_structure_with_vdw</a>), the attachment atom's position (<a class="el" href="#aa52fb6ab3fef1352b2c2a964e358872e" title="The coordinates of an attachment atom, resolved by identity.">get_attachment_point</a>), then <a class="el" href="#a20a9a6b2c3b45154bb2df83c2c8379d6" title="An accessible volume from raw atomic coordinates.">get_av</a>. A labelling site's volume, which should not collide with waters or the labelled side chain, is #IMP::bff::labelizer_site_av.</p>
+<p>The <a class="el" href="namespace_i_m_p.html">IMP</a> module build also has <a class="el" href="#aafce754fbb69c4eead7c3610c897c0a4" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a> (<a class="el" href="_probe_accessible_volume_decorator_8h.html">ProbeAccessibleVolumeDecorator.h</a>), which reads the structure through IMP::atom. Both roads take <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii times the same scale (owner, 2026-10-12: one atom-radius set); they still differ in which atoms they read &ndash; this door reads every record, waters and all, while the structure door drops waters and strips the attachment residue.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">pdb_path</td><td>the structure </td></tr>
@@ -561,8 +572,8 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
 
 </div>
 </div>
-<a id="a9159db56bf14197516e861c13228e3ab" name="a9159db56bf14197516e861c13228e3ab"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9159db56bf14197516e861c13228e3ab">&#9670;&#160;</a></span>get_av_from_structure() <span class="overload">[1/2]</span></h2>
+<a id="aafce754fbb69c4eead7c3610c897c0a4" name="aafce754fbb69c4eead7c3610c897c0a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aafce754fbb69c4eead7c3610c897c0a4">&#9670;&#160;</a></span>get_av_from_structure() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -645,7 +656,12 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>search_stencil</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>search_stencil</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -657,6 +673,7 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">disc_step</td><td>the voxel spacing, A </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">allowed_sphere_radius</td><td>the allowed sphere; &lt; 0 derives it from the linker width (#IMP::bff::av_derived_allowed_sphere_radius) </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the attachment residue's insertion code, empty for none (<span class="tt">52A</span>: <code class="param">resseq</code> 52, insertion code <span class="tt">A</span>) </td></tr>
   </table>
   </dd>
 </dl>
@@ -694,7 +711,7 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
 </div><div class="memdoc">
 
 <p>The same front door, from an fps.json <span class="tt">Positions</span> entry. </p>
-<p>A position is data, so this takes it as data (JSON text), not as separate keywords. The entry's fields &ndash; chain_identifier, residue_seq_number, atom_name, linker_length, linker_width, radius1..radius3 (an AV3 position's absent radii are FPS's three, <a class="el" href="#ac535f094fb6ec730435bf28e08a4e406" title="A position&#39;s dye radii (radius1..3), the absent ones from its model&#39;s defaults.">av_position_radii</a>), strip_mask, allowed_sphere_radius, contact_volume_*, radius_scale, link_search (absent: <a class="el" href="_probe_accessible_volume_defaults_8h.html#a1b2d78a3214bf12874b58c607b17e109" title="The link search a volume uses when nothing names one.">av_default_link_search</a>) and simulation_grid_resolution &ndash; are read the way the fps dictionary states them, and a declared <span class="tt">simulation_grid_resolution</span> that disagrees with <code class="param">disc_step</code> raises: that field would otherwise be silently overridden. <span class="tt">radii_source: "olga"</span> is refused (this door builds the obstacles from <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii).</p>
+<p>A position is data, so this takes it as data (JSON text), not as separate keywords. The entry's fields &ndash; chain_identifier, residue_seq_number, insertion_code (as #IMP::bff::StructureTable names it; absent or empty for none, so a site <span class="tt">52A</span> is placed on 52A, not on 52), atom_name, linker_length, linker_width, radius1..radius3 (an AV3 position's absent radii are FPS's three, <a class="el" href="#ac535f094fb6ec730435bf28e08a4e406" title="A position&#39;s dye radii (radius1..3), the absent ones from its model&#39;s defaults.">av_position_radii</a>), strip_mask, allowed_sphere_radius, contact_volume_*, radius_scale, link_search (absent: <a class="el" href="_probe_accessible_volume_defaults_8h.html#a1b2d78a3214bf12874b58c607b17e109" title="The link search a volume uses when nothing names one.">av_default_link_search</a>) and simulation_grid_resolution &ndash; are read the way the fps dictionary states them, and a declared <span class="tt">simulation_grid_resolution</span> that disagrees with <code class="param">disc_step</code> raises: that field would otherwise be silently overridden. <span class="tt">radii_source: "olga"</span> is refused (this door builds the obstacles from <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">disc_step</td><td>the voxel spacing, A; <span class="tt">&lt;= 0</span> derives it from the entry's <span class="tt">simulation_grid_resolution</span> and then refuses a declared one that disagrees </td></tr>
@@ -1233,8 +1250,8 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
 
 </div>
 </div>
-<a id="a3d3965ace55a0fcc636ae73d90ca3fc0" name="a3d3965ace55a0fcc636ae73d90ca3fc0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3d3965ace55a0fcc636ae73d90ca3fc0">&#9670;&#160;</a></span>labelling_site_obstacles()</h2>
+<a id="a73e88d2e80a6cfad2133a6ddb6eaaebd" name="a73e88d2e80a6cfad2133a6ddb6eaaebd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73e88d2e80a6cfad2133a6ddb6eaaebd">&#9670;&#160;</a></span>labelling_site_obstacles()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1252,7 +1269,12 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>resseq</em></span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>resseq</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1260,11 +1282,12 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
 <p>The atoms that obstruct a dye attached to one residue, by FPS's rules. </p>
 <p>What an accessible volume at a labelling site should collide with, out of every record of a file:</p>
 <p>the <b>first model</b> only; <b>no solvent</b> (<span class="tt">HOH</span>, <span class="tt">DOD</span>, <span class="tt">WAT</span>, <span class="tt">H2O</span>, <span class="tt">SOL</span>, <span class="tt">TIP</span>, <span class="tt">SPC</span>): a crystal water is not there in solution. Ligands, ions and other HETATM records stay &ndash; they are; <b>one alternate location</b> per atom: the record with the highest occupancy, the first one on a tie (blank alternate locations are always kept); the <b>labelled residue's side chain removed</b> beyond the Cbeta &ndash; the dye's linker replaces it. The residue's backbone (<span class="tt">N</span>, <span class="tt">CA</span>, <span class="tt">C</span>, <span class="tt">O</span>, <span class="tt">OXT</span>, their hydrogens) and its <span class="tt">CB</span> stay.</p>
-<p>The labelled residue is <code class="param">chain</code> and <code class="param">resseq</code> with the insertion code of the first record that has them (a file that holds <span class="tt">52</span> and <span class="tt">52A</span> names the first of the two).</p>
+<p>The labelled residue is <code class="param">chain</code>, <code class="param">resseq</code> and <code class="param">insertion_code:</code> in a file that holds <span class="tt">52</span>, <span class="tt">52A</span> and <span class="tt">52B</span>, <span class="tt">(52, "")</span> is residue 52 and <span class="tt">(52, "A")</span> is 52A. (Until 2026-12-20 it was the first residue numbered <code class="param">resseq</code>, whatever its insertion code.)</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">rows</td><td>the records, as <a class="el" href="#ab06aa386821d917bdecc43c408f4782c" title="Every ATOM/HETATM record of a PDB, with a van der Waals radius each.">read_pdb_records</a> reads them </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">chain,resseq</td><td>the labelled residue; an empty <code class="param">chain</code> matches any chain </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the labelled residue's insertion code, empty for none </td></tr>
   </table>
   </dd>
 </dl>
@@ -1302,7 +1325,7 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
 </div><div class="memdoc">
 
 <p><span class="tt">(N, 4)</span> of x, y, z, radius — the obstacle array the solver takes. </p>
-<p>Every ATOM/HETATM record (<a class="el" href="#ab06aa386821d917bdecc43c408f4782c" title="Every ATOM/HETATM record of a PDB, with a van der Waals radius each.">read_pdb_records</a>), its radius <b><a class="el" href="namespace_i_m_p.html">IMP</a>'s</b> (#IMP::bff::imp_atom_radius, by residue and atom name) times <code class="param">radius_scale</code> &ndash; the one atom-radius set an accessible volume uses at every door (owner, 2026-10-12), so this file door and the structure door (<a class="el" href="#a9159db56bf14197516e861c13228e3ab" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a>) inflate the same atoms by the same numbers. It used to be Bondi's element table (<a class="el" href="#ae9acba89feaf143d0dafc29a3d96bee4" title="Van der Waals radius per atomic number, Angstrom; 1.70 for anything else.">vdw_radii</a>), FPS's set, a second radii set the scale was fitted to replace.</p>
+<p>Every ATOM/HETATM record (<a class="el" href="#ab06aa386821d917bdecc43c408f4782c" title="Every ATOM/HETATM record of a PDB, with a van der Waals radius each.">read_pdb_records</a>), its radius <b><a class="el" href="namespace_i_m_p.html">IMP</a>'s</b> (#IMP::bff::imp_atom_radius, by residue and atom name) times <code class="param">radius_scale</code> &ndash; the one atom-radius set an accessible volume uses at every door (owner, 2026-10-12), so this file door and the structure door (<a class="el" href="#aafce754fbb69c4eead7c3610c897c0a4" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a>) inflate the same atoms by the same numbers. It used to be Bondi's element table (<a class="el" href="#ae9acba89feaf143d0dafc29a3d96bee4" title="Van der Waals radius per atomic number, Angstrom; 1.70 for anything else.">vdw_radii</a>), FPS's set, a second radii set the scale was fitted to replace.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">radius_scale</td><td>the factor on <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii, #IMP::bff::AV_DEFAULT_RADIUS_SCALE (fitted to FPS); 1.0 gives <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii as they are </td></tr>
@@ -1374,7 +1397,7 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
 </div><div class="memdoc">
 
 <p>Screen structures, or the frames of a trajectory, against an fps.json network. </p>
-<p>Olga's screening on <a class="el" href="namespace_i_m_p_1_1bff.html">IMP.bff</a>'s volumes. Every position a distance names is built per frame through <a class="el" href="#a9159db56bf14197516e861c13228e3ab" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a>'s fps.json door (the position's geometry, strip mask, contact volume, radius scale, grid and link search); the model distance is the type the distance declares &ndash; RDAMean (<a class="el" href="class_states.html#ae8eb6566230d8868f65f37d4495f5480" title="– the mean over sampled point pairs, A.">States::dRDA</a>), RDAMeanE (<a class="el" href="class_states.html#a85ab642198e01b398aea40558bfffb96" title="– the FRET-averaged distance, A.">States::dRDAE</a> with its <span class="tt">Forster_radius</span>, 52 A when absent) or Rmp &ndash; sampled with a fixed seed. Score sets are the document's <span class="tt">χ²</span> section (<span class="tt">distances</span>, <span class="tt">maximum_NaNs_allowed</span>, <span class="tt">penalty_NaN</span>; Olga's rules: a NaN adds the penalty while there are at most that many, else the set is NaN); without one, a single set <span class="tt">chi2</span> of every distance with a measured value. chi2r is chi2 over the set's distances, NaN when any is NaN.</p>
+<p>Olga's screening on <a class="el" href="namespace_i_m_p_1_1bff.html">IMP.bff</a>'s volumes. Every position a distance names is built per frame through <a class="el" href="#aafce754fbb69c4eead7c3610c897c0a4" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a>'s fps.json door (the position's geometry, strip mask, contact volume, radius scale, grid and link search); the model distance is the type the distance declares &ndash; RDAMean (<a class="el" href="class_states.html#ae8eb6566230d8868f65f37d4495f5480" title="– the mean over sampled point pairs, A.">States::dRDA</a>), RDAMeanE (<a class="el" href="class_states.html#a85ab642198e01b398aea40558bfffb96" title="– the FRET-averaged distance, A.">States::dRDAE</a> with its <span class="tt">Forster_radius</span>, 52 A when absent) or Rmp &ndash; sampled with a fixed seed. Score sets are the document's <span class="tt">χ²</span> section (<span class="tt">distances</span>, <span class="tt">maximum_NaNs_allowed</span>, <span class="tt">penalty_NaN</span>; Olga's rules: a NaN adds the penalty while there are at most that many, else the set is NaN); without one, a single set <span class="tt">chi2</span> of every distance with a measured value. chi2r is chi2 over the set's distances, NaN when any is NaN.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">fps_json</td><td>the document as JSON text </td></tr>

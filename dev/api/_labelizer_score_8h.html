@@ -279,7 +279,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><span class="tt">"&lt;chain&gt;&lt;seq_id&gt;" -&gt; value</span>, only for positions with <span class="tt">status</span> <span class="tt">scored</span> </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="_labelizer_features_8h.html#af4f8266952acd7a10c682903862ba40b" title="The residue key the score tables and the reference CSVs are indexed by.">labelizer_residue_key</a> -&gt; value, only for positions with <span class="tt">status</span> <span class="tt">scored</span> </dd></dl>
 
 </div>
 </div>
@@ -499,7 +499,7 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">s</td><td>the structure </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">model</td><td>the terms to evaluate; see <a class="el" href="#a7f567e804fc2f3e46a1d987560dd7da4">labelizer_model_paper</a> </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">options</td><td>probe radii, exclusion settings, and the arithmetic </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">conservation</td><td>grades by residue key, from <a class="el" href="_labelizer_features_8h.html#aa06ed8d7efc590ab3d703a5459583bd6" title="A conservation grade per residue, keyed &quot;&lt;chain&gt;&lt;seq_id&gt;&quot;.">labelizer_read_consurf</a>; an empty map leaves every conservation row <span class="tt">unavailable</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">conservation</td><td>grades by residue key, from <a class="el" href="_labelizer_features_8h.html#aa06ed8d7efc590ab3d703a5459583bd6" title="A conservation grade per residue, keyed by labelizer_residue_key.">labelizer_read_consurf</a>; an empty map leaves every conservation row <span class="tt">unavailable</span> </td></tr>
   </table>
   </dd>
 </dl>

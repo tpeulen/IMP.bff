@@ -5,7 +5,7 @@ var searchData=
   ['decay_5fhistogram_2',['decay_histogram',['../class_quenched_donor_decay.html#ae0d0a8a5c1b7d1678eb9974a6c6a62dc',1,'QuenchedDonorDecay']]],
   ['decode_3',['decode',['../class_z_matrix.html#a2bf1674d7bb45bbb268857aa2ad9952a',1,'ZMatrix']]],
   ['decode_5finternals_4',['decode_internals',['../class_z_matrix.html#af648bb0fea740c04b4b8b864f7512388',1,'ZMatrix']]],
-  ['default_5fstrip_5fmask_5',['default_strip_mask',['../_strip_mask_8h.html#aeaa1aa69dd868a93d8180efae933449b',1,'StripMask.h']]],
+  ['default_5fstrip_5fmask_5',['default_strip_mask',['../_strip_mask_8h.html#a5e4d9399010e2c3483ea10a21274b8c6',1,'StripMask.h']]],
   ['default_5ftrajectory_5fcount_6',['default_trajectory_count',['../_probe_sampling_8h.html#a61b95e81f3bb47784350bb3747843843',1,'ProbeSampling.h']]],
   ['dense_7',['dense',['../class_covariance_estimator.html#a88b2d4179dd0416f12c015047f2c3ab2',1,'CovarianceEstimator']]],
   ['density_5fto_5fpoints_8',['density_to_points',['../_states_8h.html#a7d365327e84f4f18931220ddf569c9f7',1,'States.h']]],

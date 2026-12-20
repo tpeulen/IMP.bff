@@ -122,14 +122,14 @@ Functions</h2></td></tr>
 <tr class="memitem:a3283587dad5f3826c6abcc3c31c88850" id="r_a3283587dad5f3826c6abcc3c31c88850"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3283587dad5f3826c6abcc3c31c88850">IMP_VALUES</a> (<a class="el" href="struct_strip_report.html">StripReport</a>, StripReports)</td></tr>
 <tr class="memitem:afa635a2f5bef3ba91504d433d2a2aa95" id="r_afa635a2f5bef3ba91504d433d2a2aa95"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_selection_expression.html">SelectionExpression</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa635a2f5bef3ba91504d433d2a2aa95">parse_strip_mask</a> (const std::string &amp;mask)</td></tr>
 <tr class="memdesc:afa635a2f5bef3ba91504d433d2a2aa95"><td class="mdescLeft">&#160;</td><td class="mdescRight">What <code class="param">mask</code> removes from <code class="param">hierarchy</code>.  <br /></td></tr>
-<tr class="memitem:a10d440f486b4d580b7a50ffd41a5bf5b" id="r_a10d440f486b4d580b7a50ffd41a5bf5b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a10d440f486b4d580b7a50ffd41a5bf5b">site_strip_mask</a> (const std::string &amp;chain, int resseq, const std::vector&lt; std::string &gt; &amp;keep_atom_names)</td></tr>
-<tr class="memdesc:a10d440f486b4d580b7a50ffd41a5bf5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mask that strips residue <span class="tt">(chain, resseq)</span> except <code class="param">keep_atom_names</code>.  <br /></td></tr>
-<tr class="memitem:aeaa1aa69dd868a93d8180efae933449b" id="r_aeaa1aa69dd868a93d8180efae933449b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeaa1aa69dd868a93d8180efae933449b">default_strip_mask</a> (const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>)</td></tr>
-<tr class="memdesc:aeaa1aa69dd868a93d8180efae933449b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The AV default strip for an attachment site, as an fps <span class="tt">strip_mask</span>.  <br /></td></tr>
-<tr class="memitem:a19a81f8627ea7feec21d76be13e007ca" id="r_a19a81f8627ea7feec21d76be13e007ca"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19a81f8627ea7feec21d76be13e007ca">strip_pdb_lines</a> (const std::vector&lt; std::string &gt; &amp;lines, const std::string &amp;mask, const std::string &amp;keep_chain=&quot;&quot;, int keep_resseq=0, const std::string &amp;keep_atom_name=&quot;&quot;)</td></tr>
-<tr class="memdesc:a19a81f8627ea7feec21d76be13e007ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">The PDB lines with the atoms selected by <code class="param">mask</code> removed.  <br /></td></tr>
-<tr class="memitem:a06b7afbe5f4e301596aebf451bb4e52a" id="r_a06b7afbe5f4e301596aebf451bb4e52a"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06b7afbe5f4e301596aebf451bb4e52a">stripped_pdb_for</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, const std::string &amp;strip_mask=&quot;&quot;)</td></tr>
-<tr class="memdesc:a06b7afbe5f4e301596aebf451bb4e52a"><td class="mdescLeft">&#160;</td><td class="mdescRight">A copy of <code class="param">pdb_path</code> with the atoms the mask selects removed.  <br /></td></tr>
+<tr class="memitem:a8ce8d6e34f6bd52638a20b00a9864514" id="r_a8ce8d6e34f6bd52638a20b00a9864514"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ce8d6e34f6bd52638a20b00a9864514">site_strip_mask</a> (const std::string &amp;chain, int resseq, const std::vector&lt; std::string &gt; &amp;keep_atom_names, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a8ce8d6e34f6bd52638a20b00a9864514"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mask that strips residue <span class="tt">(chain, resseq)</span> except <code class="param">keep_atom_names</code>.  <br /></td></tr>
+<tr class="memitem:a5e4d9399010e2c3483ea10a21274b8c6" id="r_a5e4d9399010e2c3483ea10a21274b8c6"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e4d9399010e2c3483ea10a21274b8c6">default_strip_mask</a> (const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a5e4d9399010e2c3483ea10a21274b8c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The AV default strip for an attachment site, as an fps <span class="tt">strip_mask</span>.  <br /></td></tr>
+<tr class="memitem:adffe37eea8465528708a901569bb7c61" id="r_adffe37eea8465528708a901569bb7c61"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adffe37eea8465528708a901569bb7c61">strip_pdb_lines</a> (const std::vector&lt; std::string &gt; &amp;lines, const std::string &amp;mask, const std::string &amp;keep_chain=&quot;&quot;, int keep_resseq=0, const std::string &amp;keep_atom_name=&quot;&quot;, const std::string &amp;keep_insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:adffe37eea8465528708a901569bb7c61"><td class="mdescLeft">&#160;</td><td class="mdescRight">The PDB lines with the atoms selected by <code class="param">mask</code> removed.  <br /></td></tr>
+<tr class="memitem:a0de63b730f01933b243570a03c283f82" id="r_a0de63b730f01933b243570a03c283f82"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0de63b730f01933b243570a03c283f82">stripped_pdb_for</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int resseq, const std::string &amp;<a class="el" href="_i_m_p_hierarchy_bridge_8h.html#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a>, const std::string &amp;strip_mask=&quot;&quot;, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a0de63b730f01933b243570a03c283f82"><td class="mdescLeft">&#160;</td><td class="mdescRight">A copy of <code class="param">pdb_path</code> with the atoms the mask selects removed.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="ac2c6c537b13dad67cd5036711996736e" name="ac2c6c537b13dad67cd5036711996736e"></a>
@@ -151,8 +151,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aeaa1aa69dd868a93d8180efae933449b" name="aeaa1aa69dd868a93d8180efae933449b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeaa1aa69dd868a93d8180efae933449b">&#9670;&#160;</a></span>default_strip_mask()</h2>
+<a id="a5e4d9399010e2c3483ea10a21274b8c6" name="a5e4d9399010e2c3483ea10a21274b8c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5e4d9399010e2c3483ea10a21274b8c6">&#9670;&#160;</a></span>default_strip_mask()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -170,7 +170,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>atom_name</em></span>&#160;)</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>atom_name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -227,8 +232,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a10d440f486b4d580b7a50ffd41a5bf5b" name="a10d440f486b4d580b7a50ffd41a5bf5b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a10d440f486b4d580b7a50ffd41a5bf5b">&#9670;&#160;</a></span>site_strip_mask()</h2>
+<a id="a8ce8d6e34f6bd52638a20b00a9864514" name="a8ce8d6e34f6bd52638a20b00a9864514"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ce8d6e34f6bd52638a20b00a9864514">&#9670;&#160;</a></span>site_strip_mask()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -246,18 +251,23 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>keep_atom_names</em></span>&#160;)</td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>keep_atom_names</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>Mask that strips residue <span class="tt">(chain, resseq)</span> except <code class="param">keep_atom_names</code>. </p>
-<p>An empty <code class="param">chain</code> matches any chain. Spelled in the fps dialect so a declared mask and a consumer default round-trip through the same parser. </p>
+<p>An empty <code class="param">chain</code> matches any chain. Spelled in the fps dialect so a declared mask and a consumer default round-trip through the same parser. A residue with an insertion code is <span class="tt">resid 52A</span>; <span class="tt">resid 52</span> names residue 52 without one (#IMP::bff::SelectionAtom). </p>
 
 </div>
 </div>
-<a id="a19a81f8627ea7feec21d76be13e007ca" name="a19a81f8627ea7feec21d76be13e007ca"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a19a81f8627ea7feec21d76be13e007ca">&#9670;&#160;</a></span>strip_pdb_lines()</h2>
+<a id="adffe37eea8465528708a901569bb7c61" name="adffe37eea8465528708a901569bb7c61"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adffe37eea8465528708a901569bb7c61">&#9670;&#160;</a></span>strip_pdb_lines()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -285,7 +295,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>keep_atom_name</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>keep_atom_name</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>keep_insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -296,14 +311,15 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">lines</td><td>the file's lines, verbatim </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">mask</td><td>an fps <span class="tt">strip_mask</span> </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">keep_chain,keep_resseq,keep_atom_name</td><td>the attachment atom, kept whatever the mask selects; an empty chain matches any, and an empty atom name protects nothing </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">keep_insertion_code</td><td>the attachment residue's insertion code, empty for none </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="a06b7afbe5f4e301596aebf451bb4e52a" name="a06b7afbe5f4e301596aebf451bb4e52a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a06b7afbe5f4e301596aebf451bb4e52a">&#9670;&#160;</a></span>stripped_pdb_for()</h2>
+<a id="a0de63b730f01933b243570a03c283f82" name="a0de63b730f01933b243570a03c283f82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0de63b730f01933b243570a03c283f82">&#9670;&#160;</a></span>stripped_pdb_for()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -331,7 +347,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>strip_mask</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>strip_mask</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -339,6 +360,12 @@ Functions</h2></td></tr>
 <p>A copy of <code class="param">pdb_path</code> with the atoms the mask selects removed. </p>
 <p>An empty <code class="param">strip_mask</code> means the default strip. The attachment atom is always kept, whatever the mask selects, because the attachment is resolved by <span class="tt">(chain, residue, atom name)</span> from this file.</p>
 <p>Cached on (path, mtime, size, site, mask).** One temporary file per distinct combination per process; a stripped copy is read once per AV and an fps.json builds dozens.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the attachment residue's insertion code, empty for none (<span class="tt">52A</span>: <code class="param">resseq</code> 52, insertion code <span class="tt">A</span>) </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="section return"><dt>Returns</dt><dd>the stripped copy's path, or <code class="param">pdb_path</code> itself on an I/O failure — a cloud computed against the unstripped structure beats no cloud </dd></dl>
 
 </div>

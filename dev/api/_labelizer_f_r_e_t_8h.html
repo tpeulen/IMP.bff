@@ -138,8 +138,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a6e3fbe3283ffc4fc8ea24250bcd87be9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Score every pair across two conformations of the same molecule.  <br /></td></tr>
 <tr class="memitem:a189e97e12bf115993739778056c3e99c" id="r_a189e97e12bf115993739778056c3e99c"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a189e97e12bf115993739778056c3e99c">labelizer_cbeta_difference_map</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s1, const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s2, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>, const std::string &amp;chain=&quot;&quot;)</td></tr>
 <tr class="memdesc:a189e97e12bf115993739778056c3e99c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The change in Cbeta-Cbeta distance between two conformations.  <br /></td></tr>
-<tr class="memitem:aaf06f2ae0646599735793b79d1f48265" id="r_aaf06f2ae0646599735793b79d1f48265"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf06f2ae0646599735793b79d1f48265">labelizer_site_av</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int seq_id, const <a class="el" href="struct_labelizer_f_r_e_t_options.html">LabelizerFRETOptions</a> &amp;options)</td></tr>
-<tr class="memdesc:aaf06f2ae0646599735793b79d1f48265"><td class="mdescLeft">&#160;</td><td class="mdescRight">The accessible volume of a dye at one labelling site.  <br /></td></tr>
+<tr class="memitem:afab27b3751d0e29458341f92683df65a" id="r_afab27b3751d0e29458341f92683df65a"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_probe_accessible_volume.html">ProbeAccessibleVolume</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afab27b3751d0e29458341f92683df65a">labelizer_site_av</a> (const std::string &amp;pdb_path, const std::string &amp;chain, int seq_id, const <a class="el" href="struct_labelizer_f_r_e_t_options.html">LabelizerFRETOptions</a> &amp;options, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:afab27b3751d0e29458341f92683df65a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The accessible volume of a dye at one labelling site.  <br /></td></tr>
 </table>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
 <a id="afd532358429e3cc40909c2537a555cfc" name="afd532358429e3cc40909c2537a555cfc"></a>
@@ -279,7 +279,7 @@ Functions</h2></td></tr>
 
 <p>The change in Cbeta-Cbeta distance between two conformations. </p>
 <p>A residue-by-residue map of how far apart two positions move, which is what a conformational change looks like before any dye is involved (<span class="tt">fret_score.py:920</span>).</p>
-<p>The matrix is indexed by residue number, so it describes <b>one chain</b>. Leaving <code class="param">chain</code> empty on a multimer folds every chain onto the same index and the map is meaningless &ndash; give the chain.</p>
+<p>The matrix is indexed by residue number, so it describes <b>one chain</b>, and a residue with an insertion code (<span class="tt">52A</span>) has no row: it is left out, not folded onto residue 52. Leaving <code class="param">chain</code> empty on a multimer folds every chain onto the same index and the map is meaningless &ndash; give the chain.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">s1,s2</td><td>the two conformations </td></tr>
@@ -562,8 +562,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aaf06f2ae0646599735793b79d1f48265" name="aaf06f2ae0646599735793b79d1f48265"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaf06f2ae0646599735793b79d1f48265">&#9670;&#160;</a></span>labelizer_site_av()</h2>
+<a id="afab27b3751d0e29458341f92683df65a" name="afab27b3751d0e29458341f92683df65a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afab27b3751d0e29458341f92683df65a">&#9670;&#160;</a></span>labelizer_site_av()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -586,7 +586,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="struct_labelizer_f_r_e_t_options.html">LabelizerFRETOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>options</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="struct_labelizer_f_r_e_t_options.html">LabelizerFRETOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>options</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -594,12 +599,13 @@ Functions</h2></td></tr>
 <p>The accessible volume of a dye at one labelling site. </p>
 <p>The volume every accessible-volume site of the pair screen is built from, the same in the <a class="el" href="namespace_i_m_p.html">IMP</a> module build and the standalone core:</p>
 <p>the obstacles are #IMP::bff::labelling_site_obstacles &ndash; first model, no solvent (ligands and ions stay), one alternate location per atom (highest occupancy, first on a tie), the labelled residue's side chain removed beyond the Cbeta &ndash; at <a class="el" href="namespace_i_m_p.html">IMP</a>'s radii times <a class="el" href="struct_labelizer_f_r_e_t_options.html#af22ae1c2e8c45dface23bf0426184b6a">LabelizerFRETOptions::radius_scale</a>; the allowed sphere around the attachment point is <a class="el" href="struct_labelizer_f_r_e_t_options.html#a93c8a84bb860e46e2fa51c5480f535b7">LabelizerFRETOptions::allowed_sphere_radius</a>, FPS's <span class="tt">LinkerInitialSphere</span> (half the linker width) by default; the attachment point is the Cbeta; a glycine, or a residue whose Cbeta is missing, takes the ideal Cbeta built from N, CA and C (<a class="el" href="_labelizer_features_8h.html#a764518b64d19739659ef500c1c29d629" title="The Cbeta position of a residue, real or reconstructed for glycine.">labelizer_cbeta_position</a>, the reference's virtual Cbeta), not the C-alpha; the lattice has a node on the attachment point (<a class="el" href="struct_labelizer_f_r_e_t_options.html#a504c593c2fcb4354bae58c4def794904">LabelizerFRETOptions::lattice_on_source</a>, on by default); the dye is the options' three radii, and the cloud keeps FPS's AV3 weights (a voxel reached by k of the three spheres weighs k/3) &ndash; it is not flattened to one, which would turn an AV3 into the AV1 of its smallest radius.</p>
-<p>Until 2026-12-20 the screen built its volumes through a replaceable door: the core's road read <em>every</em> record (crystal waters and all alternate locations as obstacles, the labelled side chain in place), and the <a class="el" href="namespace_i_m_p.html">IMP</a> road that the module build installed at load (<a class="el" href="_probe_accessible_volume_builder_8h.html#a9159db56bf14197516e861c13228e3ab" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a>) flattened the AV3 weights. The pip core, which is what labelizer's image installs, never had the <a class="el" href="namespace_i_m_p.html">IMP</a> road at all.</p>
+<p>Until 2026-12-20 the screen built its volumes through a replaceable door: the core's road read <em>every</em> record (crystal waters and all alternate locations as obstacles, the labelled side chain in place), and the <a class="el" href="namespace_i_m_p.html">IMP</a> road that the module build installed at load (<a class="el" href="_probe_accessible_volume_builder_8h.html#aafce754fbb69c4eead7c3610c897c0a4" title="An accessible volume from a structure as IMP reads it: the structure front door.">get_av_from_structure</a>) flattened the AV3 weights. The pip core, which is what labelizer's image installs, never had the <a class="el" href="namespace_i_m_p.html">IMP</a> road at all.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">pdb_path</td><td>the structure </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">chain,seq_id</td><td>the labelled residue </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">options</td><td>the dye, the grid and the obstacle settings </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the labelled residue's insertion code, empty for none: <span class="tt">52A</span> is <code class="param">seq_id</code> 52 with insertion code <span class="tt">A</span>, and <span class="tt">52</span> is residue 52 without one </td></tr>
   </table>
   </dd>
 </dl>
