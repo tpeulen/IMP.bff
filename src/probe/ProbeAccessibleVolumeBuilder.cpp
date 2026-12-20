@@ -300,16 +300,8 @@ bool is_kept_at_a_labelled_residue(const std::string& atom_name) {
 }  // namespace
 
 std::vector<PDBAtomRecord> labelling_site_obstacles(
-        const std::vector<PDBAtomRecord>& rows, const std::string& chain, int resseq) {
-    // The labelled residue's insertion code: the first record that names it.
-    std::string site_icode;
-    for (const PDBAtomRecord& r : rows) {
-        if (r.model > 1) break;
-        if (r.resseq == resseq && (chain.empty() || r.chain == chain)) {
-            site_icode = r.insertion_code;
-            break;
-        }
-    }
+        const std::vector<PDBAtomRecord>& rows, const std::string& chain, int resseq,
+        const std::string& insertion_code) {
     // One alternate location per atom: the best occupancy, the first on a tie.
     typedef std::tuple<std::string, int, std::string, std::string> AtomKey;
     std::map<AtomKey, std::size_t> best;
@@ -330,7 +322,7 @@ std::vector<PDBAtomRecord> labelling_site_obstacles(
             best[AtomKey(r.chain, r.resseq, r.insertion_code, r.atom_name)] != i)
             continue;
         const bool at_site = r.resseq == resseq && (chain.empty() || r.chain == chain) &&
-                             r.insertion_code == site_icode;
+                             r.insertion_code == insertion_code;
         if (at_site && !is_kept_at_a_labelled_residue(r.atom_name)) continue;
         out.push_back(r);
     }
@@ -359,10 +351,13 @@ void load_structure_with_vdw(const std::string& pdb_path, double** out_view,
 
 void get_attachment_point(const std::string& pdb_path, const std::string& chain,
                            int resseq, const std::string& atom_name,
-                           double** out_view, int* n_out_view) {
+                           double** out_view, int* n_out_view,
+                           const std::string& insertion_code) {
     const std::vector<PDBAtomRecord> rows = read_pdb_records(pdb_path);
     for (std::size_t i = 0; i < rows.size(); ++i) {
-        if (rows[i].resseq != resseq || rows[i].atom_name != atom_name) continue;
+        if (rows[i].resseq != resseq || rows[i].insertion_code != insertion_code ||
+            rows[i].atom_name != atom_name)
+            continue;
         if (!chain.empty() && rows[i].chain != chain) continue;
         double* out = internal::new_double_view(3, out_view, n_out_view);
         if (out == NULL) return;
@@ -821,17 +816,19 @@ ProbeAccessibleVolume get_av_from_pdb(
         const std::string& pdb_path, const std::string& chain, int resseq,
         const std::string& atom_name, double linker_length, double linker_width,
         double r1, double r2, double r3, double grid_resolution,
-        double allowed_sphere_radius, int search_stencil, double radius_scale) {
+        double allowed_sphere_radius, int search_stencil, double radius_scale,
+        const std::string& insertion_code) {
     double* atoms = 0;
     int n_atoms = 0;
     load_structure_with_vdw(pdb_path, &atoms, &n_atoms, radius_scale);
     double* src = 0;
     int n_src = 0;
-    get_attachment_point(pdb_path, chain, resseq, atom_name, &src, &n_src);
+    get_attachment_point(pdb_path, chain, resseq, atom_name, &src, &n_src, insertion_code);
     if (n_src != 3) {
         std::free(atoms);
         std::free(src);
-        IMP_THROW("no attachment atom " << chain << ":" << resseq << ":" << atom_name
+        IMP_THROW("no attachment atom " << chain << ":" << resseq << insertion_code << ":"
+                  << atom_name
                   << " in " << pdb_path, ValueException);
     }
     const std::vector<double> source(src, src + 3);
@@ -871,11 +868,12 @@ IMP::algebra::Vector3D av_position_radii(const std::string& position_json) {
 }
 
 //! The structure door's volume from records already read and stripped: the
-//! obstacles at IMP's radii times the scale, the attachment atom found, the
-//! lattice search. Shared by #get_av_from_structure and #screen_fps_network.
+//! obstacles at IMP's radii times the scale, the attachment atom found (by
+//! chain, number, insertion code and name), the lattice search. Shared by
+//! #get_av_from_structure and #screen_fps_network.
 ProbeAccessibleVolume av_from_structure_records(
         const std::vector<PDBAtomRecord>& rows, const std::string& chain, int resseq,
-        const std::string& atom_name, double linker_length, double linker_width,
+        const std::string& insertion_code, const std::string& atom_name, double linker_length, double linker_width,
         double r1, double r2, double r3, double disc_step, double allowed_sphere_radius,
         double contact_volume_thickness, double contact_volume_trapped_fraction,
         double radius_scale, int search_stencil) {
@@ -897,16 +895,16 @@ ProbeAccessibleVolume av_from_structure_records(
         const double x = static_cast<float>(row.x), y = static_cast<float>(row.y),
                      z = static_cast<float>(row.z);
         spheres.push_back(IMP::algebra::Vector4D(x, y, z, radius));
-        if (!found && row.resseq == resseq && (chain.empty() || row.chain == chain) &&
-            names_the_atom(row, atom_name)) {
+        if (!found && row.resseq == resseq && row.insertion_code == insertion_code &&
+            (chain.empty() || row.chain == chain) && names_the_atom(row, atom_name)) {
             found = true;
             source = IMP::algebra::Vector3D(x, y, z);
             source_radius = radius;
         }
     }
     if (!found) {
-        IMP_THROW("Attachment site " << chain << ":" << resseq << ":" << atom_name
-                                     << " not found",
+        IMP_THROW("Attachment site " << chain << ":" << resseq << insertion_code << ":"
+                                     << atom_name << " not found",
                   ValueException);
     }
 
@@ -948,15 +946,15 @@ ProbeAccessibleVolume get_av_from_structure(
         const std::string& strip_mask, double allowed_sphere_radius,
         double contact_volume_thickness,
         double contact_volume_trapped_fraction, double radius_scale,
-        int search_stencil) {
+        int search_stencil, const std::string& insertion_code) {
     if (!(radius_scale > 0.0)) {
         IMP_THROW("get_av_from_structure: radius_scale must be positive, got "
                           << radius_scale, ValueException);
     }
-    const std::string stripped =
-            stripped_pdb_for(pdb_path, chain, resseq, atom_name, strip_mask);
+    const std::string stripped = stripped_pdb_for(pdb_path, chain, resseq, atom_name,
+                                                  strip_mask, insertion_code);
     return av_from_structure_records(
-            read_pdb_records(stripped), chain, resseq, atom_name, linker_length,
+            read_pdb_records(stripped), chain, resseq, insertion_code, atom_name, linker_length,
             linker_width, r1, r2, r3, disc_step, allowed_sphere_radius,
             contact_volume_thickness, contact_volume_trapped_fraction, radius_scale,
             search_stencil);
@@ -964,7 +962,7 @@ ProbeAccessibleVolume get_av_from_structure(
 
 //! An fps.json position's AV fields, read the way the dictionary states them.
 struct AVPositionFields {
-    std::string chain, atom, strip_mask;
+    std::string chain, insertion_code, atom, strip_mask;
     int resseq = 0, stencil = 0;
     double linker_length = 0, linker_width = 0, r1 = 0, r2 = 0, r3 = 0, step = 0;
     double allowed = 0, cv_thickness = 0, cv_fraction = -1, radius_scale = 1;
@@ -975,6 +973,8 @@ AVPositionFields av_position_fields(const std::string& position_json, double dis
     AVPositionFields f;
     f.chain = position.value("chain_identifier", "");
     f.resseq = position.value("residue_seq_number", 0);
+    // StructureTable's name; absent or empty: a residue without one
+    f.insertion_code = internal::trimmed(position.value("insertion_code", std::string()));
     f.atom = position.value("atom_name", "CA");
     f.linker_length = position.value("linker_length", AV_DEFAULT_LINKER_LENGTH);
     f.linker_width = position.value("linker_width", AV_DEFAULT_LINKER_WIDTH);
@@ -1023,7 +1023,7 @@ ProbeAccessibleVolume get_av_from_structure(
     return get_av_from_structure(
             pdb_path, f.chain, f.resseq, f.atom, f.linker_length, f.linker_width, f.r1,
             f.r2, f.r3, f.step, f.strip_mask, f.allowed, f.cv_thickness, f.cv_fraction,
-            f.radius_scale, f.stencil);
+            f.radius_scale, f.stencil, f.insertion_code);
 }
 
 // -- the anchor-centred mode (PRD-158): one grid centred on the anchor, one
@@ -1302,14 +1302,16 @@ std::unique_ptr<ProbeAccessibleVolume> fps_frame_av(
         const AVPositionFields p = av_position_fields(pos.dump(), step);
         // stripped as stripped_pdb_for strips, in memory
         const std::string mask = p.strip_mask.empty()
-                ? default_strip_mask(p.chain, p.resseq, p.atom) : p.strip_mask;
+                ? default_strip_mask(p.chain, p.resseq, p.atom, p.insertion_code)
+                : p.strip_mask;
         const std::vector<std::string> kept =
-                strip_pdb_lines(lines, mask, p.chain, p.resseq, p.atom);
+                strip_pdb_lines(lines, mask, p.chain, p.resseq, p.atom, p.insertion_code);
         std::string text;
         for (const std::string& l : kept) text += l;
         std::istringstream in(text);
         av.reset(new ProbeAccessibleVolume(av_from_structure_records(
-                avb::parse_pdb_stream(in, frame_name), p.chain, p.resseq, p.atom,
+                avb::parse_pdb_stream(in, frame_name), p.chain, p.resseq,
+                p.insertion_code, p.atom,
                 p.linker_length, p.linker_width, p.r1, p.r2, p.r3, p.step,
                 p.allowed, p.cv_thickness, p.cv_fraction, p.radius_scale,
                 p.stencil)));
@@ -1495,16 +1497,17 @@ double network_efficiency(double r, double r0) {
     return 1.0 / (1.0 + std::pow(r / r0, 6.0));
 }
 
-//! (chain, resseq) -> CA coordinates of one frame's lines.
-std::map<std::pair<char, int>, std::array<double, 3> > frame_calpha(
+//! (chain, resseq, insertion code) -> CA coordinates of one frame's lines.
+typedef std::tuple<char, int, char> FrameResidue;
+std::map<FrameResidue, std::array<double, 3> > frame_calpha(
         const std::vector<std::string>& lines) {
-    std::map<std::pair<char, int>, std::array<double, 3> > out;
+    std::map<FrameResidue, std::array<double, 3> > out;
     for (const std::string& l : lines) {
         if (l.size() < 54 || l.compare(12, 4, " CA ") != 0) continue;
         if (l[16] != ' ' && l[16] != 'A') continue;   // first alternate location
         try {
             const int seq = std::stoi(l.substr(22, 4));
-            out[std::make_pair(l[21], seq)] = {std::stod(l.substr(30, 8)),
+            out[FrameResidue(l[21], seq, l[26])] = {std::stod(l.substr(30, 8)),
                                                std::stod(l.substr(38, 8)),
                                                std::stod(l.substr(46, 8))};
         } catch (const std::exception&) {
@@ -1515,14 +1518,14 @@ std::map<std::pair<char, int>, std::array<double, 3> > frame_calpha(
 
 //! The B-factor (pLDDT on a predicted model) of an atom, NaN when absent.
 double frame_bfactor(const std::vector<std::string>& lines, const std::string& chain,
-                     int resseq, const std::string& atom) {
+                     int resseq, const std::string& insertion_code, const std::string& atom) {
     for (const std::string& l : lines) {
         if (l.size() < 66 || (l.compare(0, 4, "ATOM") != 0 && l.compare(0, 6, "HETATM") != 0))
             continue;
         if (!chain.empty() && l[21] != chain[0]) continue;
         int seq;
         try { seq = std::stoi(l.substr(22, 4)); } catch (const std::exception&) { continue; }
-        if (seq != resseq) continue;
+        if (seq != resseq || internal::trimmed(l.substr(26, 1)) != insertion_code) continue;
         std::string name = l.substr(12, 4);
         name.erase(0, name.find_first_not_of(' '));
         name.erase(name.find_last_not_of(' ') + 1);
@@ -1664,9 +1667,9 @@ ProbeNetworkDesign design_probe_network(const std::string& fps_json,
 
     // the frames' RMSD over the CA atoms every frame has
     {
-        std::vector<std::map<std::pair<char, int>, std::array<double, 3> > > ca;
+        std::vector<std::map<FrameResidue, std::array<double, 3> > > ca;
         for (const auto& fr : frames) ca.push_back(frame_calpha(fr.second));
-        std::vector<std::pair<char, int> > keys;
+        std::vector<FrameResidue> keys;
         for (const auto& kv : ca[0]) {
             bool everywhere = true;
             for (int f = 1; f < nf && everywhere; ++f) everywhere = ca[f].count(kv.first) > 0;
@@ -1786,6 +1789,8 @@ ProbeNetworkDesign design_probe_network(const std::string& fps_json,
                 const nlohmann::json& pos = positions.at(name);
                 conf.push_back(frame_bfactor(frames[0].second, pos.value("chain_identifier", std::string()),
                                              pos.value("residue_seq_number", -1),
+                                             internal::trimmed(pos.value("insertion_code",
+                                                                         std::string())),
                                              pos.value("atom_name", std::string("CA"))));
             }
             IMP::Pointer<ProbePairCostTerm> t = new ProbePairCostTerm(probe_pair_confidence_costs(

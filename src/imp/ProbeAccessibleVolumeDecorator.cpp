@@ -12,9 +12,11 @@
 #include <IMP/bff/probe/ProbeAccessibleVolumeBuilder.h>
 #include <IMP/bff/fit/StripMask.h>
 #include <IMP/atom/Atom.h>
+#include <IMP/atom/Residue.h>
 #include <IMP/atom/Selection.h>
 #include <IMP/atom/pdb.h>
 #include <IMP/bff/internal/json.h>
+#include <IMP/bff/internal/Text.h>
 #include <IMP/bff/structure/SelectionExpression.h>
 #include <cmath>
 #include <IMP/bff/probe/ProbeAccessibleVolume.h>
@@ -1620,11 +1622,33 @@ IMP::ParticleIndex search_labeling_site(
         sel.set_residue_index(residue_seq_number);
     }
     auto p_residue = sel.get_selected_particles(false);
+    /* The insertion code (StructureTable's name; absent or empty for none):
+       a Selection by residue index takes 52, 52A and 52B alike, which made a
+       site 52 "ambiguous" in a file that has 52A, and gave a site 52A no way
+       to be named. Keep the residues whose insertion code is the site's. */
+    const std::string insertion_code =
+            internal::trimmed(js.value("insertion_code", std::string()));
+    const char icode = insertion_code.empty() ? ' ' : insertion_code[0];
+    auto same_code = [icode](const IMP::Particles& in) {
+        IMP::Particles out;
+        for (IMP::Particle* q : in) {
+            char c = ' ';
+            if (IMP::atom::Residue::get_is_setup(q)) {
+                c = IMP::atom::Residue(q).get_insertion_code();
+            } else if (IMP::atom::Atom::get_is_setup(q)) {
+                const IMP::atom::Residue r = IMP::atom::get_residue(IMP::atom::Atom(q), true);
+                if (r.get_is_valid()) c = r.get_insertion_code();
+            }
+            if ((c == '\0' ? ' ' : c) == icode) out.push_back(q);
+        }
+        return out;
+    };
+    p_residue = same_code(p_residue);
 
     if(!atom_name.empty()){
         sel.set_atom_type(IMP::atom::AtomType(atom_name));
     }
-    auto p_atom = sel.get_selected_particles(false);
+    auto p_atom = same_code(sel.get_selected_particles(false));
     IMP_LOG_VERBOSE("labelling site " << chain_id << ":" << residue_seq_number
                     << ":" << atom_name << " -> " << p_chain.size()
                     << " chain, " << p_residue.size() << " residue, "
@@ -2022,7 +2046,8 @@ std::map<std::string, ProbeAccessibleVolume> get_avs_for_structure(
         int n_found = 0;
         get_attachment_point(path, p.value("chain_identifier", ""),
                               static_cast<int>(p.value("residue_seq_number", 0)),
-                              p.value("atom_name", "CA"), &found, &n_found);
+                              p.value("atom_name", "CA"), &found, &n_found,
+                              internal::trimmed(p.value("insertion_code", std::string())));
         if (found == NULL || n_found == 0) {
             out[name] = ProbeAccessibleVolume(std::vector<double>(),
                                          std::vector<double>(),

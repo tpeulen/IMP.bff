@@ -142,17 +142,21 @@ IMPBFFEXPORT std::vector<PDBAtomRecord> read_pdb_records(
       dye's linker replaces it. The residue's backbone (`N`, `CA`, `C`, `O`,
       `OXT`, their hydrogens) and its `CB` stay.
 
-    The labelled residue is \p chain and \p resseq with the insertion code of
-    the first record that has them (a file that holds `52` and `52A` names the
-    first of the two).
+    The labelled residue is \p chain, \p resseq and \p insertion_code: in a
+    file that holds `52`, `52A` and `52B`, `(52, "")` is residue 52 and
+    `(52, "A")` is 52A. (Until 2026-12-20 it was the first residue numbered
+    \p resseq, whatever its insertion code.)
 
     \param[in] rows the records, as #read_pdb_records reads them
     \param[in] chain,resseq the labelled residue; an empty \p chain matches
                any chain
+    \param[in] insertion_code the labelled residue's insertion code, empty
+               for none
     \return the kept records, in file order
 */
 IMPBFFEXPORT std::vector<PDBAtomRecord> labelling_site_obstacles(
-        const std::vector<PDBAtomRecord>& rows, const std::string& chain, int resseq);
+        const std::vector<PDBAtomRecord>& rows, const std::string& chain, int resseq,
+        const std::string& insertion_code = "");
 
 //! `(N, 4)` of x, y, z, radius — the obstacle array the solver takes.
 /*! Every ATOM/HETATM record (#read_pdb_records), its radius **IMP's**
@@ -181,11 +185,14 @@ IMPBFFEXPORT void load_structure_with_vdw(const std::string& pdb_path,
     \param[in] chain empty matches any chain
     \param[in] resseq,atom_name the site
     \param[out] out_view,n_out_view three coordinates, or zero-length
+    \param[in] insertion_code the site residue's insertion code, empty for
+               none: `52A` is \p resseq 52 with `A`, and `52` is not 52A
 */
 IMPBFFEXPORT void get_attachment_point(const std::string& pdb_path,
                                         const std::string& chain, int resseq,
                                         const std::string& atom_name,
-                                        double** out_view, int* n_out_view);
+                                        double** out_view, int* n_out_view,
+                                        const std::string& insertion_code = "");
 
 
 //! The accessible-volume search over spheres, without an IMP::Model.
@@ -281,7 +288,8 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av_from_pdb(
         double r1 = IMP::bff::AV_DEFAULT_RADIUS1, double r2 = 0.0, double r3 = 0.0,
         double grid_resolution = IMP::bff::AV_DEFAULT_SIMULATION_GRID_RESOLUTION,
         double allowed_sphere_radius = IMP::bff::AV_DEFAULT_ALLOWED_SPHERE, int search_stencil = 0,
-        double radius_scale = IMP::bff::AV_DEFAULT_RADIUS_SCALE);
+        double radius_scale = IMP::bff::AV_DEFAULT_RADIUS_SCALE,
+        const std::string& insertion_code = "");
 
 //! An accessible volume from a structure as IMP reads it: the **structure** front door.
 /*!
@@ -303,6 +311,8 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av_from_pdb(
     \param[in] disc_step the voxel spacing, A
     \param[in] allowed_sphere_radius the allowed sphere; < 0 derives it from
                the linker width (#IMP::bff::av_derived_allowed_sphere_radius)
+    \param[in] insertion_code the attachment residue's insertion code, empty
+               for none (`52A`: \p resseq 52, insertion code `A`)
     \throw ValueException when the attachment atom is not in the structure
 */
 IMPBFFEXPORT ProbeAccessibleVolume get_av_from_structure(
@@ -315,13 +325,14 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av_from_structure(
         double contact_volume_thickness = 0.0,
         double contact_volume_trapped_fraction = -1.0,
         double radius_scale = IMP::bff::AV_DEFAULT_RADIUS_SCALE,
-        int search_stencil = 0);
+        int search_stencil = 0, const std::string& insertion_code = "");
 
 //! The same front door, from an fps.json `Positions` entry.
 /*!
     A position is data, so this takes it as data (JSON text), not as separate
     keywords. The entry's fields -- chain_identifier, residue_seq_number,
-    atom_name, linker_length, linker_width, radius1..radius3 (an AV3 position's
+    insertion_code (as #IMP::bff::StructureTable names it; absent or empty
+    for none, so a site `52A` is placed on 52A, not on 52), atom_name, linker_length, linker_width, radius1..radius3 (an AV3 position's
     absent radii are FPS's three, #av_position_radii), strip_mask,
     allowed_sphere_radius, contact_volume_*, radius_scale, link_search (absent:
     #av_default_link_search) and simulation_grid_resolution -- are read the way

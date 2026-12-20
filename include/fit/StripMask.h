@@ -91,17 +91,21 @@ IMPBFFEXPORT SelectionExpression parse_strip_mask(const std::string& mask);
 
 //! Mask that strips residue `(chain, resseq)` except \p keep_atom_names.
 /*! An empty \p chain matches any chain. Spelled in the fps dialect so a
-    declared mask and a consumer default round-trip through the same parser. */
+    declared mask and a consumer default round-trip through the same parser.
+    A residue with an insertion code is `resid 52A`; `resid 52` names residue
+    52 without one (#IMP::bff::SelectionAtom). */
 IMPBFFEXPORT std::string site_strip_mask(
         const std::string& chain, int resseq,
-        const std::vector<std::string>& keep_atom_names);
+        const std::vector<std::string>& keep_atom_names,
+        const std::string& insertion_code = "");
 
 //! The AV default strip for an attachment site, as an fps `strip_mask`.
 /*! The attachment residue's side chain minus the attachment atom; the backbone
     stays. E.g. `chain A and resid 36 and not name N+CA+C+O+CB`. */
 IMPBFFEXPORT std::string default_strip_mask(const std::string& chain,
                                             int resseq,
-                                            const std::string& atom_name);
+                                            const std::string& atom_name,
+                                            const std::string& insertion_code = "");
 
 //! The PDB lines with the atoms selected by \p mask removed.
 /*!
@@ -110,11 +114,14 @@ IMPBFFEXPORT std::string default_strip_mask(const std::string& chain,
     \param[in] keep_chain,keep_resseq,keep_atom_name the attachment atom, kept
                whatever the mask selects; an empty chain matches any, and an
                empty atom name protects nothing
+    \param[in] keep_insertion_code the attachment residue's insertion code,
+               empty for none
 */
 IMPBFFEXPORT std::vector<std::string> strip_pdb_lines(
         const std::vector<std::string>& lines, const std::string& mask,
         const std::string& keep_chain = "", int keep_resseq = 0,
-        const std::string& keep_atom_name = "");
+        const std::string& keep_atom_name = "",
+        const std::string& keep_insertion_code = "");
 
 //! A copy of \p pdb_path with the atoms the mask selects removed.
 /*!
@@ -126,13 +133,16 @@ IMPBFFEXPORT std::vector<std::string> strip_pdb_lines(
     distinct combination per process; a stripped copy is read once per AV and
     an fps.json builds dozens.
 
+    \param[in] insertion_code the attachment residue's insertion code, empty
+               for none (`52A`: \p resseq 52, insertion code `A`)
     \return the stripped copy's path, or \p pdb_path itself on an I/O failure —
             a cloud computed against the unstripped structure beats no cloud
 */
 IMPBFFEXPORT std::string stripped_pdb_for(const std::string& pdb_path,
                                           const std::string& chain, int resseq,
                                           const std::string& atom_name,
-                                          const std::string& strip_mask = "");
+                                          const std::string& strip_mask = "",
+                                          const std::string& insertion_code = "");
 
 IMPBFF_END_NAMESPACE
 

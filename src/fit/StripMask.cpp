@@ -103,7 +103,7 @@ bool pdb_selection_atom(const std::string& line, int index, SelectionAtom* out) 
 struct CacheKey {
     std::string path;
     long long mtime_ns, size;
-    std::string chain, atom_name, mask;
+    std::string chain, atom_name, mask, insertion_code;
     int resseq;
     bool operator<(const CacheKey& o) const {
         if (path != o.path) return path < o.path;
@@ -111,6 +111,7 @@ struct CacheKey {
         if (size != o.size) return size < o.size;
         if (chain != o.chain) return chain < o.chain;
         if (resseq != o.resseq) return resseq < o.resseq;
+        if (insertion_code != o.insertion_code) return insertion_code < o.insertion_code;
         if (atom_name != o.atom_name) return atom_name < o.atom_name;
         return mask < o.mask;
     }
@@ -133,7 +134,8 @@ SelectionExpression parse_strip_mask(const std::string& mask) {
 }
 
 std::string site_strip_mask(const std::string& chain, int resseq,
-                            const std::vector<std::string>& keep_atom_names) {
+                            const std::vector<std::string>& keep_atom_names,
+                            const std::string& insertion_code) {
     std::vector<std::string> keep;
     for (std::size_t i = 0; i < keep_atom_names.size(); ++i) {
         const std::string name = strip::upper(keep_atom_names[i]);
@@ -149,7 +151,7 @@ std::string site_strip_mask(const std::string& chain, int resseq,
     bool first = true;
     if (!chain.empty()) { out << "chain " << chain; first = false; }
     if (!first) out << " and ";
-    out << "resid " << resseq;
+    out << "resid " << resseq << insertion_code;
     if (!keep.empty()) {
         out << " and not name ";
         for (std::size_t i = 0; i < keep.size(); ++i) {
@@ -160,17 +162,19 @@ std::string site_strip_mask(const std::string& chain, int resseq,
 }
 
 std::string default_strip_mask(const std::string& chain, int resseq,
-                               const std::string& atom_name) {
+                               const std::string& atom_name,
+                               const std::string& insertion_code) {
     std::vector<std::string> keep = backbone_atom_names();
     keep.push_back(atom_name);
-    return site_strip_mask(chain, resseq, keep);
+    return site_strip_mask(chain, resseq, keep, insertion_code);
 }
 
 std::vector<std::string> strip_pdb_lines(const std::vector<std::string>& lines,
                                          const std::string& mask,
                                          const std::string& keep_chain,
                                          int keep_resseq,
-                                         const std::string& keep_atom_name) {
+                                         const std::string& keep_atom_name,
+                                         const std::string& keep_insertion_code) {
     const SelectionExpression sel = parse_strip_mask(mask);
     const std::string keep_name = strip::upper(internal::trimmed(keep_atom_name));
 
@@ -194,9 +198,12 @@ std::vector<std::string> strip_pdb_lines(const std::vector<std::string>& lines,
     for (std::size_t k = 0; k < selected.size(); ++k) {
         if (!selected[k]) continue;
         const SelectionAtom& atom = atoms[k];
+        // resi_text is the number and the insertion code, set only with one
+        const std::string icode = atom.resi_text.empty()
+                ? std::string() : atom.resi_text.substr(atom.resi_text.size() - 1);
         const bool is_attachment =
                 !keep_name.empty() && atom.name == keep_name &&
-                atom.resi == keep_resseq &&
+                atom.resi == keep_resseq && icode == keep_insertion_code &&
                 (keep_chain.empty() || atom.chain == keep_chain);
         if (!is_attachment) drop[line_of[k]] = 1;
     }
@@ -212,7 +219,8 @@ std::vector<std::string> strip_pdb_lines(const std::vector<std::string>& lines,
 std::string stripped_pdb_for(const std::string& pdb_path,
                              const std::string& chain, int resseq,
                              const std::string& atom_name,
-                             const std::string& strip_mask) {
+                             const std::string& strip_mask,
+                             const std::string& insertion_code) {
     const std::string mask = internal::trimmed(strip_mask);
 
     struct stat info;
@@ -220,6 +228,7 @@ std::string stripped_pdb_for(const std::string& pdb_path,
     key.path = pdb_path;
     key.chain = chain;
     key.resseq = resseq;
+    key.insertion_code = insertion_code;
     key.atom_name = atom_name;
     key.mask = mask;
     if (stat(pdb_path.c_str(), &info) == 0) {
@@ -251,9 +260,9 @@ std::string stripped_pdb_for(const std::string& pdb_path,
     source.close();
 
     const std::string effective =
-            mask.empty() ? default_strip_mask(chain, resseq, atom_name) : mask;
+            mask.empty() ? default_strip_mask(chain, resseq, atom_name, insertion_code) : mask;
     const std::vector<std::string> kept =
-            strip_pdb_lines(lines, effective, chain, resseq, atom_name);
+            strip_pdb_lines(lines, effective, chain, resseq, atom_name, insertion_code);
 
     // A name two AVs stripping in parallel cannot share. POSIX: mkstemp
     // creates and opens in one step. Windows: a random name under the user's
