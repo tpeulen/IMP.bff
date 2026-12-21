@@ -162,8 +162,33 @@ The alignment itself is still the expensive, external step.
 | a `G` shorter than three residues | (the reference's DSSP does not emit one) | suppressed — the span must be free, or the residues fall through to `T` |
 | output | 6 CSV + 4 PDB + 1 JSON + zip | one `.mmfdb.pto` |
 
-Three arithmetic differences are **selectable, not fixed** — `LabelizerModel`,
+Two arithmetic differences are **selectable, not fixed** — `LabelizerModel`,
 defaulting to the published behaviour. See PRD-120.
+
+## labelizer.org's settings (opt-in, 2026-12-21)
+
+labelizer.org computes its parameter scores with `labelizer_parameter_scores`
+(its reader builds the `LabelizerStructure`, its writer keeps the CSV/PDB
+files). Its settings differ from the published pins and are options, each off
+by default so every default output is unchanged:
+
+| option | labelizer.org | default |
+|---|---|---|
+| `LabelizerOptions::depth` | `LABELIZER_DEPTH_SES`: `labelizer_ses_depth`, `SolventExcludedSurface` with MSMS's united-atom radii, probe 1.5 | `LABELIZER_DEPTH_PROBE` (`labelizer_residue_depth`, the pins') |
+| `depth_environment` | true: the `se` surface includes `LabelizerStructure::environment_*` (every HETATM atom, waters included) | true (no environment, no effect) |
+| `exclusion_environment` | false: the `me` exposure on the residues alone | true |
+| `exclusion_residue` | the user's amino acid | `MET` |
+| `score_without_ca` | true: `cs`, `cr`, `ss` and the mean-depth `se` score a residue without CA (2Q2E B605) | false (`unresolved`) |
+| `secondary_structure` argument | mkdssp 4.6.1's codes, `?` where it has none | `labelizer_dssp` |
+| `labelizer_read_consurf(path, blank_unscored)` | true: a blank B-factor is no grade | false (0.0) |
+
+`LabelizerStructure` carries the extras the SES depth reads: `ses_radius`
+(per atom; derived from residue and atom name when empty), the environment
+(`environment_xyz`, `environment_radius`, `environment_comp_id`) and
+`depth_xyz` / `depth_residue` (the points a residue's depth averages over:
+every alternate location, as MSMS's `residue_depth` over Biopython's unpacked
+list). The probe-sphere kernels never read them. Tests:
+`test/label/test_labelizer_ses_options.py`.
 
 ## Where a reference defect is reproduced on purpose
 
@@ -171,7 +196,7 @@ defaulting to the published behaviour. See PRD-120.
 |---|---|---|
 | joined label score uses `prod ** 0.5`, not `prod ** (1/N)` | `fret_score.py:220` | `LABELIZER_MODEL_PUBLISHED` |
 | a weight-0 term reading exactly `0.0` zeroes the whole score | `labeling_score.py:166` | `LABELIZER_MODEL_PUBLISHED` |
-| the excluded amino acid is always MET whatever is configured | `labelizer.py:233` | `LABELIZER_MODEL_PUBLISHED` |
+| the excluded amino acid is always MET whatever is configured | `labelizer.py:233` | no longer: since 2026-12-21 `LabelizerOptions::exclusion_residue` is honoured in every model (default `MET`, so the published numbers stand; labelizer.org honours the user's choice) |
 
 And two that are **fixed unconditionally**, because they make the reference
 raise rather than compute: `tp` and `ce` call their base `set_up` without a
