@@ -99,14 +99,9 @@ def test_the_excluded_residue_is_honoured_in_every_model(mbp):
 def test_ses_depth_is_the_solvent_excluded_surface(mbp):
     """labelizer_ses_depth: the mean distance of a residue's atoms to
     SolventExcludedSurface on the atoms with MSMS's radii."""
-    d = np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, True))
+    d = np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, False))
     assert d.shape == (len(mbp.residues),)
-    comp = {}
-    for r in mbp.residues:
-        for a in r.atoms:
-            comp[a] = r.comp_id
-    radii = [bff.msms_atom_radius(comp[a], mbp.atom_name[a], "") for a in range(len(mbp.vdw))]
-    surf = bff.SolventExcludedSurface(list(mbp.xyz), radii, 1.5, 590)
+    surf = bff.SolventExcludedSurface(list(mbp.xyz), list(mbp.ses_radius), 1.5, 590)
     groups = [i for i, r in enumerate(mbp.residues) for _ in r.atoms]
     pts = [c for r in mbp.residues for a in r.atoms for c in mbp.xyz[3 * a:3 * a + 3]]
     ref = np.asarray(surf.get_mean_distances(pts, groups))
@@ -123,13 +118,13 @@ def test_an_environment_buries_what_it_covers(mbp):
     ca = np.array(s.xyz[3 * s.residues[i].ca:3 * s.residues[i].ca + 3])
     centre = np.mean(np.reshape(s.xyz, (-1, 3)), axis=0)
     out = ca + 4.0 * (ca - centre) / np.linalg.norm(ca - centre)
-    s.environment_xyz = [float(x) for x in out]
+    s.environment_xyz = [float(x) for x in out]   # in place of the reader's
     s.environment_radius = [3.0]
     s.environment_comp_id = ["LIG"]
     with_env = np.asarray(bff.labelizer_ses_depth(s, 1.5, 590, True))
     without = np.asarray(bff.labelizer_ses_depth(s, 1.5, 590, False))
     assert with_env[i] > without[i]
-    assert np.array_equal(without, np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, True)))
+    assert np.array_equal(without, np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, False)))
 
     o = bff.LabelizerOptions()
     o.depth = bff.LABELIZER_DEPTH_SES
@@ -200,3 +195,28 @@ def test_consurf_blank_bfactors_are_unscored_on_request(tmp_path):
                  + "END\n")
     assert dict(bff.labelizer_read_consurf(str(p))) == {"A1": 0.5, "A2": 0.0}
     assert dict(bff.labelizer_read_consurf(str(p), True)) == {"A1": 0.5}
+
+
+def test_the_reader_keeps_what_it_leaves_out_as_environment(mbp):
+    """1anf's maltose (GLC, 23 atoms) and 104 waters are not residues but the
+    environment, with MSMS's radii (a water oxygen 1.60 A united-atom)."""
+    assert len(mbp.environment_comp_id) == 127
+    assert len(mbp.environment_xyz) == 3 * 127
+    assert sorted(set(mbp.environment_comp_id)) == ["GLC", "HOH"]
+    radius = dict(zip(mbp.environment_comp_id, mbp.environment_radius))
+    assert radius["HOH"] == pytest.approx(1.6)
+    assert len(mbp.ses_radius) == len(mbp.vdw)
+
+
+def test_the_maltose_buries_its_binding_site(mbp):
+    """With the environment in the surface (the SES depth's default), the
+    residues around the maltose lie deeper; without it, as before."""
+    with_env = np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, True))
+    without = np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, False))
+    glc = np.reshape(mbp.environment_xyz, (-1, 3))[
+        [i for i, c in enumerate(mbp.environment_comp_id) if c == "GLC"]]
+    near = [i for i, r in enumerate(mbp.residues)
+            if np.min(np.linalg.norm(glc - np.asarray(mbp.xyz[3 * r.ca:3 * r.ca + 3]), axis=1)) < 6]
+    assert near
+    assert np.all(with_env[near] >= without[near] - 1e-12)
+    assert np.mean(with_env[near] - without[near]) > 0.1

@@ -126,6 +126,13 @@ IMPBFFEXPORT const std::vector<std::string>& labelizer_standard_residues();
                MSE, which the reference also drops.
     \param[in] model for a multi-model file, which model to take. The reference
                takes `structure[0]` unconditionally (`pdbhelper.py:35`).
+
+    The atoms \p protein_only leaves out -- ligands, ions, nucleic acids,
+    modified residues, waters -- become the structure's environment
+    (#LabelizerStructure::environment_xyz, with MSMS's radii), which the
+    solvent-excluded depth (#LABELIZER_DEPTH_SES) counts as part of the
+    surface; every atom gets its MSMS radius (#LabelizerStructure::ses_radius).
+    Nothing else reads them, so the default scores are unchanged.
     \return the grouped structure
     \throw IOException when the file has no coordinates
 */

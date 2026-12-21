@@ -245,7 +245,19 @@ LabelizerStructure labelizer_read_structure(const std::string& pdb_path, bool pr
     for (std::size_t i = first; i < last; ++i) {
         const PDBAtomRecord& r = records[i];
         const std::string res = lf_strip(r.res_name);
-        if (protein_only && standard.find(res) == standard.end()) continue;
+        const std::string name = lf_strip(r.atom_name);
+        const std::string het_flag =
+                !r.hetatm ? " " : (res == "HOH" || res == "WAT") ? "W" : "H_" + res;
+        if (protein_only && standard.find(res) == standard.end()) {
+            // Not a residue here, but part of what surrounds the residues:
+            // ligands, ions, nucleic acids, modified residues, waters.
+            s.environment_xyz.push_back(r.x);
+            s.environment_xyz.push_back(r.y);
+            s.environment_xyz.push_back(r.z);
+            s.environment_radius.push_back(msms_atom_radius(res, name, r.element, het_flag));
+            s.environment_comp_id.push_back(res);
+            continue;
+        }
 
         // A new residue at a new chain, number or insertion code: 52, 52A
         // and 52B are three residues.
@@ -268,7 +280,7 @@ LabelizerStructure labelizer_read_structure(const std::string& pdb_path, bool pr
         s.xyz.push_back(r.z);
         s.vdw.push_back(r.vdw_radius);
         s.bfactor.push_back(r.bfactor);
-        const std::string name = lf_strip(r.atom_name);
+        s.ses_radius.push_back(msms_atom_radius(res, name, r.element, het_flag));
         s.atom_name.push_back(name);
 
         LabelizerResidue& cr = s.residues.back();
