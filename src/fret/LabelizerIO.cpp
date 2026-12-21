@@ -432,6 +432,14 @@ std::string labelizer_settings_json(const std::vector<LabelizerParameter>& model
     j["exclusion_exposure"] = options.exclusion_exposure;
     j["exclusion_residue"] = options.exclusion_residue;
     j["hse_radius"] = options.hse_radius;
+    // The opt-in settings, recorded when used (a default run's record is
+    // unchanged by their existence).
+    if (options.depth == LABELIZER_DEPTH_SES) {
+        j["depth"] = "solvent_excluded_surface";
+        j["depth_environment"] = options.depth_environment;
+        j["exclusion_environment"] = options.exclusion_environment;
+    }
+    if (options.score_without_ca) j["score_without_ca"] = true;
     j["conservation_path"] = conservation_path;
 
     nlohmann::json f;

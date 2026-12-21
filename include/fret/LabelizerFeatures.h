@@ -79,6 +79,29 @@ struct IMPBFFEXPORT LabelizerStructure {
     //! Residues in file order.
     std::vector<LabelizerResidue> residues;
 
+    //! Optional: one solvent-excluded-surface radius per atom (MSMS's
+    //! united-atom radii, #IMP::bff::msms_atom_radius), for
+    //! #labelizer_ses_depth. Empty: derived from the residue and atom names.
+    std::vector<double> ses_radius;
+
+    //! Optional: the atoms around the residues that are not residues of
+    //! their own here -- ligands, ions, nucleic acids, modified residues,
+    //! waters. `3M` coordinates, `M` surface radii and `M` residue names
+    //! (`HOH` for a water). They are scored nowhere, and are part of the
+    //! environment the depth of #labelizer_ses_depth is measured against when
+    //! the caller asks for it. The kernels that read the arrays above never
+    //! read these.
+    std::vector<double> environment_xyz;
+    std::vector<double> environment_radius;
+    std::vector<std::string> environment_comp_id;
+
+    //! Optional: the points each residue's depth averages over, when these
+    //! are not the residue's own atoms -- every alternate location, say, as
+    //! MSMS's residue depth averaged over Biopython's unpacked atom list.
+    //! `3K` coordinates and `K` residue indices; empty: the residue's atoms.
+    std::vector<double> depth_xyz;
+    std::vector<int> depth_residue;
+
     //! Number of atoms.
     std::size_t size() const { return vdw.size(); }
 };
@@ -332,6 +355,31 @@ IMPBFFEXPORT void labelizer_residue_depth(const LabelizerStructure& s, double pr
                                    int n_sphere_points, double** out_view,
                                    int* n_out_view);
 
+//! Mean distance from a residue's atoms to the solvent-excluded surface,
+//! built by #IMP::bff::SolventExcludedSurface (contact and reentrant parts,
+//! exterior only, MSMS's radii).
+/*!
+    MSMS's residue depth, as labelizer.org computes it (probe 1.5 A, the
+    united-atom radii; `okf/validation/ses_depth_msms.md`), and the opt-in
+    depth of the `se` and `me` terms (#LabelizerOptions::depth).
+
+    The surface is built on every atom of `s` with #LabelizerStructure::ses_radius
+    (derived from the residue and atom names when empty) and, when
+    \p environment is true, on #LabelizerStructure::environment_xyz as well.
+    A residue's depth is the mean distance of its atoms, or of its points in
+    #LabelizerStructure::depth_xyz when those are given.
+
+    \param[in] s the structure
+    \param[in] probe_radius rolling-probe radius, Angstrom
+    \param[in] n_sphere_points samples per atom sphere
+    \param[in] environment include the environment atoms in the surface
+    \param[out] out_view,n_out_view one depth per residue, Angstrom; NaN for a
+                residue without atoms or points
+*/
+IMPBFFEXPORT void labelizer_ses_depth(const LabelizerStructure& s, double probe_radius,
+                                      int n_sphere_points, bool environment,
+                                      double** out_view, int* n_out_view);
+
 //! Distance from each residue's Cbeta to the solvent-excluded surface.
 /*!
     The observable of the `N_SE10_CB_SURFACE_DIST` table, and a different
@@ -393,6 +441,10 @@ IMPBFFEXPORT void labelizer_global_charge(const LabelizerStructure& s, double** 
 
     \param[in] path a ConSurf `.grades` table, or a PDB carrying the normalised
                grade in the B-factor column
+    \param[in] blank_unscored for a PDB: a residue whose first ATOM record has
+               a blank B-factor has no grade. ConSurf writes blanks for the
+               residues it did not score, which otherwise read as 0.0, an
+               average grade. Off by default.
     \return grade by residue key; an empty map when the file holds none. A
             residue with an insertion code has its own grade (`"A52A"`): from a
             PDB the B-factor of its first ATOM record, from a table the row
@@ -402,7 +454,7 @@ IMPBFFEXPORT void labelizer_global_charge(const LabelizerStructure& s, double** 
     \throw IOException when the file cannot be read
 */
 IMPBFFEXPORT std::map<std::string, double> labelizer_read_consurf(
-        const std::string& path);
+        const std::string& path, bool blank_unscored = false);
 
 //! Everything ConSurf reports for one position, as the conservation tables read it.
 /*!

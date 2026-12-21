@@ -10,6 +10,8 @@
 #include <IMP/bff/fret/LabelizerFeatures.h>
 #include <IMP/bff/probe/ProbeAccessibleVolumeBuilder.h>
 #include <IMP/bff/structure/SolventAccessibleSurface.h>
+#include <IMP/bff/structure/SolventExcludedSurface.h>
+#include <IMP/bff/structure/VdwRadii.h>
 #include <IMP/bff/bff_config.h>
 #include <IMP/bff/internal/OutputView.h>
 #include <IMP/bff/internal/Text.h>
@@ -1075,6 +1077,81 @@ void labelizer_residue_depth(const LabelizerStructure& s, double probe_radius,
     }
 }
 
+void labelizer_ses_depth(const LabelizerStructure& s, double probe_radius,
+                         int n_sphere_points, bool environment, double** out_view,
+                         int* n_out_view) {
+    const std::size_t nr = s.residues.size();
+    const std::size_t na = s.size();
+    if (!s.ses_radius.empty() && s.ses_radius.size() != na) {
+        IMP_THROW("labelizer_ses_depth: " << s.ses_radius.size() << " surface radii for "
+                  << na << " atoms", ValueException);
+    }
+    const std::size_t ne = environment ? s.environment_radius.size() : 0;
+    if (environment && s.environment_xyz.size() != 3 * s.environment_radius.size()) {
+        IMP_THROW("labelizer_ses_depth: " << s.environment_xyz.size() / 3
+                  << " environment atoms but " << s.environment_radius.size() << " radii",
+                  ValueException);
+    }
+    if (s.depth_xyz.size() != 3 * s.depth_residue.size()) {
+        IMP_THROW("labelizer_ses_depth: " << s.depth_xyz.size() / 3 << " depth points but "
+                  << s.depth_residue.size() << " residue indices", ValueException);
+    }
+
+    // The surface: the residues' atoms, then (if asked) their environment.
+    std::vector<double> xyz(s.xyz.begin(), s.xyz.end());
+    std::vector<double> radii;
+    radii.reserve(na + ne);
+    if (!s.ses_radius.empty()) {
+        radii = s.ses_radius;
+    } else {
+        std::vector<std::string> atom_comp(na);
+        for (std::size_t i = 0; i < nr; ++i) {
+            const std::vector<int>& a = s.residues[i].atoms;
+            for (std::size_t k = 0; k < a.size(); ++k) atom_comp[a[k]] = s.residues[i].comp_id;
+        }
+        for (std::size_t a = 0; a < na; ++a)
+            radii.push_back(msms_atom_radius(atom_comp[a], s.atom_name[a], ""));
+    }
+    if (ne) {
+        xyz.insert(xyz.end(), s.environment_xyz.begin(), s.environment_xyz.end());
+        radii.insert(radii.end(), s.environment_radius.begin(), s.environment_radius.end());
+    }
+
+    // The points each residue's depth averages over.
+    std::vector<double> points;
+    std::vector<int> group;
+    if (!s.depth_residue.empty()) {
+        points = s.depth_xyz;
+        group = s.depth_residue;
+    } else {
+        for (std::size_t i = 0; i < nr; ++i) {
+            const std::vector<int>& a = s.residues[i].atoms;
+            for (std::size_t k = 0; k < a.size(); ++k) {
+                for (int d = 0; d < 3; ++d) points.push_back(s.xyz[3 * a[k] + d]);
+                group.push_back(static_cast<int>(i));
+            }
+        }
+    }
+    for (std::size_t k = 0; k < group.size(); ++k) {
+        if (group[k] >= static_cast<int>(nr)) {
+            IMP_THROW("labelizer_ses_depth: depth point " << k << " names residue "
+                      << group[k] << " of " << nr, ValueException);
+        }
+    }
+
+    double* out = internal::new_double_view(nr, out_view, n_out_view);
+    if (!out) return;
+    for (std::size_t i = 0; i < nr; ++i) out[i] = std::numeric_limits<double>::quiet_NaN();
+    if (nr == 0 || radii.empty() || group.empty()) return;
+
+    const SolventExcludedSurface surface(xyz, radii, probe_radius, n_sphere_points);
+    double* mean = 0;
+    int n_mean = 0;
+    surface.get_mean_distances(points, group, &mean, &n_mean);
+    for (int i = 0; i < n_mean && i < static_cast<int>(nr); ++i) out[i] = mean[i];
+    std::free(mean);
+}
+
 void labelizer_global_charge(const LabelizerStructure& s, double** out_view,
                       int* n_out_view) {
     double* out = internal::new_double_view(3, out_view, n_out_view);
@@ -1100,7 +1177,8 @@ void labelizer_global_charge(const LabelizerStructure& s, double** out_view,
 // Conservation, imported
 // ---------------------------------------------------------------------------
 
-std::map<std::string, double> labelizer_read_consurf(const std::string& path) {
+std::map<std::string, double> labelizer_read_consurf(const std::string& path,
+                                                     bool blank_unscored) {
     std::ifstream in(path.c_str());
     if (!in) {
         IMP_THROW("labelizer_read_consurf: cannot read " << path, IOException);
@@ -1122,7 +1200,9 @@ std::map<std::string, double> labelizer_read_consurf(const std::string& path) {
             const std::string key =
                     labelizer_residue_key(chain, seq, lf_strip(line.substr(26, 1)));
             if (!seen.insert(key).second) continue;
-            grades[key] = std::atof(line.substr(60, 6).c_str());
+            const std::string b = line.substr(60, 6);
+            if (blank_unscored && lf_strip(b).empty()) continue;   // not scored
+            grades[key] = std::atof(b.c_str());
         }
         return grades;
     }

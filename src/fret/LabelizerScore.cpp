@@ -34,6 +34,17 @@ std::string ls_table_path(const std::string& name) {
                          "_P_l_after_s.json");
 }
 
+//! Whether a term reads the C-alpha (or what is placed from it: the Cbeta,
+//! the half-sphere): exclusion, tryptophan and charge measure from it, and so
+//! do the half-sphere and Cbeta-depth solvent-exposure tables.
+bool ls_needs_ca(const LabelizerParameter& par) {
+    if (par.tag == "cs" || par.tag == "cr" || par.tag == "ss") return false;
+    if (par.tag == "se")
+        return par.table.find("HSE") != std::string::npos ||
+               par.table == "N_SE10_CB_SURFACE_DIST";
+    return true;
+}
+
 //! Distance between two atoms of a structure.
 double ls_dist(const LabelizerStructure& s, int a, int b) {
     const double dx = s.xyz[3 * a + 0] - s.xyz[3 * b + 0];
@@ -247,40 +258,73 @@ std::string labelizer_score_type(const std::string& tag) {
 std::vector<LabelizerScore> labelizer_parameter_scores(
         const LabelizerStructure& s, const std::vector<LabelizerParameter>& model,
         const LabelizerOptions& options,
-        const std::map<std::string, double>& conservation) {
+        const std::map<std::string, double>& conservation,
+        const std::string& secondary_structure) {
     // A score-only source: every other ConSurf field stays unknown.
     std::map<std::string, LabelizerConservation> records;
     for (std::map<std::string, double>::const_iterator it = conservation.begin();
          it != conservation.end(); ++it) {
         records[it->first].score = it->second;
     }
-    return labelizer_parameter_scores(s, model, options, records);
+    return labelizer_parameter_scores(s, model, options, records, secondary_structure);
 }
 
 std::vector<LabelizerScore> labelizer_parameter_scores(
         const LabelizerStructure& s, const std::vector<LabelizerParameter>& model,
         const LabelizerOptions& options,
-        const std::map<std::string, LabelizerConservation>& conservation) {
+        const std::map<std::string, LabelizerConservation>& conservation,
+        const std::string& secondary_structure) {
     const std::size_t nr = s.residues.size();
     std::vector<LabelizerScore> out;
     out.reserve(nr * model.size());
     if (nr == 0) return out;
+    if (!secondary_structure.empty() && secondary_structure.size() != nr) {
+        IMP_THROW("labelizer_parameter_scores: " << secondary_structure.size()
+                  << " secondary-structure codes for " << nr << " residues",
+                  ValueException);
+    }
+
+    bool want_ss = false, want_depth = false, want_exclusion = false;
+    for (std::size_t p = 0; p < model.size(); ++p) {
+        want_ss = want_ss || model[p].tag == "ss";
+        want_depth = want_depth || model[p].tag == "se";
+        want_exclusion = want_exclusion || model[p].tag == "me";
+    }
 
     // Everything the terms below share, computed once. The reference rebuilds
     // the surface and the neighbour search per parameter object.
-    const std::string ss = labelizer_dssp(s);
+    const std::string ss = !secondary_structure.empty()
+            ? secondary_structure : (want_ss ? labelizer_dssp(s) : std::string(nr, ' '));
 
     double* hse = 0; int n_hse = 0;
     labelizer_half_sphere_exposure(s, options.hse_radius, &hse, &n_hse);
 
+    // Residue depth for the se term (`depth`) and, as 1/depth, the exposure
+    // of the me term's excluded residues (`exclusion_depth`;
+    // methionin_exclusion.py:62). The probe-sphere depth is one surface for
+    // both; the solvent-excluded one may differ by whether the environment is
+    // part of it.
     double* depth = 0; int n_depth = 0;
-    labelizer_residue_depth(s, options.probe_radius, options.n_sphere_points, &depth,
-                     &n_depth);
-
-    // The exclusion term needs the exposure of every candidate residue, which
-    // the reference takes as 1/depth (methionin_exclusion.py:62).
-    const std::string excluded =
-            options.model == LABELIZER_MODEL_PUBLISHED ? "MET" : options.exclusion_residue;
+    double* exclusion_depth = 0; int n_exclusion_depth = 0;
+    if (options.depth == LABELIZER_DEPTH_SES) {
+        if (want_depth)
+            labelizer_ses_depth(s, options.probe_radius, options.n_sphere_points,
+                                options.depth_environment, &depth, &n_depth);
+        if (want_exclusion) {
+            if (want_depth && options.exclusion_environment == options.depth_environment) {
+                exclusion_depth = depth;
+            } else {
+                labelizer_ses_depth(s, options.probe_radius, options.n_sphere_points,
+                                    options.exclusion_environment, &exclusion_depth,
+                                    &n_exclusion_depth);
+            }
+        }
+    } else {
+        labelizer_residue_depth(s, options.probe_radius, options.n_sphere_points, &depth,
+                                &n_depth);
+        exclusion_depth = depth;
+    }
+    const std::string& excluded = options.exclusion_residue;
 
     // Relative accessibility is a whole-structure computation and there are
     // three scales; compute a scale at most once, and only if a term asks.
@@ -339,7 +383,7 @@ std::vector<LabelizerScore> labelizer_parameter_scores(
             row.status = "unavailable";
             row.value = 0.0;
 
-            if (r.ca < 0) {
+            if (r.ca < 0 && (!options.score_without_ca || ls_needs_ca(par))) {
                 row.status = "unresolved";
                 out.push_back(row);
                 continue;
@@ -530,7 +574,7 @@ std::vector<LabelizerScore> labelizer_parameter_scores(
                     if (q.comp_id != excluded || q.ca < 0) continue;
                     if (ls_dist(s, r.ca, q.ca) > options.exclusion_distance)
                         continue;
-                    const double d = std::max(depth[j], 1e-10);
+                    const double d = std::max(exclusion_depth[j], 1e-10);
                     if (1.0 / d > options.exclusion_exposure) too_close = true;
                 }
                 row.value = too_close ? 0.001 : 0.999;
@@ -600,6 +644,7 @@ std::vector<LabelizerScore> labelizer_parameter_scores(
         }
     }
     std::free(hse);
+    if (exclusion_depth != depth) std::free(exclusion_depth);
     std::free(depth);
     return out;
 }

@@ -58,7 +58,10 @@ IMPBFF_BEGIN_NAMESPACE
        (`labeling_score.py:166`). Weight zero does not mean "ignored".
     3. The excluded amino acid of the exclusion term is configurable, written
        to `bad_aa` and read from `self.aa`, so it is always methionine
-       (`labelizer.py:233`).
+       (`labelizer.py:233`). Not selected by the model any more: the
+       excluded residue is #LabelizerOptions::exclusion_residue in both,
+       methionine by default, so the published numbers are unchanged
+       (labelizer.org honours the user's choice; owner, 2026-12-21).
 
     Two further reference defects are not selectable because they make the code
     raise rather than compute, and are ported as fixed: the tryptophan and
@@ -155,6 +158,17 @@ IMP_VALUES(LabelizerParameter, LabelizerParameters);
     terms are switched off in the paper, not merely down-weighted. */
 IMPBFFEXPORT std::vector<LabelizerParameter> labelizer_model_paper();
 
+//! How the `se` and `me` terms measure residue depth.
+enum LabelizerDepth {
+    //! #labelizer_residue_depth: probe spheres rolled over the residues'
+    //! atoms. The default; the native score's pins are taken with it.
+    LABELIZER_DEPTH_PROBE = 0,
+    //! #labelizer_ses_depth: the solvent-excluded surface with MSMS's radii,
+    //! what labelizer.org measures (probe 1.5 A there). Reads
+    //! #LabelizerStructure::environment when #LabelizerOptions asks for it.
+    LABELIZER_DEPTH_SES = 1
+};
+
 //! What the scoring run may be told, beyond the model itself.
 struct IMPBFFEXPORT LabelizerOptions {
     //! Published or corrected arithmetic.
@@ -167,9 +181,25 @@ struct IMPBFFEXPORT LabelizerOptions {
     double exclusion_distance;
     //! Exclusion term: the exposure above which the excluded residue counts.
     double exclusion_exposure;
-    //! Exclusion term: which residue is excluded. Ignored under
-    //! #LABELIZER_MODEL_PUBLISHED, which is always methionine — see #LabelizerModel.
+    //! Exclusion term: which residue is excluded (three-letter, as
+    //! #LabelizerResidue::comp_id), in every #LabelizerModel. Methionine by
+    //! default, which is what the published implementation always used.
     std::string exclusion_residue;
+    //! How the `se` and `me` terms measure depth; #LABELIZER_DEPTH_PROBE by default.
+    LabelizerDepth depth;
+    //! Under #LABELIZER_DEPTH_SES: the `se` term's surface includes the
+    //! structure's environment (#LabelizerStructure::environment_xyz:
+    //! ligands, ions, nucleic acids, waters). On by default; a structure
+    //! without an environment is unaffected.
+    bool depth_environment;
+    //! Under #LABELIZER_DEPTH_SES: the exposure of the `me` term's excluded
+    //! residues is measured on a surface that includes the environment. On by
+    //! default; labelizer.org (2026) measures it on the residues alone.
+    bool exclusion_environment;
+    //! Score the terms that do not need a C-alpha (`cs`, `cr`, `ss`, and `se`
+    //! by mean depth or accessibility) for a residue without one, as
+    //! labelizer.org does. Off by default: such a residue is `unresolved`.
+    bool score_without_ca;
     //! Half-sphere radius the tryptophan and charge terms weight exposure by.
     double hse_radius;
     //! The structure is a predicted model whose B-factor column holds a
@@ -184,7 +214,9 @@ struct IMPBFFEXPORT LabelizerOptions {
     LabelizerOptions()
         : model(LABELIZER_MODEL_PUBLISHED), probe_radius(1.4), n_sphere_points(590),
           exclusion_distance(6.0), exclusion_exposure(0.4),
-          exclusion_residue("MET"), hse_radius(13.0), bfactor_is_confidence(false) {}
+          exclusion_residue("MET"), depth(LABELIZER_DEPTH_PROBE), depth_environment(true),
+          exclusion_environment(true), score_without_ca(false), hse_radius(13.0),
+          bfactor_is_confidence(false) {}
 };
 
 // ---------------------------------------------------------------------------
@@ -253,12 +285,17 @@ IMPBFFEXPORT std::string labelizer_score_type(const std::string& tag);
     \param[in] options probe radii, exclusion settings, and the arithmetic
     \param[in] conservation grades by residue key, from #labelizer_read_consurf; an
                empty map leaves every conservation row `unavailable`
+    \param[in] secondary_structure one DSSP code per residue of \p s, from a
+               DSSP program the caller ran (labelizer.org runs mkdssp); a code
+               the table does not know (`?` for none) leaves the position
+               `unavailable`. Empty: #labelizer_dssp.
     \return the parameter scores
 */
 IMPBFFEXPORT std::vector<LabelizerScore> labelizer_parameter_scores(
         const LabelizerStructure& s, const std::vector<LabelizerParameter>& model,
         const LabelizerOptions& options,
-        const std::map<std::string, double>& conservation);
+        const std::map<std::string, double>& conservation,
+        const std::string& secondary_structure = std::string());
 
 //! The same, with every ConSurf field per residue.
 /*! From #labelizer_read_consurf_records or #labelizer_conservation_from_msa;
@@ -267,7 +304,8 @@ IMPBFFEXPORT std::vector<LabelizerScore> labelizer_parameter_scores(
 IMPBFFEXPORT std::vector<LabelizerScore> labelizer_parameter_scores(
         const LabelizerStructure& s, const std::vector<LabelizerParameter>& model,
         const LabelizerOptions& options,
-        const std::map<std::string, LabelizerConservation>& conservation);
+        const std::map<std::string, LabelizerConservation>& conservation,
+        const std::string& secondary_structure = std::string());
 
 //! The combined label score per position, from parameter scores.
 /*!
