@@ -438,6 +438,7 @@ std::string labelizer_settings_json(const std::vector<LabelizerParameter>& model
         j["depth"] = "solvent_excluded_surface";
         j["depth_environment"] = options.depth_environment;
         j["exclusion_environment"] = options.exclusion_environment;
+        if (!options.exclusion_waters) j["exclusion_waters"] = false;
     }
     if (options.score_without_ca) j["score_without_ca"] = true;
     j["conservation_path"] = conservation_path;

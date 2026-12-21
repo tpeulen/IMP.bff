@@ -175,12 +175,28 @@ by default so every default output is unchanged:
 | option | labelizer.org | default |
 |---|---|---|
 | `LabelizerOptions::depth` | `LABELIZER_DEPTH_SES`: `labelizer_ses_depth`, `SolventExcludedSurface` with MSMS's united-atom radii, probe 1.5 | `LABELIZER_DEPTH_PROBE` (`labelizer_residue_depth`, the pins') |
-| `depth_environment` | true: the `se` surface includes `LabelizerStructure::environment_*` (every HETATM atom, waters included) | true (no environment, no effect) |
-| `exclusion_environment` | false: the `me` exposure on the residues alone | true |
+| `depth_environment` | true: the `se` surface includes `LabelizerStructure::environment_*` (every HETATM atom but the protein residues, waters included) | true (no environment, no effect) |
+| `exclusion_environment` | true since 2026-12-21: the `me` exposure surface includes the environment (until then false: the residues alone) | true |
+| `exclusion_waters` | false: the environment's waters are not part of the `me` surface (owner, 2026-12-21) | true |
 | `exclusion_residue` | the user's amino acid | `MET` |
 | `score_without_ca` | true: `cs`, `cr`, `ss` and the mean-depth `se` score a residue without CA (2Q2E B605) | false (`unresolved`) |
 | `secondary_structure` argument | mkdssp 4.6.1's codes, `?` where it has none | `labelizer_dssp` |
 | `labelizer_read_consurf(path, blank_unscored)` | true: a blank B-factor is no grade | false (0.0) |
+
+Which HETATM residues are protein residues (owner, 2026-12-21): a modified
+residue of the sequence (MSE, CSO, SEP, MLY, PCA, ...) is a labelling site,
+scored as its parent amino acid (MSE as MET, also as the excluded residue);
+every other HETATM residue is environment. `labelizer_polymer_residues`
+decides per residue from the file's records -- the residue's `MODRES` (PDB)
+or `_pdbx_struct_mod_residue` (mmCIF) record, else the chain's `SEQRES` or
+`_entity_poly_seq` -- and, for a chain the file has no records of (an upload
+reduced to its coordinates), from a peptide bond (1.33 +- 0.25 A to a residue
+of the chain). The parent is the record's, else
+`labelizer_modified_residue_parent`'s table; a residue whose records name
+several parents (1EMA's chromophore CRO) has none and stays environment in
+labelizer.org. labelizer.org's reader builds the `LabelizerStructure` with
+those residues as residues (named as the parent, MSMS radii of their own
+name) and the rest as the environment.
 
 `LabelizerStructure` carries the extras the SES depth reads: `ses_radius`
 (per atom; derived from residue and atom name when empty), the environment

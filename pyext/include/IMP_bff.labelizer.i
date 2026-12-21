@@ -16,6 +16,7 @@
 /* Value semantics before the header that declares them: SWIG resolves a type
    at the point of use, and the containers below instantiate on these. */
 IMP_SWIG_VALUE(IMP::bff, LabelizerResidue, LabelizerResidues);
+IMP_SWIG_VALUE(IMP::bff, LabelizerPolymerResidue, LabelizerPolymerResidues);
 IMP_SWIG_VALUE(IMP::bff, LabelizerTable, LabelizerTables);
 IMP_SWIG_VALUE(IMP::bff, LabelizerParameter, LabelizerParameters);
 IMP_SWIG_VALUE(IMP::bff, LabelizerScore, LabelizerScores);
@@ -54,6 +55,7 @@ IMP_SWIG_VALUE(IMP::bff, LabelizerConservation, LabelizerConservations);
 /* The containers the free functions above take and return. Instantiated after
    the headers, on types SWIG has already seen. */
 %template(LabelizerResidueList) std::vector<IMP::bff::LabelizerResidue>;
+%template(LabelizerPolymerResidueList) std::vector<IMP::bff::LabelizerPolymerResidue>;
 %template(LabelizerParameterList) std::vector<IMP::bff::LabelizerParameter>;
 %template(LabelizerScoreList) std::vector<IMP::bff::LabelizerScore>;
 %template(LabelizerPairScoreList) std::vector<IMP::bff::LabelizerFRETPairScore>;

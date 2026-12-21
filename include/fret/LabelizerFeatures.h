@@ -141,6 +141,85 @@ IMPBFFEXPORT LabelizerStructure labelizer_read_structure(const std::string& pdb_
                                            int model = 0);
 
 // ---------------------------------------------------------------------------
+// What a HETATM residue is: part of the chain, or its environment
+// ---------------------------------------------------------------------------
+
+//! A water, by its residue name: `HOH`, `WAT` (labelizer.org's reader and
+//! Biopython's), `DOD`.
+IMPBFFEXPORT bool labelizer_is_water(const std::string& comp_id);
+
+//! The standard amino acid or nucleotide a modified residue stands for, by
+//! its name alone: `MSE` -> `MET`, `SEP` -> `SER`, `MLY` -> `LYS`, ... A
+//! standard name stands for itself; a name the table does not know gives "".
+/*! The fallback of #labelizer_polymer_residues for a file whose records do
+    not name the parent (a file without `MODRES`). A small table of the
+    modifications deposited structures carry most often, the parents the wwPDB
+    chemical component dictionary gives (`_chem_comp.mon_nstd_parent_comp_id`). */
+IMPBFFEXPORT std::string labelizer_modified_residue_parent(const std::string& comp_id);
+
+//! One residue #labelizer_polymer_residues decided about.
+struct IMPBFFEXPORT LabelizerPolymerResidue {
+    std::string chain;
+    int seq_id;
+    std::string insertion_code;
+    std::string comp_id;
+    //! Part of the polymer chain (the sequence) rather than a molecule beside it.
+    bool polymer;
+    //! The standard residue it stands for (`MSE` -> `MET`); "" when it is not
+    //! part of the polymer, or when its record names several (`CRO`, a
+    //! chromophore made of three residues) or the table does not know it.
+    std::string parent_comp_id;
+    //! What decided it: `MODRES`, `SEQRES`, `pdbx_struct_mod_residue`,
+    //! `entity_poly_seq` (the file's records), `peptide bond` (the geometry,
+    //! for a chain the file has no records of); prefixed `not in` when the
+    //! records or the geometry say no.
+    std::string rule;
+
+    LabelizerPolymerResidue() : seq_id(0), polymer(false) {}
+    IMP_SHOWABLE_INLINE(LabelizerPolymerResidue,
+                        out << "LabelizerPolymerResidue(" << chain << seq_id << insertion_code
+                            << ":" << comp_id << " " << (polymer ? "polymer" : "not polymer")
+                            << " " << parent_comp_id << " " << rule << ")");
+};
+IMP_VALUES(LabelizerPolymerResidue, LabelizerPolymerResidues);
+
+//! Which residues recorded as HETATM are part of the polymer chain.
+/*!
+    A modified residue -- selenomethionine (`MSE`), a phosphoserine (`SEP`),
+    a methylated lysine (`MLY`) -- is deposited as HETATM, as are the ligands,
+    ions and waters beside the chain. Which of the two a HETATM residue is,
+    is decided per residue, in this order:
+
+    1. the file's record of that residue: a PDB `MODRES` line (chain, number,
+       insertion code and name), an mmCIF `_pdbx_struct_mod_residue` row
+       (`auth_asym_id`, `auth_seq_id`, `PDB_ins_code`). Part of the polymer;
+       the parent is the record's (`stdRes`, `parent_comp_id`), "" when the
+       records of one residue name different parents.
+    2. the file's sequence of that chain: the PDB `SEQRES` lines of the chain,
+       the mmCIF `_entity_poly_seq` of the entity whose
+       `_entity_poly.pdbx_strand_id` names the chain. Part of the polymer if
+       the residue's name is in the sequence; the parent from
+       #labelizer_modified_residue_parent.
+    3. no record of the chain at all (an uploaded file reduced to its
+       coordinates): the geometry. Part of the polymer if its N is within
+       `1.33 +- peptide_bond_tolerance` Angstrom of the C of another residue
+       of the same chain, or its C of another residue's N (a peptide bond);
+       the parent from #labelizer_modified_residue_parent.
+
+    \param[in] s the residues, with their N and C atoms (`n`, `c`) where they
+               have them: every residue of the model that may be bonded to a
+               candidate, waters left out
+    \param[in] candidates the indices in `s.residues` to decide about
+    \param[in] path the file the residues were read from (`.cif`/`.mmcif`:
+               mmCIF, else PDB), for its records; "" for none (the geometry)
+    \param[in] peptide_bond_tolerance Angstrom around 1.33
+    \return one entry per candidate, in the order of \p candidates
+*/
+IMPBFFEXPORT std::vector<LabelizerPolymerResidue> labelizer_polymer_residues(
+        const LabelizerStructure& s, const std::vector<int>& candidates,
+        const std::string& path, double peptide_bond_tolerance = 0.25);
+
+// ---------------------------------------------------------------------------
 // Geometry the reference needed and biopython supplied
 // ---------------------------------------------------------------------------
 
@@ -372,7 +451,8 @@ IMPBFFEXPORT void labelizer_residue_depth(const LabelizerStructure& s, double pr
 
     The surface is built on every atom of `s` with #LabelizerStructure::ses_radius
     (derived from the residue and atom names when empty) and, when
-    \p environment is true, on #LabelizerStructure::environment_xyz as well.
+    \p environment is true, on #LabelizerStructure::environment_xyz as well
+    (its waters, #labelizer_is_water, only when \p waters is true too).
     A residue's depth is the mean distance of its atoms, or of its points in
     #LabelizerStructure::depth_xyz when those are given.
 
@@ -380,11 +460,12 @@ IMPBFFEXPORT void labelizer_residue_depth(const LabelizerStructure& s, double pr
     \param[in] probe_radius rolling-probe radius, Angstrom
     \param[in] n_sphere_points samples per atom sphere
     \param[in] environment include the environment atoms in the surface
+    \param[in] waters with \p environment, include its waters as well
     \param[out] out_view,n_out_view one depth per residue, Angstrom; NaN for a
                 residue without atoms or points
 */
 IMPBFFEXPORT void labelizer_ses_depth(const LabelizerStructure& s, double probe_radius,
-                                      int n_sphere_points, bool environment,
+                                      int n_sphere_points, bool environment, bool waters,
                                       double** out_view, int* n_out_view);
 
 //! Distance from each residue's Cbeta to the solvent-excluded surface.

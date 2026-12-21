@@ -99,7 +99,7 @@ def test_the_excluded_residue_is_honoured_in_every_model(mbp):
 def test_ses_depth_is_the_solvent_excluded_surface(mbp):
     """labelizer_ses_depth: the mean distance of a residue's atoms to
     SolventExcludedSurface on the atoms with MSMS's radii."""
-    d = np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, False))
+    d = np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, False, True))
     assert d.shape == (len(mbp.residues),)
     surf = bff.SolventExcludedSurface(list(mbp.xyz), list(mbp.ses_radius), 1.5, 590)
     groups = [i for i, r in enumerate(mbp.residues) for _ in r.atoms]
@@ -121,10 +121,10 @@ def test_an_environment_buries_what_it_covers(mbp):
     s.environment_xyz = [float(x) for x in out]   # in place of the reader's
     s.environment_radius = [3.0]
     s.environment_comp_id = ["LIG"]
-    with_env = np.asarray(bff.labelizer_ses_depth(s, 1.5, 590, True))
-    without = np.asarray(bff.labelizer_ses_depth(s, 1.5, 590, False))
+    with_env = np.asarray(bff.labelizer_ses_depth(s, 1.5, 590, True, True))
+    without = np.asarray(bff.labelizer_ses_depth(s, 1.5, 590, False, True))
     assert with_env[i] > without[i]
-    assert np.array_equal(without, np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, False)))
+    assert np.array_equal(without, np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, False, True)))
 
     o = bff.LabelizerOptions()
     o.depth = bff.LABELIZER_DEPTH_SES
@@ -143,7 +143,7 @@ def test_depth_points_replace_the_atoms():
     """Depth points (every alternate location, say) are what a residue's
     depth averages over; the surface stays the atoms'."""
     s = bff.labelizer_read_structure(_path("1anf.pdb"))
-    d0 = np.asarray(bff.labelizer_ses_depth(s, 1.5, 590, False))
+    d0 = np.asarray(bff.labelizer_ses_depth(s, 1.5, 590, False, True))
     # residue 0's points twice over, the first one moved by 0.3 A
     pts, grp = [], []
     for i, r in enumerate(s.residues):
@@ -154,7 +154,7 @@ def test_depth_points_replace_the_atoms():
     extra[0] += 0.3
     s.depth_xyz = pts + extra
     s.depth_residue = grp + [0]
-    d1 = np.asarray(bff.labelizer_ses_depth(s, 1.5, 590, False))
+    d1 = np.asarray(bff.labelizer_ses_depth(s, 1.5, 590, False, True))
     assert np.array_equal(d0[1:], d1[1:])
     assert d0[0] != d1[0]
 
@@ -211,8 +211,8 @@ def test_the_reader_keeps_what_it_leaves_out_as_environment(mbp):
 def test_the_maltose_buries_its_binding_site(mbp):
     """With the environment in the surface (the SES depth's default), the
     residues around the maltose lie deeper; without it, as before."""
-    with_env = np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, True))
-    without = np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, False))
+    with_env = np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, True, True))
+    without = np.asarray(bff.labelizer_ses_depth(mbp, 1.5, 590, False, True))
     glc = np.reshape(mbp.environment_xyz, (-1, 3))[
         [i for i, c in enumerate(mbp.environment_comp_id) if c == "GLC"]]
     near = [i for i, r in enumerate(mbp.residues)

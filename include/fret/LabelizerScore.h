@@ -194,8 +194,13 @@ struct IMPBFFEXPORT LabelizerOptions {
     bool depth_environment;
     //! Under #LABELIZER_DEPTH_SES: the exposure of the `me` term's excluded
     //! residues is measured on a surface that includes the environment. On by
-    //! default; labelizer.org (2026) measures it on the residues alone.
+    //! default; labelizer.org measured it on the residues alone until 2026-12-21.
     bool exclusion_environment;
+    //! With #exclusion_environment: the waters of the environment are part of
+    //! the `me` term's surface too. On by default; labelizer.org leaves them
+    //! out (owner, 2026-12-21: DNA, ligands and bound peptides count, waters
+    //! do not).
+    bool exclusion_waters;
     //! Score the terms that do not need a C-alpha (`cs`, `cr`, `ss`, and `se`
     //! by mean depth or accessibility) for a residue without one, as
     //! labelizer.org does. Off by default: such a residue is `unresolved`.
@@ -215,7 +220,7 @@ struct IMPBFFEXPORT LabelizerOptions {
         : model(LABELIZER_MODEL_PUBLISHED), probe_radius(1.4), n_sphere_points(590),
           exclusion_distance(6.0), exclusion_exposure(0.4),
           exclusion_residue("MET"), depth(LABELIZER_DEPTH_PROBE), depth_environment(true),
-          exclusion_environment(true), score_without_ca(false), hse_radius(13.0),
+          exclusion_environment(true), exclusion_waters(true), score_without_ca(false), hse_radius(13.0),
           bfactor_is_confidence(false) {}
 };
 

@@ -309,14 +309,17 @@ std::vector<LabelizerScore> labelizer_parameter_scores(
     if (options.depth == LABELIZER_DEPTH_SES) {
         if (want_depth)
             labelizer_ses_depth(s, options.probe_radius, options.n_sphere_points,
-                                options.depth_environment, &depth, &n_depth);
+                                options.depth_environment, true, &depth, &n_depth);
         if (want_exclusion) {
-            if (want_depth && options.exclusion_environment == options.depth_environment) {
+            const bool same_surface =
+                    options.exclusion_environment == options.depth_environment &&
+                    (!options.exclusion_environment || options.exclusion_waters);
+            if (want_depth && same_surface) {
                 exclusion_depth = depth;
             } else {
                 labelizer_ses_depth(s, options.probe_radius, options.n_sphere_points,
-                                    options.exclusion_environment, &exclusion_depth,
-                                    &n_exclusion_depth);
+                                    options.exclusion_environment, options.exclusion_waters,
+                                    &exclusion_depth, &n_exclusion_depth);
             }
         }
     } else {

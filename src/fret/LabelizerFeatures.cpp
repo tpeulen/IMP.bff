@@ -15,6 +15,7 @@
 #include <IMP/bff/bff_config.h>
 #include <IMP/bff/internal/OutputView.h>
 #include <IMP/bff/internal/Text.h>
+#include <IMP/bff/internal/Cif.h>
 
 #include <IMP/bff/util/IMPCompatibility.h>
 
@@ -25,6 +26,7 @@
 #include <fstream>
 #include <cctype>
 #include <limits>
+#include <map>
 #include <set>
 #include <sstream>
 
@@ -292,6 +294,264 @@ LabelizerStructure labelizer_read_structure(const std::string& pdb_path, bool pr
         else if (name == "CB") cr.cb = idx;
     }
     return s;
+}
+
+// ---------------------------------------------------------------------------
+// What a HETATM residue is: part of the chain, or its environment
+// ---------------------------------------------------------------------------
+
+bool labelizer_is_water(const std::string& comp_id) {
+    const std::string c = lf_strip(comp_id);
+    return c == "HOH" || c == "WAT" || c == "DOD";
+}
+
+std::string labelizer_modified_residue_parent(const std::string& comp_id) {
+    // _chem_comp.mon_nstd_parent_comp_id of the wwPDB chemical component
+    // dictionary (2026-12), for the modifications deposited most often.
+    static const std::map<std::string, std::string> parent = [] {
+        const char* pairs[][2] = {
+                {"MSE", "MET"}, {"MSO", "MET"}, {"FME", "MET"}, {"CXM", "MET"},
+                {"CSO", "CYS"}, {"CSD", "CYS"}, {"CSX", "CYS"}, {"CME", "CYS"},
+                {"OCS", "CYS"}, {"CAS", "CYS"}, {"SCH", "CYS"}, {"SMC", "CYS"},
+                {"SEP", "SER"}, {"SAC", "SER"}, {"TPO", "THR"}, {"PTR", "TYR"},
+                {"TYS", "TYR"}, {"MLY", "LYS"}, {"MLZ", "LYS"}, {"M3L", "LYS"},
+                {"ALY", "LYS"}, {"KCX", "LYS"}, {"LLP", "LYS"}, {"HYP", "PRO"},
+                {"NEP", "HIS"}, {"HIC", "HIS"}, {"CGU", "GLU"}, {"PCA", "GLN"},
+                {"MEN", "ASN"}, {"AIB", "ALA"}, {"ABA", "ALA"}, {"NLE", "LEU"}};
+        std::map<std::string, std::string> m;
+        for (std::size_t i = 0; i < sizeof(pairs) / sizeof(pairs[0]); ++i)
+            m[pairs[i][0]] = pairs[i][1];
+        const std::vector<std::string>& aa = labelizer_standard_residues();
+        for (std::size_t i = 0; i < aa.size(); ++i) m[aa[i]] = aa[i];
+        const char* nucleotides[] = {"A", "C", "G", "U", "DA", "DC", "DG", "DT"};
+        for (std::size_t i = 0; i < 8; ++i) m[nucleotides[i]] = nucleotides[i];
+        return m;
+    }();
+    std::string c = lf_strip(comp_id);
+    std::transform(c.begin(), c.end(), c.begin(), ::toupper);
+    const std::map<std::string, std::string>::const_iterator it = parent.find(c);
+    return it == parent.end() ? std::string() : it->second;
+}
+
+namespace {
+
+//! What a structure file records about its polymers.
+struct PolymerRecords {
+    //! (chain, number, insertion code, name) -> the parents its records name
+    std::map<std::string, std::set<std::string> > modified;
+    //! chain -> the residue names of its sequence
+    std::map<std::string, std::set<std::string> > sequence;
+    std::string modified_rule, sequence_rule;
+};
+
+std::string polymer_key(const std::string& chain, int seq_id, const std::string& icode,
+                        const std::string& comp_id) {
+    std::ostringstream os;
+    os << chain << '\t' << seq_id << '\t' << icode << '\t' << comp_id;
+    return os.str();
+}
+
+void read_pdb_polymer_records(const std::string& path, PolymerRecords* out) {
+    out->modified_rule = "MODRES";
+    out->sequence_rule = "SEQRES";
+    std::ifstream in(path.c_str());
+    if (!in) IMP_THROW("labelizer_polymer_residues: cannot read " << path, IOException);
+    std::string line;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line[line.size() - 1] == '\r') line.erase(line.size() - 1);
+        if (line.compare(0, 6, "MODRES") == 0 && line.size() >= 27) {
+            // resName 13-15, chainID 17, seqNum 19-22, iCode 23, stdRes 25-27
+            const std::string comp = lf_strip(line.substr(12, 3));
+            const std::string chain = lf_strip(line.substr(16, 1));
+            const int seq = std::atoi(line.substr(18, 4).c_str());
+            const std::string icode = lf_strip(line.substr(22, 1));
+            const std::string parent = lf_strip(line.substr(24, 3));
+            out->modified[polymer_key(chain, seq, icode, comp)].insert(parent);
+        } else if (line.compare(0, 6, "SEQRES") == 0 && line.size() >= 12) {
+            // chainID 12, residue names from column 20, four columns each
+            const std::string chain = lf_strip(line.substr(11, 1));
+            std::set<std::string>& names = out->sequence[chain];
+            for (std::size_t c = 19; c < line.size(); c += 4) {
+                const std::string name = lf_strip(line.substr(c, 3));
+                if (!name.empty()) names.insert(name);
+            }
+        } else if (line.compare(0, 6, "ATOM  ") == 0 || line.compare(0, 6, "HETATM") == 0) {
+            break;   // the records that describe the polymers come first
+        }
+    }
+}
+
+struct ModResidueRows {
+    ihm_keyword *asym, *seq, *icode, *comp, *label_comp, *parent;
+    PolymerRecords* out;
+    static void callback(ihm_reader*, int, void* data, ihm_error**) {
+        ModResidueRows* r = static_cast<ModResidueRows*>(data);
+        std::string comp = internal::txt(r->comp);
+        if (comp.empty()) comp = internal::txt(r->label_comp);
+        int seq = 0;
+        std::string ignored;
+        internal::residue_number_and_insertion_code(internal::txt(r->seq), &seq, &ignored);
+        r->out->modified[polymer_key(internal::txt(r->asym), seq, internal::txt(r->icode),
+                                     comp)].insert(internal::txt(r->parent));
+    }
+};
+
+struct EntityPolyRows {
+    ihm_keyword *entity, *strands;
+    std::map<std::string, std::string>* strand_ids;
+    static void callback(ihm_reader*, int, void* data, ihm_error**) {
+        EntityPolyRows* r = static_cast<EntityPolyRows*>(data);
+        (*r->strand_ids)[internal::txt(r->entity)] = internal::txt(r->strands);
+    }
+};
+
+struct EntityPolySeqRows {
+    ihm_keyword *entity, *mon;
+    std::map<std::string, std::set<std::string> >* names;
+    static void callback(ihm_reader*, int, void* data, ihm_error**) {
+        EntityPolySeqRows* r = static_cast<EntityPolySeqRows*>(data);
+        (*r->names)[internal::txt(r->entity)].insert(internal::txt(r->mon));
+    }
+};
+
+void read_mmcif_polymer_records(const std::string& path, PolymerRecords* out) {
+    out->modified_rule = "pdbx_struct_mod_residue";
+    out->sequence_rule = "entity_poly_seq";
+    FILE* fh = std::fopen(path.c_str(), "r");
+    if (!fh) IMP_THROW("labelizer_polymer_residues: cannot read " << path, IOException);
+    std::map<std::string, std::string> strand_ids;            // entity -> "A,B"
+    std::map<std::string, std::set<std::string> > entity_names;  // entity -> names
+
+    ihm_file* ifile = ihm_file_new_from_fd(fileno(fh));
+    ihm_reader* reader = ihm_reader_new(ifile, false);
+    ModResidueRows mod;
+    mod.out = out;
+    ihm_category* c = ihm_category_new(reader, "_pdbx_struct_mod_residue",
+                                       ModResidueRows::callback, NULL, NULL, &mod, NULL);
+    mod.asym = ihm_keyword_str_new(c, "auth_asym_id");
+    mod.seq = ihm_keyword_str_new(c, "auth_seq_id");
+    mod.icode = ihm_keyword_str_new(c, "pdb_ins_code");
+    mod.comp = ihm_keyword_str_new(c, "auth_comp_id");
+    mod.label_comp = ihm_keyword_str_new(c, "label_comp_id");
+    mod.parent = ihm_keyword_str_new(c, "parent_comp_id");
+    EntityPolyRows poly;
+    poly.strand_ids = &strand_ids;
+    c = ihm_category_new(reader, "_entity_poly", EntityPolyRows::callback, NULL, NULL,
+                         &poly, NULL);
+    poly.entity = ihm_keyword_str_new(c, "entity_id");
+    poly.strands = ihm_keyword_str_new(c, "pdbx_strand_id");
+    EntityPolySeqRows seq;
+    seq.names = &entity_names;
+    c = ihm_category_new(reader, "_entity_poly_seq", EntityPolySeqRows::callback, NULL,
+                         NULL, &seq, NULL);
+    seq.entity = ihm_keyword_str_new(c, "entity_id");
+    seq.mon = ihm_keyword_str_new(c, "mon_id");
+
+    bool more = false;
+    ihm_error* err = NULL;
+    const bool ok = ihm_read_file(reader, &more, &err);
+    const std::string message = !ok && err && err->msg ? err->msg : "parse failed";
+    if (err) ihm_error_free(err);
+    ihm_reader_free(reader);
+    std::fclose(fh);
+    if (!ok) IMP_THROW("labelizer_polymer_residues: reading " << path << ": " << message,
+                       IOException);
+
+    for (std::map<std::string, std::string>::const_iterator e = strand_ids.begin();
+         e != strand_ids.end(); ++e) {
+        std::stringstream strands(e->second);
+        std::string chain;
+        while (std::getline(strands, chain, ',')) {
+            chain = lf_strip(chain);
+            if (chain.empty()) continue;
+            const std::set<std::string>& names = entity_names[e->first];
+            out->sequence[chain].insert(names.begin(), names.end());
+        }
+    }
+}
+
+bool lf_atom_xyz(const LabelizerStructure& s, int atom, LfVec* out) {
+    if (atom < 0 || 3 * static_cast<std::size_t>(atom) + 2 >= s.xyz.size()) return false;
+    *out = lf_at(s.xyz, atom);
+    return true;
+}
+
+}  // namespace
+
+std::vector<LabelizerPolymerResidue> labelizer_polymer_residues(
+        const LabelizerStructure& s, const std::vector<int>& candidates,
+        const std::string& path, double peptide_bond_tolerance) {
+    PolymerRecords records;
+    if (!path.empty()) {
+        std::string ext;
+        const std::size_t dot = path.find_last_of('.');
+        if (dot != std::string::npos) ext = path.substr(dot);
+        std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+        if (ext == ".cif" || ext == ".mmcif")
+            read_mmcif_polymer_records(path, &records);
+        else
+            read_pdb_polymer_records(path, &records);
+    }
+    const double peptide_bond = 1.33;
+    std::vector<LabelizerPolymerResidue> out;
+    out.reserve(candidates.size());
+    for (std::size_t k = 0; k < candidates.size(); ++k) {
+        const int i = candidates[k];
+        if (i < 0 || i >= static_cast<int>(s.residues.size())) {
+            IMP_THROW("labelizer_polymer_residues: candidate " << i << " of "
+                      << s.residues.size() << " residues", ValueException);
+        }
+        const LabelizerResidue& r = s.residues[i];
+        LabelizerPolymerResidue p;
+        p.chain = r.chain;
+        p.seq_id = r.seq_id;
+        p.insertion_code = r.insertion_code;
+        p.comp_id = lf_strip(r.comp_id);
+
+        std::map<std::string, std::set<std::string> >::const_iterator m =
+                records.modified.find(
+                        polymer_key(lf_strip(p.chain), p.seq_id, lf_strip(p.insertion_code),
+                                    p.comp_id));
+        std::map<std::string, std::set<std::string> >::const_iterator q =
+                records.sequence.find(lf_strip(p.chain));
+        if (m != records.modified.end()) {
+            // 1. the residue's own record
+            p.polymer = true;
+            p.rule = records.modified_rule;
+            if (m->second.size() == 1) {
+                p.parent_comp_id = *m->second.begin();
+            } else {
+                p.rule += " (parents";
+                for (std::set<std::string>::const_iterator it = m->second.begin();
+                     it != m->second.end(); ++it)
+                    p.rule += " " + *it;
+                p.rule += ")";
+            }
+        } else if (q != records.sequence.end()) {
+            // 2. the chain's sequence
+            p.polymer = q->second.count(p.comp_id) > 0;
+            p.rule = (p.polymer ? "" : "not in ") + records.sequence_rule;
+            if (p.polymer) p.parent_comp_id = labelizer_modified_residue_parent(p.comp_id);
+        } else {
+            // 3. no record of the chain: a peptide bond to a residue of it
+            LfVec n, c, other;
+            const bool has_n = lf_atom_xyz(s, r.n, &n);
+            const bool has_c = lf_atom_xyz(s, r.c, &c);
+            for (std::size_t j = 0; j < s.residues.size() && !p.polymer; ++j) {
+                if (static_cast<int>(j) == i || s.residues[j].chain != r.chain) continue;
+                if (has_n && lf_atom_xyz(s, s.residues[j].c, &other) &&
+                    std::fabs(lf_norm(lf_sub(n, other)) - peptide_bond) <= peptide_bond_tolerance)
+                    p.polymer = true;
+                if (has_c && lf_atom_xyz(s, s.residues[j].n, &other) &&
+                    std::fabs(lf_norm(lf_sub(c, other)) - peptide_bond) <= peptide_bond_tolerance)
+                    p.polymer = true;
+            }
+            p.rule = p.polymer ? "peptide bond" : "not in peptide bond";
+            if (p.polymer) p.parent_comp_id = labelizer_modified_residue_parent(p.comp_id);
+        }
+        out.push_back(p);
+    }
+    return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -1090,8 +1350,8 @@ void labelizer_residue_depth(const LabelizerStructure& s, double probe_radius,
 }
 
 void labelizer_ses_depth(const LabelizerStructure& s, double probe_radius,
-                         int n_sphere_points, bool environment, double** out_view,
-                         int* n_out_view) {
+                         int n_sphere_points, bool environment, bool waters,
+                         double** out_view, int* n_out_view) {
     const std::size_t nr = s.residues.size();
     const std::size_t na = s.size();
     if (!s.ses_radius.empty() && s.ses_radius.size() != na) {
@@ -1125,8 +1385,18 @@ void labelizer_ses_depth(const LabelizerStructure& s, double probe_radius,
             radii.push_back(msms_atom_radius(atom_comp[a], s.atom_name[a], ""));
     }
     if (ne) {
-        xyz.insert(xyz.end(), s.environment_xyz.begin(), s.environment_xyz.end());
-        radii.insert(radii.end(), s.environment_radius.begin(), s.environment_radius.end());
+        const bool named = s.environment_comp_id.size() == ne;
+        if (!waters && !named) {
+            IMP_THROW("labelizer_ses_depth: the waters cannot be left out, "
+                      << s.environment_comp_id.size() << " residue names for " << ne
+                      << " environment atoms", ValueException);
+        }
+        for (std::size_t e = 0; e < ne; ++e) {
+            if (!waters && named && labelizer_is_water(s.environment_comp_id[e])) continue;
+            xyz.insert(xyz.end(), s.environment_xyz.begin() + 3 * e,
+                       s.environment_xyz.begin() + 3 * e + 3);
+            radii.push_back(s.environment_radius[e]);
+        }
     }
 
     // The points each residue's depth averages over.
