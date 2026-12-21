@@ -88,9 +88,9 @@ Collaboration diagram for FPSRotamerPosition:</div>
 <div class="dyncontent">
 <div class="center"><img src="struct_f_p_s_rotamer_position__coll__graph.png" border="0" usemap="#a_f_p_s_rotamer_position_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_f_p_s_rotamer_position_coll__map" id="a_f_p_s_rotamer_position_coll__map">
-<area shape="rect" title="fps.json and rotamer ensembles: reading a labelled pair out of a file, and writing predicted distance..." alt="" coords="5,401,196,496"/>
+<area shape="rect" title="fps.json and rotamer ensembles: reading a labelled pair out of a file, and writing predicted distance..." alt="" coords="5,423,196,518"/>
 <area shape="rect" title=" " alt="" coords="63,144,139,216"/>
-<area shape="poly" title=" " alt="" coords="103,215,103,384,98,384,99,218"/>
+<area shape="poly" title=" " alt="" coords="103,215,103,407,98,406,98,217"/>
 <area shape="rect" title=" " alt="" coords="37,5,165,95"/>
 <area shape="poly" title=" " alt="" coords="101,107,103,144,98,144,100,112"/>
 </map>
@@ -99,7 +99,7 @@ Collaboration diagram for FPSRotamerPosition:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aded7e97d0bf290735ec7526920017c0c" id="r_aded7e97d0bf290735ec7526920017c0c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aded7e97d0bf290735ec7526920017c0c">FPSRotamerPosition</a> ()</td></tr>
-<tr class="memitem:a12c339cfd733027af555ec1ec35606d5" id="r_a12c339cfd733027af555ec1ec35606d5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12c339cfd733027af555ec1ec35606d5">IMP_SHOWABLE_INLINE</a> (<a class="el" href="struct_f_p_s_rotamer_position.html">FPSRotamerPosition</a>, out&lt;&lt; &quot;RotamerPosition(&quot;&lt;&lt; name&lt;&lt; &quot;, &quot;&lt;&lt; <a class="el" href="#a6b75af79009836a549bc84797bc039b0">chain</a>&lt;&lt; <a class="el" href="#aa2e6b641c34e4c8e9159221bcfe790a2">residue</a>&lt;&lt; &quot;)&quot;)</td></tr>
+<tr class="memitem:abea48a795286e879d332a5d11a286428" id="r_abea48a795286e879d332a5d11a286428"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abea48a795286e879d332a5d11a286428">IMP_SHOWABLE_INLINE</a> (<a class="el" href="struct_f_p_s_rotamer_position.html">FPSRotamerPosition</a>, out&lt;&lt; &quot;RotamerPosition(&quot;&lt;&lt; name&lt;&lt; &quot;, &quot;&lt;&lt; <a class="el" href="#a6b75af79009836a549bc84797bc039b0">chain</a>&lt;&lt; <a class="el" href="#aa2e6b641c34e4c8e9159221bcfe790a2">residue</a>&lt;&lt; <a class="el" href="#a41bf1352ba95ec7ed710f536191d47af">insertion_code</a>&lt;&lt; &quot;)&quot;)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -107,6 +107,8 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a6b75af79009836a549bc84797bc039b0" id="r_a6b75af79009836a549bc84797bc039b0"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b75af79009836a549bc84797bc039b0">chain</a></td></tr>
 <tr class="memdesc:a6b75af79009836a549bc84797bc039b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Empty when the file names none, which matches any chain.  <br /></td></tr>
 <tr class="memitem:aa2e6b641c34e4c8e9159221bcfe790a2" id="r_aa2e6b641c34e4c8e9159221bcfe790a2"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa2e6b641c34e4c8e9159221bcfe790a2">residue</a></td></tr>
+<tr class="memitem:a41bf1352ba95ec7ed710f536191d47af" id="r_a41bf1352ba95ec7ed710f536191d47af"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41bf1352ba95ec7ed710f536191d47af">insertion_code</a></td></tr>
+<tr class="memdesc:a41bf1352ba95ec7ed710f536191d47af"><td class="mdescLeft">&#160;</td><td class="mdescRight">The residue's insertion code (<span class="tt">"A"</span> for 52A); empty for none.  <br /></td></tr>
 <tr class="memitem:a0924df37c499e41bb3212b90714364a3" id="r_a0924df37c499e41bb3212b90714364a3"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0924df37c499e41bb3212b90714364a3">atom_name</a></td></tr>
 <tr class="memdesc:a0924df37c499e41bb3212b90714364a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The anchor atom; <span class="tt">CA</span> unless the file says otherwise.  <br /></td></tr>
 <tr class="memitem:a1eee5ccaacbcb71c20446d9bef664441" id="r_a1eee5ccaacbcb71c20446d9bef664441"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1eee5ccaacbcb71c20446d9bef664441">dye</a></td></tr>
@@ -148,8 +150,8 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a12c339cfd733027af555ec1ec35606d5" name="a12c339cfd733027af555ec1ec35606d5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a12c339cfd733027af555ec1ec35606d5">&#9670;&#160;</a></span>IMP_SHOWABLE_INLINE()</h2>
+<a id="abea48a795286e879d332a5d11a286428" name="abea48a795286e879d332a5d11a286428"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abea48a795286e879d332a5d11a286428">&#9670;&#160;</a></span>IMP_SHOWABLE_INLINE()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -162,7 +164,7 @@ Public Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">out&lt;&lt; &quot;RotamerPosition(&quot;&lt;&lt; name&lt;&lt; &quot;, &quot;&lt;&lt; <a class="el" href="#a6b75af79009836a549bc84797bc039b0">chain</a>&lt;&lt; <a class="el" href="#aa2e6b641c34e4c8e9159221bcfe790a2">residue</a>&lt;&lt; &quot;)&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+          <td class="paramtype">out&lt;&lt; &quot;RotamerPosition(&quot;&lt;&lt; name&lt;&lt; &quot;, &quot;&lt;&lt; <a class="el" href="#a6b75af79009836a549bc84797bc039b0">chain</a>&lt;&lt; <a class="el" href="#aa2e6b641c34e4c8e9159221bcfe790a2">residue</a>&lt;&lt; <a class="el" href="#a41bf1352ba95ec7ed710f536191d47af">insertion_code</a>&lt;&lt; &quot;)&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -215,6 +217,22 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The dye, and the rotamer library; either may be empty. </p>
+
+</div>
+</div>
+<a id="a41bf1352ba95ec7ed710f536191d47af" name="a41bf1352ba95ec7ed710f536191d47af"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41bf1352ba95ec7ed710f536191d47af">&#9670;&#160;</a></span>insertion_code</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string FPSRotamerPosition::insertion_code</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The residue's insertion code (<span class="tt">"A"</span> for 52A); empty for none. </p>
 
 </div>
 </div>

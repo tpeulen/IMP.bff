@@ -1,13 +1,13 @@
 <map id="ProteinFrame" name="ProteinFrame">
-<area shape="rect" id="Node000001" title="An atom&#39;s name as its structure spells it, without a HET: prefix." alt="" coords="175,502,366,663"/>
+<area shape="rect" id="Node000001" title="An atom&#39;s name as its structure spells it, without a HET: prefix." alt="" coords="175,524,366,686"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="5,289,159,362"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="109,359,204,488,199,489,107,364"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="107,359,209,509,204,511,104,364"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="183,289,358,362"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="272,360,273,486,268,484,268,364"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="272,359,273,508,268,507,268,363"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="232,144,308,216"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="271,214,273,273,268,272,269,219"/>
 <area shape="rect" id="Node000005" title=" " alt="" coords="206,5,334,95"/>
 <area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="271,107,273,145,268,144,270,112"/>
 <area shape="rect" id="Node000006" title=" " alt="" coords="382,289,508,362"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="436,359,415,419,382,479,373,491,369,487,377,476,410,417,433,363"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="443,359,430,429,417,467,399,501,379,527,376,523,395,499,412,464,425,428,440,364"/>
 </map>

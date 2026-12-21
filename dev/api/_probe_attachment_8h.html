@@ -132,10 +132,10 @@ Classes</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a46bc59a43109885887aae9721a745307" id="r_a46bc59a43109885887aae9721a745307"><td class="memItemLeft" align="right" valign="top">IMPBFF_BEGIN_NAMESPACE IMPBFFEXPORT IMP::algebra::Transformation3D&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a46bc59a43109885887aae9721a745307">backbone_frame</a> (const IMP::algebra::Vector3D &amp;ca, const IMP::algebra::Vector3D &amp;n, const IMP::algebra::Vector3D &amp;c)</td></tr>
 <tr class="memdesc:a46bc59a43109885887aae9721a745307"><td class="mdescLeft">&#160;</td><td class="mdescRight">The backbone frame at a residue, from its three backbone atoms.  <br /></td></tr>
-<tr class="memitem:aa74f6c0a5509638d69ab1bd86b6cf6c7" id="r_aa74f6c0a5509638d69ab1bd86b6cf6c7"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT IMP::algebra::Transformation3D&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa74f6c0a5509638d69ab1bd86b6cf6c7">backbone_frame</a> (IMP::atom::Hierarchy hierarchy, const std::string &amp;chain_id, int residue)</td></tr>
-<tr class="memdesc:aa74f6c0a5509638d69ab1bd86b6cf6c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, looked up in a structure.  <br /></td></tr>
-<tr class="memitem:a62f47ba144fe3913adf8dceb73e6db39" id="r_a62f47ba144fe3913adf8dceb73e6db39"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT IMP::ParticlesTemp&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62f47ba144fe3913adf8dceb73e6db39">resolve_probe_site</a> (IMP::atom::Hierarchy hierarchy, const std::string &amp;chain_id, int residue)</td></tr>
-<tr class="memdesc:a62f47ba144fe3913adf8dceb73e6db39"><td class="mdescLeft">&#160;</td><td class="mdescRight">The backbone atoms of a labelling site: CA, N, C, in that order.  <br /></td></tr>
+<tr class="memitem:a683a3f5054c1263e8cebc3536772298f" id="r_a683a3f5054c1263e8cebc3536772298f"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT IMP::algebra::Transformation3D&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a683a3f5054c1263e8cebc3536772298f">backbone_frame</a> (IMP::atom::Hierarchy hierarchy, const std::string &amp;chain_id, int residue, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a683a3f5054c1263e8cebc3536772298f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, looked up in a structure.  <br /></td></tr>
+<tr class="memitem:a4c0262f076be15003b8d41ddf6ffe4b4" id="r_a4c0262f076be15003b8d41ddf6ffe4b4"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT IMP::ParticlesTemp&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c0262f076be15003b8d41ddf6ffe4b4">resolve_probe_site</a> (IMP::atom::Hierarchy hierarchy, const std::string &amp;chain_id, int residue, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a4c0262f076be15003b8d41ddf6ffe4b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The backbone atoms of a labelling site: CA, N, C, in that order.  <br /></td></tr>
 <tr class="memitem:aae99a4488c83622f5cc26c32d1089990" id="r_aae99a4488c83622f5cc26c32d1089990"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT IMP::ParticlesTemp&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae99a4488c83622f5cc26c32d1089990">select_atoms</a> (IMP::atom::Hierarchy hierarchy, const std::string &amp;mask)</td></tr>
 <tr class="memdesc:aae99a4488c83622f5cc26c32d1089990"><td class="mdescLeft">&#160;</td><td class="mdescRight">The atoms of <code class="param">hierarchy</code> a strip mask selects.  <br /></td></tr>
 <tr class="memitem:ad4c3e4b5a33ee45d72e432b04eb67b3b" id="r_ad4c3e4b5a33ee45d72e432b04eb67b3b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad4c3e4b5a33ee45d72e432b04eb67b3b">strip_keep_mask</a> (const std::vector&lt; std::string &gt; &amp;chains, const std::vector&lt; int &gt; &amp;resseqs, const std::vector&lt; std::string &gt; &amp;names, const std::string &amp;mask)</td></tr>
@@ -144,14 +144,14 @@ Functions</h2></td></tr>
 <tr class="memdesc:a4c5a2638b3034e634589a5e58d931be5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove the atoms a mask selects, in place; returns how many went.  <br /></td></tr>
 <tr class="memitem:a72dd1e991b1230f93de48e556d2547c3" id="r_a72dd1e991b1230f93de48e556d2547c3"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72dd1e991b1230f93de48e556d2547c3">site_keep_atom_names</a> ()</td></tr>
 <tr class="memdesc:a72dd1e991b1230f93de48e556d2547c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The keep-set at a labelling site for an explicit probe: the backbone.  <br /></td></tr>
-<tr class="memitem:ad244a8e9d7015e9aabe9cf580ff83439" id="r_ad244a8e9d7015e9aabe9cf580ff83439"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad244a8e9d7015e9aabe9cf580ff83439">strip_sidechain_at_site</a> (IMP::atom::Hierarchy hierarchy, const std::string &amp;chain_id, int residue, const std::vector&lt; std::string &gt; &amp;keep_atom_names=std::vector&lt; std::string &gt;())</td></tr>
-<tr class="memdesc:ad244a8e9d7015e9aabe9cf580ff83439"><td class="mdescLeft">&#160;</td><td class="mdescRight">Strip the side chain at a labelling site, in place; returns how many went.  <br /></td></tr>
+<tr class="memitem:a93f314f2a085c1214a3e26185fbde3a7" id="r_a93f314f2a085c1214a3e26185fbde3a7"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93f314f2a085c1214a3e26185fbde3a7">strip_sidechain_at_site</a> (IMP::atom::Hierarchy hierarchy, const std::string &amp;chain_id, int residue, const std::vector&lt; std::string &gt; &amp;keep_atom_names=std::vector&lt; std::string &gt;(), const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a93f314f2a085c1214a3e26185fbde3a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Strip the side chain at a labelling site, in place; returns how many went.  <br /></td></tr>
 <tr class="memitem:a70d42e078aa9abc069a75e639355fb39" id="r_a70d42e078aa9abc069a75e639355fb39"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70d42e078aa9abc069a75e639355fb39">place_probe</a> (IMP::atom::Hierarchy probe, const IMP::algebra::Transformation3D &amp;frame)</td></tr>
 <tr class="memdesc:a70d42e078aa9abc069a75e639355fb39"><td class="mdescLeft">&#160;</td><td class="mdescRight">Move a probe drawn in the canonical frame onto a site's frame.  <br /></td></tr>
 <tr class="memitem:a0a0442e78dc4e86f646cbe59b0d4c26b" id="r_a0a0442e78dc4e86f646cbe59b0d4c26b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a0442e78dc4e86f646cbe59b0d4c26b">place_probe_from_coords</a> (IMP::atom::Hierarchy probe, const IMP::algebra::Vector3D &amp;ca, const IMP::algebra::Vector3D &amp;n, const IMP::algebra::Vector3D &amp;c)</td></tr>
 <tr class="memdesc:a0a0442e78dc4e86f646cbe59b0d4c26b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, from the site's three backbone positions.  <br /></td></tr>
-<tr class="memitem:a78c0f2febf1d454a3c6e900cf512f312" id="r_a78c0f2febf1d454a3c6e900cf512f312"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78c0f2febf1d454a3c6e900cf512f312">align_hierarchies</a> (IMP::atom::Hierarchy source, const std::string &amp;chain_id, int residue, const IMP::algebra::Vector3D &amp;ca, const IMP::algebra::Vector3D &amp;n, const IMP::algebra::Vector3D &amp;c)</td></tr>
-<tr class="memdesc:a78c0f2febf1d454a3c6e900cf512f312"><td class="mdescLeft">&#160;</td><td class="mdescRight">Superpose one structure on another by a residue's backbone frame.  <br /></td></tr>
+<tr class="memitem:a3be5a808cc69667f0bd9fdc634a0083a" id="r_a3be5a808cc69667f0bd9fdc634a0083a"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3be5a808cc69667f0bd9fdc634a0083a">align_hierarchies</a> (IMP::atom::Hierarchy source, const std::string &amp;chain_id, int residue, const IMP::algebra::Vector3D &amp;ca, const IMP::algebra::Vector3D &amp;n, const IMP::algebra::Vector3D &amp;c, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a3be5a808cc69667f0bd9fdc634a0083a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Superpose one structure on another by a residue's backbone frame.  <br /></td></tr>
 <tr class="memitem:a629d65c8ded1a15c5a7552adde662621" id="r_a629d65c8ded1a15c5a7552adde662621"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a629d65c8ded1a15c5a7552adde662621">fluorophore_types</a> ()</td></tr>
 <tr class="memdesc:a629d65c8ded1a15c5a7552adde662621"><td class="mdescLeft">&#160;</td><td class="mdescRight">The <span class="tt">_flr_sample_probe_details.fluorophore_type</span> enumeration, verbatim.  <br /></td></tr>
 <tr class="memitem:a67b6482477afcd51a1be0b9552c2e84a" id="r_a67b6482477afcd51a1be0b9552c2e84a"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a67b6482477afcd51a1be0b9552c2e84a">probe_position_flrcif_items</a> ()</td></tr>
@@ -164,15 +164,15 @@ Functions</h2></td></tr>
 <tr class="memitem:ab17f538e11e8edaa8465046812eca93a" id="r_ab17f538e11e8edaa8465046812eca93a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab17f538e11e8edaa8465046812eca93a">IMP_VALUES</a> (<a class="el" href="class_probe_attachment.html">ProbeAttachment</a>, ProbeAttachments)</td></tr>
 <tr class="memitem:a9f7a40aa14e4335561d52d8eaeae747e" id="r_a9f7a40aa14e4335561d52d8eaeae747e"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="class_probe_attachment.html">ProbeAttachment</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f7a40aa14e4335561d52d8eaeae747e">attach_probes</a> (IMP::atom::Hierarchy protein, const std::vector&lt; <a class="el" href="class_probe_attachment.html">ProbeAttachment</a> &gt; &amp;attachments, bool strip_site_sidechain=false)</td></tr>
 <tr class="memdesc:a9f7a40aa14e4335561d52d8eaeae747e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attach probes to a structure at the sites named, in place.  <br /></td></tr>
-<tr class="memitem:a1a29df09851d5081d35ac1223cf1199f" id="r_a1a29df09851d5081d35ac1223cf1199f"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT IMP::algebra::Vector3D&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a29df09851d5081d35ac1223cf1199f">get_anchor_cb_position</a> (IMP::atom::Hierarchy hierarchy, std::string chain_id, int resnum, std::string rl_path=&quot;&quot;, double prob_threshold=0.01)</td></tr>
-<tr class="memdesc:a1a29df09851d5081d35ac1223cf1199f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The backbone-dependent C-beta at a labelling residue.  <br /></td></tr>
+<tr class="memitem:aa010fe7a9928a379a41dff159246511e" id="r_aa010fe7a9928a379a41dff159246511e"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT IMP::algebra::Vector3D&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa010fe7a9928a379a41dff159246511e">get_anchor_cb_position</a> (IMP::atom::Hierarchy hierarchy, std::string chain_id, int resnum, std::string rl_path=&quot;&quot;, double prob_threshold=0.01, std::string insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:aa010fe7a9928a379a41dff159246511e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The backbone-dependent C-beta at a labelling residue.  <br /></td></tr>
 <tr class="memitem:a3d6f478c924b724d7b330edcd83a2774" id="r_a3d6f478c924b724d7b330edcd83a2774"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d6f478c924b724d7b330edcd83a2774">IMP_VALUES</a> (<a class="el" href="struct_probe_collision_walk.html">ProbeCollisionWalk</a>, ProbeCollisionWalks)</td></tr>
-<tr class="memitem:a33a7e18b447725ccbda6323bc4795cfc" id="r_a33a7e18b447725ccbda6323bc4795cfc"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_probe_collision_walk.html">ProbeCollisionWalk</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a33a7e18b447725ccbda6323bc4795cfc">probe_collision_walk</a> (IMP::atom::Hierarchy protein, IMP::atom::Hierarchy probe, const <a class="el" href="class_linker_geometry.html">LinkerGeometry</a> &amp;geometry, const std::string &amp;chain, int residue, int n_steps=1000, int seed=42, int save_every=10, double interaction_sphere=35.0, double proposal_sigma=0.1, double obstacle_radius=1.0, double contact_margin=1.2 *0.8)</td></tr>
-<tr class="memdesc:a33a7e18b447725ccbda6323bc4795cfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">A collision-gated Metropolis walk over a linker's torsions and angles.  <br /></td></tr>
+<tr class="memitem:a70a01ae3ca82402bea2f287443272451" id="r_a70a01ae3ca82402bea2f287443272451"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_probe_collision_walk.html">ProbeCollisionWalk</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70a01ae3ca82402bea2f287443272451">probe_collision_walk</a> (IMP::atom::Hierarchy protein, IMP::atom::Hierarchy probe, const <a class="el" href="class_linker_geometry.html">LinkerGeometry</a> &amp;geometry, const std::string &amp;chain, int residue, int n_steps=1000, int seed=42, int save_every=10, double interaction_sphere=35.0, double proposal_sigma=0.1, double obstacle_radius=1.0, double contact_margin=1.2 *0.8, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a70a01ae3ca82402bea2f287443272451"><td class="mdescLeft">&#160;</td><td class="mdescRight">A collision-gated Metropolis walk over a linker's torsions and angles.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a78c0f2febf1d454a3c6e900cf512f312" name="a78c0f2febf1d454a3c6e900cf512f312"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a78c0f2febf1d454a3c6e900cf512f312">&#9670;&#160;</a></span>align_hierarchies()</h2>
+<a id="a3be5a808cc69667f0bd9fdc634a0083a" name="a3be5a808cc69667f0bd9fdc634a0083a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3be5a808cc69667f0bd9fdc634a0083a">&#9670;&#160;</a></span>align_hierarchies()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -205,7 +205,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const IMP::algebra::Vector3D &amp;</td>          <td class="paramname"><span class="paramname"><em>c</em></span>&#160;)</td>
+          <td class="paramtype">const IMP::algebra::Vector3D &amp;</td>          <td class="paramname"><span class="paramname"><em>c</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -216,6 +221,7 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">source</td><td>the structure to move, transformed in place </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">chain_id,residue</td><td>which of <em>its</em> residues to align </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">ca,n,c</td><td>where that residue should end up </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>that residue's insertion code, empty for none </td></tr>
   </table>
   </dd>
 </dl>
@@ -300,8 +306,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aa74f6c0a5509638d69ab1bd86b6cf6c7" name="aa74f6c0a5509638d69ab1bd86b6cf6c7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa74f6c0a5509638d69ab1bd86b6cf6c7">&#9670;&#160;</a></span>backbone_frame() <span class="overload">[2/2]</span></h2>
+<a id="a683a3f5054c1263e8cebc3536772298f" name="a683a3f5054c1263e8cebc3536772298f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a683a3f5054c1263e8cebc3536772298f">&#9670;&#160;</a></span>backbone_frame() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -319,7 +325,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>residue</em></span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>residue</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -330,6 +341,7 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">hierarchy</td><td>the structure </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">chain_id</td><td>the chain; empty matches any </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">residue</td><td>the residue number </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the residue's PDB insertion code (<span class="tt">"A"</span> for 52A); empty names the residue without one </td></tr>
   </table>
   </dd>
 </dl>
@@ -362,8 +374,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a1a29df09851d5081d35ac1223cf1199f" name="a1a29df09851d5081d35ac1223cf1199f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1a29df09851d5081d35ac1223cf1199f">&#9670;&#160;</a></span>get_anchor_cb_position()</h2>
+<a id="aa010fe7a9928a379a41dff159246511e" name="aa010fe7a9928a379a41dff159246511e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa010fe7a9928a379a41dff159246511e">&#9670;&#160;</a></span>get_anchor_cb_position()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -391,7 +403,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>prob_threshold</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.01</span>&#160;)</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>prob_threshold</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.01</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -404,6 +421,7 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">chain_id,resnum</td><td>which residue </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">rl_path</td><td>a Dunbrack rotamer library file; empty queries an empty library, which answers with the structure's own C-beta </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">prob_threshold</td><td>cumulative probability cut passed to the calculator </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the residue's insertion code, empty for none </td></tr>
   </table>
   </dd>
 </dl>
@@ -543,8 +561,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a33a7e18b447725ccbda6323bc4795cfc" name="a33a7e18b447725ccbda6323bc4795cfc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a33a7e18b447725ccbda6323bc4795cfc">&#9670;&#160;</a></span>probe_collision_walk()</h2>
+<a id="a70a01ae3ca82402bea2f287443272451" name="a70a01ae3ca82402bea2f287443272451"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70a01ae3ca82402bea2f287443272451">&#9670;&#160;</a></span>probe_collision_walk()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -607,7 +625,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>contact_margin</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1.2&#160;*0.8</span>&#160;)</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>contact_margin</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1.2&#160;*0.8</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -628,6 +651,7 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">interaction_sphere</td><td>obstacle cut-off around the site's CA, A </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">proposal_sigma</td><td>the proposal width, radians </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">obstacle_radius,contact_margin</td><td>a probe atom clashes when it is closer than their sum to an obstacle, A </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the site residue's insertion code, empty for none. The bonded neighbours left out are still those numbered <span class="tt">residue - 1 .. residue + 1</span> &ndash; with insertion codes a few more residues than the two bonded ones, never fewer. </td></tr>
   </table>
   </dd>
 </dl>
@@ -704,8 +728,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a62f47ba144fe3913adf8dceb73e6db39" name="a62f47ba144fe3913adf8dceb73e6db39"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a62f47ba144fe3913adf8dceb73e6db39">&#9670;&#160;</a></span>resolve_probe_site()</h2>
+<a id="a4c0262f076be15003b8d41ddf6ffe4b4" name="a4c0262f076be15003b8d41ddf6ffe4b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c0262f076be15003b8d41ddf6ffe4b4">&#9670;&#160;</a></span>resolve_probe_site()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -723,7 +747,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>residue</em></span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>residue</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -858,8 +887,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ad244a8e9d7015e9aabe9cf580ff83439" name="ad244a8e9d7015e9aabe9cf580ff83439"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad244a8e9d7015e9aabe9cf580ff83439">&#9670;&#160;</a></span>strip_sidechain_at_site()</h2>
+<a id="a93f314f2a085c1214a3e26185fbde3a7" name="a93f314f2a085c1214a3e26185fbde3a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93f314f2a085c1214a3e26185fbde3a7">&#9670;&#160;</a></span>strip_sidechain_at_site()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -882,7 +911,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>keep_atom_names</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>&#160;)</td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>keep_atom_names</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

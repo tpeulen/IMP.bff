@@ -165,7 +165,7 @@ var searchData=
   ['fps_5frotamer_5fensembles_162',['fps_rotamer_ensembles',['../_f_p_s_rotamer_8h.html#a3672987a8b3fbb7e266605d2a4d99e41',1,'FPSRotamer.h']]],
   ['fps_5frotamer_5ffret_163',['fps_rotamer_fret',['../_f_p_s_rotamer_8h.html#a7ad865b6438a7fc2c94fd69efe558ebe',1,'FPSRotamer.h']]],
   ['fps_5frotamer_5fposition_5ffrom_5fpayload_164',['fps_rotamer_position_from_payload',['../_f_p_s_rotamer_8h.html#a1145775b7ee1c4a31a13f19ae04bb50d',1,'FPSRotamer.h']]],
-  ['fps_5frotamer_5fposition_5fpayload_165',['fps_rotamer_position_payload',['../_f_p_s_rotamer_8h.html#afbbe8c6549ba42371ce593f06438d6b8',1,'FPSRotamer.h']]],
+  ['fps_5frotamer_5fposition_5fpayload_165',['fps_rotamer_position_payload',['../_f_p_s_rotamer_8h.html#a2f3ad07f785084d3cd1ed7276df1efa4',1,'FPSRotamer.h']]],
   ['fps_5frotamer_5fpositions_5fpayload_166',['fps_rotamer_positions_payload',['../_f_p_s_rotamer_8h.html#aefe2d0b61a7845e72fe5d74e786c700e',1,'FPSRotamer.h']]],
   ['fps_5fschema_5fvalidate_167',['fps_schema_validate',['../_f_p_s_8h.html#a127acdb53801fb2c4e1d8f32019f3cb3',1,'FPS.h']]],
   ['fps_5fschema_5fversion_168',['fps_schema_version',['../_f_p_s_8h.html#a5342a14ff1983cb275524d1fd55a475f',1,'FPS.h']]],
@@ -277,8 +277,8 @@ var searchData=
   ['friction_5fps_274',['friction_ps',['../struct_probe_system_simulation_options.html#aedffcbbfcbe8bb898b55f0aea07bbc44',1,'ProbeSystemSimulationOptions::friction_ps'],['../struct_f_f_sampling.html#ac58dcca75bb9748bcb9a1f174020e1d9',1,'FFSampling::friction_ps']]],
   ['from_5faccessible_5fvolume_275',['from_accessible_volume',['../class_a_c_v.html#ac4c7b75012e844727917a60e20db0f1f',1,'ACV']]],
   ['from_5ffile_276',['from_file',['../class_model_search_spec.html#a9bc08ba549ce4d19aabd080fdc1490b9',1,'ModelSearchSpec']]],
-  ['from_5fframe_277',['from_frame',['../class_probe_rotamer_ensemble.html#a2035afa5901414db3d67fab71cbc6650',1,'ProbeRotamerEnsemble']]],
-  ['from_5fframes_278',['from_frames',['../class_probe_rotamer.html#a78a6712eb6196e12edb4df5bdacc2e17',1,'ProbeRotamer']]],
+  ['from_5fframe_277',['from_frame',['../class_probe_rotamer_ensemble.html#abd35bc96b817deac28575b7cd1823f62',1,'ProbeRotamerEnsemble']]],
+  ['from_5fframes_278',['from_frames',['../class_probe_rotamer.html#ad8cdf1a11437cf93e48f777663dffb69',1,'ProbeRotamer']]],
   ['from_5fgguf_279',['from_gguf',['../class_neural_net.html#ae9dbf1f24228c2dc091c8a0e9e5feeb6',1,'NeuralNet::from_gguf()'],['../class_quantized_neural_net.html#a3d7e81babb05e6774961d85f240b2850',1,'QuantizedNeuralNet::from_gguf()']]],
   ['from_5fgguf_5ffile_280',['from_gguf_file',['../class_neural_net.html#a0ed7f14b3a9c9924c3ede86b01078f09',1,'NeuralNet::from_gguf_file()'],['../class_quantized_neural_net.html#a35bea6fc92339effddda28ecd2151d2a',1,'QuantizedNeuralNet::from_gguf_file()']]],
   ['from_5fjson_281',['from_json',['../class_inference_factor_graph.html#a1cc43053df21f223d5a65ff1a84cbe46',1,'InferenceFactorGraph::from_json()'],['../class_graph_evaluation.html#aea9bb43400d6982f8ad75195535b1721',1,'GraphEvaluation::from_json()'],['../class_model_search_policy_data.html#af69e349e0da70562661edc92e2478ad8',1,'ModelSearchPolicyData::from_json()'],['../class_model_search_spec.html#a124043e14ec05121d3f17c1f065d20d6',1,'ModelSearchSpec::from_json()']]],
@@ -291,7 +291,7 @@ var searchData=
   ['from_5fonnx_5ffile_288',['from_onnx_file',['../class_neural_net.html#aedd28dbdb13bb62d1f409bc7d21b80ff',1,'NeuralNet']]],
   ['from_5fsafetensors_289',['from_safetensors',['../class_neural_net.html#a51acaef1d7a89c8d0e0c8c38f0965281',1,'NeuralNet']]],
   ['from_5fsafetensors_5ffile_290',['from_safetensors_file',['../class_neural_net.html#aee617fca65c386d8052b2a276f47968d',1,'NeuralNet']]],
-  ['from_5fsite_291',['from_site',['../class_probe_rotamer_ensemble.html#a115ec4acb96cbac8d7e6437621b85c70',1,'ProbeRotamerEnsemble']]],
+  ['from_5fsite_291',['from_site',['../class_probe_rotamer_ensemble.html#a4110363f49b092393725cffebc904836',1,'ProbeRotamerEnsemble']]],
   ['fun_292',['fun',['../struct_minimize_result.html#affaa145df17b12c53c9cc428c067b8c0',1,'MinimizeResult']]],
   ['function_5fcalls_293',['function_calls',['../struct_root_result.html#a4fe301e59a6a04b0b167e3acd2493dbb',1,'RootResult']]]
 ];

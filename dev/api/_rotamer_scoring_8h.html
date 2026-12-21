@@ -176,14 +176,14 @@ Functions</h2></td></tr>
 <tr class="memdesc:a2d79274786f54aa334e05efde3515224"><td class="mdescLeft">&#160;</td><td class="mdescRight">The atom names a selector list selects.  <br /></td></tr>
 <tr class="memitem:a85c18715fb6055ea0e054ab001830a36" id="r_a85c18715fb6055ea0e054ab001830a36"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a85c18715fb6055ea0e054ab001830a36">hydrogen_mask</a> (const std::vector&lt; std::string &gt; &amp;atom_names)</td></tr>
 <tr class="memdesc:a85c18715fb6055ea0e054ab001830a36"><td class="mdescLeft">&#160;</td><td class="mdescRight">One per atom: 1 where the atom is a hydrogen.  <br /></td></tr>
-<tr class="memitem:a0ee15f8da151cc4fa06f4466e7083fcf" id="r_a0ee15f8da151cc4fa06f4466e7083fcf"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ee15f8da151cc4fa06f4466e7083fcf">site_mask</a> (const std::vector&lt; std::string &gt; &amp;atom_names, const std::vector&lt; int &gt; &amp;residue_indices, int site_residue, const std::string &amp;site_chain, const std::vector&lt; std::string &gt; &amp;chain_ids, bool mask_backbone=true)</td></tr>
-<tr class="memdesc:a0ee15f8da151cc4fa06f4466e7083fcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">One per atom: 1 where the atom is masked out of a steric term.  <br /></td></tr>
+<tr class="memitem:a11b672c4b1908c590c128efc2a375563" id="r_a11b672c4b1908c590c128efc2a375563"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11b672c4b1908c590c128efc2a375563">site_mask</a> (const std::vector&lt; std::string &gt; &amp;atom_names, const std::vector&lt; int &gt; &amp;residue_indices, int site_residue, const std::string &amp;site_chain, const std::vector&lt; std::string &gt; &amp;chain_ids, bool mask_backbone=true, const std::vector&lt; std::string &gt; &amp;insertion_codes=std::vector&lt; std::string &gt;(), const std::string &amp;site_insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a11b672c4b1908c590c128efc2a375563"><td class="mdescLeft">&#160;</td><td class="mdescRight">One per atom: 1 where the atom is masked out of a steric term.  <br /></td></tr>
 <tr class="memitem:a919869010ae2e739436327cb79276fb2" id="r_a919869010ae2e739436327cb79276fb2"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a919869010ae2e739436327cb79276fb2">protein_charge_mask</a> (const std::vector&lt; std::string &gt; &amp;atom_names, const std::vector&lt; std::string &gt; &amp;resnames)</td></tr>
 <tr class="memdesc:a919869010ae2e739436327cb79276fb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Point charges of a protein's atoms, by residue name.  <br /></td></tr>
 <tr class="memitem:a6c6ca7ebb29649c8adededc4b87b4038" id="r_a6c6ca7ebb29649c8adededc4b87b4038"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c6ca7ebb29649c8adededc4b87b4038">rotamer_charge_mask</a> (const std::vector&lt; std::string &gt; &amp;atom_names, const std::vector&lt; std::string &gt; &amp;positive, const std::vector&lt; std::string &gt; &amp;negative, const std::vector&lt; std::string &gt; &amp;resnames=std::vector&lt; std::string &gt;())</td></tr>
 <tr class="memdesc:a6c6ca7ebb29649c8adededc4b87b4038"><td class="mdescLeft">&#160;</td><td class="mdescRight">Point charges of a dye's atoms, from its positive/negative selectors.  <br /></td></tr>
-<tr class="memitem:a47186861f51dcb7501468e92cc08b1fe" id="r_a47186861f51dcb7501468e92cc08b1fe"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_rotamer_score_result.html">RotamerScoreResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47186861f51dcb7501468e92cc08b1fe">get_rotamer_score</a> (const std::vector&lt; double &gt; &amp;rotamer_coords, const std::vector&lt; double &gt; &amp;protein_coords, const std::vector&lt; std::string &gt; &amp;protein_atom_names, const std::vector&lt; std::string &gt; &amp;protein_resnames, const std::vector&lt; std::string &gt; &amp;rotamer_atom_names, const std::vector&lt; std::string &gt; &amp;positive=std::vector&lt; std::string &gt;(), const std::vector&lt; std::string &gt; &amp;negative=std::vector&lt; std::string &gt;(), const std::vector&lt; std::string &gt; &amp;rotamer_resnames=std::vector&lt; std::string &gt;(), const std::vector&lt; int &gt; &amp;protein_residue_indices=std::vector&lt; int &gt;(), const std::vector&lt; std::string &gt; &amp;protein_chain_ids=std::vector&lt; std::string &gt;(), int site_residue=-1, const std::string &amp;site_chain=&quot;&quot;, const std::vector&lt; double &gt; &amp;rotamer_weights=std::vector&lt; double &gt;(), double temperature=300.0, bool ignore_h=true, bool electrostatic=false, const std::string &amp;potential=&quot;lj&quot;, double sigma_scaling=0.5, double epsilon_scaling=1.0)</td></tr>
-<tr class="memdesc:a47186861f51dcb7501468e92cc08b1fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute Boltzmann weights for a rotamer ensemble against a protein.  <br /></td></tr>
+<tr class="memitem:a58085f48a78d23de606752543dc73b48" id="r_a58085f48a78d23de606752543dc73b48"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_rotamer_score_result.html">RotamerScoreResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58085f48a78d23de606752543dc73b48">get_rotamer_score</a> (const std::vector&lt; double &gt; &amp;rotamer_coords, const std::vector&lt; double &gt; &amp;protein_coords, const std::vector&lt; std::string &gt; &amp;protein_atom_names, const std::vector&lt; std::string &gt; &amp;protein_resnames, const std::vector&lt; std::string &gt; &amp;rotamer_atom_names, const std::vector&lt; std::string &gt; &amp;positive=std::vector&lt; std::string &gt;(), const std::vector&lt; std::string &gt; &amp;negative=std::vector&lt; std::string &gt;(), const std::vector&lt; std::string &gt; &amp;rotamer_resnames=std::vector&lt; std::string &gt;(), const std::vector&lt; int &gt; &amp;protein_residue_indices=std::vector&lt; int &gt;(), const std::vector&lt; std::string &gt; &amp;protein_chain_ids=std::vector&lt; std::string &gt;(), int site_residue=-1, const std::string &amp;site_chain=&quot;&quot;, const std::vector&lt; double &gt; &amp;rotamer_weights=std::vector&lt; double &gt;(), double temperature=300.0, bool ignore_h=true, bool electrostatic=false, const std::string &amp;potential=&quot;lj&quot;, double sigma_scaling=0.5, double epsilon_scaling=1.0, const std::vector&lt; std::string &gt; &amp;protein_insertion_codes=std::vector&lt; std::string &gt;(), const std::string &amp;site_insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a58085f48a78d23de606752543dc73b48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute Boltzmann weights for a rotamer ensemble against a protein.  <br /></td></tr>
 <tr class="memitem:abbfca0b671336c3d7e1fdbd3b9050e4a" id="r_abbfca0b671336c3d7e1fdbd3b9050e4a"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abbfca0b671336c3d7e1fdbd3b9050e4a">rotamer_mean_field_weights</a> (const std::vector&lt; double &gt; &amp;rotamer_coords, const std::vector&lt; double &gt; &amp;initial_weights, const std::vector&lt; double &gt; &amp;protein_coords, const std::vector&lt; std::string &gt; &amp;probe_elements, const std::vector&lt; std::string &gt; &amp;protein_elements, double K=1.0, int n_iter=10, double aabb_pad=3.5, double r_cutoff=12.0)</td></tr>
 <tr class="memdesc:abbfca0b671336c3d7e1fdbd3b9050e4a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Iterative mean-field update of one dye's rotamer cluster weights.  <br /></td></tr>
 <tr class="memitem:a756e935c5be9e820fbff8eddcccf320e" id="r_a756e935c5be9e820fbff8eddcccf320e"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; std::vector&lt; double &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a756e935c5be9e820fbff8eddcccf320e">rotamer_mean_field_weights_multi_probe</a> (const std::vector&lt; std::vector&lt; double &gt; &gt; &amp;rotamer_coords_list, const std::vector&lt; std::vector&lt; double &gt; &gt; &amp;initial_weights_list, const std::vector&lt; double &gt; &amp;protein_coords, const std::vector&lt; std::vector&lt; std::string &gt; &gt; &amp;probe_elements_list, const std::vector&lt; std::string &gt; &amp;protein_elements, double K=1.0, int n_iter=10, double aabb_pad=3.5, double r_cutoff=12.0)</td></tr>
@@ -507,8 +507,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a47186861f51dcb7501468e92cc08b1fe" name="a47186861f51dcb7501468e92cc08b1fe"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a47186861f51dcb7501468e92cc08b1fe">&#9670;&#160;</a></span>get_rotamer_score()</h2>
+<a id="a58085f48a78d23de606752543dc73b48" name="a58085f48a78d23de606752543dc73b48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a58085f48a78d23de606752543dc73b48">&#9670;&#160;</a></span>get_rotamer_score()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -606,7 +606,17 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>epsilon_scaling</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1.0</span>&#160;)</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>epsilon_scaling</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1.0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>protein_insertion_codes</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>site_insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -630,6 +640,8 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">electrostatic</td><td>add the Debye-Hueckel term from the charges </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">potential</td><td>"lj" or "gauss" </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">sigma_scaling,epsilon_scaling</td><td>dye-probe scaling of the LJ parameters </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">protein_insertion_codes</td><td>one per protein atom, or empty for none anywhere </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">site_insertion_code</td><td>the labelled residue's insertion code, empty for none </td></tr>
   </table>
   </dd>
 </dl>
@@ -1247,8 +1259,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a0ee15f8da151cc4fa06f4466e7083fcf" name="a0ee15f8da151cc4fa06f4466e7083fcf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0ee15f8da151cc4fa06f4466e7083fcf">&#9670;&#160;</a></span>site_mask()</h2>
+<a id="a11b672c4b1908c590c128efc2a375563" name="a11b672c4b1908c590c128efc2a375563"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11b672c4b1908c590c128efc2a375563">&#9670;&#160;</a></span>site_mask()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1281,13 +1293,23 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>mask_backbone</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>mask_backbone</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_codes</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>site_insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>One per atom: 1 where the atom is masked out of a steric term. </p>
-<p>The labelling <code class="param">site_residue</code> (with <code class="param">site_chain</code>, matched case-blind; <code class="param">-1</code> / empty mean no site) is always masked, so the dye is not sterically blocked by the residue it is attached to. <code class="param">mask_backbone</code> additionally masks the backbone names (CA, C, N, O) &ndash; what the rotamer side wants and the protein side does not. </p>
+<p>The labelling <code class="param">site_residue</code> (with <code class="param">site_chain</code>, matched case-blind; <code class="param">-1</code> / empty mean no site) is always masked, so the dye is not sterically blocked by the residue it is attached to. <code class="param">mask_backbone</code> additionally masks the backbone names (CA, C, N, O) &ndash; what the rotamer side wants and the protein side does not. <code class="param">insertion_codes</code> (one per atom, or empty for none anywhere) and <code class="param">site_insertion_code</code> name the site among 52, 52A and 52B; an empty code is the residue without one. </p>
 
 </div>
 </div>

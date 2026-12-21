@@ -155,6 +155,10 @@ Functions</h2></td></tr>
 <tr class="memitem:ad5f2064d880259eda92f0b9ebdcd57df" id="r_ad5f2064d880259eda92f0b9ebdcd57df"><td class="memItemLeft" align="right" valign="top">IMPBFF_BEGIN_NAMESPACE IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5f2064d880259eda92f0b9ebdcd57df">hierarchy_atom_coordinates</a> (IMP::atom::Hierarchy hierarchy, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
 <tr class="memdesc:ad5f2064d880259eda92f0b9ebdcd57df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Coordinates and residue index of every XYZ leaf, in hierarchy order.  <br /></td></tr>
 <tr class="memitem:a2c086ac1301a4c9e11b4409278a1e3e5" id="r_a2c086ac1301a4c9e11b4409278a1e3e5"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c086ac1301a4c9e11b4409278a1e3e5">atom_name</a> (IMP::atom::Atom atom)</td></tr>
+<tr class="memitem:a40c6ec7cc7f1202211f69acddb31e8a4" id="r_a40c6ec7cc7f1202211f69acddb31e8a4"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40c6ec7cc7f1202211f69acddb31e8a4">residue_insertion_code</a> (IMP::Particle *particle)</td></tr>
+<tr class="memdesc:a40c6ec7cc7f1202211f69acddb31e8a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The PDB insertion code of the residue a particle is, or is in.  <br /></td></tr>
+<tr class="memitem:adfe5a52bb9b4d52a18f62632f7b63327" id="r_adfe5a52bb9b4d52a18f62632f7b63327"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT IMP::ParticlesTemp&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adfe5a52bb9b4d52a18f62632f7b63327">select_insertion_code</a> (const IMP::ParticlesTemp &amp;particles, const std::string &amp;insertion_code)</td></tr>
+<tr class="memdesc:adfe5a52bb9b4d52a18f62632f7b63327"><td class="mdescLeft">&#160;</td><td class="mdescRight">The particles whose residue has the insertion code <code class="param">insertion_code</code>.  <br /></td></tr>
 <tr class="memitem:a851c5670518f19980b8a261e953f59de" id="r_a851c5670518f19980b8a261e953f59de"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a851c5670518f19980b8a261e953f59de">hierarchy_atom_metadata</a> (IMP::atom::Hierarchy hierarchy)</td></tr>
 <tr class="memitem:ab9c8de790056bad590a77dd5a84f85ab" id="r_ab9c8de790056bad590a77dd5a84f85ab"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT IMP::atom::Hierarchy&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab9c8de790056bad590a77dd5a84f85ab">hierarchy_from_protein_frame</a> (const <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &amp;frame, IMP::Model *m)</td></tr>
 <tr class="memdesc:ab9c8de790056bad590a77dd5a84f85ab"><td class="mdescLeft">&#160;</td><td class="mdescRight">An <span class="tt">IMP::atom::Hierarchy</span> built from a frame's arrays &ndash; no file, no parser.  <br /></td></tr>
@@ -483,6 +487,26 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a40c6ec7cc7f1202211f69acddb31e8a4" name="a40c6ec7cc7f1202211f69acddb31e8a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a40c6ec7cc7f1202211f69acddb31e8a4">&#9670;&#160;</a></span>residue_insertion_code()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT std::string residue_insertion_code </td>
+          <td>(</td>
+          <td class="paramtype">IMP::Particle *</td>          <td class="paramname"><span class="paramname"><em>particle</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The PDB insertion code of the residue a particle is, or is in. </p>
+<p><span class="tt">"A"</span> for residue 52A; empty for a residue without one (<a class="el" href="namespace_i_m_p.html">IMP</a> stores a blank) and for a particle that is in no residue. </p>
+
+</div>
+</div>
 <a id="a8e75e1e8a5945e50f510d10e1b65d9fb" name="a8e75e1e8a5945e50f510d10e1b65d9fb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8e75e1e8a5945e50f510d10e1b65d9fb">&#9670;&#160;</a></span>select_atom_indices()</h2>
 
@@ -522,6 +546,30 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="adfe5a52bb9b4d52a18f62632f7b63327" name="adfe5a52bb9b4d52a18f62632f7b63327"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adfe5a52bb9b4d52a18f62632f7b63327">&#9670;&#160;</a></span>select_insertion_code()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT IMP::ParticlesTemp select_insertion_code </td>
+          <td>(</td>
+          <td class="paramtype">const IMP::ParticlesTemp &amp;</td>          <td class="paramname"><span class="paramname"><em>particles</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The particles whose residue has the insertion code <code class="param">insertion_code</code>. </p>
+<p>An <span class="tt">IMP::atom::Selection</span> by residue index takes 52, 52A and 52B alike; this names one of them. An empty <code class="param">insertion_code</code> keeps the residue without one &ndash; <span class="tt">52</span> is not <span class="tt">52A</span> &ndash; so a structure without insertion codes passes through whole. </p>
 
 </div>
 </div>

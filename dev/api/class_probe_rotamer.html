@@ -94,7 +94,7 @@ Collaboration diagram for ProbeRotamer:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a1277ff5a97c3a5e1a07011ca11a3bd90" id="r_a1277ff5a97c3a5e1a07011ca11a3bd90"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1277ff5a97c3a5e1a07011ca11a3bd90">ProbeRotamer</a> (const std::string &amp;protein, const std::vector&lt; int &gt; &amp;residues=std::vector&lt; int &gt;(), const std::vector&lt; std::string &gt; &amp;chains=std::vector&lt; std::string &gt;(), const std::string &amp;donor=&quot;AlexaFluor 488&quot;, const std::string &amp;acceptor=&quot;AlexaFluor 594&quot;, const std::string &amp;libname_1=&quot;AlexaFluor 488 C1R cutoff30&quot;, const std::string &amp;libname_2=&quot;AlexaFluor 594 C1R cutoff30&quot;, double temperature=300.0, bool electrostatic=false, const std::string &amp;potential=&quot;lj&quot;, bool ign_H=true, double sigma_scaling=0.5, double epsilon_scaling=1.0, bool fixed_R0=false, double <a class="el" href="_photophysics_quenching_8h.html#a85e5d70f08114dbf580ddbb9eba40e7a">r0</a>=54.0, const std::string &amp;r0lib=&quot;&quot;, double z_cutoff=0.05, const std::string &amp;output_prefix=&quot;res&quot;, int max_frames=-1, const std::vector&lt; double &gt; &amp;user_weights=std::vector&lt; double &gt;())</td></tr>
+<tr class="memitem:abc8c8344b0d6986f18aa70262cfb7ed9" id="r_abc8c8344b0d6986f18aa70262cfb7ed9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc8c8344b0d6986f18aa70262cfb7ed9">ProbeRotamer</a> (const std::string &amp;protein, const std::vector&lt; int &gt; &amp;residues=std::vector&lt; int &gt;(), const std::vector&lt; std::string &gt; &amp;chains=std::vector&lt; std::string &gt;(), const std::string &amp;donor=&quot;AlexaFluor 488&quot;, const std::string &amp;acceptor=&quot;AlexaFluor 594&quot;, const std::string &amp;libname_1=&quot;AlexaFluor 488 C1R cutoff30&quot;, const std::string &amp;libname_2=&quot;AlexaFluor 594 C1R cutoff30&quot;, double temperature=300.0, bool electrostatic=false, const std::string &amp;potential=&quot;lj&quot;, bool ign_H=true, double sigma_scaling=0.5, double epsilon_scaling=1.0, bool fixed_R0=false, double <a class="el" href="_photophysics_quenching_8h.html#a85e5d70f08114dbf580ddbb9eba40e7a">r0</a>=54.0, const std::string &amp;r0lib=&quot;&quot;, double z_cutoff=0.05, const std::string &amp;output_prefix=&quot;res&quot;, int max_frames=-1, const std::vector&lt; double &gt; &amp;user_weights=std::vector&lt; double &gt;(), const std::vector&lt; std::string &gt; &amp;insertion_codes=std::vector&lt; std::string &gt;())</td></tr>
 <tr class="memitem:af38793cf0071f26e6cb53f8d66a9c701" id="r_af38793cf0071f26e6cb53f8d66a9c701"><td class="memItemLeft" align="right" valign="top"><a class="el" href="struct_probe_rotamer_frame_result.html">ProbeRotamerFrameResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af38793cf0071f26e6cb53f8d66a9c701">frame_fret</a> (const <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &amp;frame)</td></tr>
 <tr class="memitem:a1fc62248e445a275db72679c992280fd" id="r_a1fc62248e445a275db72679c992280fd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1fc62248e445a275db72679c992280fd">trajectory_analysis</a> ()</td></tr>
 <tr class="memdesc:a1fc62248e445a275db72679c992280fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every frame, into the value arrays.  <br /></td></tr>
@@ -116,6 +116,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a065d2a9b49696bbe8b62669ff03b26f5" id="r_a065d2a9b49696bbe8b62669ff03b26f5"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a065d2a9b49696bbe8b62669ff03b26f5">get_residues</a> () const</td></tr>
 <tr class="memdesc:a065d2a9b49696bbe8b62669ff03b26f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The two labelled residues, and the chains they are on.  <br /></td></tr>
 <tr class="memitem:a0e5e5f722899833bb13a7676333af2c5" id="r_a0e5e5f722899833bb13a7676333af2c5"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e5e5f722899833bb13a7676333af2c5">get_chains</a> () const</td></tr>
+<tr class="memitem:aa3420a6479a31ba829b83b7d91a11170" id="r_aa3420a6479a31ba829b83b7d91a11170"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3420a6479a31ba829b83b7d91a11170">get_insertion_codes</a> () const</td></tr>
 <tr class="memitem:a094cfeb660b1730ef78819443c137ed3" id="r_a094cfeb660b1730ef78819443c137ed3"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a094cfeb660b1730ef78819443c137ed3">get_donor</a> () const</td></tr>
 <tr class="memdesc:a094cfeb660b1730ef78819443c137ed3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The two dyes, and the two libraries screened at their sites.  <br /></td></tr>
 <tr class="memitem:adf819587c8127729883bff3224974490" id="r_adf819587c8127729883bff3224974490"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf819587c8127729883bff3224974490">get_acceptor</a> () const</td></tr>
@@ -127,14 +128,14 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a78a6712eb6196e12edb4df5bdacc2e17" id="r_a78a6712eb6196e12edb4df5bdacc2e17"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="class_probe_rotamer.html">ProbeRotamer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78a6712eb6196e12edb4df5bdacc2e17">from_frames</a> (const std::vector&lt; <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &gt; &amp;frames, const std::vector&lt; int &gt; &amp;residues, const std::vector&lt; std::string &gt; &amp;chains=std::vector&lt; std::string &gt;(), const std::string &amp;donor=&quot;AlexaFluor 488&quot;, const std::string &amp;acceptor=&quot;AlexaFluor 594&quot;, const std::string &amp;libname_1=&quot;AlexaFluor 488 C1R cutoff30&quot;, const std::string &amp;libname_2=&quot;AlexaFluor 594 C1R cutoff30&quot;, double temperature=300.0, bool electrostatic=false, const std::string &amp;potential=&quot;lj&quot;, bool ign_H=true, double sigma_scaling=0.5, double epsilon_scaling=1.0, bool fixed_R0=false, double <a class="el" href="_photophysics_quenching_8h.html#a85e5d70f08114dbf580ddbb9eba40e7a">r0</a>=54.0, const std::string &amp;r0lib=&quot;&quot;, double z_cutoff=0.05, const std::string &amp;output_prefix=&quot;res&quot;, const std::vector&lt; double &gt; &amp;user_weights=std::vector&lt; double &gt;())</td></tr>
-<tr class="memdesc:a78a6712eb6196e12edb4df5bdacc2e17"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, over frames a caller already has.  <br /></td></tr>
+<tr class="memitem:ad8cdf1a11437cf93e48f777663dffb69" id="r_ad8cdf1a11437cf93e48f777663dffb69"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="class_probe_rotamer.html">ProbeRotamer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8cdf1a11437cf93e48f777663dffb69">from_frames</a> (const std::vector&lt; <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &gt; &amp;frames, const std::vector&lt; int &gt; &amp;residues, const std::vector&lt; std::string &gt; &amp;chains=std::vector&lt; std::string &gt;(), const std::string &amp;donor=&quot;AlexaFluor 488&quot;, const std::string &amp;acceptor=&quot;AlexaFluor 594&quot;, const std::string &amp;libname_1=&quot;AlexaFluor 488 C1R cutoff30&quot;, const std::string &amp;libname_2=&quot;AlexaFluor 594 C1R cutoff30&quot;, double temperature=300.0, bool electrostatic=false, const std::string &amp;potential=&quot;lj&quot;, bool ign_H=true, double sigma_scaling=0.5, double epsilon_scaling=1.0, bool fixed_R0=false, double <a class="el" href="_photophysics_quenching_8h.html#a85e5d70f08114dbf580ddbb9eba40e7a">r0</a>=54.0, const std::string &amp;r0lib=&quot;&quot;, double z_cutoff=0.05, const std::string &amp;output_prefix=&quot;res&quot;, const std::vector&lt; double &gt; &amp;user_weights=std::vector&lt; double &gt;(), const std::vector&lt; std::string &gt; &amp;insertion_codes=std::vector&lt; std::string &gt;())</td></tr>
+<tr class="memdesc:ad8cdf1a11437cf93e48f777663dffb69"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, over frames a caller already has.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>FRET over a trajectory from two screened rotamer libraries. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a1277ff5a97c3a5e1a07011ca11a3bd90" name="a1277ff5a97c3a5e1a07011ca11a3bd90"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1277ff5a97c3a5e1a07011ca11a3bd90">&#9670;&#160;</a></span>ProbeRotamer()</h2>
+<a id="abc8c8344b0d6986f18aa70262cfb7ed9" name="abc8c8344b0d6986f18aa70262cfb7ed9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc8c8344b0d6986f18aa70262cfb7ed9">&#9670;&#160;</a></span>ProbeRotamer()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -237,7 +238,12 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>user_weights</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;double&#160;&gt;()</span>&#160;)</td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>user_weights</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;double&#160;&gt;()</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_codes</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -260,6 +266,7 @@ Static Public Member Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">output_prefix</td><td>what <a class="el" href="#abf80df3e3488fe3a965f8261207f1ce8" title="Write the FRETpredict-style output files.">save</a> writes its files under </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">max_frames</td><td>stop after this many; negative reads all </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">user_weights</td><td>one per frame, for the summary table </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_codes</td><td>the two residues' insertion codes (<span class="tt">"A"</span> for 52A), or empty for none; the output files then name the site <span class="tt">52A</span> </td></tr>
   </table>
   </dd>
 </dl>
@@ -292,8 +299,8 @@ Static Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a78a6712eb6196e12edb4df5bdacc2e17" name="a78a6712eb6196e12edb4df5bdacc2e17"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a78a6712eb6196e12edb4df5bdacc2e17">&#9670;&#160;</a></span>from_frames()</h2>
+<a id="ad8cdf1a11437cf93e48f777663dffb69" name="ad8cdf1a11437cf93e48f777663dffb69"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad8cdf1a11437cf93e48f777663dffb69">&#9670;&#160;</a></span>from_frames()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -394,7 +401,12 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>user_weights</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;double&#160;&gt;()</span>&#160;)</td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>user_weights</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;double&#160;&gt;()</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_codes</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -546,6 +558,31 @@ Static Public Member Functions</h2></td></tr>
           <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>n_out_view</em></span>&#160;) const</td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa3420a6479a31ba829b83b7d91a11170" name="aa3420a6479a31ba829b83b7d91a11170"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa3420a6479a31ba829b83b7d91a11170">&#9670;&#160;</a></span>get_insertion_codes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; std::string &gt; ProbeRotamer::get_insertion_codes </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>

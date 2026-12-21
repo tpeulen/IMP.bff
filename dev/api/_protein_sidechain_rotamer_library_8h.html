@@ -126,10 +126,10 @@ Functions</h2></td></tr>
 <tr class="memitem:a33009a9d2db8db54df78d37f70976c41" id="r_a33009a9d2db8db54df78d37f70976c41"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a33009a9d2db8db54df78d37f70976c41">pack_protein_sidechains</a> (const std::string &amp;pdb_in, const std::string &amp;pdb_out, const std::string &amp;rotamer_library, bool verbose=false)</td></tr>
 <tr class="memdesc:a33009a9d2db8db54df78d37f70976c41"><td class="mdescLeft">&#160;</td><td class="mdescRight">Repack a protein's side chains to the global-minimum-energy conformation.  <br /></td></tr>
 <tr class="memitem:a96441ac4ea54cb49e011273927b7de4e" id="r_a96441ac4ea54cb49e011273927b7de4e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96441ac4ea54cb49e011273927b7de4e">IMP_VALUES</a> (<a class="el" href="struct_quencher_rotamer_ensemble.html">QuencherRotamerEnsemble</a>, QuencherRotamerEnsembles)</td></tr>
-<tr class="memitem:a5e5f748414dfc1aef68d44e3a5489e97" id="r_a5e5f748414dfc1aef68d44e3a5489e97"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_quencher_rotamer_ensemble.html">QuencherRotamerEnsemble</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e5f748414dfc1aef68d44e3a5489e97">quencher_rotamer_ensemble</a> (const std::vector&lt; std::string &gt; &amp;chains, const std::vector&lt; int &gt; &amp;res_ids, const std::vector&lt; std::string &gt; &amp;res_names, const std::vector&lt; std::string &gt; &amp;atom_names, const std::vector&lt; double &gt; &amp;coords, const std::string &amp;chain, int res_id, const std::string &amp;library_path, const std::vector&lt; std::string &gt; &amp;quench_atoms, double clash=2.8)</td></tr>
-<tr class="memdesc:a5e5f748414dfc1aef68d44e3a5489e97"><td class="mdescLeft">&#160;</td><td class="mdescRight">The quenching centres one residue reaches over its side-chain rotamers.  <br /></td></tr>
-<tr class="memitem:a1b119ebf1eb96c7dd97f06affe3a045d" id="r_a1b119ebf1eb96c7dd97f06affe3a045d"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT QuencherRotamerEnsembles&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b119ebf1eb96c7dd97f06affe3a045d">quencher_rotamer_ensembles</a> (const std::vector&lt; std::string &gt; &amp;chains, const std::vector&lt; int &gt; &amp;res_ids, const std::vector&lt; std::string &gt; &amp;res_names, const std::vector&lt; std::string &gt; &amp;atom_names, const std::vector&lt; double &gt; &amp;coords, const std::vector&lt; std::string &gt; &amp;residue_types, const std::string &amp;library_path, const std::map&lt; std::string, <a class="el" href="struct_residue_quenching.html">ResidueQuenching</a> &gt; &amp;table=std::map&lt; std::string, <a class="el" href="struct_residue_quenching.html">ResidueQuenching</a> &gt;(), double clash=2.8)</td></tr>
-<tr class="memdesc:a1b119ebf1eb96c7dd97f06affe3a045d"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a5e5f748414dfc1aef68d44e3a5489e97" title="The quenching centres one residue reaches over its side-chain rotamers.">quencher_rotamer_ensemble()</a> for every residue of the named types.  <br /></td></tr>
+<tr class="memitem:ac83161764fed4c611cb7e60f6ad51c77" id="r_ac83161764fed4c611cb7e60f6ad51c77"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_quencher_rotamer_ensemble.html">QuencherRotamerEnsemble</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac83161764fed4c611cb7e60f6ad51c77">quencher_rotamer_ensemble</a> (const std::vector&lt; std::string &gt; &amp;chains, const std::vector&lt; int &gt; &amp;res_ids, const std::vector&lt; std::string &gt; &amp;res_names, const std::vector&lt; std::string &gt; &amp;atom_names, const std::vector&lt; double &gt; &amp;coords, const std::string &amp;chain, int res_id, const std::string &amp;library_path, const std::vector&lt; std::string &gt; &amp;quench_atoms, double clash=2.8, const std::vector&lt; std::string &gt; &amp;insertion_codes=std::vector&lt; std::string &gt;(), const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:ac83161764fed4c611cb7e60f6ad51c77"><td class="mdescLeft">&#160;</td><td class="mdescRight">The quenching centres one residue reaches over its side-chain rotamers.  <br /></td></tr>
+<tr class="memitem:ad763ab562e97c8abb1d2774d3bec7465" id="r_ad763ab562e97c8abb1d2774d3bec7465"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT QuencherRotamerEnsembles&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad763ab562e97c8abb1d2774d3bec7465">quencher_rotamer_ensembles</a> (const std::vector&lt; std::string &gt; &amp;chains, const std::vector&lt; int &gt; &amp;res_ids, const std::vector&lt; std::string &gt; &amp;res_names, const std::vector&lt; std::string &gt; &amp;atom_names, const std::vector&lt; double &gt; &amp;coords, const std::vector&lt; std::string &gt; &amp;residue_types, const std::string &amp;library_path, const std::map&lt; std::string, <a class="el" href="struct_residue_quenching.html">ResidueQuenching</a> &gt; &amp;table=std::map&lt; std::string, <a class="el" href="struct_residue_quenching.html">ResidueQuenching</a> &gt;(), double clash=2.8, const std::vector&lt; std::string &gt; &amp;insertion_codes=std::vector&lt; std::string &gt;())</td></tr>
+<tr class="memdesc:ad763ab562e97c8abb1d2774d3bec7465"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#ac83161764fed4c611cb7e60f6ad51c77" title="The quenching centres one residue reaches over its side-chain rotamers.">quencher_rotamer_ensemble()</a> for every residue of the named types.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a83bbeb75fc5ce1a49e1e5db5fbad2336" name="a83bbeb75fc5ce1a49e1e5db5fbad2336"></a>
@@ -225,8 +225,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a5e5f748414dfc1aef68d44e3a5489e97" name="a5e5f748414dfc1aef68d44e3a5489e97"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5e5f748414dfc1aef68d44e3a5489e97">&#9670;&#160;</a></span>quencher_rotamer_ensemble()</h2>
+<a id="ac83161764fed4c611cb7e60f6ad51c77" name="ac83161764fed4c611cb7e60f6ad51c77"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac83161764fed4c611cb7e60f6ad51c77">&#9670;&#160;</a></span>quencher_rotamer_ensemble()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -279,7 +279,17 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>clash</em></span><span class="paramdefsep"> = </span><span class="paramdefval">2.8</span>&#160;)</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>clash</em></span><span class="paramdefsep"> = </span><span class="paramdefval">2.8</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_codes</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -295,6 +305,8 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">library_path</td><td>a container written by write_protein_sidechain_dunbrack_library (<a class="el" href="namespace_i_m_p_1_1bff.html">IMP.bff</a> ships one, <span class="tt">get_data_path("rotamer_library")/sidechains.drot.pto</span>) </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">quench_atoms</td><td>the atom names whose centroid is the centre </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">clash</td><td>Angstrom </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_codes</td><td>one per atom, parallel to <code class="param">res_ids</code>, or empty for none anywhere: 52, 52A and 52B are three residues </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the residue's insertion code, empty for none </td></tr>
   </table>
   </dd>
 </dl>
@@ -307,8 +319,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a1b119ebf1eb96c7dd97f06affe3a045d" name="a1b119ebf1eb96c7dd97f06affe3a045d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1b119ebf1eb96c7dd97f06affe3a045d">&#9670;&#160;</a></span>quencher_rotamer_ensembles()</h2>
+<a id="ad763ab562e97c8abb1d2774d3bec7465" name="ad763ab562e97c8abb1d2774d3bec7465"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad763ab562e97c8abb1d2774d3bec7465">&#9670;&#160;</a></span>quencher_rotamer_ensembles()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -356,12 +368,17 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>clash</em></span><span class="paramdefsep"> = </span><span class="paramdefval">2.8</span>&#160;)</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>clash</em></span><span class="paramdefsep"> = </span><span class="paramdefval">2.8</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_codes</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p><a class="el" href="#a5e5f748414dfc1aef68d44e3a5489e97" title="The quenching centres one residue reaches over its side-chain rotamers.">quencher_rotamer_ensemble()</a> for every residue of the named types. </p>
+<p><a class="el" href="#ac83161764fed4c611cb7e60f6ad51c77" title="The quenching centres one residue reaches over its side-chain rotamers.">quencher_rotamer_ensemble()</a> for every residue of the named types. </p>
 <p>Residues in structure order. A residue's quenching atoms are its <code class="param">table</code> entry's <span class="tt">quench_atoms</span> (<code class="param">table</code> empty: <a class="el" href="_photophysics_quenching_8h.html#a2e2c0e8186713f7fde79e22407c8dca3" title="A full interaction table built from IMP::bff::pet_quenching_reference.">amino_acid_quenching_defaults</a>); a residue with none of them present &ndash; a labelled site cut back to its CB, say &ndash; cannot quench and is skipped. </p>
 
 </div>

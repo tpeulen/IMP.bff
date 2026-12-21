@@ -144,8 +144,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a9dd2f7b2f9eb12b9fc64ab592e379bf2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Repulsive-only LJ energy between every pair of conformers of two sets.  <br /></td></tr>
 <tr class="memitem:a0a220145901a122c67b8e244c313121b" id="r_a0a220145901a122c67b8e244c313121b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a220145901a122c67b8e244c313121b">lj_pair_energies</a> (double *coords, int n_coords, const std::vector&lt; int &gt; &amp;index_a, const std::vector&lt; int &gt; &amp;index_b, const std::vector&lt; double &gt; &amp;rmin, const std::vector&lt; double &gt; &amp;eps, int n_frames, int n_atoms, int n_pairs, bool repulsive_only=true, double r_floor=0.01)</td></tr>
 <tr class="memdesc:a0a220145901a122c67b8e244c313121b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Internal LJ energy of each frame, over an explicit list of atom pairs.  <br /></td></tr>
-<tr class="memitem:aca563e69301cd812a1e2a007f5d710b8" id="r_aca563e69301cd812a1e2a007f5d710b8"><td class="memItemLeft" align="right" valign="top">IMPBFF_END_NAMESPACE IMPBFF_BEGIN_NAMESPACE IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca563e69301cd812a1e2a007f5d710b8">resolve_backbone_site</a> (const std::vector&lt; double &gt; &amp;coords, const std::vector&lt; std::string &gt; &amp;atom_names, const std::vector&lt; std::string &gt; &amp;chain_ids, const std::vector&lt; int &gt; &amp;residue_indices, const std::string &amp;chain, int residue, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
-<tr class="memdesc:aca563e69301cd812a1e2a007f5d710b8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Placing a rotamer library on a residue: the backbone frame, the atom selectors, and the library registry.  <br /></td></tr>
+<tr class="memitem:a0a9d3401616d92874f55adc073a23b5d" id="r_a0a9d3401616d92874f55adc073a23b5d"><td class="memItemLeft" align="right" valign="top">IMPBFF_END_NAMESPACE IMPBFF_BEGIN_NAMESPACE IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a9d3401616d92874f55adc073a23b5d">resolve_backbone_site</a> (const std::vector&lt; double &gt; &amp;coords, const std::vector&lt; std::string &gt; &amp;atom_names, const std::vector&lt; std::string &gt; &amp;chain_ids, const std::vector&lt; int &gt; &amp;residue_indices, const std::string &amp;chain, int residue, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>, const std::vector&lt; std::string &gt; &amp;insertion_codes=std::vector&lt; std::string &gt;(), const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a0a9d3401616d92874f55adc073a23b5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Placing a rotamer library on a residue: the backbone frame, the atom selectors, and the library registry.  <br /></td></tr>
 <tr class="memitem:accb142d9ba72a9714847d3185e596e1d" id="r_accb142d9ba72a9714847d3185e596e1d"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#accb142d9ba72a9714847d3185e596e1d">backbone_rotation</a> (const std::vector&lt; double &gt; &amp;ca, const std::vector&lt; double &gt; &amp;n, const std::vector&lt; double &gt; &amp;c, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
 <tr class="memitem:a3818ac31d5f83e66bbab72c5414b8e0b" id="r_a3818ac31d5f83e66bbab72c5414b8e0b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3818ac31d5f83e66bbab72c5414b8e0b">transform_library_to_site</a> (const std::vector&lt; double &gt; &amp;coords, const std::vector&lt; double &gt; &amp;ca, const std::vector&lt; double &gt; &amp;n, const std::vector&lt; double &gt; &amp;c, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
 <tr class="memdesc:a3818ac31d5f83e66bbab72c5414b8e0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Library coordinates into the backbone frame at CA.  <br /></td></tr>
@@ -864,8 +864,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="aca563e69301cd812a1e2a007f5d710b8" name="aca563e69301cd812a1e2a007f5d710b8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aca563e69301cd812a1e2a007f5d710b8">&#9670;&#160;</a></span>resolve_backbone_site()</h2>
+<a id="a0a9d3401616d92874f55adc073a23b5d" name="a0a9d3401616d92874f55adc073a23b5d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a9d3401616d92874f55adc073a23b5d">&#9670;&#160;</a></span>resolve_backbone_site()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -908,7 +908,17 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>n_out_view</em></span>&#160;)</td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>n_out_view</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_codes</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::vector&lt;&#160;std::string&#160;&gt;()</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -926,6 +936,8 @@ Variables</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">chain</td><td>the chain asked for; empty matches any </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">residue</td><td>the residue number asked for </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">out_view,n_out_view</td><td>nine values: CA, then N, then C </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_codes</td><td>one per atom, or empty for none anywhere </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the residue's insertion code (<span class="tt">"A"</span> for 52A); empty asks for the residue without one </td></tr>
   </table>
   </dd>
 </dl>

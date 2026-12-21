@@ -105,8 +105,8 @@ Collaboration diagram for MolecularProbeSimulation:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a0cf3751e7cd2ccd1921c70ce27afc2cf" id="r_a0cf3751e7cd2ccd1921c70ce27afc2cf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0cf3751e7cd2ccd1921c70ce27afc2cf">MolecularProbeSimulation</a> (const <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &amp;protein, const <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &amp;dye, const std::string &amp;dye_mol2, const std::string &amp;chain, int residue, const std::string &amp;parameters=&quot;&quot;)</td></tr>
-<tr class="memdesc:a0cf3751e7cd2ccd1921c70ce27afc2cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Place <code class="param">dye</code> on <code class="param">residue</code> of <code class="param">chain</code> in <code class="param">protein</code> and set up.  <br /></td></tr>
+<tr class="memitem:a5ad16f10167d15a2fd6b04c21a97dfc9" id="r_a5ad16f10167d15a2fd6b04c21a97dfc9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5ad16f10167d15a2fd6b04c21a97dfc9">MolecularProbeSimulation</a> (const <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &amp;protein, const <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &amp;dye, const std::string &amp;dye_mol2, const std::string &amp;chain, int residue, const std::string &amp;parameters=&quot;&quot;, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a5ad16f10167d15a2fd6b04c21a97dfc9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Place <code class="param">dye</code> on <code class="param">residue</code> of <code class="param">chain</code> in <code class="param">protein</code> and set up.  <br /></td></tr>
 <tr class="memitem:a89aae2f7428bbac0ca0ea452ef0b08d4" id="r_a89aae2f7428bbac0ca0ea452ef0b08d4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89aae2f7428bbac0ca0ea452ef0b08d4">get_n_atoms</a> () const override</td></tr>
 <tr class="memdesc:a89aae2f7428bbac0ca0ea452ef0b08d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The dye's atoms &ndash; the ones that move.  <br /></td></tr>
 <tr class="memitem:ae3c59a88b5700be4bbbc7eb5b4f184fa" id="r_ae3c59a88b5700be4bbbc7eb5b4f184fa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae3c59a88b5700be4bbbc7eb5b4f184fa">get_positions</a> (double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>) const override</td></tr>
@@ -146,8 +146,8 @@ Public Member Functions</h2></td></tr>
 <p>The structure and the dye arrive as #IMP::bff::ProteinFrame, which is arrays: coordinates, atom names, residue names and indices, chain ids. Where they came from is the caller's business &ndash; a PDB read by #IMP::bff::load_structure, a frame of a trajectory, a generator. The dye's <em>chemistry</em> &ndash; its bonds, angles and torsions &ndash; comes from its MOL2, because that is a chemistry file and there is nothing to gain by re-deriving it from coordinates.</p>
 <p>Everything <a class="el" href="namespace_i_m_p.html">IMP</a> is kept behind the pointer: this header names none of it, and neither does anything a wrapper sees. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a0cf3751e7cd2ccd1921c70ce27afc2cf" name="a0cf3751e7cd2ccd1921c70ce27afc2cf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0cf3751e7cd2ccd1921c70ce27afc2cf">&#9670;&#160;</a></span>MolecularProbeSimulation()</h2>
+<a id="a5ad16f10167d15a2fd6b04c21a97dfc9" name="a5ad16f10167d15a2fd6b04c21a97dfc9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ad16f10167d15a2fd6b04c21a97dfc9">&#9670;&#160;</a></span>MolecularProbeSimulation()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -180,7 +180,12 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>parameters</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>parameters</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -193,6 +198,7 @@ Public Member Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">dye_mol2</td><td>the dye's MOL2: its bonds, angles and torsions </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">chain,residue</td><td>the labelled site </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">parameters</td><td>a JSON object; empty means the defaults. <span class="tt">integrator</span> (<span class="tt">md</span> or <span class="tt">bd</span>), <span class="tt">temperature</span> (K), <span class="tt">timestep_fs</span> (negative lets the integrator choose), <span class="tt">friction_ps</span> (<span class="tt">md</span> only), <span class="tt">interaction_sphere</span> (A, how far around the site the protein pushes back), <span class="tt">repulsion_k</span>, <span class="tt">seed</span> (negative leaves the generator alone), <span class="tt">strip_site_sidechain</span>. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the site residue's insertion code (<span class="tt">"A"</span> for 52A), empty for none </td></tr>
   </table>
   </dd>
 </dl>

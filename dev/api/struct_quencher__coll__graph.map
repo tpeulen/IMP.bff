@@ -2,9 +2,9 @@
 <area shape="rect" id="Node000001" title="A quenching moiety: which residue, which atoms. No rate.." alt="" coords="5,435,146,574"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="38,144,114,216"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="73,213,70,289,72,418,67,417,65,289,72,219"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="152,289,327,362"/>
-<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="113,212,190,277,185,279,113,217"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="192,289,367,362"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="113,205,219,279,214,281,113,210"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="12,5,140,95"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="76,107,78,144,73,144,76,112"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="209,360,153,424,149,420,206,364"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="238,363,161,433,157,429,241,360"/>
 </map>

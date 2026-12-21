@@ -93,7 +93,7 @@ Collaboration diagram for AttachedProbeDynamics:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a06a99ea13526bc796359e56245ea9af9" id="r_a06a99ea13526bc796359e56245ea9af9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06a99ea13526bc796359e56245ea9af9">AttachedProbeDynamics</a> (IMP::atom::Hierarchy protein_hier, IMP::atom::Hierarchy label_hier, const std::string &amp;label_mol2, const std::string &amp;chain, int residue, const std::string &amp;integrator=&quot;md&quot;, double temperature=300.0, double timestep_fs=-1.0, double friction_ps=10.0, double interaction_sphere=25.0, double repulsion_k=10.0, int seed=-1)</td></tr>
+<tr class="memitem:a96841beedd03ce1f00d37e841e334a03" id="r_a96841beedd03ce1f00d37e841e334a03"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96841beedd03ce1f00d37e841e334a03">AttachedProbeDynamics</a> (IMP::atom::Hierarchy protein_hier, IMP::atom::Hierarchy label_hier, const std::string &amp;label_mol2, const std::string &amp;chain, int residue, const std::string &amp;integrator=&quot;md&quot;, double temperature=300.0, double timestep_fs=-1.0, double friction_ps=10.0, double interaction_sphere=25.0, double repulsion_k=10.0, int seed=-1, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
 <tr class="memitem:a02dc07af92d0c9727bb7db861e2030e9" id="r_a02dc07af92d0c9727bb7db861e2030e9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a02dc07af92d0c9727bb7db861e2030e9">get_coordinates</a> (double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>) const</td></tr>
 <tr class="memdesc:a02dc07af92d0c9727bb7db861e2030e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The dye's coordinates as they stand, flat <span class="tt">n_atoms * 3</span>.  <br /></td></tr>
 <tr class="memitem:ae729b1302c374982110bd9887b6a7041" id="r_ae729b1302c374982110bd9887b6a7041"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae729b1302c374982110bd9887b6a7041">get_energy</a> () const</td></tr>
@@ -119,8 +119,8 @@ Public Member Functions</h2></td></tr>
 <div class="textblock"><p>Langevin (<span class="tt">md</span>) or Brownian (<span class="tt">bd</span>) dynamics of an attached label. </p>
 <p>The label's own force field holds it together (<a class="el" href="_probe_potential_restraints_8h.html#a89772c1dd0cf1984f77eee3b41868e3f" title="Bonded and element-aware nonbonded restraints for a typed dye system.">create_probe_restraints</a>), its <span class="tt">N</span>/<span class="tt">CA</span>/<span class="tt">C</span>/<span class="tt">O</span> anchor is held still, and the protein's heavy atoms near the site repel it (#IMP::core::SoftSpherePairScore over a bipartite close pair container). The labelled residue is not an obstacle to its own label, and neither are hydrogens. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a06a99ea13526bc796359e56245ea9af9" name="a06a99ea13526bc796359e56245ea9af9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a06a99ea13526bc796359e56245ea9af9">&#9670;&#160;</a></span>AttachedProbeDynamics()</h2>
+<a id="a96841beedd03ce1f00d37e841e334a03" name="a96841beedd03ce1f00d37e841e334a03"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a96841beedd03ce1f00d37e841e334a03">&#9670;&#160;</a></span>AttachedProbeDynamics()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -183,7 +183,12 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>seed</em></span><span class="paramdefsep"> = </span><span class="paramdefval">-1</span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>seed</em></span><span class="paramdefsep"> = </span><span class="paramdefval">-1</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -200,6 +205,7 @@ Public Member Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">interaction_sphere</td><td>protein heavy atoms within this of the site's CA are obstacles, A </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">repulsion_k</td><td>the label-protein soft-sphere constant </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">seed</td><td>negative leaves the generator alone </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the site residue's insertion code (<span class="tt">"A"</span> for 52A), empty for none </td></tr>
   </table>
   </dd>
 </dl>

@@ -1,17 +1,17 @@
 <map id="ProbePosition" name="ProbePosition">
-<area shape="rect" id="Node000001" title="Where a probe is attached: flrCIF&#39;s _flr_poly_probe_position." alt="" coords="403,1046,594,1320"/>
+<area shape="rect" id="Node000001" title="Where a probe is attached: flrCIF&#39;s _flr_poly_probe_position." alt="" coords="403,1069,594,1342"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="471,144,547,216"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="546,196,574,214,596,239,608,263,611,285,611,334,615,427,614,522,607,617,597,711,570,885,539,1031,535,1029,565,884,592,710,602,617,608,522,610,427,606,334,606,285,603,265,592,242,571,218,547,201"/>
-<area shape="rect" id="Node000004" href="$struct_probe.html" title=" " alt="" coords="220,745,387,973"/>
-<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="469,193,421,212,361,241,304,282,279,307,260,335,249,365,244,405,246,505,259,619,278,728,273,728,254,620,240,506,238,404,244,364,255,333,275,303,300,278,358,236,419,207,473,190"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="546,196,574,214,596,239,608,263,611,285,611,334,616,430,614,529,608,627,597,723,570,903,539,1053,534,1051,565,902,592,722,602,626,609,528,610,430,606,334,606,285,603,265,592,242,571,218,547,201"/>
+<area shape="rect" id="Node000004" href="$struct_probe.html" title=" " alt="" coords="220,767,387,996"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="469,193,421,212,361,241,304,282,279,307,260,335,248,367,243,409,242,459,245,516,259,636,279,750,273,750,254,637,239,516,236,459,237,408,243,365,255,333,275,303,300,278,358,236,419,207,473,190"/>
 <area shape="rect" id="Node000007" title=" " alt="" coords="422,388,596,461"/>
 <area shape="poly" id="edge8_Node000007_Node000002" title=" " alt="" coords="510,214,511,372,506,371,508,219"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="445,5,573,95"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="509,107,511,145,506,144,508,112"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="373,971,410,1032,405,1032,371,976"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="373,993,410,1055,405,1054,371,998"/>
 <area shape="rect" id="Node000005" href="$struct_spectrum.html" title="Excitation and emission on a shared wavelength grid." alt="" coords="5,366,196,483"/>
-<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="98,480,103,536,109,597,124,660,149,719,176,757,210,792,205,793,171,761,144,722,119,662,104,597,97,536,98,486"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="98,480,101,540,107,607,122,676,149,742,176,780,210,814,205,816,171,783,144,744,117,678,102,607,95,540,97,486"/>
 <area shape="rect" id="Node000006" title=" " alt="" coords="24,144,178,216"/>
 <area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="101,213,103,349,98,349,101,219"/>
-<area shape="poly" id="edge7_Node000004_Node000007" title=" " alt="" coords="494,458,367,731,362,728,491,463"/>
+<area shape="poly" id="edge7_Node000004_Node000007" title=" " alt="" coords="495,458,364,753,359,750,492,463"/>
 </map>

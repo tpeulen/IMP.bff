@@ -88,17 +88,17 @@ Collaboration diagram for ProteinFrame:</div>
 <div class="dyncontent">
 <div class="center"><img src="struct_protein_frame__coll__graph.png" border="0" usemap="#a_protein_frame_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_protein_frame_coll__map" id="a_protein_frame_coll__map">
-<area shape="rect" title="An atom&#39;s name as its structure spells it, without a HET: prefix." alt="" coords="175,502,366,663"/>
+<area shape="rect" title="An atom&#39;s name as its structure spells it, without a HET: prefix." alt="" coords="175,524,366,686"/>
 <area shape="rect" title=" " alt="" coords="5,289,159,362"/>
-<area shape="poly" title=" " alt="" coords="109,359,204,488,199,489,107,364"/>
+<area shape="poly" title=" " alt="" coords="107,359,209,509,204,511,104,364"/>
 <area shape="rect" title=" " alt="" coords="183,289,358,362"/>
-<area shape="poly" title=" " alt="" coords="272,360,273,486,268,484,268,364"/>
+<area shape="poly" title=" " alt="" coords="272,359,273,508,268,507,268,363"/>
 <area shape="rect" title=" " alt="" coords="232,144,308,216"/>
 <area shape="poly" title=" " alt="" coords="271,214,273,273,268,272,269,219"/>
 <area shape="rect" title=" " alt="" coords="206,5,334,95"/>
 <area shape="poly" title=" " alt="" coords="271,107,273,145,268,144,270,112"/>
 <area shape="rect" title=" " alt="" coords="382,289,508,362"/>
-<area shape="poly" title=" " alt="" coords="436,359,415,419,382,479,373,491,369,487,377,476,410,417,433,363"/>
+<area shape="poly" title=" " alt="" coords="443,359,430,429,417,467,399,501,379,527,376,523,395,499,412,464,425,428,440,364"/>
 </map>
 </div>
 <table class="memberdecls">
@@ -120,6 +120,7 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a45ae9f535e3695833ef3f266a17481ab" id="r_a45ae9f535e3695833ef3f266a17481ab"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45ae9f535e3695833ef3f266a17481ab">chain_ids</a></td></tr>
 <tr class="memitem:a6d61f3f970c71d046e54064ca511f624" id="r_a6d61f3f970c71d046e54064ca511f624"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d61f3f970c71d046e54064ca511f624">residue_indices</a></td></tr>
 <tr class="memdesc:a6d61f3f970c71d046e54064ca511f624"><td class="mdescLeft">&#160;</td><td class="mdescRight">One per atom, -1 where the atom has no residue.  <br /></td></tr>
+<tr class="memitem:a6ddd8b578bc06b6e2a0da344495a04f5" id="r_a6ddd8b578bc06b6e2a0da344495a04f5"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ddd8b578bc06b6e2a0da344495a04f5">insertion_codes</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>An atom's name as its structure spells it, without a <span class="tt">HET:</span> prefix. </p>
@@ -301,6 +302,21 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Flat, three per atom. </p>
+
+</div>
+</div>
+<a id="a6ddd8b578bc06b6e2a0da344495a04f5" name="a6ddd8b578bc06b6e2a0da344495a04f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ddd8b578bc06b6e2a0da344495a04f5">&#9670;&#160;</a></span>insertion_codes</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::string&gt; ProteinFrame::insertion_codes</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>One per atom, the residue's PDB insertion code (<span class="tt">"A"</span> for 52A), empty for none. May be empty altogether &ndash; a frame built without them &ndash; which reads as no insertion code on any atom. </p>
 
 </div>
 </div>

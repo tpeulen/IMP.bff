@@ -1,7 +1,7 @@
 var searchData=
 [
   ['backbone_5fatom_5fnames_0',['backbone_atom_names',['../_strip_mask_8h.html#ac2c6c537b13dad67cd5036711996736e',1,'StripMask.h']]],
-  ['backbone_5fframe_1',['backbone_frame',['../_probe_attachment_8h.html#a46bc59a43109885887aae9721a745307',1,'backbone_frame(const IMP::algebra::Vector3D &amp;ca, const IMP::algebra::Vector3D &amp;n, const IMP::algebra::Vector3D &amp;c):&#160;ProbeAttachment.h'],['../_probe_attachment_8h.html#aa74f6c0a5509638d69ab1bd86b6cf6c7',1,'backbone_frame(IMP::atom::Hierarchy hierarchy, const std::string &amp;chain_id, int residue):&#160;ProbeAttachment.h']]],
+  ['backbone_5fframe_1',['backbone_frame',['../_probe_attachment_8h.html#a46bc59a43109885887aae9721a745307',1,'backbone_frame(const IMP::algebra::Vector3D &amp;ca, const IMP::algebra::Vector3D &amp;n, const IMP::algebra::Vector3D &amp;c):&#160;ProbeAttachment.h'],['../_probe_attachment_8h.html#a683a3f5054c1263e8cebc3536772298f',1,'backbone_frame(IMP::atom::Hierarchy hierarchy, const std::string &amp;chain_id, int residue, const std::string &amp;insertion_code=&quot;&quot;):&#160;ProbeAttachment.h']]],
   ['backbone_5frotation_2',['backbone_rotation',['../_probe_rotamer_8h.html#accb142d9ba72a9714847d3185e596e1d',1,'ProbeRotamer.h']]],
   ['backtrack_5fto_5fpath_3',['backtrack_to_path',['../class_path_map_tile.html#a8b451c2fecdcf27fa0508bb6a4c1cb20',1,'PathMapTile']]],
   ['backward_4',['backward',['../class_neural_net.html#a11d2d1dd8c7e76e46ff692eb4be1f918',1,'NeuralNet']]],

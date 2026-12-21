@@ -115,7 +115,7 @@ Collaboration diagram for ProbeRotamerEnsemble:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a05a8c677f9e4de477536e466e7d4a556" id="r_a05a8c677f9e4de477536e466e7d4a556"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05a8c677f9e4de477536e466e7d4a556">ProbeRotamerEnsemble</a> (const std::vector&lt; double &gt; &amp;points=std::vector&lt; double &gt;(), const std::vector&lt; double &gt; &amp;attachment_point=std::vector&lt; double &gt;(), const std::vector&lt; double &gt; &amp;orientations=std::vector&lt; double &gt;(), const std::string &amp;position_name=&quot;&quot;, const std::map&lt; std::string, std::string &gt; &amp;params=std::map&lt; std::string, std::string &gt;(), const std::vector&lt; double &gt; &amp;atoms=std::vector&lt; double &gt;(), const std::vector&lt; std::string &gt; &amp;atom_names=std::vector&lt; std::string &gt;(), const std::vector&lt; std::string &gt; &amp;resnames=std::vector&lt; std::string &gt;(), const std::vector&lt; double &gt; &amp;energies=std::vector&lt; double &gt;(), double partition=0.0, const std::string &amp;library=&quot;&quot;, const std::string &amp;chain=&quot;&quot;, int residue=0)</td></tr>
+<tr class="memitem:aef3243e304ffb0b22ce4f050bb68c130" id="r_aef3243e304ffb0b22ce4f050bb68c130"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aef3243e304ffb0b22ce4f050bb68c130">ProbeRotamerEnsemble</a> (const std::vector&lt; double &gt; &amp;points=std::vector&lt; double &gt;(), const std::vector&lt; double &gt; &amp;attachment_point=std::vector&lt; double &gt;(), const std::vector&lt; double &gt; &amp;orientations=std::vector&lt; double &gt;(), const std::string &amp;position_name=&quot;&quot;, const std::map&lt; std::string, std::string &gt; &amp;params=std::map&lt; std::string, std::string &gt;(), const std::vector&lt; double &gt; &amp;atoms=std::vector&lt; double &gt;(), const std::vector&lt; std::string &gt; &amp;atom_names=std::vector&lt; std::string &gt;(), const std::vector&lt; std::string &gt; &amp;resnames=std::vector&lt; std::string &gt;(), const std::vector&lt; double &gt; &amp;energies=std::vector&lt; double &gt;(), double partition=0.0, const std::string &amp;library=&quot;&quot;, const std::string &amp;chain=&quot;&quot;, int residue=0, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
 <tr class="memitem:af9f86cc38acb443f023556f93b777b0f" id="r_af9f86cc38acb443f023556f93b777b0f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9f86cc38acb443f023556f93b777b0f">get_atoms</a> (double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>) const</td></tr>
 <tr class="memdesc:af9f86cc38acb443f023556f93b777b0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every atom of every rotamer, flat <span class="tt">n_rotamers * n_atoms * 3</span>.  <br /></td></tr>
 <tr class="memitem:ad65f76b89f1c9ad107f848fc19d25381" id="r_ad65f76b89f1c9ad107f848fc19d25381"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad65f76b89f1c9ad107f848fc19d25381">get_energies</a> (double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>) const</td></tr>
@@ -129,6 +129,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad7cda090258ed17310742add63b105c1" id="r_ad7cda090258ed17310742add63b105c1"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7cda090258ed17310742add63b105c1">get_library</a> () const</td></tr>
 <tr class="memitem:af5d811376e3c85bf69616e11c0014860" id="r_af5d811376e3c85bf69616e11c0014860"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af5d811376e3c85bf69616e11c0014860">get_chain</a> () const</td></tr>
 <tr class="memitem:a0540f654314bec7196da1a77420675e1" id="r_a0540f654314bec7196da1a77420675e1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0540f654314bec7196da1a77420675e1">get_residue</a> () const</td></tr>
+<tr class="memitem:a9922058dd6db9e978086759253f1cc6b" id="r_a9922058dd6db9e978086759253f1cc6b"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9922058dd6db9e978086759253f1cc6b">get_insertion_code</a> () const</td></tr>
+<tr class="memdesc:a9922058dd6db9e978086759253f1cc6b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The site residue's insertion code, empty for none.  <br /></td></tr>
 <tr class="memitem:aab91905b83ef519d0e099a4db2a68af5" id="r_aab91905b83ef519d0e099a4db2a68af5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab91905b83ef519d0e099a4db2a68af5">get_n_rotamers</a> () const</td></tr>
 <tr class="memitem:ab1cc871837903230bdac899d77a2db47" id="r_ab1cc871837903230bdac899d77a2db47"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1cc871837903230bdac899d77a2db47">get_n_atoms</a> () const</td></tr>
 <tr class="memdesc:ab1cc871837903230bdac899d77a2db47"><td class="mdescLeft">&#160;</td><td class="mdescRight">Atoms per rotamer; zero when the ensemble carries no atoms.  <br /></td></tr>
@@ -179,10 +181,10 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a2035afa5901414db3d67fab71cbc6650" id="r_a2035afa5901414db3d67fab71cbc6650"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="class_probe_rotamer_ensemble.html">ProbeRotamerEnsemble</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2035afa5901414db3d67fab71cbc6650">from_frame</a> (const <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &amp;frame, const std::string &amp;chain, int residue, const <a class="el" href="struct_probe_rotamer_library.html">ProbeRotamerLibrary</a> &amp;library, const <a class="el" href="struct_probe_rotamer_site_options.html">ProbeRotamerSiteOptions</a> &amp;options=<a class="el" href="struct_probe_rotamer_site_options.html">ProbeRotamerSiteOptions</a>(), const std::string &amp;position_name=&quot;&quot;)</td></tr>
-<tr class="memdesc:a2035afa5901414db3d67fab71cbc6650"><td class="mdescLeft">&#160;</td><td class="mdescRight">Place <code class="param">library</code> on <span class="tt">(chain, residue)</span> of <code class="param">frame</code> and screen it.  <br /></td></tr>
-<tr class="memitem:a115ec4acb96cbac8d7e6437621b85c70" id="r_a115ec4acb96cbac8d7e6437621b85c70"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="class_probe_rotamer_ensemble.html">ProbeRotamerEnsemble</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a115ec4acb96cbac8d7e6437621b85c70">from_site</a> (const std::string &amp;structure, const std::string &amp;chain, int residue, const std::string &amp;library, const <a class="el" href="struct_probe_rotamer_site_options.html">ProbeRotamerSiteOptions</a> &amp;options=<a class="el" href="struct_probe_rotamer_site_options.html">ProbeRotamerSiteOptions</a>(), const std::string &amp;position_name=&quot;&quot;, int frame_index=0)</td></tr>
-<tr class="memdesc:a115ec4acb96cbac8d7e6437621b85c70"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, reading the structure and the library from their files.  <br /></td></tr>
+<tr class="memitem:abd35bc96b817deac28575b7cd1823f62" id="r_abd35bc96b817deac28575b7cd1823f62"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="class_probe_rotamer_ensemble.html">ProbeRotamerEnsemble</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd35bc96b817deac28575b7cd1823f62">from_frame</a> (const <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &amp;frame, const std::string &amp;chain, int residue, const <a class="el" href="struct_probe_rotamer_library.html">ProbeRotamerLibrary</a> &amp;library, const <a class="el" href="struct_probe_rotamer_site_options.html">ProbeRotamerSiteOptions</a> &amp;options=<a class="el" href="struct_probe_rotamer_site_options.html">ProbeRotamerSiteOptions</a>(), const std::string &amp;position_name=&quot;&quot;, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:abd35bc96b817deac28575b7cd1823f62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Place <code class="param">library</code> on <span class="tt">(chain, residue)</span> of <code class="param">frame</code> and screen it.  <br /></td></tr>
+<tr class="memitem:a4110363f49b092393725cffebc904836" id="r_a4110363f49b092393725cffebc904836"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="class_probe_rotamer_ensemble.html">ProbeRotamerEnsemble</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4110363f49b092393725cffebc904836">from_site</a> (const std::string &amp;structure, const std::string &amp;chain, int residue, const std::string &amp;library, const <a class="el" href="struct_probe_rotamer_site_options.html">ProbeRotamerSiteOptions</a> &amp;options=<a class="el" href="struct_probe_rotamer_site_options.html">ProbeRotamerSiteOptions</a>(), const std::string &amp;position_name=&quot;&quot;, int frame_index=0, const std::string &amp;insertion_code=&quot;&quot;)</td></tr>
+<tr class="memdesc:a4110363f49b092393725cffebc904836"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, reading the structure and the library from their files.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
@@ -199,8 +201,8 @@ Additional Inherited Members</h2></td></tr>
 <div class="textblock"><p>A rotamer library placed and screened at one labelling site. </p>
 <p>From #IMP::bff::States: <span class="tt">points</span> (the chromophore centre and the weight of each rotamer), <span class="tt">attachment_point</span> (the site's CA), <span class="tt">orientations</span> (the per-rotamer transition dipoles), <span class="tt">position_name</span> and <span class="tt">params</span>. Added here: every atom of every rotamer, the atom and residue names they are in the order of, the interaction energies the weights came from, and the partition function. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a05a8c677f9e4de477536e466e7d4a556" name="a05a8c677f9e4de477536e466e7d4a556"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a05a8c677f9e4de477536e466e7d4a556">&#9670;&#160;</a></span>ProbeRotamerEnsemble()</h2>
+<a id="aef3243e304ffb0b22ce4f050bb68c130" name="aef3243e304ffb0b22ce4f050bb68c130"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aef3243e304ffb0b22ce4f050bb68c130">&#9670;&#160;</a></span>ProbeRotamerEnsemble()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -268,7 +270,12 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>residue</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>residue</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -284,7 +291,7 @@ Additional Inherited Members</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">energies</td><td>one per rotamer, the interaction energy scored </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">partition</td><td>the Boltzmann partition function Z </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">library</td><td>the library's <em>name</em> &ndash; never a rendering of it </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">chain,residue</td><td>the site </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">chain,residue,insertion_code</td><td>the site </td></tr>
   </table>
   </dd>
 </dl>
@@ -292,8 +299,8 @@ Additional Inherited Members</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a2035afa5901414db3d67fab71cbc6650" name="a2035afa5901414db3d67fab71cbc6650"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2035afa5901414db3d67fab71cbc6650">&#9670;&#160;</a></span>from_frame()</h2>
+<a id="abd35bc96b817deac28575b7cd1823f62" name="abd35bc96b817deac28575b7cd1823f62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd35bc96b817deac28575b7cd1823f62">&#9670;&#160;</a></span>from_frame()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -329,7 +336,12 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>position_name</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>position_name</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -348,7 +360,8 @@ Additional Inherited Members</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">chain,residue</td><td>the labelled site; an empty chain matches any </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">library</td><td>the rotamer library, with its metadata </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">options</td><td>the screening parameters </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">position_name</td><td>the ensemble's name; empty makes it <span class="tt">&lt;chain&gt;&lt;residue&gt;</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">position_name</td><td>the ensemble's name; empty makes it <span class="tt">&lt;chain&gt;&lt;residue&gt;&lt;insertion_code&gt;</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the site residue's insertion code (<span class="tt">"A"</span> for 52A); empty is the residue without one </td></tr>
   </table>
   </dd>
 </dl>
@@ -361,8 +374,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a115ec4acb96cbac8d7e6437621b85c70" name="a115ec4acb96cbac8d7e6437621b85c70"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a115ec4acb96cbac8d7e6437621b85c70">&#9670;&#160;</a></span>from_site()</h2>
+<a id="a4110363f49b092393725cffebc904836" name="a4110363f49b092393725cffebc904836"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4110363f49b092393725cffebc904836">&#9670;&#160;</a></span>from_site()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -403,7 +416,12 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>frame_index</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>frame_index</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>insertion_code</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -414,7 +432,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The same, reading the structure and the library from their files. </p>
-<p>A separate name and not an overload: SWIG turns keyword arguments off for an overloaded function, and <span class="tt"><a class="el" href="#a115ec4acb96cbac8d7e6437621b85c70" title="The same, reading the structure and the library from their files.">from_site</a>(pdb, "A", 452, dye,
+<p>A separate name and not an overload: SWIG turns keyword arguments off for an overloaded function, and <span class="tt"><a class="el" href="#a4110363f49b092393725cffebc904836" title="The same, reading the structure and the library from their files.">from_site</a>(pdb, "A", 452, dye,
 position_name="A452")</span> is how every caller of this writes it.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -424,6 +442,7 @@ position_name="A452")</span> is how every caller of this writes it.</p>
     <tr><td class="paramdir">[in]</td><td class="paramname">options</td><td>the screening parameters </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">position_name</td><td>the ensemble's name </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">frame_index</td><td>which model of a multi-MODEL PDB </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">insertion_code</td><td>the site residue's insertion code, empty for none </td></tr>
   </table>
   </dd>
 </dl>
@@ -572,6 +591,33 @@ position_name="A452")</span> is how every caller of this writes it.</p>
 </div><div class="memdoc">
 
 <p>The interaction energy of each rotamer, kT. </p>
+
+</div>
+</div>
+<a id="a9922058dd6db9e978086759253f1cc6b" name="a9922058dd6db9e978086759253f1cc6b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9922058dd6db9e978086759253f1cc6b">&#9670;&#160;</a></span>get_insertion_code()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string ProbeRotamerEnsemble::get_insertion_code </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The site residue's insertion code, empty for none. </p>
 
 </div>
 </div>
