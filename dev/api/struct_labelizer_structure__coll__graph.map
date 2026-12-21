@@ -1,18 +1,19 @@
 <map id="LabelizerStructure" name="LabelizerStructure">
-<area shape="rect" id="Node000001" title="A structure as the scoring layer sees it: flat coordinates, grouped residues." alt="" coords="228,851,357,923"/>
+<area shape="rect" id="Node000001" title="A structure as the scoring layer sees it: flat coordinates, grouped residues." alt="" coords="260,940,389,1012"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="5,661,159,733"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="120,730,224,825,241,840,235,840,221,829,118,735"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="376,564,551,637"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="458,634,448,679,430,728,406,780,375,828,362,842,359,838,371,825,402,778,426,727,443,677,455,638"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="370,144,445,216"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="426,214,437,240,453,323,463,407,467,548,462,547,457,408,448,324,432,241,425,219"/>
-<area shape="rect" id="Node000007" href="$struct_labelizer_residue.html" title="One residue, and where its atoms are in the flat arrays of LabelizerStructure." alt="" coords="193,334,384,540"/>
-<area shape="poly" id="edge7_Node000007_Node000004" title=" " alt="" coords="368,200,344,218,322,242,305,278,295,318,290,316,300,276,318,239,341,214,371,196"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="344,5,471,95"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="408,107,410,145,405,144,407,112"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="182,661,403,733"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="295,731,295,835,290,833,291,735"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="285,538,287,637,288,645,283,643,282,637,282,542"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="164,144,291,216"/>
-<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="224,213,226,261,231,310,234,318,228,318,226,310,220,261,223,218"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="71,730,64,774,59,822,65,871,73,894,86,914,110,931,149,944,246,965,241,967,147,950,107,935,82,918,68,896,60,873,54,823,59,774,70,736"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="480,564,655,637"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="567,634,559,696,542,770,511,848,490,885,464,918,437,940,406,956,404,951,434,936,460,914,486,882,506,846,537,769,554,695,563,638"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="382,144,457,216"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="456,189,498,207,517,221,532,239,553,276,568,316,578,358,583,401,585,481,579,549,574,546,579,481,578,401,572,359,563,318,548,278,528,242,513,225,495,212,458,194"/>
+<area shape="rect" id="Node000007" href="$struct_labelizer_residue.html" title="One residue, and where its atoms are in the flat arrays of LabelizerStructure." alt="" coords="297,334,488,540"/>
+<area shape="poly" id="edge7_Node000007_Node000004" title=" " alt="" coords="417,214,408,318,403,317,415,219"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="356,5,483,95"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="420,107,422,145,417,144,419,112"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="289,661,510,733"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="393,731,341,925,336,923,388,734"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="388,538,391,636,392,645,387,643,386,637,385,542"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="223,144,350,216"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="283,213,276,306,269,434,268,583,272,658,279,733,297,834,315,924,310,923,291,835,274,733,266,659,263,583,263,434,271,306,281,219"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="301,214,346,319,341,319,301,219"/>
 </map>

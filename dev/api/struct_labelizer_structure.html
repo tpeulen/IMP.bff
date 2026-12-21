@@ -88,22 +88,23 @@ Collaboration diagram for LabelizerStructure:</div>
 <div class="dyncontent">
 <div class="center"><img src="struct_labelizer_structure__coll__graph.png" border="0" usemap="#a_labelizer_structure_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_labelizer_structure_coll__map" id="a_labelizer_structure_coll__map">
-<area shape="rect" title="A structure as the scoring layer sees it: flat coordinates, grouped residues." alt="" coords="228,851,357,923"/>
+<area shape="rect" title="A structure as the scoring layer sees it: flat coordinates, grouped residues." alt="" coords="260,940,389,1012"/>
 <area shape="rect" title=" " alt="" coords="5,661,159,733"/>
-<area shape="poly" title=" " alt="" coords="120,730,224,825,241,840,235,840,221,829,118,735"/>
-<area shape="rect" title=" " alt="" coords="376,564,551,637"/>
-<area shape="poly" title=" " alt="" coords="458,634,448,679,430,728,406,780,375,828,362,842,359,838,371,825,402,778,426,727,443,677,455,638"/>
-<area shape="rect" title=" " alt="" coords="370,144,445,216"/>
-<area shape="poly" title=" " alt="" coords="426,214,437,240,453,323,463,407,467,548,462,547,457,408,448,324,432,241,425,219"/>
-<area shape="rect" href="struct_labelizer_residue.html" title="One residue, and where its atoms are in the flat arrays of LabelizerStructure." alt="" coords="193,334,384,540"/>
-<area shape="poly" title=" " alt="" coords="368,200,344,218,322,242,305,278,295,318,290,316,300,276,318,239,341,214,371,196"/>
-<area shape="rect" title=" " alt="" coords="344,5,471,95"/>
-<area shape="poly" title=" " alt="" coords="408,107,410,145,405,144,407,112"/>
-<area shape="rect" title=" " alt="" coords="182,661,403,733"/>
-<area shape="poly" title=" " alt="" coords="295,731,295,835,290,833,291,735"/>
-<area shape="poly" title=" " alt="" coords="285,538,287,637,288,645,283,643,282,637,282,542"/>
-<area shape="rect" title=" " alt="" coords="164,144,291,216"/>
-<area shape="poly" title=" " alt="" coords="224,213,226,261,231,310,234,318,228,318,226,310,220,261,223,218"/>
+<area shape="poly" title=" " alt="" coords="71,730,64,774,59,822,65,871,73,894,86,914,110,931,149,944,246,965,241,967,147,950,107,935,82,918,68,896,60,873,54,823,59,774,70,736"/>
+<area shape="rect" title=" " alt="" coords="480,564,655,637"/>
+<area shape="poly" title=" " alt="" coords="567,634,559,696,542,770,511,848,490,885,464,918,437,940,406,956,404,951,434,936,460,914,486,882,506,846,537,769,554,695,563,638"/>
+<area shape="rect" title=" " alt="" coords="382,144,457,216"/>
+<area shape="poly" title=" " alt="" coords="456,189,498,207,517,221,532,239,553,276,568,316,578,358,583,401,585,481,579,549,574,546,579,481,578,401,572,359,563,318,548,278,528,242,513,225,495,212,458,194"/>
+<area shape="rect" href="struct_labelizer_residue.html" title="One residue, and where its atoms are in the flat arrays of LabelizerStructure." alt="" coords="297,334,488,540"/>
+<area shape="poly" title=" " alt="" coords="417,214,408,318,403,317,415,219"/>
+<area shape="rect" title=" " alt="" coords="356,5,483,95"/>
+<area shape="poly" title=" " alt="" coords="420,107,422,145,417,144,419,112"/>
+<area shape="rect" title=" " alt="" coords="289,661,510,733"/>
+<area shape="poly" title=" " alt="" coords="393,731,341,925,336,923,388,734"/>
+<area shape="poly" title=" " alt="" coords="388,538,391,636,392,645,387,643,386,637,385,542"/>
+<area shape="rect" title=" " alt="" coords="223,144,350,216"/>
+<area shape="poly" title=" " alt="" coords="283,213,276,306,269,434,268,583,272,658,279,733,297,834,315,924,310,923,291,835,274,733,266,659,263,583,263,434,271,306,281,219"/>
+<area shape="poly" title=" " alt="" coords="301,214,346,319,341,319,301,219"/>
 </map>
 </div>
 <table class="memberdecls">
@@ -124,6 +125,12 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a24f23ae1e1c1ffb6056966a7977c8681"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">N</span> atom names, stripped of padding.  <br /></td></tr>
 <tr class="memitem:a5997edf927d68dcee8a9c56c109d454e" id="r_a5997edf927d68dcee8a9c56c109d454e"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="struct_labelizer_residue.html">LabelizerResidue</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5997edf927d68dcee8a9c56c109d454e">residues</a></td></tr>
 <tr class="memdesc:a5997edf927d68dcee8a9c56c109d454e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Residues in file order.  <br /></td></tr>
+<tr class="memitem:a1494dc2c6f3ce9e9361817430819c03e" id="r_a1494dc2c6f3ce9e9361817430819c03e"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1494dc2c6f3ce9e9361817430819c03e">ses_radius</a></td></tr>
+<tr class="memitem:a8e982effcacf89b6d5791bf18448dd82" id="r_a8e982effcacf89b6d5791bf18448dd82"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e982effcacf89b6d5791bf18448dd82">environment_xyz</a></td></tr>
+<tr class="memitem:ac2d45cc72cd2bc414f2e417f370add0b" id="r_ac2d45cc72cd2bc414f2e417f370add0b"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac2d45cc72cd2bc414f2e417f370add0b">environment_radius</a></td></tr>
+<tr class="memitem:a1a6eeacb2ce3c17cb2eecb1285c23432" id="r_a1a6eeacb2ce3c17cb2eecb1285c23432"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a6eeacb2ce3c17cb2eecb1285c23432">environment_comp_id</a></td></tr>
+<tr class="memitem:a8f87972715357d5919d820b6b59fb1ac" id="r_a8f87972715357d5919d820b6b59fb1ac"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f87972715357d5919d820b6b59fb1ac">depth_xyz</a></td></tr>
+<tr class="memitem:ac7e09978e08901dacb54da17ab4d0552" id="r_ac7e09978e08901dacb54da17ab4d0552"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7e09978e08901dacb54da17ab4d0552">depth_residue</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A structure as the scoring layer sees it: flat coordinates, grouped residues. </p>
@@ -188,6 +195,78 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="ac7e09978e08901dacb54da17ab4d0552" name="ac7e09978e08901dacb54da17ab4d0552"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7e09978e08901dacb54da17ab4d0552">&#9670;&#160;</a></span>depth_residue</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;int&gt; LabelizerStructure::depth_residue</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8f87972715357d5919d820b6b59fb1ac" name="a8f87972715357d5919d820b6b59fb1ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f87972715357d5919d820b6b59fb1ac">&#9670;&#160;</a></span>depth_xyz</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;double&gt; LabelizerStructure::depth_xyz</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Optional: the points each residue's depth averages over, when these are not the residue's own atoms &ndash; every alternate location, say, as MSMS's residue depth averaged over Biopython's unpacked atom list. <span class="tt">3K</span> coordinates and <span class="tt">K</span> residue indices; empty: the residue's atoms. </p>
+
+</div>
+</div>
+<a id="a1a6eeacb2ce3c17cb2eecb1285c23432" name="a1a6eeacb2ce3c17cb2eecb1285c23432"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a6eeacb2ce3c17cb2eecb1285c23432">&#9670;&#160;</a></span>environment_comp_id</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::string&gt; LabelizerStructure::environment_comp_id</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac2d45cc72cd2bc414f2e417f370add0b" name="ac2d45cc72cd2bc414f2e417f370add0b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac2d45cc72cd2bc414f2e417f370add0b">&#9670;&#160;</a></span>environment_radius</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;double&gt; LabelizerStructure::environment_radius</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8e982effcacf89b6d5791bf18448dd82" name="a8e982effcacf89b6d5791bf18448dd82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e982effcacf89b6d5791bf18448dd82">&#9670;&#160;</a></span>environment_xyz</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;double&gt; LabelizerStructure::environment_xyz</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Optional: the atoms around the residues that are not residues of their own here &ndash; ligands, ions, nucleic acids, modified residues, waters. <span class="tt">3M</span> coordinates, <span class="tt">M</span> surface radii and <span class="tt">M</span> residue names (<span class="tt">HOH</span> for a water). They are scored nowhere, and are part of the environment the depth of <a class="el" href="_labelizer_features_8h.html#ab8d68fd5fc09450e16041f79cf08977e">labelizer_ses_depth</a> is measured against when the caller asks for it. The kernels that read the arrays above never read these. </p>
+
+</div>
+</div>
 <a id="a5997edf927d68dcee8a9c56c109d454e" name="a5997edf927d68dcee8a9c56c109d454e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5997edf927d68dcee8a9c56c109d454e">&#9670;&#160;</a></span>residues</h2>
 
@@ -201,6 +280,21 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Residues in file order. </p>
+
+</div>
+</div>
+<a id="a1494dc2c6f3ce9e9361817430819c03e" name="a1494dc2c6f3ce9e9361817430819c03e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1494dc2c6f3ce9e9361817430819c03e">&#9670;&#160;</a></span>ses_radius</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;double&gt; LabelizerStructure::ses_radius</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Optional: one solvent-excluded-surface radius per atom (MSMS's united-atom radii, #IMP::bff::msms_atom_radius), for <a class="el" href="_labelizer_features_8h.html#ab8d68fd5fc09450e16041f79cf08977e">labelizer_ses_depth</a>. Empty: derived from the residue and atom names. </p>
 
 </div>
 </div>

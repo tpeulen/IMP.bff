@@ -88,11 +88,11 @@ Collaboration diagram for LabelizerOptions:</div>
 <div class="dyncontent">
 <div class="center"><img src="struct_labelizer_options__coll__graph.png" border="0" usemap="#a_labelizer_options_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_labelizer_options_coll__map" id="a_labelizer_options_coll__map">
-<area shape="rect" title="What the scoring run may be told, beyond the model itself." alt="" coords="5,289,173,496"/>
-<area shape="rect" title=" " alt="" coords="52,144,127,216"/>
-<area shape="poly" title=" " alt="" coords="90,214,92,273,87,272,89,219"/>
-<area shape="rect" title=" " alt="" coords="26,5,153,95"/>
-<area shape="poly" title=" " alt="" coords="90,107,92,144,87,144,89,112"/>
+<area shape="rect" title="What the scoring run may be told, beyond the model itself." alt="" coords="5,289,184,585"/>
+<area shape="rect" title=" " alt="" coords="57,144,133,216"/>
+<area shape="poly" title=" " alt="" coords="95,214,97,273,92,272,94,219"/>
+<area shape="rect" title=" " alt="" coords="31,5,159,95"/>
+<area shape="poly" title=" " alt="" coords="95,107,97,144,92,144,95,112"/>
 </map>
 </div>
 <table class="memberdecls">
@@ -113,6 +113,11 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:ae1df230d915960c1b4456ce119d46ab3" id="r_ae1df230d915960c1b4456ce119d46ab3"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae1df230d915960c1b4456ce119d46ab3">exclusion_exposure</a></td></tr>
 <tr class="memdesc:ae1df230d915960c1b4456ce119d46ab3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exclusion term: the exposure above which the excluded residue counts.  <br /></td></tr>
 <tr class="memitem:a010601dee704719089955ef5958ed810" id="r_a010601dee704719089955ef5958ed810"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a010601dee704719089955ef5958ed810">exclusion_residue</a></td></tr>
+<tr class="memitem:ac2ba457616fa963a603352ab292b7fab" id="r_ac2ba457616fa963a603352ab292b7fab"><td class="memItemLeft" align="right" valign="top"><a class="el" href="_labelizer_score_8h.html#a868c6345f88c34a35570f0fd9f774fdf">LabelizerDepth</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac2ba457616fa963a603352ab292b7fab">depth</a></td></tr>
+<tr class="memdesc:ac2ba457616fa963a603352ab292b7fab"><td class="mdescLeft">&#160;</td><td class="mdescRight">How the <span class="tt">se</span> and <span class="tt">me</span> terms measure depth; <a class="el" href="_labelizer_score_8h.html#a868c6345f88c34a35570f0fd9f774fdfa28e34585943b5a00f915f4aaf27f18dd">LABELIZER_DEPTH_PROBE</a> by default.  <br /></td></tr>
+<tr class="memitem:a63d3bc538039356baea5e7f1a9e4288f" id="r_a63d3bc538039356baea5e7f1a9e4288f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63d3bc538039356baea5e7f1a9e4288f">depth_environment</a></td></tr>
+<tr class="memitem:afc7da7427abc08f00620eb6f1f77c0ca" id="r_afc7da7427abc08f00620eb6f1f77c0ca"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc7da7427abc08f00620eb6f1f77c0ca">exclusion_environment</a></td></tr>
+<tr class="memitem:a1817979f5ccacf252e19ead9bd546132" id="r_a1817979f5ccacf252e19ead9bd546132"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1817979f5ccacf252e19ead9bd546132">score_without_ca</a></td></tr>
 <tr class="memitem:a4a3c3cbe431821f150b7176a57439906" id="r_a4a3c3cbe431821f150b7176a57439906"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a3c3cbe431821f150b7176a57439906">hse_radius</a></td></tr>
 <tr class="memdesc:a4a3c3cbe431821f150b7176a57439906"><td class="mdescLeft">&#160;</td><td class="mdescRight">Half-sphere radius the tryptophan and charge terms weight exposure by.  <br /></td></tr>
 <tr class="memitem:a3e4f1e0b9095d98304caa90fc856905b" id="r_a3e4f1e0b9095d98304caa90fc856905b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e4f1e0b9095d98304caa90fc856905b">bfactor_is_confidence</a></td></tr>
@@ -161,6 +166,37 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="ac2ba457616fa963a603352ab292b7fab" name="ac2ba457616fa963a603352ab292b7fab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac2ba457616fa963a603352ab292b7fab">&#9670;&#160;</a></span>depth</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="_labelizer_score_8h.html#a868c6345f88c34a35570f0fd9f774fdf">LabelizerDepth</a> LabelizerOptions::depth</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>How the <span class="tt">se</span> and <span class="tt">me</span> terms measure depth; <a class="el" href="_labelizer_score_8h.html#a868c6345f88c34a35570f0fd9f774fdfa28e34585943b5a00f915f4aaf27f18dd">LABELIZER_DEPTH_PROBE</a> by default. </p>
+
+</div>
+</div>
+<a id="a63d3bc538039356baea5e7f1a9e4288f" name="a63d3bc538039356baea5e7f1a9e4288f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63d3bc538039356baea5e7f1a9e4288f">&#9670;&#160;</a></span>depth_environment</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool LabelizerOptions::depth_environment</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Under <a class="el" href="_labelizer_score_8h.html#a868c6345f88c34a35570f0fd9f774fdfa5b726d6d3c8610b98777ed5db4bbeaae">LABELIZER_DEPTH_SES</a>: the <span class="tt">se</span> term's surface includes the structure's environment (<a class="el" href="struct_labelizer_structure.html#a8e982effcacf89b6d5791bf18448dd82">LabelizerStructure::environment_xyz</a>: ligands, ions, nucleic acids, waters). On by default; a structure without an environment is unaffected. </p>
+
+</div>
+</div>
 <a id="ac83daa60626babdebc5eab961f86bd9a" name="ac83daa60626babdebc5eab961f86bd9a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac83daa60626babdebc5eab961f86bd9a">&#9670;&#160;</a></span>exclusion_distance</h2>
 
@@ -174,6 +210,21 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Exclusion term: the contact distance between C-alpha atoms, Angstrom. </p>
+
+</div>
+</div>
+<a id="afc7da7427abc08f00620eb6f1f77c0ca" name="afc7da7427abc08f00620eb6f1f77c0ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc7da7427abc08f00620eb6f1f77c0ca">&#9670;&#160;</a></span>exclusion_environment</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool LabelizerOptions::exclusion_environment</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Under <a class="el" href="_labelizer_score_8h.html#a868c6345f88c34a35570f0fd9f774fdfa5b726d6d3c8610b98777ed5db4bbeaae">LABELIZER_DEPTH_SES</a>: the exposure of the <span class="tt">me</span> term's excluded residues is measured on a surface that includes the environment. On by default; labelizer.org (2026) measures it on the residues alone. </p>
 
 </div>
 </div>
@@ -204,7 +255,7 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Exclusion term: which residue is excluded. Ignored under <a class="el" href="_labelizer_score_8h.html#a1ccf5dbbe50a0e73028d86bfc6b54af6adccfbbff6760e28ea82708804b841ad8" title="The arithmetic the paper&#39;s numbers were computed with. The default.">LABELIZER_MODEL_PUBLISHED</a>, which is always methionine — see <a class="el" href="_labelizer_score_8h.html#a1ccf5dbbe50a0e73028d86bfc6b54af6" title="Reproduce the published implementation, or its intended arithmetic.">LabelizerModel</a>. </p>
+<p>Exclusion term: which residue is excluded (three-letter, as <a class="el" href="struct_labelizer_residue.html#a052661c76d4e73b19a93dd0fe0d3e50c" title="Three-letter residue name, e.g. &quot;TRP&quot;.">LabelizerResidue::comp_id</a>), in every <a class="el" href="_labelizer_score_8h.html#a1ccf5dbbe50a0e73028d86bfc6b54af6" title="Reproduce the published implementation, or its intended arithmetic.">LabelizerModel</a>. Methionine by default, which is what the published implementation always used. </p>
 
 </div>
 </div>
@@ -269,6 +320,21 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Rolling-probe radius for the surface terms, Angstrom. </p>
+
+</div>
+</div>
+<a id="a1817979f5ccacf252e19ead9bd546132" name="a1817979f5ccacf252e19ead9bd546132"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1817979f5ccacf252e19ead9bd546132">&#9670;&#160;</a></span>score_without_ca</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool LabelizerOptions::score_without_ca</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Score the terms that do not need a C-alpha (<span class="tt">cs</span>, <span class="tt">cr</span>, <span class="tt">ss</span>, and <span class="tt">se</span> by mean depth or accessibility) for a residue without one, as labelizer.org does. Off by default: such a residue is <span class="tt">unresolved</span>. </p>
 
 </div>
 </div>

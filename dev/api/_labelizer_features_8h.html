@@ -154,12 +154,13 @@ Functions</h2></td></tr>
 <tr class="memdesc:ab3c0d5a32df6909c6febafe8c6ce7a09"><td class="mdescLeft">&#160;</td><td class="mdescRight">Relative solvent accessibility per residue, a fraction.  <br /></td></tr>
 <tr class="memitem:aed8313af66fea63b13710f56a66357b1" id="r_aed8313af66fea63b13710f56a66357b1"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed8313af66fea63b13710f56a66357b1">labelizer_residue_depth</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, double <a class="el" href="_photophysics_quenching_8h.html#a2f8252595f49a1eb4c182c19dfdb2772">probe_radius</a>, int n_sphere_points, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
 <tr class="memdesc:aed8313af66fea63b13710f56a66357b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mean distance from a residue's atoms to the solvent-excluded surface.  <br /></td></tr>
+<tr class="memitem:ab8d68fd5fc09450e16041f79cf08977e" id="r_ab8d68fd5fc09450e16041f79cf08977e"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8d68fd5fc09450e16041f79cf08977e">labelizer_ses_depth</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, double <a class="el" href="_photophysics_quenching_8h.html#a2f8252595f49a1eb4c182c19dfdb2772">probe_radius</a>, int n_sphere_points, bool environment, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
 <tr class="memitem:a9f63fc6279b8c463693b762d42491ff7" id="r_a9f63fc6279b8c463693b762d42491ff7"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f63fc6279b8c463693b762d42491ff7">labelizer_cbeta_depth</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, double <a class="el" href="_photophysics_quenching_8h.html#a2f8252595f49a1eb4c182c19dfdb2772">probe_radius</a>, int n_sphere_points, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
 <tr class="memdesc:a9f63fc6279b8c463693b762d42491ff7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distance from each residue's Cbeta to the solvent-excluded surface.  <br /></td></tr>
 <tr class="memitem:abddced6ab44ad239a7d8c630c11b4583" id="r_abddced6ab44ad239a7d8c630c11b4583"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abddced6ab44ad239a7d8c630c11b4583">labelizer_global_charge</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
 <tr class="memdesc:abddced6ab44ad239a7d8c630c11b4583"><td class="mdescLeft">&#160;</td><td class="mdescRight">The whole protein's formal charge: net, positive and negative.  <br /></td></tr>
-<tr class="memitem:aa06ed8d7efc590ab3d703a5459583bd6" id="r_aa06ed8d7efc590ab3d703a5459583bd6"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::map&lt; std::string, double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa06ed8d7efc590ab3d703a5459583bd6">labelizer_read_consurf</a> (const std::string &amp;path)</td></tr>
-<tr class="memdesc:aa06ed8d7efc590ab3d703a5459583bd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">A conservation grade per residue, keyed by <a class="el" href="#af4f8266952acd7a10c682903862ba40b" title="The residue key the score tables and the reference CSVs are indexed by.">labelizer_residue_key</a>.  <br /></td></tr>
+<tr class="memitem:a8a1e03dc6c33e810078c390d60ea52ef" id="r_a8a1e03dc6c33e810078c390d60ea52ef"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::map&lt; std::string, double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a1e03dc6c33e810078c390d60ea52ef">labelizer_read_consurf</a> (const std::string &amp;path, bool blank_unscored=false)</td></tr>
+<tr class="memdesc:a8a1e03dc6c33e810078c390d60ea52ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">A conservation grade per residue, keyed by <a class="el" href="#af4f8266952acd7a10c682903862ba40b" title="The residue key the score tables and the reference CSVs are indexed by.">labelizer_residue_key</a>.  <br /></td></tr>
 <tr class="memitem:a1606b2850b0201b333a9b4a099e447fd" id="r_a1606b2850b0201b333a9b4a099e447fd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1606b2850b0201b333a9b4a099e447fd">IMP_VALUES</a> (<a class="el" href="struct_labelizer_conservation.html">LabelizerConservation</a>, LabelizerConservations)</td></tr>
 <tr class="memitem:aaf1b1450f45d583f76980362221bdd31" id="r_aaf1b1450f45d583f76980362221bdd31"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::map&lt; std::string, <a class="el" href="struct_labelizer_conservation.html">LabelizerConservation</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf1b1450f45d583f76980362221bdd31">labelizer_read_consurf_records</a> (const std::string &amp;path)</td></tr>
 <tr class="memdesc:aaf1b1450f45d583f76980362221bdd31"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every ConSurf field per residue key, from a <span class="tt">.grades</span> table or a B-factor PDB.  <br /></td></tr>
@@ -723,8 +724,8 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
 
 </div>
 </div>
-<a id="aa06ed8d7efc590ab3d703a5459583bd6" name="aa06ed8d7efc590ab3d703a5459583bd6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa06ed8d7efc590ab3d703a5459583bd6">&#9670;&#160;</a></span>labelizer_read_consurf()</h2>
+<a id="a8a1e03dc6c33e810078c390d60ea52ef" name="a8a1e03dc6c33e810078c390d60ea52ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a1e03dc6c33e810078c390d60ea52ef">&#9670;&#160;</a></span>labelizer_read_consurf()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -732,8 +733,12 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
         <tr>
           <td class="memname">IMPBFFEXPORT std::map&lt; std::string, double &gt; labelizer_read_consurf </td>
           <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span></td><td>)</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>blank_unscored</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -743,6 +748,7 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">path</td><td>a ConSurf <span class="tt">.grades</span> table, or a PDB carrying the normalised grade in the B-factor column </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">blank_unscored</td><td>for a PDB: a residue whose first ATOM record has a blank B-factor has no grade. ConSurf writes blanks for the residues it did not score, which otherwise read as 0.0, an average grade. Off by default. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1018,6 +1024,60 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
     <tr><td class="paramdir">[in]</td><td class="paramname">probe_radius</td><td>rolling-probe radius; 1.4 is the DSSP convention </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">n_sphere_points</td><td>sampling density per atom </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">out_view,n_out_view</td><td>one area per residue </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ab8d68fd5fc09450e16041f79cf08977e" name="ab8d68fd5fc09450e16041f79cf08977e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab8d68fd5fc09450e16041f79cf08977e">&#9670;&#160;</a></span>labelizer_ses_depth()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT void labelizer_ses_depth </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>probe_radius</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_sphere_points</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>environment</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double **</td>          <td class="paramname"><span class="paramname"><em>out_view</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>n_out_view</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Mean distance from a residue's atoms to the solvent-excluded surface, built by #IMP::bff::SolventExcludedSurface (contact and reentrant parts, exterior only, MSMS's radii).</p>
+<p>MSMS's residue depth, as labelizer.org computes it (probe 1.5 A, the united-atom radii; <span class="tt">okf/validation/ses_depth_msms.md</span>), and the opt-in depth of the <span class="tt">se</span> and <span class="tt">me</span> terms (<a class="el" href="struct_labelizer_options.html#ac2ba457616fa963a603352ab292b7fab" title="How the se and me terms measure depth; LABELIZER_DEPTH_PROBE by default.">LabelizerOptions::depth</a>).</p>
+<p>The surface is built on every atom of <span class="tt">s</span> with <a class="el" href="struct_labelizer_structure.html#a1494dc2c6f3ce9e9361817430819c03e">LabelizerStructure::ses_radius</a> (derived from the residue and atom names when empty) and, when <code class="param">environment</code> is true, on <a class="el" href="struct_labelizer_structure.html#a8e982effcacf89b6d5791bf18448dd82">LabelizerStructure::environment_xyz</a> as well. A residue's depth is the mean distance of its atoms, or of its points in <a class="el" href="struct_labelizer_structure.html#a8f87972715357d5919d820b6b59fb1ac">LabelizerStructure::depth_xyz</a> when those are given.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">s</td><td>the structure </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">probe_radius</td><td>rolling-probe radius, Angstrom </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">n_sphere_points</td><td>samples per atom sphere </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">environment</td><td>include the environment atoms in the surface </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">out_view,n_out_view</td><td>one depth per residue, Angstrom; NaN for a residue without atoms or points </td></tr>
   </table>
   </dd>
 </dl>

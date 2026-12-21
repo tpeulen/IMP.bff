@@ -113,6 +113,10 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a1ccf5dbbe50a0e73028d86bfc6b54af6a811b209e392934a9bf8bd816a9b4361f">LABELIZER_MODEL_CORRECTED</a> = 1
  }</td></tr>
 <tr class="memdesc:a1ccf5dbbe50a0e73028d86bfc6b54af6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reproduce the published implementation, or its intended arithmetic.  <a href="#a1ccf5dbbe50a0e73028d86bfc6b54af6">More...</a><br /></td></tr>
+<tr class="memitem:a868c6345f88c34a35570f0fd9f774fdf" id="r_a868c6345f88c34a35570f0fd9f774fdf"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a868c6345f88c34a35570f0fd9f774fdf">LabelizerDepth</a> { <a class="el" href="#a868c6345f88c34a35570f0fd9f774fdfa28e34585943b5a00f915f4aaf27f18dd">LABELIZER_DEPTH_PROBE</a> = 0
+, <a class="el" href="#a868c6345f88c34a35570f0fd9f774fdfa5b726d6d3c8610b98777ed5db4bbeaae">LABELIZER_DEPTH_SES</a> = 1
+ }</td></tr>
+<tr class="memdesc:a868c6345f88c34a35570f0fd9f774fdf"><td class="mdescLeft">&#160;</td><td class="mdescRight">How the <span class="tt">se</span> and <span class="tt">me</span> terms measure residue depth.  <a href="#a868c6345f88c34a35570f0fd9f774fdf">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -132,10 +136,10 @@ Functions</h2></td></tr>
 <tr class="memitem:a2545c9457b621f1372c3c1fa10dc87b5" id="r_a2545c9457b621f1372c3c1fa10dc87b5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2545c9457b621f1372c3c1fa10dc87b5">IMP_VALUES</a> (<a class="el" href="struct_labelizer_score.html">LabelizerScore</a>, LabelizerScores)</td></tr>
 <tr class="memitem:a1c1c9f6ed69892afc71db255ad94a394" id="r_a1c1c9f6ed69892afc71db255ad94a394"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c1c9f6ed69892afc71db255ad94a394">labelizer_score_type</a> (const std::string &amp;tag)</td></tr>
 <tr class="memdesc:a1c1c9f6ed69892afc71db255ad94a394"><td class="mdescLeft">&#160;</td><td class="mdescRight">The dictionary <span class="tt">score_type</span> a two-letter reference tag names.  <br /></td></tr>
-<tr class="memitem:a6c5b77ccbf07b1edb574fe940b3a34de" id="r_a6c5b77ccbf07b1edb574fe940b3a34de"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_labelizer_score.html">LabelizerScore</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c5b77ccbf07b1edb574fe940b3a34de">labelizer_parameter_scores</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, const std::vector&lt; <a class="el" href="struct_labelizer_parameter.html">LabelizerParameter</a> &gt; &amp;model, const <a class="el" href="struct_labelizer_options.html">LabelizerOptions</a> &amp;options, const std::map&lt; std::string, double &gt; &amp;conservation)</td></tr>
-<tr class="memdesc:a6c5b77ccbf07b1edb574fe940b3a34de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every per-residue parameter score of one structure, tidy.  <br /></td></tr>
-<tr class="memitem:a722857f035e63f8c7eb849e3582727b8" id="r_a722857f035e63f8c7eb849e3582727b8"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_labelizer_score.html">LabelizerScore</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a722857f035e63f8c7eb849e3582727b8">labelizer_parameter_scores</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, const std::vector&lt; <a class="el" href="struct_labelizer_parameter.html">LabelizerParameter</a> &gt; &amp;model, const <a class="el" href="struct_labelizer_options.html">LabelizerOptions</a> &amp;options, const std::map&lt; std::string, <a class="el" href="struct_labelizer_conservation.html">LabelizerConservation</a> &gt; &amp;conservation)</td></tr>
-<tr class="memdesc:a722857f035e63f8c7eb849e3582727b8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, with every ConSurf field per residue.  <br /></td></tr>
+<tr class="memitem:a779b260742872f5c8d562b0569cbc437" id="r_a779b260742872f5c8d562b0569cbc437"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_labelizer_score.html">LabelizerScore</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a779b260742872f5c8d562b0569cbc437">labelizer_parameter_scores</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, const std::vector&lt; <a class="el" href="struct_labelizer_parameter.html">LabelizerParameter</a> &gt; &amp;model, const <a class="el" href="struct_labelizer_options.html">LabelizerOptions</a> &amp;options, const std::map&lt; std::string, double &gt; &amp;conservation, const std::string &amp;secondary_structure=std::string())</td></tr>
+<tr class="memdesc:a779b260742872f5c8d562b0569cbc437"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every per-residue parameter score of one structure, tidy.  <br /></td></tr>
+<tr class="memitem:a754cdb96d1f9c218d6c5190a6d983eec" id="r_a754cdb96d1f9c218d6c5190a6d983eec"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_labelizer_score.html">LabelizerScore</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a754cdb96d1f9c218d6c5190a6d983eec">labelizer_parameter_scores</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, const std::vector&lt; <a class="el" href="struct_labelizer_parameter.html">LabelizerParameter</a> &gt; &amp;model, const <a class="el" href="struct_labelizer_options.html">LabelizerOptions</a> &amp;options, const std::map&lt; std::string, <a class="el" href="struct_labelizer_conservation.html">LabelizerConservation</a> &gt; &amp;conservation, const std::string &amp;secondary_structure=std::string())</td></tr>
+<tr class="memdesc:a754cdb96d1f9c218d6c5190a6d983eec"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, with every ConSurf field per residue.  <br /></td></tr>
 <tr class="memitem:a9b368393f35afcad3274401ffc778237" id="r_a9b368393f35afcad3274401ffc778237"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_labelizer_score.html">LabelizerScore</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b368393f35afcad3274401ffc778237">labelizer_labeling_score</a> (const std::vector&lt; <a class="el" href="struct_labelizer_score.html">LabelizerScore</a> &gt; &amp;parameter_scores, const std::vector&lt; <a class="el" href="struct_labelizer_parameter.html">LabelizerParameter</a> &gt; &amp;model, const <a class="el" href="struct_labelizer_options.html">LabelizerOptions</a> &amp;options)</td></tr>
 <tr class="memdesc:a9b368393f35afcad3274401ffc778237"><td class="mdescLeft">&#160;</td><td class="mdescRight">The combined label score per position, from parameter scores.  <br /></td></tr>
 <tr class="memitem:a3dd85deae0f5fd97defead7dfd2ef743" id="r_a3dd85deae0f5fd97defead7dfd2ef743"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_labelizer_score.html">LabelizerScore</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3dd85deae0f5fd97defead7dfd2ef743">labelizer_score_structure</a> (const std::string &amp;pdb_path, const std::vector&lt; <a class="el" href="struct_labelizer_parameter.html">LabelizerParameter</a> &gt; &amp;model, const <a class="el" href="struct_labelizer_options.html">LabelizerOptions</a> &amp;options, const std::string &amp;conservation_path=&quot;&quot;)</td></tr>
@@ -145,6 +149,28 @@ Functions</h2></td></tr>
 <tr class="memitem:a286ac86425f101fc9afa991db110b8b6" id="r_a286ac86425f101fc9afa991db110b8b6"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::map&lt; std::string, double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a286ac86425f101fc9afa991db110b8b6">labelizer_confidence_by_key</a> (const std::vector&lt; <a class="el" href="struct_labelizer_score.html">LabelizerScore</a> &gt; &amp;scores)</td></tr>
 </table>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="a868c6345f88c34a35570f0fd9f774fdf" name="a868c6345f88c34a35570f0fd9f774fdf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a868c6345f88c34a35570f0fd9f774fdf">&#9670;&#160;</a></span>LabelizerDepth</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="#a868c6345f88c34a35570f0fd9f774fdf">LabelizerDepth</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>How the <span class="tt">se</span> and <span class="tt">me</span> terms measure residue depth. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a868c6345f88c34a35570f0fd9f774fdfa28e34585943b5a00f915f4aaf27f18dd" name="a868c6345f88c34a35570f0fd9f774fdfa28e34585943b5a00f915f4aaf27f18dd"></a>LABELIZER_DEPTH_PROBE&#160;</td><td class="fielddoc"><p><a class="el" href="_labelizer_features_8h.html#aed8313af66fea63b13710f56a66357b1" title="Mean distance from a residue&#39;s atoms to the solvent-excluded surface.">labelizer_residue_depth</a>: probe spheres rolled over the residues' atoms. The default; the native score's pins are taken with it. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a868c6345f88c34a35570f0fd9f774fdfa5b726d6d3c8610b98777ed5db4bbeaae" name="a868c6345f88c34a35570f0fd9f774fdfa5b726d6d3c8610b98777ed5db4bbeaae"></a>LABELIZER_DEPTH_SES&#160;</td><td class="fielddoc"><p><a class="el" href="_labelizer_features_8h.html#ab8d68fd5fc09450e16041f79cf08977e">labelizer_ses_depth</a>: the solvent-excluded surface with MSMS's radii, what labelizer.org measures (probe 1.5 A there). Reads #LabelizerStructure::environment when <a class="el" href="struct_labelizer_options.html" title="What the scoring run may be told, beyond the model itself.">LabelizerOptions</a> asks for it. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
 <a id="a1ccf5dbbe50a0e73028d86bfc6b54af6" name="a1ccf5dbbe50a0e73028d86bfc6b54af6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1ccf5dbbe50a0e73028d86bfc6b54af6">&#9670;&#160;</a></span>LabelizerModel</h2>
 
@@ -162,7 +188,7 @@ Functions</h2></td></tr>
 <ol type="1">
 <li>The joined label score of a pair takes <span class="tt">prod() ** 0.5</span> where the geometric mean is <span class="tt">prod() ** (1/N)</span> (<span class="tt">fret_score.py:220</span>, with the correct line commented out directly beneath it). For a two-residue, one-conformation pair the two agree; for the four values of a two-conformation pair the published form is the geometric mean squared*, so the single- and double-conformation scores are not on the same scale.</li>
 <li>A parameter whose weight is zero is still evaluated, and if its value is exactly <span class="tt">0.0</span> it zeroes the whole labeling score (<span class="tt">labeling_score.py:166</span>). Weight zero does not mean "ignored".</li>
-<li>The excluded amino acid of the exclusion term is configurable, written to <span class="tt">bad_aa</span> and read from <span class="tt">self.aa</span>, so it is always methionine (<span class="tt">labelizer.py:233</span>).</li>
+<li>The excluded amino acid of the exclusion term is configurable, written to <span class="tt">bad_aa</span> and read from <span class="tt">self.aa</span>, so it is always methionine (<span class="tt">labelizer.py:233</span>). Not selected by the model any more: the excluded residue is <a class="el" href="struct_labelizer_options.html#a010601dee704719089955ef5958ed810">LabelizerOptions::exclusion_residue</a> in both, methionine by default, so the published numbers are unchanged (labelizer.org honours the user's choice; owner, 2026-12-21).</li>
 </ol>
 <p>Two further reference defects are not selectable because they make the code raise rather than compute, and are ported as fixed: the tryptophan and charge terms call their base <span class="tt">set_up</span> without a table name and fail on load (<span class="tt">tryptophan_proximity.py:40</span>, <span class="tt">charge_environment.py:63</span>), and the accessible-volume guard tests its import the wrong way round (<span class="tt">fret_score.py:121</span>). Both are noted where they occur. </p>
 <table class="fieldtable">
@@ -330,7 +356,7 @@ Functions</h2></td></tr>
 <p>Two statuses propagate rather than becoming numbers. A position where any term is <span class="tt">unavailable</span> is <span class="tt">unavailable</span>. A position where any term is exactly zero scores zero — the published zero-veto, which is how the exclusion term vetoes a site.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">parameter_scores</td><td>the output of <a class="el" href="#a6c5b77ccbf07b1edb574fe940b3a34de" title="Every per-residue parameter score of one structure, tidy.">labelizer_parameter_scores</a> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">parameter_scores</td><td>the output of <a class="el" href="#a779b260742872f5c8d562b0569cbc437" title="Every per-residue parameter score of one structure, tidy.">labelizer_parameter_scores</a> </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">model</td><td>the same model, for the weights </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">options</td><td>for <a class="el" href="#a1ccf5dbbe50a0e73028d86bfc6b54af6" title="Reproduce the published implementation, or its intended arithmetic.">LabelizerModel</a> </td></tr>
   </table>
@@ -463,8 +489,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a6c5b77ccbf07b1edb574fe940b3a34de" name="a6c5b77ccbf07b1edb574fe940b3a34de"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6c5b77ccbf07b1edb574fe940b3a34de">&#9670;&#160;</a></span>labelizer_parameter_scores() <span class="overload">[1/2]</span></h2>
+<a id="a779b260742872f5c8d562b0569cbc437" name="a779b260742872f5c8d562b0569cbc437"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a779b260742872f5c8d562b0569cbc437">&#9670;&#160;</a></span>labelizer_parameter_scores() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -487,7 +513,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::map&lt; std::string, double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>conservation</em></span>&#160;)</td>
+          <td class="paramtype">const std::map&lt; std::string, double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>conservation</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>secondary_structure</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::string()</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -499,7 +530,8 @@ Functions</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">s</td><td>the structure </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">model</td><td>the terms to evaluate; see <a class="el" href="#a7f567e804fc2f3e46a1d987560dd7da4">labelizer_model_paper</a> </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">options</td><td>probe radii, exclusion settings, and the arithmetic </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">conservation</td><td>grades by residue key, from <a class="el" href="_labelizer_features_8h.html#aa06ed8d7efc590ab3d703a5459583bd6" title="A conservation grade per residue, keyed by labelizer_residue_key.">labelizer_read_consurf</a>; an empty map leaves every conservation row <span class="tt">unavailable</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">conservation</td><td>grades by residue key, from <a class="el" href="_labelizer_features_8h.html#a8a1e03dc6c33e810078c390d60ea52ef" title="A conservation grade per residue, keyed by labelizer_residue_key.">labelizer_read_consurf</a>; an empty map leaves every conservation row <span class="tt">unavailable</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">secondary_structure</td><td>one DSSP code per residue of <code class="param">s</code>, from a DSSP program the caller ran (labelizer.org runs mkdssp); a code the table does not know (<span class="tt">?</span> for none) leaves the position <span class="tt">unavailable</span>. Empty: <a class="el" href="_labelizer_features_8h.html#a3705849c3621c7d00beeca0c48c712f5" title="DSSP secondary structure, one 8-state code per residue.">labelizer_dssp</a>. </td></tr>
   </table>
   </dd>
 </dl>
@@ -507,8 +539,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a722857f035e63f8c7eb849e3582727b8" name="a722857f035e63f8c7eb849e3582727b8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a722857f035e63f8c7eb849e3582727b8">&#9670;&#160;</a></span>labelizer_parameter_scores() <span class="overload">[2/2]</span></h2>
+<a id="a754cdb96d1f9c218d6c5190a6d983eec" name="a754cdb96d1f9c218d6c5190a6d983eec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a754cdb96d1f9c218d6c5190a6d983eec">&#9670;&#160;</a></span>labelizer_parameter_scores() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -531,7 +563,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::map&lt; std::string, <a class="el" href="struct_labelizer_conservation.html">LabelizerConservation</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>conservation</em></span>&#160;)</td>
+          <td class="paramtype">const std::map&lt; std::string, <a class="el" href="struct_labelizer_conservation.html">LabelizerConservation</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>conservation</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>secondary_structure</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::string()</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
