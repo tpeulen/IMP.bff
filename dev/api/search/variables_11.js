@@ -93,6 +93,7 @@ var searchData=
   ['rot_5fextent_90',['rot_extent',['../struct_a_v_rotamer_position.html#ad7d7a7d5c8b7251038a5e6e33a3501a5',1,'AVRotamerPosition']]],
   ['rotamer_5fvalid_91',['rotamer_valid',['../struct_a_v_rotamer_pair.html#a4c7f9902b6038eb2236883c685520981',1,'AVRotamerPair']]],
   ['rows_92',['rows',['../struct_f_p_s_result_table.html#a101ae13fd4e82411a359d760ec971288',1,'FPSResultTable']]],
-  ['runs_5fp_93',['runs_p',['../struct_poisson_histogram_fit.html#aa57bb846f7a5d64bb3fff63d2574f05c',1,'PoissonHistogramFit']]],
-  ['runs_5froot_94',['runs_root',['../struct_probe_trajectory_density_options.html#a99a7209051ce4a213aefb388418b78f3',1,'ProbeTrajectoryDensityOptions']]]
+  ['rule_93',['rule',['../struct_labelizer_polymer_residue.html#abe1706580283ce6cd9166959cedc5303',1,'LabelizerPolymerResidue']]],
+  ['runs_5fp_94',['runs_p',['../struct_poisson_histogram_fit.html#aa57bb846f7a5d64bb3fff63d2574f05c',1,'PoissonHistogramFit']]],
+  ['runs_5froot_95',['runs_root',['../struct_probe_trajectory_density_options.html#a99a7209051ce4a213aefb388418b78f3',1,'ProbeTrajectoryDensityOptions']]]
 ];

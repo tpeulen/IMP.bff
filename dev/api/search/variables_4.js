@@ -51,10 +51,11 @@ var searchData=
   ['exclusion_5fenvironment_48',['exclusion_environment',['../struct_labelizer_options.html#afc7da7427abc08f00620eb6f1f77c0ca',1,'LabelizerOptions']]],
   ['exclusion_5fexposure_49',['exclusion_exposure',['../struct_labelizer_options.html#ae1df230d915960c1b4456ce119d46ab3',1,'LabelizerOptions']]],
   ['exclusion_5fresidue_50',['exclusion_residue',['../struct_labelizer_options.html#a010601dee704719089955ef5958ed810',1,'LabelizerOptions']]],
-  ['exp_5fdistance_51',['exp_distance',['../struct_a_v_rotamer_pair.html#aa87659f0cde17c2a8789be836ee281df',1,'AVRotamerPair']]],
-  ['exp_5ftype_52',['exp_type',['../struct_a_v_rotamer_pair.html#a0757a781b7dbbde458630ffdfe4f0667',1,'AVRotamerPair']]],
-  ['expected_5frmsd_53',['expected_rmsd',['../class_probe_network_design.html#a6244c81b7762dc361061cc7546f0d8a3',1,'ProbeNetworkDesign']]],
-  ['experiments_54',['experiments',['../struct_a_v_rotamer_case.html#a6c4a8047ef3e2d21ca4febd7accc09a0',1,'AVRotamerCase']]],
-  ['extinction_5fcoefficient_55',['extinction_coefficient',['../struct_probe.html#a62176ef6112a481ed7f36e73840c71d2',1,'Probe']]],
-  ['extra_56',['extra',['../struct_docking_result.html#a0ca9cc00b02f711f1c2928480c9859cd',1,'DockingResult::extra'],['../struct_bootstrap_result.html#a792c61318fca3e89e0d11eee7a70ecd4',1,'BootstrapResult::extra'],['../struct_f_p_s_document.html#a1a51ab6f1054d7f5943da05e54e9bfd3',1,'FPSDocument::extra'],['../struct_f_p_s_rotamer_selection.html#a726e36c3776453cbf9bd6580ddd592b4',1,'FPSRotamerSelection::extra']]]
+  ['exclusion_5fwaters_51',['exclusion_waters',['../struct_labelizer_options.html#aee08cc15e58b7b2f9405b6294e8dafae',1,'LabelizerOptions']]],
+  ['exp_5fdistance_52',['exp_distance',['../struct_a_v_rotamer_pair.html#aa87659f0cde17c2a8789be836ee281df',1,'AVRotamerPair']]],
+  ['exp_5ftype_53',['exp_type',['../struct_a_v_rotamer_pair.html#a0757a781b7dbbde458630ffdfe4f0667',1,'AVRotamerPair']]],
+  ['expected_5frmsd_54',['expected_rmsd',['../class_probe_network_design.html#a6244c81b7762dc361061cc7546f0d8a3',1,'ProbeNetworkDesign']]],
+  ['experiments_55',['experiments',['../struct_a_v_rotamer_case.html#a6c4a8047ef3e2d21ca4febd7accc09a0',1,'AVRotamerCase']]],
+  ['extinction_5fcoefficient_56',['extinction_coefficient',['../struct_probe.html#a62176ef6112a481ed7f36e73840c71d2',1,'Probe']]],
+  ['extra_57',['extra',['../struct_docking_result.html#a0ca9cc00b02f711f1c2928480c9859cd',1,'DockingResult::extra'],['../struct_bootstrap_result.html#a792c61318fca3e89e0d11eee7a70ecd4',1,'BootstrapResult::extra'],['../struct_f_p_s_document.html#a1a51ab6f1054d7f5943da05e54e9bfd3',1,'FPSDocument::extra'],['../struct_f_p_s_rotamer_selection.html#a726e36c3776453cbf9bd6580ddd592b4',1,'FPSRotamerSelection::extra']]]
 ];

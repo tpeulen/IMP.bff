@@ -119,7 +119,7 @@ var searchData=
   ['selector_5fmatches_116',['selector_matches',['../_rotamer_scoring_8h.html#ae6ec55412565c53ee6236601c32e8eb9',1,'RotamerScoring.h']]],
   ['selector_5fresnames_117',['selector_resnames',['../_rotamer_scoring_8h.html#a00569f9cb0e59f5e6844cc9290a948f6',1,'RotamerScoring.h']]],
   ['separator_118',['separator',['../struct_inference_junction_tree_edge.html#a351215c6d3c6bd1f51ae873837cd6473',1,'InferenceJunctionTreeEdge']]],
-  ['seq_5fid_119',['seq_id',['../struct_labelizer_residue.html#abecbb8eee63ed35711c283e90c0148be',1,'LabelizerResidue::seq_id'],['../struct_labelizer_score.html#aa04ead3bd61e0f19ca03930b31f95e04',1,'LabelizerScore::seq_id'],['../struct_probe_position.html#a2b0ac29303b0c1f00fe4f2a9e7135c29',1,'ProbePosition::seq_id'],['../struct_quencher.html#a5694da53339c07c2bbb83b06fc0c3727',1,'Quencher::seq_id']]],
+  ['seq_5fid_119',['seq_id',['../struct_labelizer_residue.html#abecbb8eee63ed35711c283e90c0148be',1,'LabelizerResidue::seq_id'],['../struct_labelizer_polymer_residue.html#a7ca7866182bd34f2b58c0c419a9626bd',1,'LabelizerPolymerResidue::seq_id'],['../struct_labelizer_score.html#aa04ead3bd61e0f19ca03930b31f95e04',1,'LabelizerScore::seq_id'],['../struct_probe_position.html#a2b0ac29303b0c1f00fe4f2a9e7135c29',1,'ProbePosition::seq_id'],['../struct_quencher.html#a5694da53339c07c2bbb83b06fc0c3727',1,'Quencher::seq_id']]],
   ['seq_5fid_5f1_120',['seq_id_1',['../struct_labelizer_f_r_e_t_pair_score.html#ac9d922e2a44e75b1bbd1d945b4a80c39',1,'LabelizerFRETPairScore']]],
   ['seq_5fid_5f2_121',['seq_id_2',['../struct_labelizer_f_r_e_t_pair_score.html#aed3ad75e69a6fcdc9ac17d9b47ebd5e7',1,'LabelizerFRETPairScore']]],
   ['sequence_2eh_122',['sequence.h',['../sequence_8h.html',1,'']]],

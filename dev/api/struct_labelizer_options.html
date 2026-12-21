@@ -88,7 +88,7 @@ Collaboration diagram for LabelizerOptions:</div>
 <div class="dyncontent">
 <div class="center"><img src="struct_labelizer_options__coll__graph.png" border="0" usemap="#a_labelizer_options_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_labelizer_options_coll__map" id="a_labelizer_options_coll__map">
-<area shape="rect" title="What the scoring run may be told, beyond the model itself." alt="" coords="5,289,184,585"/>
+<area shape="rect" title="What the scoring run may be told, beyond the model itself." alt="" coords="5,289,184,607"/>
 <area shape="rect" title=" " alt="" coords="57,144,133,216"/>
 <area shape="poly" title=" " alt="" coords="95,214,97,273,92,272,94,219"/>
 <area shape="rect" title=" " alt="" coords="31,5,159,95"/>
@@ -117,6 +117,7 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:ac2ba457616fa963a603352ab292b7fab"><td class="mdescLeft">&#160;</td><td class="mdescRight">How the <span class="tt">se</span> and <span class="tt">me</span> terms measure depth; <a class="el" href="_labelizer_score_8h.html#a868c6345f88c34a35570f0fd9f774fdfa28e34585943b5a00f915f4aaf27f18dd">LABELIZER_DEPTH_PROBE</a> by default.  <br /></td></tr>
 <tr class="memitem:a63d3bc538039356baea5e7f1a9e4288f" id="r_a63d3bc538039356baea5e7f1a9e4288f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63d3bc538039356baea5e7f1a9e4288f">depth_environment</a></td></tr>
 <tr class="memitem:afc7da7427abc08f00620eb6f1f77c0ca" id="r_afc7da7427abc08f00620eb6f1f77c0ca"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc7da7427abc08f00620eb6f1f77c0ca">exclusion_environment</a></td></tr>
+<tr class="memitem:aee08cc15e58b7b2f9405b6294e8dafae" id="r_aee08cc15e58b7b2f9405b6294e8dafae"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee08cc15e58b7b2f9405b6294e8dafae">exclusion_waters</a></td></tr>
 <tr class="memitem:a1817979f5ccacf252e19ead9bd546132" id="r_a1817979f5ccacf252e19ead9bd546132"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1817979f5ccacf252e19ead9bd546132">score_without_ca</a></td></tr>
 <tr class="memitem:a4a3c3cbe431821f150b7176a57439906" id="r_a4a3c3cbe431821f150b7176a57439906"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a3c3cbe431821f150b7176a57439906">hse_radius</a></td></tr>
 <tr class="memdesc:a4a3c3cbe431821f150b7176a57439906"><td class="mdescLeft">&#160;</td><td class="mdescRight">Half-sphere radius the tryptophan and charge terms weight exposure by.  <br /></td></tr>
@@ -224,7 +225,7 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Under <a class="el" href="_labelizer_score_8h.html#a868c6345f88c34a35570f0fd9f774fdfa5b726d6d3c8610b98777ed5db4bbeaae">LABELIZER_DEPTH_SES</a>: the exposure of the <span class="tt">me</span> term's excluded residues is measured on a surface that includes the environment. On by default; labelizer.org (2026) measures it on the residues alone. </p>
+<p>Under <a class="el" href="_labelizer_score_8h.html#a868c6345f88c34a35570f0fd9f774fdfa5b726d6d3c8610b98777ed5db4bbeaae">LABELIZER_DEPTH_SES</a>: the exposure of the <span class="tt">me</span> term's excluded residues is measured on a surface that includes the environment. On by default; labelizer.org measured it on the residues alone until 2026-12-21. </p>
 
 </div>
 </div>
@@ -256,6 +257,21 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Exclusion term: which residue is excluded (three-letter, as <a class="el" href="struct_labelizer_residue.html#a052661c76d4e73b19a93dd0fe0d3e50c" title="Three-letter residue name, e.g. &quot;TRP&quot;.">LabelizerResidue::comp_id</a>), in every <a class="el" href="_labelizer_score_8h.html#a1ccf5dbbe50a0e73028d86bfc6b54af6" title="Reproduce the published implementation, or its intended arithmetic.">LabelizerModel</a>. Methionine by default, which is what the published implementation always used. </p>
+
+</div>
+</div>
+<a id="aee08cc15e58b7b2f9405b6294e8dafae" name="aee08cc15e58b7b2f9405b6294e8dafae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee08cc15e58b7b2f9405b6294e8dafae">&#9670;&#160;</a></span>exclusion_waters</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool LabelizerOptions::exclusion_waters</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>With <a class="el" href="#afc7da7427abc08f00620eb6f1f77c0ca">exclusion_environment</a>: the waters of the environment are part of the <span class="tt">me</span> term's surface too. On by default; labelizer.org leaves them out (owner, 2026-12-21: DNA, ligands and bound peptides count, waters do not). </p>
 
 </div>
 </div>
