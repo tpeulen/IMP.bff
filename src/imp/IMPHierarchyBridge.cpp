@@ -27,6 +27,7 @@
 #include <cmath>
 #include <fstream>
 #include <map>
+#include <tuple>
 #include <set>
 #include <sstream>
 #include <string>
@@ -78,6 +79,29 @@ std::string atom_name(IMP::atom::Atom atom) {
     const std::size_t het = name.find("HET:");
     if (het != std::string::npos) name.erase(het, 4);
     return internal::trimmed(name);
+}
+
+std::string residue_insertion_code(IMP::Particle* particle) {
+    if (particle == NULL) return std::string();
+    IMP::atom::Residue residue;
+    if (IMP::atom::Residue::get_is_setup(particle)) {
+        residue = IMP::atom::Residue(particle);
+    } else if (IMP::atom::Atom::get_is_setup(particle)) {
+        residue = IMP::atom::get_residue(IMP::atom::Atom(particle), true);
+    }
+    if (!residue.get_is_valid()) return std::string();
+    const char code = residue.get_insertion_code();
+    return (code == ' ' || code == '\0') ? std::string() : std::string(1, code);
+}
+
+IMP::ParticlesTemp select_insertion_code(const IMP::ParticlesTemp& particles,
+                                         const std::string& insertion_code) {
+    const std::string wanted = internal::trimmed(insertion_code);
+    IMP::ParticlesTemp out;
+    for (IMP::Particle* p : particles) {
+        if (residue_insertion_code(p) == wanted) out.push_back(p);
+    }
+    return out;
 }
 
 std::vector<std::string> hierarchy_atom_metadata(IMP::atom::Hierarchy hierarchy) {
@@ -147,13 +171,18 @@ IMP::atom::Hierarchy hierarchy_from_protein_frame(const ProteinFrame& frame,
                   << frame.residue_indices.size() << " residue indices",
                   ValueException);
     }
+    if (!frame.insertion_codes.empty() && frame.insertion_codes.size() != n) {
+        IMP_THROW("the frame has " << n_atoms << " atoms but "
+                  << frame.insertion_codes.size() << " insertion codes",
+                  ValueException);
+    }
 
     IMP::atom::Hierarchy root = IMP::atom::Hierarchy::setup_particle(
             new IMP::Particle(m, "frame"));
     // one chain per chain id, one residue per (chain, residue index), in the
     // order the atoms arrive -- which is the order a caller's arrays are in
     std::map<std::string, IMP::atom::Chain> chains;
-    std::map<std::pair<std::string, int>, IMP::atom::Residue> residues;
+    std::map<std::tuple<std::string, int, std::string>, IMP::atom::Residue> residues;
     for (std::size_t i = 0; i < n; ++i) {
         const std::string chain_id =
                 i < frame.chain_ids.size() ? frame.chain_ids[i] : std::string(" ");
@@ -163,6 +192,9 @@ IMP::atom::Hierarchy hierarchy_from_protein_frame(const ProteinFrame& frame,
                 i < frame.resnames.size() ? frame.resnames[i] : std::string("UNK");
         const std::string name =
                 i < frame.atom_names.size() ? frame.atom_names[i] : std::string("X");
+        const std::string icode = i < frame.insertion_codes.size()
+                                          ? internal::trimmed(frame.insertion_codes[i])
+                                          : std::string();
 
         std::map<std::string, IMP::atom::Chain>::iterator ch = chains.find(chain_id);
         if (ch == chains.end()) {
@@ -171,16 +203,16 @@ IMP::atom::Hierarchy hierarchy_from_protein_frame(const ProteinFrame& frame,
             root.add_child(chain);
             ch = chains.insert(std::make_pair(chain_id, chain)).first;
         }
-        const std::pair<std::string, int> key(chain_id, resi);
-        std::map<std::pair<std::string, int>, IMP::atom::Residue>::iterator re =
-                residues.find(key);
+        const std::tuple<std::string, int, std::string> key(chain_id, resi, icode);
+        std::map<std::tuple<std::string, int, std::string>,
+                 IMP::atom::Residue>::iterator re = residues.find(key);
         if (re == residues.end()) {
             IMP::atom::Residue residue = IMP::atom::Residue::setup_particle(
-                    new IMP::Particle(m, resname + " " + std::to_string(resi)),
+                    new IMP::Particle(m, resname + " " + std::to_string(resi) + icode),
                     IMP::atom::ResidueType(
                             IMP::atom::ResidueType::get_key_exists(resname)
                                     ? resname : "UNK"),
-                    resi);
+                    resi, icode.empty() ? ' ' : static_cast<int>(icode[0]));
             ch->second.add_child(residue);
             re = residues.insert(std::make_pair(key, residue)).first;
         }
@@ -241,6 +273,16 @@ ProteinFrame protein_frame_from_hierarchy(IMP::atom::Hierarchy hierarchy) {
         frame.resnames.push_back(meta[i * 4 + 2]);
         frame.chain_ids.push_back(meta[i * 4 + 3]);
     }
+    // Insertion codes only when a residue has one: a frame of a structure
+    // without them stays what it was, and an empty vector reads as none.
+    const IMP::ParticlesTemp leaves = xyz_leaves(hierarchy);
+    std::vector<std::string> codes(leaves.size());
+    bool any = false;
+    for (std::size_t i = 0; i < leaves.size(); ++i) {
+        codes[i] = residue_insertion_code(leaves[i]);
+        any = any || !codes[i].empty();
+    }
+    if (any) frame.insertion_codes.swap(codes);
     return frame;
 }
 
@@ -310,7 +352,8 @@ FlexFitSelection read_angle_file(IMP::atom::Hierarchy hier,
     for (const nlohmann::json& fr : block["Flexible residues"]) {
         residues.push_back(AtomReference(
                 fr.value("chain_identifier", std::string()),
-                fr.value("residue_seq_number", 0)));
+                fr.value("residue_seq_number", 0), "",
+                internal::trimmed(fr.value("insertion_code", std::string()))));
     }
     std::vector<AtomReference> ends;
     for (const nlohmann::json& bond : block["Bonds"]) {
@@ -319,7 +362,8 @@ FlexFitSelection read_angle_file(IMP::atom::Hierarchy hier,
             ends.push_back(AtomReference(
                     end.value("chain_identifier", std::string()),
                     end.value("residue_seq_number", 0),
-                    end.value("atom_name", std::string())));
+                    end.value("atom_name", std::string()),
+                    internal::trimmed(end.value("insertion_code", std::string()))));
         }
     }
 
@@ -346,14 +390,16 @@ IMP::ParticleIndexes select_flexible_residues(
         sel.set_chain_ids(
                 IMP::Strings(1, residues[i].chain_identifier));
         sel.set_residue_indexes(IMP::Ints(1, residues[i].residue_seq_number));
-        const IMP::ParticleIndexes found = sel.get_selected_particle_indexes(false);
+        const IMP::ParticlesTemp found = select_insertion_code(
+                sel.get_selected_particles(false), residues[i].insertion_code);
         if (found.empty()) {
             IMP_THROW("no residue " << residues[i].chain_identifier << ":"
                                     << residues[i].residue_seq_number
+                                    << residues[i].insertion_code
                                     << " in the hierarchy",
                       ValueException);
         }
-        out.push_back(found[0]);
+        out.push_back(found[0]->get_index());
     }
     return out;
 }
@@ -375,14 +421,16 @@ IMP::ParticleIndexes create_named_bonds(
             sel.set_chain_ids(IMP::Strings(1, ref.chain_identifier));
             sel.set_residue_indexes(IMP::Ints(1, ref.residue_seq_number));
             sel.set_atom_type(IMP::atom::AtomType(ref.atom_name));
-            const IMP::ParticleIndexes found = sel.get_selected_particle_indexes();
+            const IMP::ParticlesTemp found = select_insertion_code(
+                    sel.get_selected_particles(), ref.insertion_code);
             if (found.empty()) {
                 IMP_THROW("no atom " << ref.chain_identifier << ":"
-                                     << ref.residue_seq_number << ":"
+                                     << ref.residue_seq_number
+                                     << ref.insertion_code << ":"
                                      << ref.atom_name << " in the hierarchy",
                           ValueException);
             }
-            ends[k] = found[0];
+            ends[k] = found[0]->get_index();
         }
         IMP::atom::Bonded b1(hierarchy.get_model(), ends[0]);
         IMP::atom::Bonded b2(hierarchy.get_model(), ends[1]);

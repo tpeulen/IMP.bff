@@ -99,16 +99,18 @@ const ResidueQuenching& lookup(
 
 Quencher::Quencher(std::string comp_id,
                    const std::vector<std::string>& atom_ids,
-                   std::string asym_id, int seq_id)
-    : comp_id(comp_id), atom_ids(atom_ids), asym_id(asym_id), seq_id(seq_id) {}
+                   std::string asym_id, int seq_id, std::string insertion_code)
+    : comp_id(comp_id), atom_ids(atom_ids), asym_id(asym_id), seq_id(seq_id),
+      insertion_code(insertion_code) {}
 
-Quencher Quencher::at(std::string asym_id, int seq_id) const {
-    return Quencher(comp_id, atom_ids, asym_id, seq_id);
+Quencher Quencher::at(std::string asym_id, int seq_id,
+                      std::string insertion_code) const {
+    return Quencher(comp_id, atom_ids, asym_id, seq_id, insertion_code);
 }
 
 void Quencher::show(std::ostream& out) const {
     out << "Quencher(" << comp_id;
-    if (!get_is_typed()) out << " @" << asym_id << seq_id;
+    if (!get_is_typed()) out << " @" << asym_id << seq_id << insertion_code;
     out << ", atoms=[";
     for (std::size_t i = 0; i < atom_ids.size(); ++i) {
         out << (i ? ", " : "") << atom_ids[i];

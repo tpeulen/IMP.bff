@@ -270,6 +270,15 @@
             "flat"
           ]
         },
+        "insertion_code": {
+          "default": "",
+          "description": "PDB insertion code of the attachment residue (\"A\" for 52A, between 52 and 53); empty or absent for none.",
+          "type": "string",
+          "x-dialects": [
+            "network",
+            "flat"
+          ]
+        },
         "link_search": {
           "default": "fast",
           "description": "How the linker is routed. Without the field: the process default, IMP_BFF_AV_LINK_SEARCH ('fps' or 'fast'), else 'fast'. 'fps' is FPS's own search: the linker hops up to LinkSearchNodes = 3 voxels along every axis at once from every voxel it reaches, landing on any free voxel of the 7x7x7 cube. 'fast' takes that hop out of the seed sphere only and walks the 74-neighbour stencil after it: ~10 % cheaper, and ~7 % less volume than FPS's own routine (T4L 148L CB sites, FPS's radii).",
@@ -1016,6 +1025,15 @@
             "description": "Add Debye-Hueckel electrostatics to the R1 screening.",
             "type": "boolean",
             "x-dialects": [
+              "flat"
+            ]
+          },
+          "insertion_code": {
+            "default": "",
+            "description": "PDB insertion code of the attachment residue (\"A\" for 52A, between 52 and 53); empty or absent for none.",
+            "type": "string",
+            "x-dialects": [
+              "network",
               "flat"
             ]
           },

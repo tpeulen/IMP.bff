@@ -55,7 +55,9 @@ void atom_fields(IMP::atom::Atom atom, std::string& chain, int& residue,
 //! The first atom of \p name in `(chain, residue)`, or null.
 IMP::Particle* find_atom(IMP::atom::Hierarchy hierarchy,
                          const std::string& chain_id, int residue,
+                         const std::string& insertion_code,
                          const std::string& name) {
+    const std::string icode = internal::trimmed(insertion_code);
     const IMP::atom::Hierarchies atoms =
             IMP::atom::get_by_type(hierarchy, IMP::atom::ATOM_TYPE);
     for (std::size_t i = 0; i < atoms.size(); ++i) {
@@ -65,6 +67,7 @@ IMP::Particle* find_atom(IMP::atom::Hierarchy hierarchy,
         if (index != residue) continue;
         if (!chain_id.empty() && chain != chain_id) continue;
         if (atom_name != name) continue;
+        if (residue_insertion_code(atoms[i].get_particle()) != icode) continue;
         return atoms[i].get_particle();
     }
     return NULL;
@@ -88,24 +91,28 @@ IMP::algebra::Transformation3D backbone_frame(
 
 IMP::algebra::Transformation3D backbone_frame(IMP::atom::Hierarchy hierarchy,
                                               const std::string& chain_id,
-                                              int residue) {
+                                              int residue,
+                                              const std::string& insertion_code) {
     const IMP::ParticlesTemp site = resolve_probe_site(hierarchy, chain_id,
-                                                     residue);
+                                                     residue, insertion_code);
     return backbone_frame(IMP::core::XYZ(site[0]).get_coordinates(),
                           IMP::core::XYZ(site[1]).get_coordinates(),
                           IMP::core::XYZ(site[2]).get_coordinates());
 }
 
 IMP::ParticlesTemp resolve_probe_site(IMP::atom::Hierarchy hierarchy,
-                                    const std::string& chain_id, int residue) {
+                                    const std::string& chain_id, int residue,
+                                    const std::string& insertion_code) {
     static const char* kNames[3] = {"CA", "N", "C"};
     IMP::ParticlesTemp out;
     for (int i = 0; i < 3; ++i) {
-        IMP::Particle* p = find_atom(hierarchy, chain_id, residue, kNames[i]);
+        IMP::Particle* p = find_atom(hierarchy, chain_id, residue,
+                                     insertion_code, kNames[i]);
         if (p == NULL) {
             IMP_THROW("atom " << kNames[i] << " not found for chain "
                               << (chain_id.empty() ? "*" : chain_id)
-                              << " residue " << residue,
+                              << " residue " << residue
+                              << internal::trimmed(insertion_code),
                       ValueException);
         }
         out.push_back(p);
@@ -185,11 +192,13 @@ std::vector<std::string> site_keep_atom_names() {
 
 int strip_sidechain_at_site(IMP::atom::Hierarchy hierarchy,
                             const std::string& chain_id, int residue,
-                            const std::vector<std::string>& keep_atom_names) {
+                            const std::vector<std::string>& keep_atom_names,
+                            const std::string& insertion_code) {
     const std::vector<std::string> keep =
             keep_atom_names.empty() ? site_keep_atom_names() : keep_atom_names;
     return strip_hierarchy(hierarchy,
-                           site_strip_mask(chain_id, residue, keep));
+                           site_strip_mask(chain_id, residue, keep,
+                                           internal::trimmed(insertion_code)));
 }
 
 void place_probe(IMP::atom::Hierarchy probe,
@@ -207,11 +216,12 @@ void place_probe_from_coords(IMP::atom::Hierarchy probe,
 void align_hierarchies(IMP::atom::Hierarchy source, const std::string& chain_id,
                        int residue, const IMP::algebra::Vector3D& ca,
                        const IMP::algebra::Vector3D& n,
-                       const IMP::algebra::Vector3D& c) {
+                       const IMP::algebra::Vector3D& c,
+                       const std::string& insertion_code) {
     // Out of the source residue's frame and into the target's; what is left
     // is the move that takes one onto the other.
     const IMP::algebra::Transformation3D from =
-            backbone_frame(source, chain_id, residue);
+            backbone_frame(source, chain_id, residue, insertion_code);
     const IMP::algebra::Transformation3D to = backbone_frame(ca, n, c);
     IMP::atom::transform(source, to * from.get_inverse());
 }
@@ -227,11 +237,12 @@ std::vector<ProbeAttachment> attach_probes(
         // matter -- reading first is what keeps that an invariant rather than
         // an assumption about which atoms a mask happens to name.
         out[i].set_frame(backbone_frame(protein, out[i].get_chain(),
-                                        out[i].get_residue()));
+                                        out[i].get_residue(),
+                                        out[i].get_insertion_code()));
         if (strip_site_sidechain) {
             out[i].set_n_stripped(strip_sidechain_at_site(
                     protein, out[i].get_chain(), out[i].get_residue(),
-                    std::vector<std::string>()));
+                    std::vector<std::string>(), out[i].get_insertion_code()));
         }
         place_probe(out[i].get_probe(), out[i].get_frame());
     }
@@ -250,6 +261,10 @@ std::string probe_position_flrcif_items() {
     nlohmann::json out;
     out["asym_id"] = "_flr_poly_probe_position.asym_id";
     out["seq_id"] = "_flr_poly_probe_position.seq_id";
+    // an mmfdb extension of the category (mmfdb_flr_ext.dic 1.18): flrCIF's
+    // seq_id is a label_seq_id and has no insertion code; the fps dialect's
+    // residue number is the author's, which does
+    out["insertion_code"] = "_flr_poly_probe_position.pdbx_PDB_ins_code";
     out["comp_id"] = "_flr_poly_probe_position.comp_id";
     out["atom_id"] = "_flr_poly_probe_position.atom_id";
     out["auth_name"] = "_flr_poly_probe_position.auth_name";
@@ -266,6 +281,7 @@ std::string quencher_flrcif_items() {
     out["comp_id"] = "_flr_poly_probe_position.comp_id";
     out["asym_id"] = "_flr_poly_probe_position.asym_id";
     out["seq_id"] = "_flr_poly_probe_position.seq_id";
+    out["insertion_code"] = "_flr_poly_probe_position.pdbx_PDB_ins_code";
     out["atom_ids"] = "_flr_poly_probe_position.atom_id";
     // bff-native: no quenching category anywhere in the stack's dictionaries.
     out["rate_constant"] = nullptr;
@@ -276,8 +292,10 @@ std::string quencher_flrcif_items() {
 }
 
 ProbePosition::ProbePosition(const std::string& asym_id, int seq_id, const std::string& atom_id,
-             const std::string& probe, const std::string& fluorophore_type)
-    : asym_id(asym_id), seq_id(seq_id), atom_id(atom_id), probe(probe),
+             const std::string& probe, const std::string& fluorophore_type,
+             const std::string& insertion_code)
+    : asym_id(asym_id), seq_id(seq_id),
+      insertion_code(internal::trimmed(insertion_code)), atom_id(atom_id), probe(probe),
       fluorophore_type(fluorophore_type), mutation_flag(false),
       modification_flag(false) {
     const std::vector<std::string> roles = fluorophore_types();
@@ -296,7 +314,7 @@ void ProbePosition::set_probe(const Probe& d) {
 
 std::string ProbePosition::get_key() const {
     std::ostringstream out;
-    out << asym_id << ":" << seq_id << ":" << atom_id;
+    out << asym_id << ":" << seq_id << insertion_code << ":" << atom_id;
     return out.str();
 }
 
@@ -304,12 +322,15 @@ std::string ProbePosition::get_source_info() const {
     nlohmann::json out;
     out["chain_identifier"] = asym_id;
     out["residue_seq_number"] = seq_id;
+    // only where there is one, so a position without one writes what it did
+    if (!insertion_code.empty()) out["insertion_code"] = insertion_code;
     out["atom_name"] = atom_id;
     return out.dump();
 }
 
 bool ProbePosition::operator==(const ProbePosition& other) const {
     return asym_id == other.asym_id && seq_id == other.seq_id &&
+           insertion_code == other.insertion_code &&
            atom_id == other.atom_id && probe == other.probe &&
            fluorophore_type == other.fluorophore_type;
 }
@@ -321,6 +342,7 @@ ProbePosition probe_position_from_source_info(const std::string& source_info_jso
     ProbePosition out;
     out.asym_id = info.value("chain_identifier", std::string());
     out.seq_id = info.value("residue_seq_number", 0);
+    out.insertion_code = internal::trimmed(info.value("insertion_code", std::string()));
     out.atom_id = info.value("atom_name", std::string("CB"));
     out.set_probe(dye);
     return out;
@@ -330,12 +352,15 @@ namespace {
 
 //! The residue decorator at (chain, resnum), or an unset one.
 IMP::atom::Residue residue_at(IMP::atom::Hierarchy hierarchy,
-                              const std::string& chain_id, int resnum) {
+                              const std::string& chain_id, int resnum,
+                              const std::string& insertion_code) {
     IMP::atom::Selection sel(hierarchy);
     sel.set_chain_id(chain_id);
     sel.set_residue_index(resnum);
     sel.set_resolution(IMP::atom::ALL_RESOLUTIONS);
-    const IMP::ParticlesTemp selected = sel.get_selected_particles();
+    // a residue index selects 52, 52A and 52B alike
+    const IMP::ParticlesTemp selected =
+            select_insertion_code(sel.get_selected_particles(), insertion_code);
     for (unsigned int i = 0; i < selected.size(); ++i) {
         if (IMP::atom::Residue::get_is_setup(selected[i])) {
             return IMP::atom::Residue(selected[i]);
@@ -358,9 +383,13 @@ IMP::atom::Residue residue_at(IMP::atom::Hierarchy hierarchy,
 IMP::algebra::Vector3D get_anchor_cb_position(IMP::atom::Hierarchy hierarchy,
                                               std::string chain_id, int resnum,
                                               std::string rl_path,
-                                              double prob_threshold) {
-    IMP::atom::Residue residue = residue_at(hierarchy, chain_id, resnum);
+                                              double prob_threshold,
+                                              std::string insertion_code) {
+    insertion_code = internal::trimmed(insertion_code);
+    IMP::atom::Residue residue =
+            residue_at(hierarchy, chain_id, resnum, insertion_code);
     IMP_USAGE_CHECK(residue, "no residue " << chain_id << resnum
+                                           << insertion_code
                                            << " in the structure");
 
     IMP_NEW(IMP::rotamer::RotamerLibrary, library, ());
@@ -379,8 +408,10 @@ IMP::algebra::Vector3D get_anchor_cb_position(IMP::atom::Hierarchy hierarchy,
 
     const IMP::ParticlesTemp cb = select_atoms(
             hierarchy, "chain " + chain_id + " and resid " +
-                               std::to_string(resnum) + " and name CB");
+                               std::to_string(resnum) + insertion_code +
+                               " and name CB");
     IMP_USAGE_CHECK(!cb.empty(), "residue " << chain_id << resnum
+                                            << insertion_code
                                             << " has no C-beta, in the "
                                             << "library or in the structure");
     return IMP::core::XYZ(cb[0]).get_coordinates();
@@ -390,8 +421,10 @@ ProbeCollisionWalk probe_collision_walk(
         IMP::atom::Hierarchy protein, IMP::atom::Hierarchy probe,
         const LinkerGeometry& geometry, const std::string& chain, int residue,
         int n_steps, int seed, int save_every, double interaction_sphere,
-        double proposal_sigma, double obstacle_radius, double contact_margin) {
-    const IMP::ParticlesTemp site = resolve_probe_site(protein, chain, residue);
+        double proposal_sigma, double obstacle_radius, double contact_margin,
+        const std::string& insertion_code) {
+    const IMP::ParticlesTemp site =
+            resolve_probe_site(protein, chain, residue, insertion_code);
     const IMP::algebra::Vector3D ca = IMP::core::XYZ(site[0]).get_coordinates();
     const IMP::algebra::Vector3D n = IMP::core::XYZ(site[1]).get_coordinates();
     const IMP::algebra::Vector3D c = IMP::core::XYZ(site[2]).get_coordinates();

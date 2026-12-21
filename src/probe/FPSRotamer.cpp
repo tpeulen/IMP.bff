@@ -1,5 +1,6 @@
 #include <IMP/bff/probe/FPSRotamer.h>
 #include <IMP/bff/internal/json.h>
+#include <IMP/bff/internal/Text.h>
 #include <IMP/bff/probe/FPS.h>
 #include <cmath>
 #include <cstdlib>
@@ -114,6 +115,15 @@ FPSRotamerPosition fps_rotamer_position_from_payload(const std::string& name,
     const std::string residue = first_text(
             payload, keys_of("residue_seq_number", "residue", "resid"));
     out.residue = std::atoi(residue.c_str());
+    out.insertion_code = internal::trimmed(first_text(payload, keys_of("insertion_code")));
+    // a residue written with its code, `"resid": "52A"`
+    int number = 0;
+    std::string code;
+    if (out.insertion_code.empty() &&
+        internal::residue_number_and_insertion_code(internal::trimmed(residue),
+                                                    &number, &code)) {
+        out.insertion_code = code;
+    }
     const std::string atom = first_text(payload, keys_of("atom_name"));
     if (!atom.empty()) out.atom_name = atom;
     out.dye = first_text(payload, keys_of("dye_name", "dye", "chromophore"));
@@ -223,10 +233,12 @@ std::string fps_rotamer_position_payload(const std::string& chain, int residue,
                                      const std::string& atom_name,
                                      const std::string& dye,
                                      double temperature, int electrostatic,
-                                     const std::string& potential) {
+                                     const std::string& potential,
+                                     const std::string& insertion_code) {
     nlohmann::json payload;
     payload["chain_identifier"] = chain;
     payload["residue_seq_number"] = residue;
+    if (!insertion_code.empty()) payload["insertion_code"] = insertion_code;
     payload["atom_name"] = atom_name;
     payload["simulation_type"] = SIMULATION_TYPE_R1;
     payload["rotamer_library"] = library;
@@ -250,7 +262,7 @@ std::string fps_rotamer_positions_payload(
                 e.get_chain(), e.get_residue(), e.get_library(), atom_name,
                 param_text(params, "dye"), param_number(params, "temperature"),
                 param_flag(params, "electrostatic"),
-                param_text(params, "potential")));
+                param_text(params, "potential"), e.get_insertion_code()));
     }
     return out.dump();
 }
@@ -366,7 +378,7 @@ std::map<std::string, ProbeRotamerEnsemble> fps_rotamer_ensembles(
                 ProbeRotamerEnsemble::from_frame(frame, position.chain,
                                             position.residue,
                                             libraries[library_name], options,
-                                            it.key())));
+                                            it.key(), position.insertion_code)));
     }
     return out;
 }
@@ -427,9 +439,13 @@ ProbeRotamer fps_rotamer_fret(const std::string& fps_path,
     const std::string libname_2 = selection.distance.libname_2.empty()
                                           ? selection.acceptor.library
                                           : selection.distance.libname_2;
+    std::vector<std::string> insertion_codes;
+    insertion_codes.push_back(selection.donor.insertion_code);
+    insertion_codes.push_back(selection.acceptor.insertion_code);
     return ProbeRotamer(protein, residues, chains, donor, acceptor, libname_1,
                        libname_2, temperature, electrostatic, "lj", true, 0.5,
-                       1.0, fixed_R0, r0, "", 0.05, output_prefix);
+                       1.0, fixed_R0, r0, "", 0.05, output_prefix, -1,
+                       std::vector<double>(), insertion_codes);
 }
 
 IMPBFF_END_NAMESPACE

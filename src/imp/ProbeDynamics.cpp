@@ -139,7 +139,7 @@ AttachedProbeDynamics::AttachedProbeDynamics(
         const std::string& label_mol2, const std::string& chain, int residue,
         const std::string& integrator, double temperature, double timestep_fs,
         double friction_ps, double interaction_sphere, double repulsion_k,
-        int seed)
+        int seed, const std::string& insertion_code)
     : model_(protein_hier.get_model()), protein_(protein_hier), dye_(label_hier),
       integrator_(integrator), temperature_(temperature),
       friction_ps_(friction_ps) {
@@ -209,6 +209,7 @@ AttachedProbeDynamics::AttachedProbeDynamics(
     // The protein's heavy atoms near the site are the wall. The labelled
     // residue is not an obstacle to its own dye.
     bool found_ca = false;
+    const std::string icode = internal::trimmed(insertion_code);
     IMP::ParticleIndexes candidates;
     const IMP::atom::Hierarchies protein_atoms =
             IMP::atom::get_by_type(protein_hier, IMP::atom::ATOM_TYPE);
@@ -227,6 +228,7 @@ AttachedProbeDynamics::AttachedProbeDynamics(
         }
         const bool same_site =
                 is_residue && IMP::atom::Residue(parent).get_index() == residue &&
+                residue_insertion_code(parent.get_particle()) == icode &&
                 (chain.empty() || chain_id == chain);
         if (same_site && name == "CA") {
             site_ca_ = IMP::core::XYZ(atom).get_coordinates();
@@ -238,7 +240,7 @@ AttachedProbeDynamics::AttachedProbeDynamics(
         candidates.push_back(atom.get_particle_index());
     }
     if (!found_ca) {
-        IMP_THROW("site " << chain << ":" << residue << " has no CA",
+        IMP_THROW("site " << chain << ":" << residue << icode << " has no CA",
                   ValueException);
     }
     for (std::size_t i = 0; i < candidates.size(); ++i) {

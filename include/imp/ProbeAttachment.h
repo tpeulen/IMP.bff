@@ -51,19 +51,21 @@ IMPBFFEXPORT IMP::algebra::Transformation3D backbone_frame(
 /*! \param[in] hierarchy the structure
     \param[in] chain_id the chain; empty matches any
     \param[in] residue the residue number
+    \param[in] insertion_code the residue's PDB insertion code (`"A"` for
+               52A); empty names the residue without one
     \throw ValueException naming the atom when N, CA or C is missing -- a
            residue that cannot define a frame cannot carry a label, and
            guessing which atom stood in for it is how a probe ends up somewhere
            plausible and wrong */
 IMPBFFEXPORT IMP::algebra::Transformation3D backbone_frame(
         IMP::atom::Hierarchy hierarchy, const std::string& chain_id,
-        int residue);
+        int residue, const std::string& insertion_code = "");
 
 //! The backbone atoms of a labelling site: CA, N, C, in that order.
 /*! \throw ValueException naming the atom when one is missing */
 IMPBFFEXPORT IMP::ParticlesTemp resolve_probe_site(
         IMP::atom::Hierarchy hierarchy, const std::string& chain_id,
-        int residue);
+        int residue, const std::string& insertion_code = "");
 
 //! The atoms of \p hierarchy a strip mask selects.
 /*! \param[in] mask an fps `strip_mask`, e.g.
@@ -108,7 +110,8 @@ IMPBFFEXPORT int strip_sidechain_at_site(
         IMP::atom::Hierarchy hierarchy, const std::string& chain_id,
         int residue,
         const std::vector<std::string>& keep_atom_names =
-                std::vector<std::string>());
+                std::vector<std::string>(),
+        const std::string& insertion_code = "");
 
 //! Move a probe drawn in the canonical frame onto a site's frame.
 /*! \param[in] probe the molecule, transformed in place -- a dye, a spin
@@ -128,12 +131,14 @@ IMPBFFEXPORT void place_probe_from_coords(IMP::atom::Hierarchy probe,
     \param[in] source the structure to move, transformed in place
     \param[in] chain_id,residue which of *its* residues to align
     \param[in] ca,n,c where that residue should end up
+    \param[in] insertion_code that residue's insertion code, empty for none
 */
 IMPBFFEXPORT void align_hierarchies(IMP::atom::Hierarchy source,
                                     const std::string& chain_id, int residue,
                                     const IMP::algebra::Vector3D& ca,
                                     const IMP::algebra::Vector3D& n,
-                                    const IMP::algebra::Vector3D& c);
+                                    const IMP::algebra::Vector3D& c,
+                                    const std::string& insertion_code = "");
 
 //! The `_flr_sample_probe_details.fluorophore_type` enumeration, verbatim.
 /*! `donor`, `acceptor`, `unspecified` -- a **FRET role**, which only a
@@ -176,9 +181,13 @@ IMPBFFEXPORT std::string quencher_flrcif_items();
     DEER, and lives with the measurement rather than with the site.
 */
 struct IMPBFFEXPORT ProbePosition {
-    //! The chain, the residue number, and the attachment atom.
+    //! The chain, the residue number, its insertion code, and the attachment
+    //! atom. The residue number is the author's (the fps dialect's
+    //! `residue_seq_number`), so 52, 52A and 52B are three residues; the
+    //! insertion code is `"A"` for 52A and empty for none.
     std::string asym_id;
     int seq_id;
+    std::string insertion_code;
     std::string atom_id;
     //! The residue name, when known.
     std::string comp_id;
@@ -206,10 +215,12 @@ struct IMPBFFEXPORT ProbePosition {
     /*! \param[in] asym_id,seq_id,atom_id where the probe is attached
         \param[in] probe what is attached, by name
         \param[in] fluorophore_type the FRET role, when there is one
+        \param[in] insertion_code the residue's insertion code, empty for none
         \throw ValueException for a role outside the enumeration */
     ProbePosition(const std::string& asym_id, int seq_id,
           const std::string& atom_id = "CB", const std::string& probe = "",
-          const std::string& fluorophore_type = "unspecified");
+          const std::string& fluorophore_type = "unspecified",
+          const std::string& insertion_code = "");
 
     //! Give the label the photophysics of a fluorophore.
     /*! Sets `dye` and `probe` together, so the two cannot disagree about what
@@ -221,13 +232,16 @@ struct IMPBFFEXPORT ProbePosition {
     bool operator==(const ProbePosition& other) const;
     bool operator!=(const ProbePosition& other) const { return !(*this == other); }
 
-    //! `(asym_id, seq_id, atom_id)` -- what identifies the position.
+    //! `(asym_id, seq_id + insertion_code, atom_id)` -- what identifies the
+    //! position: `A:52:CB`, `A:52A:CB`.
     std::string get_key() const;
-    //! The position half of an fps-dialect dict, as JSON.
+    //! The position half of an fps-dialect dict, as JSON; `insertion_code`
+    //! only when there is one.
     std::string get_source_info() const;
 
     IMP_SHOWABLE_INLINE(ProbePosition,
-                        out << "ProbePosition(" << asym_id << seq_id << "." << atom_id
+                        out << "ProbePosition(" << asym_id << seq_id
+                            << insertion_code << "." << atom_id
                             << ", " << fluorophore_type << ")");
 };
 IMP_VALUES(ProbePosition, ProbePositions);
@@ -248,6 +262,7 @@ class IMPBFFEXPORT ProbeAttachment {
     IMP::atom::Hierarchy probe_;
     std::string chain_;
     int residue_;
+    std::string insertion_code_;
     IMP::algebra::Transformation3D frame_;
     int n_stripped_;
 
@@ -255,13 +270,16 @@ public:
     ProbeAttachment() : residue_(0), n_stripped_(0) {}
     //! \param[in] probe the molecule to attach -- a dye, a spin label, any
     //! residue-attached group
+    //! \param[in] insertion_code the residue's insertion code, empty for none
     ProbeAttachment(IMP::atom::Hierarchy probe, const std::string& chain,
-                    int residue)
-        : probe_(probe), chain_(chain), residue_(residue), n_stripped_(0) {}
+                    int residue, const std::string& insertion_code = "")
+        : probe_(probe), chain_(chain), residue_(residue),
+          insertion_code_(insertion_code), n_stripped_(0) {}
 
     IMP::atom::Hierarchy get_probe() const { return probe_; }
     std::string get_chain() const { return chain_; }
     int get_residue() const { return residue_; }
+    std::string get_insertion_code() const { return insertion_code_; }
     //! Where the site's backbone frame turned out to be; #attach_probes fills
     //! it, so a caller can see where each probe was put.
     IMP::algebra::Transformation3D get_frame() const { return frame_; }
@@ -271,7 +289,8 @@ public:
     void set_n_stripped(int n) { n_stripped_ = n; }
 
     IMP_SHOWABLE_INLINE(ProbeAttachment,
-                        out << "ProbeAttachment(" << chain_ << residue_ << ")");
+                        out << "ProbeAttachment(" << chain_ << residue_
+                            << insertion_code_ << ")");
 };
 IMP_VALUES(ProbeAttachment, ProbeAttachments);
 
@@ -304,6 +323,7 @@ IMPBFFEXPORT std::vector<ProbeAttachment> attach_probes(
                library, which answers with the structure's own C-beta
     \param[in] prob_threshold cumulative probability cut passed to the
                calculator
+    \param[in] insertion_code the residue's insertion code, empty for none
     \return the position
     \throw ValueException when the residue is not in the structure, or has no
            C-beta at all (glycine, or an incomplete model) -- there is no
@@ -311,7 +331,8 @@ IMPBFFEXPORT std::vector<ProbeAttachment> attach_probes(
 */
 IMPBFFEXPORT IMP::algebra::Vector3D get_anchor_cb_position(
         IMP::atom::Hierarchy hierarchy, std::string chain_id, int resnum,
-        std::string rl_path = "", double prob_threshold = 0.01);
+        std::string rl_path = "", double prob_threshold = 0.01,
+        std::string insertion_code = "");
 
 #ifndef SWIG
 //! What a collision-gated walk over a linker's degrees of freedom did.
@@ -362,6 +383,10 @@ IMP_VALUES(ProbeCollisionWalk, ProbeCollisionWalks);
     \param[in] proposal_sigma the proposal width, radians
     \param[in] obstacle_radius,contact_margin a probe atom clashes when it is
                closer than their sum to an obstacle, A
+    \param[in] insertion_code the site residue's insertion code, empty for
+               none. The bonded neighbours left out are still those numbered
+               `residue - 1 .. residue + 1` -- with insertion codes a few more
+               residues than the two bonded ones, never fewer.
     \throw ValueException when the site has no backbone frame
 */
 IMPBFFEXPORT ProbeCollisionWalk probe_collision_walk(
@@ -369,7 +394,8 @@ IMPBFFEXPORT ProbeCollisionWalk probe_collision_walk(
         const LinkerGeometry& geometry, const std::string& chain, int residue,
         int n_steps = 1000, int seed = 42, int save_every = 10,
         double interaction_sphere = 35.0, double proposal_sigma = 0.1,
-        double obstacle_radius = 1.0, double contact_margin = 1.2 * 0.8);
+        double obstacle_radius = 1.0, double contact_margin = 1.2 * 0.8,
+        const std::string& insertion_code = "");
 #endif  // SWIG
 
 IMPBFF_END_NAMESPACE

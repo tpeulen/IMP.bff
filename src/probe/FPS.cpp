@@ -300,6 +300,10 @@ std::vector<FPSField> fps_position_fields() {
     f.push_back(field("residue_seq_number", FPS_INTEGER, "0", "",
                       "Author residue sequence number of the attachment atom.",
                       NETWORK_FLAT));
+    f.push_back(field("insertion_code", FPS_STRING, "\"\"", "",
+                      "PDB insertion code of the attachment residue (\"A\" "
+                      "for 52A, between 52 and 53); empty or absent for none.",
+                      NETWORK_FLAT));
     f.push_back(field("residue_name", FPS_STRING, "\"\"", "",
                       "Residue name of the attachment atom (informational).",
                       FLAT));
@@ -1218,9 +1222,11 @@ std::vector<std::string> split_ws(const std::string& line) {
 }
 
 
-//! Chain, residue number and atom name of one atom serial in a PDB.
+//! Chain, residue number, insertion code and atom name of one atom serial
+//! in a PDB.
 bool atom_by_serial(const std::string& pdb_path, int serial, std::string& chain,
-                    int& res_seq, std::string& atom_name) {
+                    int& res_seq, std::string& insertion_code,
+                    std::string& atom_name) {
     std::ifstream in(pdb_path.c_str());
     if (!in) return false;
     std::string line;
@@ -1238,6 +1244,7 @@ bool atom_by_serial(const std::string& pdb_path, int serial, std::string& chain,
         chain = trimmed(line.substr(21, 1));
         const std::string res_text = trimmed(line.substr(22, 4));
         res_seq = res_text.empty() ? 1 : std::atoi(res_text.c_str());
+        insertion_code = line.size() > 26 ? trimmed(line.substr(26, 1)) : std::string();
         atom_name = trimmed(line.substr(12, 4));
         return true;
     }
@@ -1341,7 +1348,7 @@ FPSDocument read_old_lps_txt(const std::string& path,
             continue;
         }
 
-        std::string chain;
+        std::string chain, insertion_code;
         int res_seq = 1;
         std::string atom_name = "CA";
         std::map<std::string, std::string>::const_iterator found =
@@ -1350,8 +1357,10 @@ FPSDocument read_old_lps_txt(const std::string& path,
         if (atom_serial >= 0 && found != pdb_by_molecule.end() &&
             fps_io::file_exists(found->second)) {
             resolved = fps_io::atom_by_serial(found->second, atom_serial, chain,
-                                              res_seq, atom_name);
-            if (!resolved) { chain.clear(); res_seq = 1; atom_name = "CA"; }
+                                              res_seq, insertion_code, atom_name);
+            if (!resolved) {
+                chain.clear(); res_seq = 1; insertion_code.clear(); atom_name = "CA";
+            }
         }
         if (!resolved && atom_serial >= 0 && found == pdb_by_molecule.end()) {
             // No PDB for this molecule: carry the serial as a proxy, which is
@@ -1362,6 +1371,9 @@ FPSDocument read_old_lps_txt(const std::string& path,
         nlohmann::json position;
         position["chain_identifier"] = chain;
         position["residue_seq_number"] = res_seq;
+        // only where there is one: a file without insertion codes converts
+        // to what it converted to before
+        if (!insertion_code.empty()) position["insertion_code"] = insertion_code;
         position["atom_name"] = atom_name;
         position["simulation_type"] = av_type;
         position["body_id"] = body_id;

@@ -46,6 +46,10 @@ struct IMPBFFEXPORT ProteinFrame {
     std::vector<std::string> atom_names, atom_types, resnames, chain_ids;
     //! One per atom, -1 where the atom has no residue.
     std::vector<int> residue_indices;
+    //! One per atom, the residue's PDB insertion code (`"A"` for 52A), empty
+    //! for none. May be empty altogether -- a frame built without them --
+    //! which reads as no insertion code on any atom.
+    std::vector<std::string> insertion_codes;
 
     ProteinFrame() {}
 

@@ -161,6 +161,8 @@ IMPBFFEXPORT void pack_protein_sidechains(const std::string& pdb_in,
 struct IMPBFFEXPORT QuencherRotamerEnsemble {
     std::string chain;
     int res_id;
+    //! The residue's insertion code (`"A"` for 52A), empty for none.
+    std::string insertion_code;
     std::string res_name;
     //! The backbone angles the library was read at, degrees (-60, -45 at a
     //! chain end or a break; NaN when the library was not read).
@@ -190,7 +192,7 @@ struct IMPBFFEXPORT QuencherRotamerEnsemble {
 
     IMP_SHOWABLE_INLINE(QuencherRotamerEnsemble,
                         out << "QuencherRotamerEnsemble(" << res_name << " "
-                            << chain << res_id << ", " << size()
+                            << chain << res_id << insertion_code << ", " << size()
                             << (from_library ? " rotamers)" : " crystal)"));
 };
 IMP_VALUES(QuencherRotamerEnsemble, QuencherRotamerEnsembles);
@@ -219,6 +221,9 @@ IMP_VALUES(QuencherRotamerEnsemble, QuencherRotamerEnsembles);
                (IMP.bff ships one, `get_data_path("rotamer_library")/sidechains.drot.pto`)
     \param[in] quench_atoms the atom names whose centroid is the centre
     \param[in] clash Angstrom
+    \param[in] insertion_codes one per atom, parallel to \p res_ids, or
+               empty for none anywhere: 52, 52A and 52B are three residues
+    \param[in] insertion_code the residue's insertion code, empty for none
     \throw ValueException when the residue is not in the structure or has
            none of \p quench_atoms
 */
@@ -231,7 +236,10 @@ IMPBFFEXPORT QuencherRotamerEnsemble quencher_rotamer_ensemble(
         const std::string& chain, int res_id,
         const std::string& library_path,
         const std::vector<std::string>& quench_atoms,
-        double clash = 2.8);
+        double clash = 2.8,
+        const std::vector<std::string>& insertion_codes =
+                std::vector<std::string>(),
+        const std::string& insertion_code = "");
 
 //! quencher_rotamer_ensemble() for every residue of the named types.
 /*!
@@ -250,7 +258,9 @@ IMPBFFEXPORT QuencherRotamerEnsembles quencher_rotamer_ensembles(
         const std::string& library_path,
         const std::map<std::string, ResidueQuenching>& table =
                 std::map<std::string, ResidueQuenching>(),
-        double clash = 2.8);
+        double clash = 2.8,
+        const std::vector<std::string>& insertion_codes =
+                std::vector<std::string>());
 
 IMPBFF_END_NAMESPACE
 

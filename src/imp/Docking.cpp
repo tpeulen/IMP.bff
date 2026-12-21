@@ -1729,10 +1729,13 @@ struct AtomIndex {
     std::set<std::string> ambiguous;
     std::map<int, IMP::ParticleIndex> by_serial;
 
+    //! `A:52:CA`, and `A:52A:CA` for residue 52A: without the insertion
+    //! code 52, 52A and 52B were one key and the last read won.
     static std::string key(const std::string& chain, int residue,
+                           const std::string& insertion_code,
                            const std::string& atom) {
         std::ostringstream out;
-        out << chain << ":" << residue << ":" << atom;
+        out << chain << ":" << residue << insertion_code << ":" << atom;
         return out.str();
     }
 
@@ -1747,14 +1750,16 @@ struct AtomIndex {
             if (residue == IMP::atom::Residue()) continue;
             const std::string chain = IMP::atom::get_chain_id(residue);
             const int index = residue.get_index();
-            by_site[key(chain, index, name)] = leaves[i].get_particle_index();
+            const std::string icode =
+                    residue_insertion_code(residue.get_particle());
+            by_site[key(chain, index, icode, name)] = leaves[i].get_particle_index();
             // The chain-agnostic key is a convenience for single-chain files
             // and a trap for everything else, so a collision disables it
             // rather than picking whichever chain was read first. A structure
             // whose chains have no id already *is* that key, and marking it
             // ambiguous against itself would make every atom unfindable.
             if (!chain.empty()) {
-                const std::string any = key("", index, name);
+                const std::string any = key("", index, icode, name);
                 if (by_site.count(any)) {
                     ambiguous.insert(any);
                 } else {
@@ -1772,7 +1777,9 @@ struct AtomIndex {
     IMP::ParticleIndex find(const ReferenceAtom& ref) const {
         if (!ref.atom_name.empty() && ref.residue_seq_number > 0) {
             const std::string k = key(ref.chain_identifier,
-                                      ref.residue_seq_number, ref.atom_name);
+                                      ref.residue_seq_number,
+                                      internal::trimmed(ref.insertion_code),
+                                      ref.atom_name);
             if (!ambiguous.count(k)) {
                 std::map<std::string, IMP::ParticleIndex>::const_iterator it =
                         by_site.find(k);
@@ -1838,6 +1845,8 @@ ReferenceAtoms reference_atoms_of(const nlohmann::json& position) {
         ReferenceAtom atom;
         atom.chain_identifier = it->value("chain_identifier", std::string());
         atom.residue_seq_number = it->value("residue_seq_number", 0);
+        atom.insertion_code =
+                internal::trimmed(it->value("insertion_code", std::string()));
         atom.atom_name = it->value("atom_name", std::string());
         atom.atom_serial = it->value("atom_serial", 0);
         atom.x = it->value("x", 0.0);

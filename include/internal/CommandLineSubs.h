@@ -23,6 +23,7 @@
 
 #include <cctype>
 #include <cstddef>
+#include <cstdlib>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -118,6 +119,60 @@ inline std::string read_text_file(const std::string& path) {
   std::ostringstream ss;
   ss << in.rdbuf();
   return ss.str();
+}
+
+//! A residue as a command line spells it: `52`, or `52A` for residue 52
+//! with insertion code A (the residue between 52 and 53).
+/*! Writes the number and the code (empty for none); a ValidationError for
+    anything else. */
+inline void parse_residue_text(const std::string& text, int* number,
+                               std::string* insertion_code) {
+  std::size_t end = text.size();
+  if (end > 0 && std::isalpha(static_cast<unsigned char>(text[end - 1]))) --end;
+  std::size_t i = (end > 0 && text[0] == '-') ? 1 : 0;
+  bool digits = i < end;
+  for (std::size_t k = i; k < end; ++k)
+    digits = digits && std::isdigit(static_cast<unsigned char>(text[k]));
+  if (!digits) {
+    throw CLI::ValidationError("'" + text + "' is not a residue number "
+                               "(52, or 52A with an insertion code)");
+  }
+  *number = std::atoi(text.substr(0, end).c_str());
+  *insertion_code = text.substr(end);
+}
+
+//! An option taking one residue, `52` or `52A`, into \p number and
+//! \p insertion_code.
+inline CLI::Option* add_residue_option(CLI::App* sub, const std::string& name,
+                                       int* number, std::string* insertion_code,
+                                       const std::string& help) {
+  return sub->add_option_function<std::string>(
+      name,
+      [number, insertion_code](const std::string& v) {
+        parse_residue_text(v, number, insertion_code);
+      },
+      help);
+}
+
+//! The same for a repeated option: one number and one code per occurrence.
+inline CLI::Option* add_residues_option(CLI::App* sub, const std::string& name,
+                                        std::vector<int>* numbers,
+                                        std::vector<std::string>* insertion_codes,
+                                        const std::string& help) {
+  return sub->add_option_function<std::vector<std::string> >(
+      name,
+      [numbers, insertion_codes](const std::vector<std::string>& v) {
+        numbers->clear();
+        insertion_codes->clear();
+        for (std::size_t i = 0; i < v.size(); ++i) {
+          int n = 0;
+          std::string code;
+          parse_residue_text(v[i], &n, &code);
+          numbers->push_back(n);
+          insertion_codes->push_back(code);
+        }
+      },
+      help);
 }
 
 //! printf into a std::string.

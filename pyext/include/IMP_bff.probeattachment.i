@@ -34,6 +34,7 @@ IMP_SWIG_VALUE(IMP::bff, ProbeAttachment, ProbeAttachments);
 %attribute_py(IMP::bff::ProbeAttachment, Hierarchy, probe, get_probe);
 %attributestring(IMP::bff::ProbeAttachment, std::string, chain, get_chain);
 %attribute(IMP::bff::ProbeAttachment, int, residue, get_residue);
+%attributestring(IMP::bff::ProbeAttachment, std::string, insertion_code, get_insertion_code);
 %attribute(IMP::bff::ProbeAttachment, int, n_stripped, get_n_stripped);
 
 %attributestring(IMP::bff::ProbePosition, std::string, key, get_key);

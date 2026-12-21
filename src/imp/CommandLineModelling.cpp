@@ -13,6 +13,7 @@
  */
 
 #include <IMP/bff/internal/CommandLineSubs.h>
+#include <IMP/bff/imp/IMPHierarchyBridge.h>
 
 #include <algorithm>
 #include <cctype>
@@ -83,7 +84,7 @@ IMP::atom::Hierarchy read_structure(const std::string& path, IMP::Model* model) 
 // ---- av-export ---------------------------------------------------------------
 
 struct AvExportArgs {
-  std::string pdb, chain, atom = "CB", output;
+  std::string pdb, chain, atom = "CB", output, insertion_code;
   int residue = 0;
   double linker_length = AV_DEFAULT_LINKER_LENGTH, linker_width = AV_DEFAULT_LINKER_WIDTH,
          radius1 = AV_DEFAULT_RADIUS1, grid = AV_DEFAULT_SIMULATION_GRID_RESOLUTION;
@@ -98,10 +99,12 @@ void run_av_export(const AvExportArgs& a) {
   site.set_chain_id(a.chain);
   site.set_residue_index(a.residue);
   site.set_atom_type(IMP::atom::AtomType(a.atom));
-  const IMP::ParticlesTemp chosen = site.get_selected_particles();
+  // a residue index selects 52, 52A and 52B alike
+  const IMP::ParticlesTemp chosen =
+      select_insertion_code(site.get_selected_particles(), a.insertion_code);
   if (chosen.empty()) {
     throw SubError(a.pdb + " has no atom " + a.atom + " in residue " + a.chain +
-                   format("%d", a.residue));
+                   format("%d", a.residue) + a.insertion_code);
   }
   IMP::Particle* particle = new IMP::Particle(model);
   ProbeAccessibleVolumeDecorator av = ProbeAccessibleVolumeDecorator::setup_particle(
@@ -116,8 +119,9 @@ void run_av_export(const AvExportArgs& a) {
 
   write_av(av, a.output);
   const IMP::algebra::Vector3D mean = IMP::core::XYZ(av).get_coordinates();
-  std::cout << format("%s%d %s: mean position (%.2f, %.2f, %.2f) A", a.chain.c_str(), a.residue,
-                      a.atom.c_str(), mean[0], mean[1], mean[2])
+  std::cout << format("%s%d%s %s: mean position (%.2f, %.2f, %.2f) A", a.chain.c_str(),
+                      a.residue, a.insertion_code.c_str(), a.atom.c_str(), mean[0], mean[1],
+                      mean[2])
             << "\n";
   std::cout << "wrote " << a.output << "\n";
 }
@@ -415,7 +419,7 @@ struct PredictArgs {
   std::string protein, donor = "AlexaFluor 488", acceptor = "AlexaFluor 594", libname_1,
                        libname_2, output_prefix = "rotamer_fret";
   std::vector<int> residues;
-  std::vector<std::string> chains;
+  std::vector<std::string> chains, insertion_codes;
   double temperature = 300.0, r0 = 54.0, z_cutoff = 0.05;
   bool electrostatic = false, fixed_r0 = false;
   int max_frames = -1;
@@ -431,7 +435,8 @@ void run_predict(const PredictArgs& a) {
   // omitted chains match any chain: the library's empty list
   ProbeRotamer fret(a.protein, a.residues, a.chains, a.donor, a.acceptor, a.libname_1, a.libname_2,
                     a.temperature, a.electrostatic, "lj", true, 0.5, 1.0, a.fixed_r0, a.r0, "",
-                    a.z_cutoff, a.output_prefix, a.max_frames);
+                    a.z_cutoff, a.output_prefix, a.max_frames, std::vector<double>(),
+                    a.insertion_codes);
   fret.run();
   std::cout << "Wrote FRET prediction files with prefix " << py_repr(a.output_prefix) << "\n";
 }
@@ -448,7 +453,9 @@ column, and in PQR's charge column); `.dx` and `.mrc` write the density
 grid. PyMOL and VMD open all four.)doc");
     sub->add_option("-p,--pdb", a->pdb, "Structure to label.")->required();
     sub->add_option("-c,--chain", a->chain, "Chain of the site.")->required();
-    sub->add_option("-r,--residue", a->residue, "Residue number of the site.")->required();
+    add_residue_option(sub, "-r,--residue", &a->residue, &a->insertion_code,
+                       "Residue number of the site; 52A for an insertion code.")
+        ->required();
     sub->add_option("-a,--atom", a->atom, "Attachment atom.")->capture_default_str();
     sub->add_option("-o,--output", a->output,
                     "Output file; the extension picks the format (.xyz, .pqr, .dx, .mrc).")
@@ -589,7 +596,8 @@ decay is that expectation after each addition.)doc");
     sub->add_option("--protein", a->protein, "Protein PDB or RMF path.")
         ->required()
         ->check(CLI::ExistingPath);
-    sub->add_option("--residue", a->residues, "Placement residue number. Repeat twice.")
+    add_residues_option(sub, "--residue", &a->residues, &a->insertion_codes,
+                        "Placement residue number (52A for an insertion code). Repeat twice.")
         ->required();
     sub->add_option("--chain", a->chains, "Placement chain ID. Repeat twice.");
     sub->add_option("--donor", a->donor, "Donor dye name.")->capture_default_str();

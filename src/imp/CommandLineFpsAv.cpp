@@ -13,6 +13,7 @@
  */
 
 #include <IMP/bff/internal/CommandLineSubs.h>
+#include <IMP/bff/imp/IMPHierarchyBridge.h>
 
 #include <cstdlib>
 #include <iostream>
@@ -37,7 +38,7 @@ namespace cli {
 namespace fps_av {
 
 struct Args {
-  std::string pdb, chain, atom = "CB", dye, radii, output;
+  std::string pdb, chain, atom = "CB", dye, radii, output, insertion_code;
   int residue = 0;
   bool av1 = false, as_json = false;
   double linker_length = 0, linker_width = 0, grid = 0, clearance = 0;
@@ -105,10 +106,13 @@ void run(const Args& a) {
   selection.set_residue_index(a.residue);
   selection.set_atom_type(IMP::atom::AtomType(a.atom));
   if (!a.chain.empty()) selection.set_chain_id(a.chain);
-  const IMP::ParticlesTemp chosen = selection.get_selected_particles();
+  // a residue index selects 52, 52A and 52B alike
+  const IMP::ParticlesTemp chosen =
+      select_insertion_code(selection.get_selected_particles(), a.insertion_code);
   if (chosen.empty()) {
     throw SubError(a.pdb + " has no atom " + a.atom + " in residue " +
-                   (a.chain.empty() ? std::string("*") : a.chain) + format("%d", a.residue));
+                   (a.chain.empty() ? std::string("*") : a.chain) + format("%d", a.residue) +
+                   a.insertion_code);
   }
 
   IMP::Particle* particle = new IMP::Particle(model);
@@ -132,7 +136,9 @@ void run(const Args& a) {
   const IMP::algebra::Vector3D mean = av.get_mean_position(false);
   if (a.as_json) {
     OrderedJson out;
-    out.str("pdb", a.pdb).str("chain", a.chain).integer("residue", a.residue).str("atom", a.atom);
+    out.str("pdb", a.pdb).str("chain", a.chain).integer("residue", a.residue);
+    if (!a.insertion_code.empty()) out.str("insertion_code", a.insertion_code);
+    out.str("atom", a.atom);
     out.num("linker_length", length).num("linker_width", width);
     out.list("radii", {json_float(r[0]), json_float(r[1]), json_float(r[2])});
     out.num("grid", grid).num("clearance", used_clearance);
@@ -148,8 +154,8 @@ void run(const Args& a) {
     if (!radii_text.empty()) radii_text += ", ";
     radii_text += format("%g", r[i]);
   }
-  std::cout << format("site      %s%d %s", a.chain.empty() ? "*" : a.chain.c_str(), a.residue,
-                      a.atom.c_str())
+  std::cout << format("site      %s%d%s %s", a.chain.empty() ? "*" : a.chain.c_str(), a.residue,
+                      a.insertion_code.c_str(), a.atom.c_str())
             << "\n";
   std::cout << format("dye       L = %g A, W = %g A, radii = %s", length, width, radii_text.c_str())
             << "\n";
@@ -183,7 +189,9 @@ void add_fps_av_subs(CLI::App& app) {
       ->required()
       ->check(CLI::ExistingFile);
   sub->add_option("-c,--chain", a->chain, "Chain of the attachment site (default: any).");
-  sub->add_option("-r,--residue", a->residue, "Residue number of the attachment site.")->required();
+  add_residue_option(sub, "-r,--residue", &a->residue, &a->insertion_code,
+                     "Residue number of the attachment site; 52A for an insertion code.")
+      ->required();
   sub->add_option("-a,--atom", a->atom, "Attachment atom.")->capture_default_str();
   sub->add_option("-d,--dye", a->dye, "An FPS linker preset; sets length, width and radii.")
       ->check(CLI::IsMember(fps_av::preset_names()));

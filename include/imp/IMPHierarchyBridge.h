@@ -56,6 +56,19 @@ IMPBFFEXPORT void hierarchy_atom_coordinates(
 
 IMPBFFEXPORT std::string atom_name(IMP::atom::Atom atom);
 
+//! The PDB insertion code of the residue a particle is, or is in.
+/*! `"A"` for residue 52A; empty for a residue without one (IMP stores a
+    blank) and for a particle that is in no residue. */
+IMPBFFEXPORT std::string residue_insertion_code(IMP::Particle* particle);
+
+//! The particles whose residue has the insertion code \p insertion_code.
+/*! An `IMP::atom::Selection` by residue index takes 52, 52A and 52B alike;
+    this names one of them. An empty \p insertion_code keeps the residue
+    without one -- `52` is not `52A` -- so a structure without insertion codes
+    passes through whole. */
+IMPBFFEXPORT IMP::ParticlesTemp select_insertion_code(
+        const IMP::ParticlesTemp& particles, const std::string& insertion_code);
+
 /*!
     The atom name is the last whitespace-separated field of IMP's particle
     name: IMP names an atom `"Atom CB"`, and the caller wants `CB`.

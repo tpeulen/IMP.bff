@@ -46,6 +46,8 @@ IMP_SWIG_VALUE(IMP::bff, ProbeRotamerFrameResult, ProbeRotamerFrameResults);
 %attribute(IMP::bff::ProbeRotamerEnsemble, double, effective_sample_size,
            get_effective_sample_size);
 %attribute(IMP::bff::ProbeRotamerEnsemble, int, residue, get_residue);
+%attributestring(IMP::bff::ProbeRotamerEnsemble, std::string, insertion_code,
+                 get_insertion_code);
 %attributestring(IMP::bff::ProbeRotamerEnsemble, std::string, library, get_library);
 %attributestring(IMP::bff::ProbeRotamerEnsemble, std::string, chain, get_chain);
 

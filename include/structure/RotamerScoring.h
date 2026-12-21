@@ -258,14 +258,19 @@ IMPBFFEXPORT std::vector<int> hydrogen_mask(
     \p -1 / empty mean no site) is always masked, so the dye is not sterically
     blocked by the residue it is attached to. \p mask_backbone additionally
     masks the backbone names (CA, C, N, O) -- what the rotamer side wants and
-    the protein side does not.
+    the protein side does not. \p insertion_codes (one per atom, or empty for
+    none anywhere) and \p site_insertion_code name the site among 52, 52A and
+    52B; an empty code is the residue without one.
 */
 IMPBFFEXPORT std::vector<int> site_mask(
         const std::vector<std::string>& atom_names,
         const std::vector<int>& residue_indices,
         int site_residue, const std::string& site_chain,
         const std::vector<std::string>& chain_ids,
-        bool mask_backbone = true);
+        bool mask_backbone = true,
+        const std::vector<std::string>& insertion_codes =
+                std::vector<std::string>(),
+        const std::string& site_insertion_code = "");
 
 //! Point charges of a protein's atoms, by residue name.
 /*! ARG CZ and LYS NZ +1, ASP CG and GLU CD -1, HIS ND1/NE2 +0.25; 0 elsewhere. */
@@ -330,6 +335,10 @@ typedef std::vector<RotamerScoreResult> RotamerScoreResults;
     \param[in] potential "lj" or "gauss"
     \param[in] sigma_scaling,epsilon_scaling dye-probe scaling of the LJ
                parameters
+    \param[in] protein_insertion_codes one per protein atom, or empty for
+               none anywhere
+    \param[in] site_insertion_code the labelled residue's insertion code,
+               empty for none
     \return RotamerScoreResult -- uniform weights with partition 1.0 when a
             mask leaves nothing to score
     \throw ValueException for any other \p potential
@@ -351,7 +360,10 @@ IMPBFFEXPORT RotamerScoreResult get_rotamer_score(
         const std::vector<double>& rotamer_weights = std::vector<double>(),
         double temperature = 300.0, bool ignore_h = true,
         bool electrostatic = false, const std::string& potential = "lj",
-        double sigma_scaling = 0.5, double epsilon_scaling = 1.0);
+        double sigma_scaling = 0.5, double epsilon_scaling = 1.0,
+        const std::vector<std::string>& protein_insertion_codes =
+                std::vector<std::string>(),
+        const std::string& site_insertion_code = "");
 
 //! Iterative mean-field update of one dye's rotamer cluster weights.
 /*! Eq. 39-42 of IMP's RotamerCalculator: the dye-protein interaction energies

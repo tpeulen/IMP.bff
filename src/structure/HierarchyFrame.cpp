@@ -116,6 +116,7 @@ std::vector<ProteinFrame> internal::read_pdb_frames(
         f.coords.push_back(static_cast<double>(static_cast<float>(std::atof(field(line, 38, 8).c_str()))));
         f.coords.push_back(static_cast<double>(static_cast<float>(std::atof(field(line, 46, 8).c_str()))));
         f.residue_indices.push_back(resseq);
+        f.insertion_codes.push_back(internal::trimmed(field(line, 26, 1)));
         f.atom_names.push_back(name_from_particle_name(pname.str()));
         f.atom_types.push_back(type);
         f.resnames.push_back(resname);

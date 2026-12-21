@@ -293,19 +293,25 @@ IMP_VALUES(CrossLink, CrossLinks);
 IMPBFFEXPORT std::vector<CrossLink> read_xlink_table(const std::string& path);
 
 //! An atom named the way a flexible-residue file names one.
+/*! `insertion_code` is the residue's PDB insertion code (`"A"` for 52A),
+    empty for none -- the fps.json name, read from a FlexFit entry's
+    `insertion_code` when it has one. */
 struct IMPBFFEXPORT AtomReference {
     std::string chain_identifier, atom_name;
     int residue_seq_number;
+    std::string insertion_code;
 
     AtomReference() : residue_seq_number(0) {}
     AtomReference(const std::string& chain, int residue,
-                  const std::string& atom = "")
+                  const std::string& atom = "",
+                  const std::string& insertion_code = "")
         : chain_identifier(chain), atom_name(atom),
-          residue_seq_number(residue) {}
+          residue_seq_number(residue), insertion_code(insertion_code) {}
 
     IMP_SHOWABLE_INLINE(AtomReference,
                         out << "AtomReference(" << chain_identifier << ":"
-                            << residue_seq_number << ":" << atom_name << ")");
+                            << residue_seq_number << insertion_code << ":"
+                            << atom_name << ")");
 };
 IMP_VALUES(AtomReference, AtomReferences);
 

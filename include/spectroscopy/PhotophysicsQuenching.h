@@ -86,17 +86,22 @@ struct IMPBFFEXPORT Quencher {
     std::string asym_id;
     //! Set with `asym_id`; ignored when this describes a type.
     int seq_id;
+    //! The residue's insertion code (`"A"` for 52A), empty for none.
+    //! `_flr_poly_probe_position.pdbx_PDB_ins_code`.
+    std::string insertion_code;
 
     Quencher(std::string comp_id = "",
              const std::vector<std::string>& atom_ids =
                      std::vector<std::string>(),
-             std::string asym_id = "", int seq_id = -1);
+             std::string asym_id = "", int seq_id = -1,
+             std::string insertion_code = "");
 
     //! True when this describes a residue *type* rather than one residue.
     bool get_is_typed() const { return asym_id.empty() && seq_id < 0; }
 
     //! The same moiety, located at one residue of a structure.
-    Quencher at(std::string asym_id, int seq_id) const;
+    Quencher at(std::string asym_id, int seq_id,
+                std::string insertion_code = "") const;
 
     IMP_SHOWABLE(Quencher);
 };

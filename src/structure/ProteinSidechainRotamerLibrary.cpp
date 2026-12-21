@@ -5,6 +5,7 @@
 #include <IMP/bff/structure/ProteinSidechainRotamerLibrary.h>
 #include <IMP/bff/internal/OutputView.h>
 #include <IMP/bff/internal/ptolib.h>
+#include <IMP/bff/internal/Text.h>
 #include <IMP/bff/structure/ZMatrix.h>
 #include <IMP/algebra/Vector3D.h>
 #include <algorithm>
@@ -16,6 +17,7 @@
 #include <cstdio>
 #include <cstring>
 #include <sstream>
+#include <tuple>
 
 IMPBFF_BEGIN_NAMESPACE
 
@@ -330,7 +332,7 @@ std::string key(const std::string& name) {
 
 //! One residue's atoms, in structure order.
 struct Residue {
-    std::string chain, name;
+    std::string chain, name, insertion_code;
     int res_id;
     std::vector<std::size_t> atoms;
 };
@@ -400,23 +402,28 @@ algebra::Vector3D at(const std::vector<double>& xyz, std::size_t i) {
     return algebra::Vector3D(xyz[3 * i + 0], xyz[3 * i + 1], xyz[3 * i + 2]);
 }
 
-//! The residues of a structure, in order, keyed (chain, res_id, res_name).
+//! The residues of a structure, in order, keyed (chain, res_id, insertion
+//! code, res_name); \p insertion_codes may be empty, which is none anywhere.
 std::vector<Residue> residues(const std::vector<std::string>& chains,
                               const std::vector<int>& res_ids,
-                              const std::vector<std::string>& res_names) {
+                              const std::vector<std::string>& res_names,
+                              const std::vector<std::string>& insertion_codes) {
     std::vector<Residue> out;
-    std::map<std::pair<std::pair<std::string, int>, std::string>, std::size_t> index;
+    typedef std::tuple<std::string, int, std::string, std::string> Key;
+    std::map<Key, std::size_t> index;
     for (std::size_t i = 0; i < res_ids.size(); ++i) {
-        const std::pair<std::pair<std::string, int>, std::string> k(
-                std::make_pair(key(chains[i]), res_ids[i]), key(res_names[i]));
-        std::map<std::pair<std::pair<std::string, int>, std::string>,
-                 std::size_t>::const_iterator f = index.find(k);
+        const Key k(key(chains[i]), res_ids[i],
+                    i < insertion_codes.size() ? internal::trimmed(insertion_codes[i])
+                                               : std::string(),
+                    key(res_names[i]));
+        std::map<Key, std::size_t>::const_iterator f = index.find(k);
         if (f == index.end()) {
             index[k] = out.size();
             Residue r;
-            r.chain = k.first.first;
-            r.res_id = k.first.second;
-            r.name = k.second;
+            r.chain = std::get<0>(k);
+            r.res_id = std::get<1>(k);
+            r.insertion_code = std::get<2>(k);
+            r.name = std::get<3>(k);
             r.atoms.push_back(i);
             out.push_back(r);
         } else {
@@ -514,6 +521,7 @@ QuencherRotamerEnsemble build(const std::vector<Residue>& rs, std::size_t r,
     QuencherRotamerEnsemble out;
     out.chain = res.chain;
     out.res_id = res.res_id;
+    out.insertion_code = res.insertion_code;
     out.res_name = res.name;
     out.phi = std::numeric_limits<double>::quiet_NaN();
     out.psi = std::numeric_limits<double>::quiet_NaN();
@@ -607,6 +615,15 @@ void check_atoms(const std::vector<std::string>& chains,
     }
 }
 
+//! Insertion codes are one per atom, or none at all.
+void check_insertion_codes(const std::vector<std::string>& insertion_codes,
+                           const std::vector<int>& res_ids) {
+    if (!insertion_codes.empty() && insertion_codes.size() != res_ids.size()) {
+        IMP_THROW(insertion_codes.size() << " insertion codes for "
+                  << res_ids.size() << " atoms", ValueException);
+    }
+}
+
 }  // namespace qrot
 
 QuencherRotamerEnsemble quencher_rotamer_ensemble(
@@ -615,25 +632,32 @@ QuencherRotamerEnsemble quencher_rotamer_ensemble(
         const std::vector<std::string>& atom_names,
         const std::vector<double>& coords, const std::string& chain,
         int res_id, const std::string& library_path,
-        const std::vector<std::string>& quench_atoms, double clash) {
+        const std::vector<std::string>& quench_atoms, double clash,
+        const std::vector<std::string>& insertion_codes,
+        const std::string& insertion_code) {
     qrot::check_atoms(chains, res_ids, res_names, atom_names, coords);
-    const std::vector<qrot::Residue> rs = qrot::residues(chains, res_ids, res_names);
+    qrot::check_insertion_codes(insertion_codes, res_ids);
+    const std::vector<qrot::Residue> rs =
+            qrot::residues(chains, res_ids, res_names, insertion_codes);
     std::vector<double> phi, psi;
     qrot::backbone_angles(rs, atom_names, coords, phi, psi);
     const std::string c = qrot::key(chain);
+    const std::string icode = internal::trimmed(insertion_code);
     for (std::size_t r = 0; r < rs.size(); ++r) {
-        if (rs[r].res_id != res_id || (!c.empty() && rs[r].chain != c)) continue;
+        if (rs[r].res_id != res_id || rs[r].insertion_code != icode ||
+            (!c.empty() && rs[r].chain != c)) continue;
         bool has_centre = false;
         QuencherRotamerEnsemble out = qrot::build(rs, r, atom_names, coords, phi[r], psi[r],
                                                   library_path, quench_atoms, clash,
                                                   &has_centre);
         if (!has_centre) {
-            IMP_THROW("residue " << chain << res_id << " has none of the "
+            IMP_THROW("residue " << chain << res_id << icode << " has none of the "
                       "quenching atoms", ValueException);
         }
         return out;
     }
-    IMP_THROW("no residue " << chain << res_id << " in the structure", ValueException);
+    IMP_THROW("no residue " << chain << res_id << icode << " in the structure",
+              ValueException);
 }
 
 QuencherRotamerEnsembles quencher_rotamer_ensembles(
@@ -643,13 +667,16 @@ QuencherRotamerEnsembles quencher_rotamer_ensembles(
         const std::vector<double>& coords,
         const std::vector<std::string>& residue_types,
         const std::string& library_path,
-        const std::map<std::string, ResidueQuenching>& table, double clash) {
+        const std::map<std::string, ResidueQuenching>& table, double clash,
+        const std::vector<std::string>& insertion_codes) {
     qrot::check_atoms(chains, res_ids, res_names, atom_names, coords);
+    qrot::check_insertion_codes(insertion_codes, res_ids);
     const std::map<std::string, ResidueQuenching> full =
             table.empty() ? amino_acid_quenching_defaults() : table;
     std::set<std::string> types;
     for (std::size_t t = 0; t < residue_types.size(); ++t) types.insert(qrot::key(residue_types[t]));
-    const std::vector<qrot::Residue> rs = qrot::residues(chains, res_ids, res_names);
+    const std::vector<qrot::Residue> rs =
+            qrot::residues(chains, res_ids, res_names, insertion_codes);
     std::vector<double> phi, psi;
     qrot::backbone_angles(rs, atom_names, coords, phi, psi);
     QuencherRotamerEnsembles out;

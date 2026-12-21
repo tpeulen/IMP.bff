@@ -22,6 +22,7 @@
 #include <IMP/bff/spectroscopy/States.h>
 #include <IMP/bff/internal/NumpyCompat.h>
 #include <IMP/bff/internal/json.h>
+#include <IMP/bff/internal/Text.h>
 
 #include <algorithm>
 #include <cctype>
@@ -266,9 +267,11 @@ void build(const AVRotamerCase& c, double temperature, std::vector<AVRotamerPosi
       chain = pos["chain_identifier"].get<std::string>();
     }
     const int residue = pos["residue_seq_number"].get<int>();
+    const std::string icode =
+            internal::trimmed(pos.value("insertion_code", std::string()));
     ProbeRotamerSiteOptions options(temperature);
-    ProbeRotamerEnsemble ens =
-            ProbeRotamerEnsemble::from_site(c.pdb, chain, residue, c.libraries[k], options, name);
+    ProbeRotamerEnsemble ens = ProbeRotamerEnsemble::from_site(
+            c.pdb, chain, residue, c.libraries[k], options, name, 0, icode);
 
     // the interpenetration of the ensemble with the protein outside its residue
     const std::string ens_chain = ens.get_chain();
@@ -276,6 +279,8 @@ void build(const AVRotamerCase& c, double temperature, std::vector<AVRotamerPosi
     std::vector<double> prot;
     for (std::size_t i = 0; i < n_protein; ++i) {
       const bool same = frame.residue_indices[i] == ens.get_residue() &&
+                        (i < frame.insertion_codes.size() ? frame.insertion_codes[i]
+                                                          : std::string()) == icode &&
                         (p_chain[i].empty() || p_chain[i] == ens_chain_upper || ens_chain.empty());
       if (p_heavy[i] && !same) {
         prot.push_back(frame.coords[3 * i]);

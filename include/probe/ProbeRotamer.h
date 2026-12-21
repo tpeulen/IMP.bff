@@ -178,6 +178,9 @@ IMPBFF_BEGIN_NAMESPACE
     \param[in] chain the chain asked for; empty matches any
     \param[in] residue the residue number asked for
     \param[out] out_view,n_out_view nine values: CA, then N, then C
+    \param[in] insertion_codes one per atom, or empty for none anywhere
+    \param[in] insertion_code the residue's insertion code (`"A"` for 52A);
+               empty asks for the residue without one
     \throw ValueException when CA, N or C is missing
 */
 IMPBFFEXPORT void resolve_backbone_site(
@@ -186,7 +189,10 @@ IMPBFFEXPORT void resolve_backbone_site(
         const std::vector<std::string>& chain_ids,
         const std::vector<int>& residue_indices,
         const std::string& chain, int residue,
-        double** out_view, int* n_out_view);
+        double** out_view, int* n_out_view,
+        const std::vector<std::string>& insertion_codes =
+                std::vector<std::string>(),
+        const std::string& insertion_code = "");
 
 //! The site frame's rotation: rows are x (CA->N), y (in the N-CA-C plane),
 //! z = x cross y.
@@ -449,6 +455,7 @@ class IMPBFFEXPORT ProbeRotamerEnsemble : public States {
     double partition_;
     std::string library_, chain_;
     int residue_;
+    std::string insertion_code_;
 
 public:
     //! \param[in] points flat (x, y, z, w) per rotamer -- centre and weight
@@ -461,7 +468,7 @@ public:
         \param[in] energies one per rotamer, the interaction energy scored
         \param[in] partition the Boltzmann partition function Z
         \param[in] library the library's *name* -- never a rendering of it
-        \param[in] chain,residue the site */
+        \param[in] chain,residue,insertion_code the site */
     ProbeRotamerEnsemble(
             const std::vector<double>& points = std::vector<double>(),
             const std::vector<double>& attachment_point =
@@ -477,7 +484,8 @@ public:
                     std::vector<std::string>(),
             const std::vector<double>& energies = std::vector<double>(),
             double partition = 0.0, const std::string& library = "",
-            const std::string& chain = "", int residue = 0);
+            const std::string& chain = "", int residue = 0,
+            const std::string& insertion_code = "");
 
     //! Every atom of every rotamer, flat `n_rotamers * n_atoms * 3`.
     void get_atoms(double** out_view, int* n_out_view) const;
@@ -495,6 +503,8 @@ public:
     std::string get_library() const { return library_; }
     std::string get_chain() const { return chain_; }
     int get_residue() const { return residue_; }
+    //! The site residue's insertion code, empty for none.
+    std::string get_insertion_code() const { return insertion_code_; }
     int get_n_rotamers() const { return get_n_points(); }
     //! Atoms per rotamer; zero when the ensemble carries no atoms.
     int get_n_atoms() const;
@@ -562,7 +572,9 @@ public:
         \param[in] library the rotamer library, with its metadata
         \param[in] options the screening parameters
         \param[in] position_name the ensemble's name; empty makes it
-                   `<chain><residue>`
+                   `<chain><residue><insertion_code>`
+        \param[in] insertion_code the site residue's insertion code (`"A"` for
+                   52A); empty is the residue without one
         \throw ValueException when the site has no CA, N or C, or when a
                selector matches no atom
     */
@@ -570,7 +582,8 @@ public:
             const ProteinFrame& frame, const std::string& chain, int residue,
             const ProbeRotamerLibrary& library,
             const ProbeRotamerSiteOptions& options = ProbeRotamerSiteOptions(),
-            const std::string& position_name = "");
+            const std::string& position_name = "",
+            const std::string& insertion_code = "");
 
     //! The same, reading the structure and the library from their files.
     /*! A separate name and not an overload: SWIG turns keyword arguments off
@@ -583,13 +596,16 @@ public:
         \param[in] options the screening parameters
         \param[in] position_name the ensemble's name
         \param[in] frame_index which model of a multi-MODEL PDB
+        \param[in] insertion_code the site residue's insertion code, empty
+                   for none
         \throw ValueException when \p frame_index is past the last model
     */
     static ProbeRotamerEnsemble from_site(
             const std::string& structure, const std::string& chain,
             int residue, const std::string& library,
             const ProbeRotamerSiteOptions& options = ProbeRotamerSiteOptions(),
-            const std::string& position_name = "", int frame_index = 0);
+            const std::string& position_name = "", int frame_index = 0,
+            const std::string& insertion_code = "");
 
     IMP_SHOWABLE_INLINE(ProbeRotamerEnsemble,
                         out << "RotamerEnsemble(" << get_n_rotamers()
@@ -693,6 +709,8 @@ class IMPBFFEXPORT ProbeRotamer {
     std::vector<ProteinFrame> frames_;
     std::vector<int> residues_;
     std::vector<std::string> chains_;
+    //! Two, the sites' insertion codes; empty strings for none.
+    std::vector<std::string> insertion_codes_;
     std::string donor_, acceptor_, libname_1_, libname_2_, r0lib_;
     std::string output_prefix_;
     ProbeRotamerSiteOptions site_;
@@ -705,6 +723,8 @@ class IMPBFFEXPORT ProbeRotamer {
             edynamic2_;
 
     void load_libraries();
+    //! Site \p k as the file names spell it: `52`, `52A`.
+    std::string site_text(int k) const;
     void write_summary(const std::string& prefix,
                        const std::vector<double>& k2,
                        const std::vector<double>& es,
@@ -721,7 +741,8 @@ class IMPBFFEXPORT ProbeRotamer {
                 const ProbeRotamerSiteOptions& site, bool fixed_R0, double r0,
                 const std::string& r0lib, double z_cutoff,
                 const std::string& output_prefix,
-                const std::vector<double>& user_weights);
+                const std::vector<double>& user_weights,
+                const std::vector<std::string>& insertion_codes);
 
 public:
     //! \param[in] protein a PDB (or multi-MODEL PDB) path
@@ -745,6 +766,9 @@ public:
         \param[in] output_prefix what #save writes its files under
         \param[in] max_frames stop after this many; negative reads all
         \param[in] user_weights one per frame, for the summary table
+        \param[in] insertion_codes the two residues' insertion codes (`"A"`
+                   for 52A), or empty for none; the output files then name
+                   the site `52A`
         \throw ValueException unless exactly two residues are given */
     ProbeRotamer(const std::string& protein,
                 const std::vector<int>& residues = std::vector<int>(),
@@ -762,7 +786,9 @@ public:
                 const std::string& output_prefix = "res",
                 int max_frames = -1,
                 const std::vector<double>& user_weights =
-                        std::vector<double>());
+                        std::vector<double>(),
+                const std::vector<std::string>& insertion_codes =
+                        std::vector<std::string>());
 
     //! The same, over frames a caller already has.
     /*! The door for the formats this module does not read itself: an RMF
@@ -787,7 +813,9 @@ public:
                 bool fixed_R0 = false, double r0 = 54.0,
                 const std::string& r0lib = "", double z_cutoff = 0.05,
             const std::string& output_prefix = "res",
-            const std::vector<double>& user_weights = std::vector<double>());
+            const std::vector<double>& user_weights = std::vector<double>(),
+            const std::vector<std::string>& insertion_codes =
+                    std::vector<std::string>());
 
     //! What one frame says: both partition functions, ⟨κ²⟩ and the three
     //! efficiencies.
@@ -844,6 +872,7 @@ public:
     //! The two labelled residues, and the chains they are on.
     std::vector<int> get_residues() const { return residues_; }
     std::vector<std::string> get_chains() const { return chains_; }
+    std::vector<std::string> get_insertion_codes() const { return insertion_codes_; }
     //! The two dyes, and the two libraries screened at their sites.
     std::string get_donor() const { return donor_; }
     std::string get_acceptor() const { return acceptor_; }

@@ -478,8 +478,11 @@ void resolve_backbone_site(const std::vector<double>& coords,
                            const std::vector<std::string>& chain_ids,
                            const std::vector<int>& residue_indices,
                            const std::string& chain, int residue,
-                           double** out_view, int* n_out_view) {
+                           double** out_view, int* n_out_view,
+                           const std::vector<std::string>& insertion_codes,
+                           const std::string& insertion_code) {
     const std::string chain_id = rs_upper(rs_strip(chain));
+    const std::string icode = rs_strip(insertion_code);
     double found[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
     bool have[3] = {false, false, false};
     const std::size_t n = atom_names.size();
@@ -500,6 +503,11 @@ void resolve_backbone_site(const std::vector<double>& coords,
             residue_indices[i] != residue) {
             continue;
         }
+        // 52, 52A and 52B share a number; the code says which one
+        if ((i < insertion_codes.size() ? rs_strip(insertion_codes[i])
+                                        : std::string()) != icode) {
+            continue;
+        }
         found[which * 3 + 0] = coords[i * 3];
         found[which * 3 + 1] = coords[i * 3 + 1];
         found[which * 3 + 2] = coords[i * 3 + 2];
@@ -510,7 +518,7 @@ void resolve_backbone_site(const std::vector<double>& coords,
         if (!have[k]) {
             IMP_THROW("Missing backbone atom " << names[k] << " for chain "
                       << (chain.empty() ? std::string("A") : chain)
-                      << " residue " << residue, ValueException);
+                      << " residue " << residue << icode, ValueException);
         }
     }
     double* out = internal::new_double_view(9, out_view, n_out_view);
@@ -1256,11 +1264,12 @@ ProbeRotamerEnsemble::ProbeRotamerEnsemble(
         const std::vector<std::string>& atom_names,
         const std::vector<std::string>& resnames,
         const std::vector<double>& energies, double partition,
-        const std::string& library, const std::string& chain, int residue)
+        const std::string& library, const std::string& chain, int residue,
+        const std::string& insertion_code)
     : States(points, attachment_point, orientations, position_name, params),
       atoms_(atoms), atom_names_(atom_names), resnames_(resnames),
       energies_(energies), partition_(partition), library_(library),
-      chain_(chain), residue_(residue) {}
+      chain_(chain), residue_(residue), insertion_code_(insertion_code) {}
 
 void ProbeRotamerEnsemble::get_atoms(double** out_view, int* n_out_view) const {
     internal::copy_to_view(atoms_, out_view, n_out_view);
@@ -1315,11 +1324,13 @@ double ProbeRotamerEnsemble::get_effective_sample_size() const {
 ProbeRotamerEnsemble ProbeRotamerEnsemble::from_frame(
         const ProteinFrame& frame, const std::string& chain, int residue,
         const ProbeRotamerLibrary& library, const ProbeRotamerSiteOptions& options,
-        const std::string& position_name) {
+        const std::string& position_name, const std::string& insertion_code_in) {
+    const std::string insertion_code = rs_strip(insertion_code_in);
     internal::OwnedView backbone;
     resolve_backbone_site(frame.coords, frame.atom_names, frame.chain_ids,
                           frame.residue_indices, chain, residue,
-                          &backbone.data, &backbone.size);
+                          &backbone.data, &backbone.size,
+                          frame.insertion_codes, insertion_code);
     const std::vector<double> ca(backbone.data, backbone.data + 3);
     const std::vector<double> n_atom(backbone.data + 3, backbone.data + 6);
     const std::vector<double> c_atom(backbone.data + 6, backbone.data + 9);
@@ -1342,7 +1353,7 @@ ProbeRotamerEnsemble ProbeRotamerEnsemble::from_frame(
             frame.residue_indices, frame.chain_ids, residue, chain,
             library.weights, options.temperature, options.ignore_h,
             options.electrostatic, options.potential, options.sigma_scaling,
-            options.epsilon_scaling);
+            options.epsilon_scaling, frame.insertion_codes, insertion_code);
 
     const int n_atoms = static_cast<int>(library.atom_names.size());
     const int n_rotamers =
@@ -1405,6 +1416,7 @@ ProbeRotamerEnsemble ProbeRotamerEnsemble::from_frame(
     params["library"] = library_name;
     params["chain"] = chain;
     params["residue"] = number_text(residue);
+    if (!insertion_code.empty()) params["insertion_code"] = insertion_code;
     params["temperature"] = number_text(options.temperature);
     params["electrostatic"] = bool_text(options.electrostatic);
     params["potential"] = options.potential;
@@ -1414,12 +1426,12 @@ ProbeRotamerEnsemble ProbeRotamerEnsemble::from_frame(
     params["partition"] = number_text(score.partition);
 
     std::string name = position_name;
-    if (name.empty()) name = chain + number_text(residue);
+    if (name.empty()) name = chain + number_text(residue) + insertion_code;
 
     return ProbeRotamerEnsemble(points, ca, mu, name, params, rotamers,
                            library.atom_names, library.resnames,
                            score.energies, score.partition, library_name,
-                           chain, residue);
+                           chain, residue, insertion_code);
 }
 
 ProbeRotamerEnsemble ProbeRotamerEnsemble::from_site(const std::string& structure,
@@ -1428,7 +1440,8 @@ ProbeRotamerEnsemble ProbeRotamerEnsemble::from_site(const std::string& structur
                                            const std::string& library,
                                            const ProbeRotamerSiteOptions& options,
                                            const std::string& position_name,
-                                           int frame_index) {
+                                           int frame_index,
+                                           const std::string& insertion_code) {
     const std::vector<ProteinFrame> frames =
             load_protein_frames(structure, frame_index + 1);
     if (frame_index >= static_cast<int>(frames.size())) {
@@ -1437,7 +1450,8 @@ ProbeRotamerEnsemble ProbeRotamerEnsemble::from_site(const std::string& structur
                   IMP::ValueException);
     }
     return from_frame(frames[frame_index], chain, residue,
-                      load_probe_rotamer_library(library), options, position_name);
+                      load_probe_rotamer_library(library), options, position_name,
+                      insertion_code);
 }
 
 // --------------------------------------------------------------------------
@@ -1648,6 +1662,10 @@ void finite_pairs(const std::vector<double>& values,
 
 }  // namespace
 
+std::string ProbeRotamer::site_text(int k) const {
+    return std::to_string(residues_[k]) + insertion_codes_[k];
+}
+
 void ProbeRotamer::load_libraries() {
     if (residues_.size() != 2) {
         IMP_THROW("the residue list must contain exactly 2 residue numbers, "
@@ -1655,6 +1673,13 @@ void ProbeRotamer::load_libraries() {
                   ValueException);
     }
     while (chains_.size() < 2) chains_.push_back(std::string());
+    if (insertion_codes_.size() > 2) {
+        IMP_THROW("two residues take two insertion codes, not "
+                  << insertion_codes_.size(), ValueException);
+    }
+    insertion_codes_.resize(2);
+    for (std::size_t k = 0; k < 2; ++k)
+        insertion_codes_[k] = rs_strip(insertion_codes_[k]);
     lib_1_ = load_probe_rotamer_library(libname_1_);
     lib_2_ = load_probe_rotamer_library(libname_2_);
 }
@@ -1668,9 +1693,10 @@ ProbeRotamer::ProbeRotamer(
         double epsilon_scaling, bool fixed_R0, double r0,
         const std::string& r0lib, double z_cutoff,
         const std::string& output_prefix, int max_frames,
-        const std::vector<double>& user_weights)
+        const std::vector<double>& user_weights,
+        const std::vector<std::string>& insertion_codes)
     : frames_(load_protein_frames(protein, max_frames)), residues_(residues),
-      chains_(chains), donor_(donor), acceptor_(acceptor),
+      chains_(chains), insertion_codes_(insertion_codes), donor_(donor), acceptor_(acceptor),
       libname_1_(libname_1), libname_2_(libname_2), r0lib_(r0lib),
       output_prefix_(output_prefix),
       site_(temperature, electrostatic, potential, ign_H, sigma_scaling,
@@ -1690,8 +1716,10 @@ ProbeRotamer::ProbeRotamer(const std::vector<ProteinFrame>& frames,
                          const ProbeRotamerSiteOptions& site, bool fixed_R0,
                          double r0, const std::string& r0lib, double z_cutoff,
                          const std::string& output_prefix,
-                         const std::vector<double>& user_weights)
-    : frames_(frames), residues_(residues), chains_(chains), donor_(donor),
+                         const std::vector<double>& user_weights,
+                         const std::vector<std::string>& insertion_codes)
+    : frames_(frames), residues_(residues), chains_(chains),
+      insertion_codes_(insertion_codes), donor_(donor),
       acceptor_(acceptor), libname_1_(libname_1), libname_2_(libname_2),
       r0lib_(r0lib), output_prefix_(output_prefix), site_(site),
       fixed_r0_(fixed_R0), r0_(r0), z_cutoff_(z_cutoff),
@@ -1709,21 +1737,22 @@ ProbeRotamer ProbeRotamer::from_frames(
         double epsilon_scaling, bool fixed_R0, double r0,
         const std::string& r0lib, double z_cutoff,
         const std::string& output_prefix,
-        const std::vector<double>& user_weights) {
+        const std::vector<double>& user_weights,
+        const std::vector<std::string>& insertion_codes) {
     return ProbeRotamer(frames, residues, chains, donor, acceptor, libname_1,
                        libname_2,
                        ProbeRotamerSiteOptions(temperature, electrostatic,
                                           potential, ign_H, sigma_scaling,
                                           epsilon_scaling),
                        fixed_R0, r0, r0lib, z_cutoff, output_prefix,
-                       user_weights);
+                       user_weights, insertion_codes);
 }
 
 ProbeRotamerFrameResult ProbeRotamer::frame_fret(const ProteinFrame& frame) {
     const ProbeRotamerEnsemble donor = ProbeRotamerEnsemble::from_frame(
-            frame, chains_[0], residues_[0], lib_1_, site_);
+            frame, chains_[0], residues_[0], lib_1_, site_, "", insertion_codes_[0]);
     const ProbeRotamerEnsemble acceptor = ProbeRotamerEnsemble::from_frame(
-            frame, chains_[1], residues_[1], lib_2_, site_);
+            frame, chains_[1], residues_[1], lib_2_, site_, "", insertion_codes_[1]);
 
     ProbeRotamerFrameResult out;
     out.z_donor = donor.get_partition();
@@ -1804,7 +1833,7 @@ void ProbeRotamer::write_summary(const std::string& prefix,
         }
     }
     std::ostringstream path;
-    path << prefix << "-data-" << residues_[0] << "-" << residues_[1] << ".dat";
+    path << prefix << "-data-" << site_text(0) << "-" << site_text(1) << ".dat";
     save_txt(path.str(), rows, 3,
              "quantity Average SD SE\nk2 Estatic Edynamic1 Edynamic2");
 }
@@ -1814,7 +1843,7 @@ void ProbeRotamer::save(const std::string& output_prefix) {
     const std::string prefix =
             output_prefix.empty() ? output_prefix_ : output_prefix;
     std::ostringstream tail;
-    tail << "-" << residues_[0] << "-" << residues_[1] << ".dat";
+    tail << "-" << site_text(0) << "-" << site_text(1) << ".dat";
 
     internal::OwnedView ws;
     frame_weights_from_partitions(z_values_.empty() ? NULL : &z_values_[0],
@@ -1854,7 +1883,7 @@ void ProbeRotamer::reweight(bool boltzmann_weights,
     const std::string prefix =
             output_prefix.empty() ? output_prefix_ : output_prefix;
     std::ostringstream tail;
-    tail << "-" << residues_[0] << "-" << residues_[1] << ".dat";
+    tail << "-" << site_text(0) << "-" << site_text(1) << ".dat";
 
     if (boltzmann_weights) {
         std::vector<double> z = load_txt(output_prefix_ + "-Z" + tail.str());

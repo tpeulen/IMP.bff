@@ -393,14 +393,21 @@ std::vector<int> site_mask(const std::vector<std::string>& atom_names,
                            const std::vector<int>& residue_indices,
                            int site_residue, const std::string& site_chain,
                            const std::vector<std::string>& chain_ids,
-                           bool mask_backbone) {
+                           bool mask_backbone,
+                           const std::vector<std::string>& insertion_codes,
+                           const std::string& site_insertion_code) {
     const std::size_t n = atom_names.size();
+    const std::string site_code = internal::trimmed(site_insertion_code);
     std::vector<int> out(n, 0);
     for (std::size_t i = 0; i < n; i++) {
         const int residx = i < residue_indices.size() ? residue_indices[i] : -1;
         const bool same_chain = site_chain.empty() || i >= chain_ids.size() ||
                 upper(chain_ids[i]) == upper(site_chain);
-        if (site_residue >= 0 && same_chain && residx == site_residue) {
+        const bool same_code =
+                (i < insertion_codes.size() ? internal::trimmed(insertion_codes[i])
+                                            : std::string()) == site_code;
+        if (site_residue >= 0 && same_chain && residx == site_residue &&
+            same_code) {
             out[i] = 1;
             continue;
         }
@@ -532,7 +539,9 @@ RotamerScoreResult get_rotamer_score(
         const std::vector<double>& rotamer_weights,
         double temperature, bool ignore_h, bool electrostatic,
         const std::string& potential, double sigma_scaling,
-        double epsilon_scaling) {
+        double epsilon_scaling,
+        const std::vector<std::string>& protein_insertion_codes,
+        const std::string& site_insertion_code) {
     const int potential_code = potential == "lj" ? PROBE_ROTAMER_POTENTIAL_LJ
             : potential == "gauss" ? PROBE_ROTAMER_POTENTIAL_GAUSS
             : -1;
@@ -561,7 +570,8 @@ RotamerScoreResult get_rotamer_score(
         const std::vector<int> p_h = hydrogen_mask(protein_atom_names);
         const std::vector<int> p_site = site_mask(
                 protein_atom_names, protein_residue_indices, site_residue,
-                site_chain, protein_chain_ids, false);
+                site_chain, protein_chain_ids, false, protein_insertion_codes,
+                site_insertion_code);
         for (int i = 0; i < n_prot; i++) {
             if ((ignore_h && p_h[i]) || p_site[i]) protein_keep[i] = 0;
         }

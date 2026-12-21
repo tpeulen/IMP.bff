@@ -102,7 +102,8 @@ struct MolecularProbeSimulation::Impl {
 MolecularProbeSimulation::MolecularProbeSimulation(const ProteinFrame& protein, const ProteinFrame& dye,
                              const std::string& dye_mol2,
                              const std::string& chain, int residue,
-                             const std::string& parameters)
+                             const std::string& parameters,
+                             const std::string& insertion_code)
     : impl_(new Impl()) {
     impl_->read(parameters);
     impl_->model = new IMP::Model();
@@ -112,7 +113,7 @@ MolecularProbeSimulation::MolecularProbeSimulation(const ProteinFrame& protein, 
     const std::vector<ProbeAttachment> done = attach_probes(
             impl_->protein,
             std::vector<ProbeAttachment>(
-                    1, ProbeAttachment(impl_->dye, chain, residue)),
+                    1, ProbeAttachment(impl_->dye, chain, residue, insertion_code)),
             impl_->strip_site_sidechain);
     impl_->n_stripped = done.empty() ? 0 : done[0].get_n_stripped();
 
@@ -120,7 +121,7 @@ MolecularProbeSimulation::MolecularProbeSimulation(const ProteinFrame& protein, 
             impl_->protein, impl_->dye, dye_mol2, chain, residue,
             impl_->integrator, impl_->temperature, impl_->timestep_fs,
             impl_->friction_ps, impl_->interaction_sphere, impl_->repulsion_k,
-            impl_->seed));
+            impl_->seed, insertion_code));
 }
 
 std::string MolecularProbeSimulation::get_parameters() const { return impl_->write(); }
@@ -197,6 +198,14 @@ ProteinFrame MolecularProbeSimulation::get_labelled_frame() const {
     out.residue_indices.insert(out.residue_indices.end(),
                                label.residue_indices.begin(),
                                label.residue_indices.end());
+    // the insertion codes stay parallel to the atoms, or stay absent
+    if (!out.insertion_codes.empty() || !label.insertion_codes.empty()) {
+        std::vector<std::string> codes = label.insertion_codes;
+        codes.resize(label.residue_indices.size());
+        out.insertion_codes.resize(out.residue_indices.size() - codes.size());
+        out.insertion_codes.insert(out.insertion_codes.end(), codes.begin(),
+                                   codes.end());
+    }
     return out;
 }
 

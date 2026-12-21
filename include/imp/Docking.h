@@ -92,6 +92,8 @@ IMP_VALUES(PairDistance, PairDistances);
 struct IMPBFFEXPORT ReferenceAtom {
     std::string chain_identifier;
     int residue_seq_number;
+    //! The residue's PDB insertion code (`"A"` for 52A), empty for none.
+    std::string insertion_code;
     std::string atom_name;
     //! PDB serial in the file the frame was measured in; non-positive is unset.
     /*! A serial identifies an atom only within the file it was written in.
@@ -109,7 +111,8 @@ struct IMPBFFEXPORT ReferenceAtom {
 
     IMP_SHOWABLE_INLINE(ReferenceAtom,
                         out << "ReferenceAtom(" << chain_identifier << ":"
-                            << residue_seq_number << ":" << atom_name << ")");
+                            << residue_seq_number << insertion_code << ":"
+                            << atom_name << ")");
 };
 IMP_VALUES(ReferenceAtom, ReferenceAtoms);
 

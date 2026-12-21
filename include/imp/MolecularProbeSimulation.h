@@ -68,13 +68,16 @@ class IMPBFFEXPORT MolecularProbeSimulation : public ProbeSimulation {
                    far around the site the protein pushes back),
                    `repulsion_k`, `seed` (negative leaves the generator
                    alone), `strip_site_sidechain`.
+        \param[in] insertion_code the site residue's insertion code (`"A"`
+                   for 52A), empty for none
         \throw ValueException when the site is not in the structure, or for
                an integrator that is neither `md` nor `bd`
         \throw IOException when the MOL2 cannot be read
     */
     MolecularProbeSimulation(const ProteinFrame& protein, const ProteinFrame& dye,
                   const std::string& dye_mol2, const std::string& chain,
-                  int residue, const std::string& parameters = "");
+                  int residue, const std::string& parameters = "",
+                  const std::string& insertion_code = "");
 
     //! The dye's atoms -- the ones that move.
     int get_n_atoms() const override;

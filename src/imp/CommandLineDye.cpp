@@ -356,7 +356,7 @@ void run_reconstruct(const ReconstructArgs& a) {
 // ---- sample-rotamer ----------------------------------------------------------
 
 struct SampleRotamerArgs {
-  std::string protein_pdb, chain = "A", dye, output_rmf;
+  std::string protein_pdb, chain = "A", dye, output_rmf, insertion_code;
   int residue = 0, n_samples = 100;
 };
 
@@ -372,10 +372,11 @@ void run_sample_rotamer(const SampleRotamerArgs& a) {
       IMP::core::XYZR::setup_particle(dye_leaves[i].get_particle(), 1.0);
     }
   }
-  attach_probes(protein, std::vector<ProbeAttachment>(1, ProbeAttachment(dye_hier, a.chain, a.residue)),
+  attach_probes(protein, std::vector<ProbeAttachment>(1, ProbeAttachment(dye_hier, a.chain, a.residue, a.insertion_code)),
                 true);
   // `resolve_probe_site` answers CA, N, C in that order
-  const IMP::ParticlesTemp site = resolve_probe_site(protein, a.chain, a.residue);
+  const IMP::ParticlesTemp site =
+      resolve_probe_site(protein, a.chain, a.residue, a.insertion_code);
   const IMP::algebra::Vector3D ca = IMP::core::XYZ(site[0]).get_coordinates();
   const IMP::algebra::Vector3D n = IMP::core::XYZ(site[1]).get_coordinates();
   const IMP::algebra::Vector3D c = IMP::core::XYZ(site[2]).get_coordinates();
@@ -399,7 +400,7 @@ void run_sample_rotamer(const SampleRotamerArgs& a) {
 // ---- sample-dof-walk ---------------------------------------------------------
 
 struct DofWalkArgs {
-  std::string protein_pdb, chain = "A", dye, linker, output_rmf;
+  std::string protein_pdb, chain = "A", dye, linker, output_rmf, insertion_code;
   int residue = 0, n_steps = 1000, seed = 42;
 };
 
@@ -434,7 +435,8 @@ void run_dof_walk(const DofWalkArgs& a) {
   root.add_child(dye_hier);
 
   const ProbeCollisionWalk walk =
-      probe_collision_walk(protein, dye_hier, geometry, a.chain, a.residue, a.n_steps, a.seed, 10);
+      probe_collision_walk(protein, dye_hier, geometry, a.chain, a.residue, a.n_steps, a.seed, 10,
+                           35.0, 0.1, 1.0, 1.2 * 0.8, a.insertion_code);
 
   const IMP::atom::Hierarchies leaves = IMP::atom::get_leaves(root);
   // the protein does not move; each saved frame is it plus the probe's walk
@@ -457,7 +459,8 @@ void run_dof_walk(const DofWalkArgs& a) {
 // ---- sample-langevin ---------------------------------------------------------
 
 struct LangevinArgs {
-  std::string protein_pdb, chain = "A", dye = "alexa488", integrator = "md", output_rmf;
+  std::string protein_pdb, chain = "A", dye = "alexa488", integrator = "md", output_rmf,
+      insertion_code;
   int residue = 0, n_steps = 20000, write_every = 100, minimize_steps = 200, seed = 42;
   double temperature = 300.0, timestep_fs = -1.0, friction_ps = 10.0, interaction_sphere = 25.0;
 };
@@ -468,11 +471,11 @@ void run_langevin(const LangevinArgs& a) {
   IMP_NEW(IMP::Model, model, ());
   IMP::atom::Hierarchy protein = read_pdb(protein_path, model, new IMP::atom::NonWaterPDBSelector());
   IMP::atom::Hierarchy dye_hier = IMP::atom::read_mol2(mol2, model);
-  attach_probes(protein, std::vector<ProbeAttachment>(1, ProbeAttachment(dye_hier, a.chain, a.residue)),
+  attach_probes(protein, std::vector<ProbeAttachment>(1, ProbeAttachment(dye_hier, a.chain, a.residue, a.insertion_code)),
                 true);
   AttachedProbeDynamics sampler(protein, dye_hier, mol2, a.chain, a.residue, a.integrator,
                                 a.temperature, a.timestep_fs, a.friction_ps, a.interaction_sphere,
-                                10.0, a.seed);
+                                10.0, a.seed, a.insertion_code);
   if (a.minimize_steps > 0) sampler.minimize(a.minimize_steps);
   const std::string out_dir = path_dirname(path_abs(a.output_rmf));
   if (!out_dir.empty()) make_directory(out_dir);
@@ -577,9 +580,11 @@ void run_label_fp(const LabelFpArgs& a) {
   for (std::size_t s = 0; s < a.sites.size(); ++s) {
     const std::vector<std::string> parts = split(a.sites[s], ':');
     if (parts.size() < 2) throw SubError("--site " + a.sites[s] + " is not residue:fp[:chain][:anchor]");
-    char* end = nullptr;
-    const long res_num = std::strtol(parts[0].c_str(), &end, 10);
-    if (parts[0].empty() || *end != '\0') {
+    int res_num = 0;
+    std::string res_icode;
+    try {
+      parse_residue_text(parts[0], &res_num, &res_icode);
+    } catch (const CLI::ValidationError&) {
       throw SubError("--site " + a.sites[s] + ": '" + parts[0] + "' is not a residue number");
     }
     const std::string fp_type = parts[1];
@@ -608,9 +613,9 @@ void run_label_fp(const LabelFpArgs& a) {
     }
     const int fp_anchor_res = upper(anchor) == "N" ? r_min : r_max;
     std::cout << "Attaching " << fp_type << " (anchor " << anchor << ") to " << chain_id << ":"
-              << res_num << "...\n";
+              << res_num << res_icode << "...\n";
     try {
-      const IMP::ParticlesTemp site = resolve_probe_site(protein, chain_id, static_cast<int>(res_num));
+      const IMP::ParticlesTemp site = resolve_probe_site(protein, chain_id, res_num, res_icode);
       // templates are renumbered to 1..N and use chain 'A'
       align_hierarchies(fp_hier, "A", fp_anchor_res, IMP::core::XYZ(site[0]).get_coordinates(),
                         IMP::core::XYZ(site[1]).get_coordinates(),
@@ -764,7 +769,9 @@ void add_dye_subs(CLI::App& app) {
     CLI::App* sub = group->add_subcommand("sample-rotamer", R"doc(Library-based sampling with clash detection.)doc");
     sub->add_option("--protein-pdb", a->protein_pdb, "The protein")->required();
     sub->add_option("--chain", a->chain, "Chain ID")->capture_default_str();
-    sub->add_option("--residue", a->residue, "Residue number")->required();
+    add_residue_option(sub, "--residue", &a->residue, &a->insertion_code,
+                       "Residue number; 52A for an insertion code")
+        ->required();
     sub->add_option("--dye", a->dye, "Dye name")->required();
     sub->add_option("--n-samples", a->n_samples, "Frames to draw")->capture_default_str();
     sub->add_option("--output-rmf", a->output_rmf, "The trajectory to write")->required();
@@ -781,7 +788,9 @@ accepted whenever the dye does not clash. Real Langevin/Brownian dynamics
 is ``sample-langevin`` (IMP.bff.cgprobe.sampling).)doc");
     sub->add_option("--protein-pdb", a->protein_pdb, "The protein")->required();
     sub->add_option("--chain", a->chain, "Chain ID")->capture_default_str();
-    sub->add_option("--residue", a->residue, "Residue number")->required();
+    add_residue_option(sub, "--residue", &a->residue, &a->insertion_code,
+                       "Residue number; 52A for an insertion code")
+        ->required();
     sub->add_option("--dye", a->dye, "Dye name or MOL2 path")->required();
     sub->add_option("--linker", a->linker, "Linker type");
     sub->add_option("--n-steps", a->n_steps, "Proposals to make")->capture_default_str();
@@ -801,7 +810,9 @@ site; the dye's backbone anchor stays on the residue. Thermodynamic pins:
 test/cgprobe/test_langevin_sampler.py.)doc");
     sub->add_option("--protein-pdb", a->protein_pdb, "The protein")->required();
     sub->add_option("--chain", a->chain, "Chain ID")->capture_default_str();
-    sub->add_option("--residue", a->residue, "Residue number")->required();
+    add_residue_option(sub, "--residue", &a->residue, &a->insertion_code,
+                       "Residue number; 52A for an insertion code")
+        ->required();
     sub->add_option("--dye", a->dye, "Dye name or MOL2 path.")->capture_default_str();
     sub->add_option("--integrator", a->integrator,
                     "md: Langevin-thermostat molecular dynamics; bd: Brownian dynamics.")

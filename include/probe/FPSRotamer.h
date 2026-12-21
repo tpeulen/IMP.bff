@@ -41,6 +41,8 @@ struct IMPBFFEXPORT FPSRotamerPosition {
     //! Empty when the file names none, which matches any chain.
     std::string chain;
     int residue;
+    //! The residue's insertion code (`"A"` for 52A); empty for none.
+    std::string insertion_code;
     //! The anchor atom; `CA` unless the file says otherwise.
     std::string atom_name;
     //! The dye, and the rotamer library; either may be empty.
@@ -52,7 +54,7 @@ struct IMPBFFEXPORT FPSRotamerPosition {
 
     IMP_SHOWABLE_INLINE(FPSRotamerPosition,
                         out << "RotamerPosition(" << name << ", " << chain
-                            << residue << ")");
+                            << residue << insertion_code << ")");
 };
 IMP_VALUES(FPSRotamerPosition, FPSRotamerPositions);
 
@@ -124,6 +126,8 @@ IMPBFFEXPORT FPSRotamerSelection read_fps_rotamer(
     \param[in] temperature K; NaN leaves the key out
     \param[in] electrostatic 1 true, 0 false, -1 leaves the key out
     \param[in] potential `lj` or `gauss`; empty leaves the key out
+    \param[in] insertion_code the residue's insertion code; empty leaves the
+               key out
     \return the entry, as JSON text
 
     A key that is left out is not the same as a key written empty: the reader
@@ -134,7 +138,8 @@ IMPBFFEXPORT std::string fps_rotamer_position_payload(
         const std::string& chain, int residue, const std::string& library,
         const std::string& atom_name = "CA", const std::string& dye = "",
         double temperature = std::numeric_limits<double>::quiet_NaN(),
-        int electrostatic = -1, const std::string& potential = "");
+        int electrostatic = -1, const std::string& potential = "",
+        const std::string& insertion_code = "");
 
 //! The `R1` entries describing existing ensembles, keyed as they are.
 /*! Each ensemble's own `params` -- the record of how it was screened -- fills

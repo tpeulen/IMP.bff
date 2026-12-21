@@ -112,6 +112,8 @@ public:
                    site's CA are obstacles, A
         \param[in] repulsion_k the label-protein soft-sphere constant
         \param[in] seed negative leaves the generator alone
+        \param[in] insertion_code the site residue's insertion code (`"A"`
+                   for 52A), empty for none
         \throw ValueException when the MOL2 and the hierarchy disagree about
                the atom count, when the site has no CA, or for an unknown
                integrator */
@@ -122,7 +124,8 @@ public:
                        double temperature = 300.0, double timestep_fs = -1.0,
                        double friction_ps = 10.0,
                        double interaction_sphere = 25.0,
-                       double repulsion_k = 10.0, int seed = -1);
+                       double repulsion_k = 10.0, int seed = -1,
+                       const std::string& insertion_code = "");
 
     //! The dye's coordinates as they stand, flat `n_atoms * 3`.
     void get_coordinates(double** out_view, int* n_out_view) const;
