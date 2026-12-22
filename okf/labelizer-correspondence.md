@@ -198,6 +198,20 @@ labelizer.org. labelizer.org's reader builds the `LabelizerStructure` with
 those residues as residues (named as the parent, MSMS radii of their own
 name) and the rest as the environment.
 
+labelizer.org's switch "Additional obstacles" (owner, 2026-12-22; on by
+default) reaches IMP.bff in three places, each an option that is off by
+default:
+
+| option | on (labelizer.org's default) | off | IMP.bff default |
+|---|---|---|---|
+| `ProbeRotamerSiteOptions::hetatm_obstacles` | `rotamer.site/pair`: every HETATM atom by its file name (`probe_frame_hetatm_names`), so ligands, ions, nucleic acids and MSE are steric obstacles; waters never | the same (modified residues are protein either way) | false: the IMP-style reader names every HETATM atom `HET:`, `atom_type` reads `H`, and `ignore_h` masks it -- no HETATM atom was ever an obstacle of the rotamer screen, nor a HETATM site placeable |
+| `ProbeRotamerSiteOptions::protein_only` | false | true: `probe_protein_only_frame` keeps the standard amino acids and the modified residues `labelizer_polymer_residues` puts in the polymer with an amino-acid parent (by the file's records; `from_frame` without a file: the peptide bond) | false |
+| `LabelizerFRETOptions::alpha_cone_environment` | the browser labelizer: the alpha cone's neighbour centroid counts `LabelizerStructure::environment_xyz` without waters | false | false |
+
+The accessible volumes need no switch: `labelling_site_obstacles` already
+keeps every atom but the solvent, so the caller decides by what the file
+holds. Tests: `test/label/test_labelizer_obstacles_switch.py`.
+
 `LabelizerStructure` carries the extras the SES depth reads: `ses_radius`
 (per atom; derived from residue and atom name when empty), the environment
 (`environment_xyz`, `environment_radius`, `environment_comp_id`) and

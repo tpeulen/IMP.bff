@@ -141,6 +141,19 @@ void labelizer_alpha_cone_mean_position(const LabelizerStructure& s, int residue
         sx += s.xyz[3 * a + 0]; sy += s.xyz[3 * a + 1]; sz += s.xyz[3 * a + 2];
         ++n;
     }
+    if (options.alpha_cone_environment) {
+        // the environment, its waters left out
+        const std::size_t ne = s.environment_xyz.size() / 3;
+        const bool named = s.environment_comp_id.size() == ne;
+        for (std::size_t e = 0; e < ne; ++e) {
+            if (named && labelizer_is_water(s.environment_comp_id[e])) continue;
+            const double* p = &s.environment_xyz[3 * e];
+            const double dx = p[0] - c.x, dy = p[1] - c.y, dz = p[2] - c.z;
+            if (dx * dx + dy * dy + dz * dz > r2) continue;
+            sx += p[0]; sy += p[1]; sz += p[2];
+            ++n;
+        }
+    }
     if (n == 0) {
         internal::new_double_view(0, out_view, n_out_view);
         return;

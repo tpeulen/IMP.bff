@@ -148,6 +148,16 @@ struct IMPBFFEXPORT LabelizerFRETOptions {
     //! doubled the scatter of a distance under a rotation of the structure.
     bool lattice_on_source;
 
+    //! Count the structure's environment in the alpha cone's neighbour
+    //! centroid (#labelizer_alpha_cone_mean_position): the atoms of
+    //! #LabelizerStructure::environment_xyz -- ligands, ions, nucleic acids,
+    //! partner molecules recorded as HETATM -- but never its waters
+    //! (#labelizer_is_water). Off (the default, as before 2026-12-22): the
+    //! residues alone. The accessible volume needs no switch: its obstacles
+    //! (#IMP::bff::labelling_site_obstacles) are every atom of the file but
+    //! the waters already.
+    bool alpha_cone_environment;
+
     LabelizerFRETOptions()
         : probe_model(PROBE_MODEL_ALPHA_CONE),
           refine_probe_model(PROBE_MODEL_ACCESSIBLE_VOLUME), n_refine(300),
@@ -161,7 +171,8 @@ struct IMPBFFEXPORT LabelizerFRETOptions {
           grid_resolution(AV_DEFAULT_SIMULATION_GRID_RESOLUTION), distance_type("RDAMeanE"),
           alpha_cone_radius(20.0), alpha_cone_offset(-1.0),
           model(LABELIZER_MODEL_PUBLISHED), radius_scale(AV_DEFAULT_RADIUS_SCALE),
-          allowed_sphere_radius(-1.0), lattice_on_source(true) {}
+          allowed_sphere_radius(-1.0), lattice_on_source(true),
+          alpha_cone_environment(false) {}
 };
 
 //! One scored pair of labelling sites.
@@ -252,7 +263,9 @@ IMPBFFEXPORT double labelizer_pair_score_negative_control(double joined_label_sc
 //! The reference's analytic estimate of the dye's mean position.
 /*!
     An "alpha cone": the dye mean is placed along the outward direction — from
-    the centroid of the atoms near the site towards the Cbeta — at a distance
+    the centroid of the atoms near the site (and, with
+    #LabelizerFRETOptions::alpha_cone_environment, of the environment's atoms
+    but its waters) towards the Cbeta — at a distance
     that shrinks as the site becomes buried (`fret_score.py:326`):
 
     \f[

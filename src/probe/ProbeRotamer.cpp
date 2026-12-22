@@ -5,6 +5,7 @@
 #include <IMP/bff/internal/Text.h>
 #include <IMP/bff/internal/json.h>
 #include <IMP/bff/structure/RotamerScoring.h>
+#include <IMP/bff/fret/LabelizerFeatures.h>
 #include <IMP/bff/probe/ProbeSampling.h>
 #include <IMP/bff/probe/ProbeLibrary.h>
 #include <algorithm>
@@ -1318,10 +1319,124 @@ double ProbeRotamerEnsemble::get_effective_sample_size() const {
 }
 
 // --------------------------------------------------------------------------
+// The protein residues of a frame
+// --------------------------------------------------------------------------
+
+ProteinFrame probe_frame_hetatm_names(const ProteinFrame& frame) {
+    ProteinFrame out = frame;
+    for (std::size_t i = 0; i < out.atom_names.size() && i < out.atom_types.size(); ++i) {
+        if (rs_strip(out.atom_names[i]) != "HET:") continue;
+        // a water stays unnamed, and so no obstacle (the reader drops HOH and
+        // DOD already; WAT reaches here)
+        if (i < out.resnames.size() && labelizer_is_water(out.resnames[i])) continue;
+        const std::string& type = out.atom_types[i];
+        if (type.compare(0, 4, "HET:") == 0) out.atom_names[i] = rs_strip(type.substr(4));
+    }
+    return out;
+}
+
+ProteinFrame probe_protein_only_frame(const ProteinFrame& frame_in, const std::string& path) {
+    // the residues are decided on their atoms' file names (N, CA, C of MSE)
+    const ProteinFrame frame = probe_frame_hetatm_names(frame_in);
+    const int n = frame.get_n_atoms();
+    const bool has_icodes = static_cast<int>(frame.insertion_codes.size()) == n;
+    // the residues in file order, as the labelizer sees them
+    LabelizerStructure s;
+    s.xyz = frame.coords;
+    s.vdw.assign(n, 0.0);
+    s.bfactor.assign(n, 0.0);
+    s.atom_name.resize(n);
+    std::vector<int> residue_of(n, -1);
+    std::map<std::string, int> index;
+    for (int i = 0; i < n; ++i) {
+        const std::string name = rs_strip(frame.atom_names[i]);
+        s.atom_name[i] = name;
+        const std::string icode = has_icodes ? rs_strip(frame.insertion_codes[i]) : "";
+        const std::string key = frame.chain_ids[i] + "|" + number_text(frame.residue_indices[i]) +
+                                "|" + icode + "|" + rs_strip(frame.resnames[i]);
+        std::map<std::string, int>::iterator it = index.find(key);
+        if (it == index.end()) {
+            LabelizerResidue r;
+            r.chain = frame.chain_ids[i];
+            r.seq_id = frame.residue_indices[i];
+            r.insertion_code = icode;
+            r.comp_id = rs_strip(frame.resnames[i]);
+            it = index.insert(std::make_pair(key, static_cast<int>(s.residues.size()))).first;
+            s.residues.push_back(r);
+        }
+        LabelizerResidue& r = s.residues[it->second];
+        r.atoms.push_back(i);
+        if (name == "N") r.n = i;
+        if (name == "CA") r.ca = i;
+        if (name == "C") r.c = i;
+        residue_of[i] = it->second;
+    }
+    const std::vector<std::string>& standard = labelizer_standard_residues();
+    std::vector<char> keep(s.residues.size(), 0);
+    std::vector<int> candidates;
+    for (std::size_t k = 0; k < s.residues.size(); ++k) {
+        const std::string& comp = s.residues[k].comp_id;
+        if (std::find(standard.begin(), standard.end(), comp) != standard.end())
+            keep[k] = 1;
+        else if (!labelizer_is_water(comp))
+            candidates.push_back(static_cast<int>(k));
+    }
+    if (!candidates.empty()) {
+        const std::vector<LabelizerPolymerResidue> decided =
+                labelizer_polymer_residues(s, candidates, path);
+        for (std::size_t k = 0; k < candidates.size(); ++k) {
+            const std::string& parent = decided[k].parent_comp_id;
+            if (decided[k].polymer &&
+                std::find(standard.begin(), standard.end(), parent) != standard.end())
+                keep[candidates[k]] = 1;
+        }
+    }
+    ProteinFrame out;
+    for (int i = 0; i < n; ++i) {
+        if (!keep[residue_of[i]]) continue;
+        for (int d = 0; d < 3; ++d) out.coords.push_back(frame.coords[3 * i + d]);
+        out.atom_names.push_back(frame_in.atom_names[i]);
+        out.atom_types.push_back(frame.atom_types[i]);
+        out.resnames.push_back(frame.resnames[i]);
+        out.chain_ids.push_back(frame.chain_ids[i]);
+        out.residue_indices.push_back(frame.residue_indices[i]);
+        if (has_icodes) out.insertion_codes.push_back(frame.insertion_codes[i]);
+    }
+    return out;
+}
+
+// --------------------------------------------------------------------------
 // Placing a library at a site
 // --------------------------------------------------------------------------
 
+namespace {
+ProbeRotamerEnsemble place_at_site(
+        const ProteinFrame& frame, const std::string& chain, int residue,
+        const ProbeRotamerLibrary& library, const ProbeRotamerSiteOptions& options,
+        const std::string& position_name, const std::string& insertion_code_in);
+
+//! The frame a site is screened against: the options' obstacles.
+ProteinFrame screened_frame(const ProteinFrame& frame, const ProbeRotamerSiteOptions& options,
+                            const std::string& path) {
+    if (options.protein_only) {
+        const ProteinFrame protein = probe_protein_only_frame(frame, path);
+        return options.hetatm_obstacles ? probe_frame_hetatm_names(protein) : protein;
+    }
+    return options.hetatm_obstacles ? probe_frame_hetatm_names(frame) : frame;
+}
+}  // namespace
+
 ProbeRotamerEnsemble ProbeRotamerEnsemble::from_frame(
+        const ProteinFrame& frame, const std::string& chain, int residue,
+        const ProbeRotamerLibrary& library, const ProbeRotamerSiteOptions& options,
+        const std::string& position_name, const std::string& insertion_code) {
+    // no file: the modified residues by their peptide bonds
+    return place_at_site(screened_frame(frame, options, ""), chain, residue, library, options,
+                         position_name, insertion_code);
+}
+
+namespace {
+ProbeRotamerEnsemble place_at_site(
         const ProteinFrame& frame, const std::string& chain, int residue,
         const ProbeRotamerLibrary& library, const ProbeRotamerSiteOptions& options,
         const std::string& position_name, const std::string& insertion_code_in) {
@@ -1423,6 +1538,8 @@ ProbeRotamerEnsemble ProbeRotamerEnsemble::from_frame(
     params["ignore_h"] = bool_text(options.ignore_h);
     params["sigma_scaling"] = number_text(options.sigma_scaling);
     params["epsilon_scaling"] = number_text(options.epsilon_scaling);
+    if (options.protein_only) params["protein_only"] = bool_text(true);
+    if (options.hetatm_obstacles) params["hetatm_obstacles"] = bool_text(true);
     params["partition"] = number_text(score.partition);
 
     std::string name = position_name;
@@ -1433,6 +1550,7 @@ ProbeRotamerEnsemble ProbeRotamerEnsemble::from_frame(
                            score.energies, score.partition, library_name,
                            chain, residue, insertion_code);
 }
+}  // namespace
 
 ProbeRotamerEnsemble ProbeRotamerEnsemble::from_site(const std::string& structure,
                                            const std::string& chain,
@@ -1449,9 +1567,11 @@ ProbeRotamerEnsemble ProbeRotamerEnsemble::from_site(const std::string& structur
                             << frame_index << " requested",
                   IMP::ValueException);
     }
-    return from_frame(frames[frame_index], chain, residue,
-                      load_probe_rotamer_library(library), options, position_name,
-                      insertion_code);
+    // with the file: the modified residues by its MODRES/SEQRES records
+    const ProteinFrame& frame = frames[frame_index];
+    return place_at_site(screened_frame(frame, options, structure), chain, residue,
+                         load_probe_rotamer_library(library), options, position_name,
+                         insertion_code);
 }
 
 // --------------------------------------------------------------------------

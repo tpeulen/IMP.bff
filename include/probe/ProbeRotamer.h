@@ -425,21 +425,60 @@ struct IMPBFFEXPORT ProbeRotamerSiteOptions {
     bool ignore_h;
     //! Probe-probe scaling of the LJ parameters.
     double sigma_scaling, epsilon_scaling;
+    //! Screen against the protein residues alone
+    //! (#probe_protein_only_frame): the amino acids and the modified
+    //! residues of the sequence (MSE as MET), no ligands, ions, nucleic
+    //! acids or waters. Default false: every atom of the structure but its
+    //! waters, as the screening has always been (labelizer.org's switch
+    //! "Additional obstacles" off is true here).
+    bool protein_only;
+    //! Name the HETATM atoms by their file names (#probe_frame_hetatm_names)
+    //! before screening. A frame read the way IMP reads a PDB names every
+    //! HETATM atom `HET:`, which the steric term takes for a hydrogen: with
+    //! #ignore_h (the default) ligands, ions, nucleic acids and modified
+    //! residues (MSE) were no obstacle at all, and a HETATM site had no
+    //! backbone. Default false: as before 2026-12-22.
+    bool hetatm_obstacles;
 
     ProbeRotamerSiteOptions(double temperature = 298.15,
                        bool electrostatic = false,
                        const std::string& potential = "lj",
                        bool ignore_h = true, double sigma_scaling = 0.5,
-                       double epsilon_scaling = 1.0)
+                       double epsilon_scaling = 1.0, bool protein_only = false,
+                       bool hetatm_obstacles = false)
         : temperature(temperature), electrostatic(electrostatic),
           potential(potential), ignore_h(ignore_h),
-          sigma_scaling(sigma_scaling), epsilon_scaling(epsilon_scaling) {}
+          sigma_scaling(sigma_scaling), epsilon_scaling(epsilon_scaling),
+          protein_only(protein_only), hetatm_obstacles(hetatm_obstacles) {}
 
     IMP_SHOWABLE_INLINE(ProbeRotamerSiteOptions,
                         out << "RotamerSiteOptions(" << potential << ", T="
                             << temperature << ")");
 };
 IMP_VALUES(ProbeRotamerSiteOptions, ProbeRotamerSiteOptionsList);
+
+//! A frame whose HETATM atoms carry their names from the file.
+/*! #IMP::bff::load_protein_frames reads a PDB the way IMP does and names a
+    HETATM atom `HET:` (its type `HET: SE `); this takes the name from the
+    type (`SE`). ATOM records are untouched, and so are waters
+    (#labelizer_is_water: `WAT`; the reader drops `HOH` and `DOD`), which stay
+    `HET:` and so masked with the hydrogens: a water is never an obstacle. */
+IMPBFFEXPORT ProteinFrame probe_frame_hetatm_names(const ProteinFrame& frame);
+
+//! A frame with its protein residues alone.
+/*! A residue stays when it is one of the twenty standard amino acids
+    (#labelizer_standard_residues), or when #labelizer_polymer_residues says it
+    is part of the polymer and stands for an amino acid (`MSE` -> `MET`, by
+    the file's `MODRES`/`SEQRES` records or, without them, a peptide bond).
+    Everything else goes: ligands, ions, nucleic acids, chromophores of
+    several parents (`CRO`), waters. The atoms keep their order.
+
+    \param[in] frame the structure
+    \param[in] path the file the frame was read from, for its records; ""
+               decides by the geometry alone
+*/
+IMPBFFEXPORT ProteinFrame probe_protein_only_frame(const ProteinFrame& frame,
+                                                   const std::string& path = "");
 
 //! A rotamer library placed and screened at one labelling site.
 /*! From #IMP::bff::States: `points` (the chromophore centre and the weight of
