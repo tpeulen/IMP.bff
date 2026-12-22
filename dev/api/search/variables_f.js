@@ -82,6 +82,7 @@ var searchData=
   ['proposed_5f_79',['proposed_',['../classinternal_1_1_walker_kernel_base.html#a764e913544fcc7c56939f874e4fc4eff',1,'internal::WalkerKernelBase']]],
   ['protein_5f1_80',['protein_1',['../struct_cross_link.html#a84b68aa2e818f5f50b95faba36e78173',1,'CrossLink']]],
   ['protein_5f2_81',['protein_2',['../struct_cross_link.html#a4d0891da86f5fdd7f80abb4cafed3057',1,'CrossLink']]],
-  ['protocol_82',['protocol',['../class_sequence_search_server.html#a5befa5187e205f8db4af25a28df85e66',1,'SequenceSearchServer']]],
-  ['psi_83',['psi',['../struct_quencher_rotamer_ensemble.html#a7eb59dc73d7a87ab94baf77128b1a7e0',1,'QuencherRotamerEnsemble']]]
+  ['protein_5fonly_82',['protein_only',['../struct_probe_rotamer_site_options.html#a60c1de3fe8938a33102bd86817d5ca3a',1,'ProbeRotamerSiteOptions']]],
+  ['protocol_83',['protocol',['../class_sequence_search_server.html#a5befa5187e205f8db4af25a28df85e66',1,'SequenceSearchServer']]],
+  ['psi_84',['psi',['../struct_quencher_rotamer_ensemble.html#a7eb59dc73d7a87ab94baf77128b1a7e0',1,'QuencherRotamerEnsemble']]]
 ];

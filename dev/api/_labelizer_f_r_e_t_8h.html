@@ -223,7 +223,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The reference's analytic estimate of the dye's mean position. </p>
-<p>An "alpha cone": the dye mean is placed along the outward direction — from the centroid of the atoms near the site towards the Cbeta — at a distance that shrinks as the site becomes buried (<span class="tt">fret_score.py:326</span>):</p>
+<p>An "alpha cone": the dye mean is placed along the outward direction — from the centroid of the atoms near the site (and, with <a class="el" href="struct_labelizer_f_r_e_t_options.html#a2e44304d75c30d234b4730ae685898ce">LabelizerFRETOptions::alpha_cone_environment</a>, of the environment's atoms but its waters) towards the Cbeta — at a distance that shrinks as the site becomes buried (<span class="tt">fret_score.py:326</span>):</p>
 <p class="formulaDsp">
 <picture><source srcset="form_179_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaDsp" alt="\&zwj;[    \mathrm{mean} = c_\beta + \left(\tfrac{3}{4} - \frac{d}{R}\right)
                     (\ell + \mathrm{off})\,\hat{n}

@@ -174,6 +174,10 @@ Functions</h2></td></tr>
 <tr class="memitem:a3e95457111f9396301d21890ce849610" id="r_a3e95457111f9396301d21890ce849610"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e95457111f9396301d21890ce849610">infer_probe_rotamer_resnames</a> (const std::vector&lt; std::string &gt; &amp;atom_names, const std::string &amp;metadata_json)</td></tr>
 <tr class="memdesc:a3e95457111f9396301d21890ce849610"><td class="mdescLeft">&#160;</td><td class="mdescRight">Residue names per atom, inferred from a library's registry metadata.  <br /></td></tr>
 <tr class="memitem:ad9731af521617382d1d32f7ec196f2b4" id="r_ad9731af521617382d1d32f7ec196f2b4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9731af521617382d1d32f7ec196f2b4">IMP_VALUES</a> (<a class="el" href="struct_probe_rotamer_site_options.html">ProbeRotamerSiteOptions</a>, ProbeRotamerSiteOptionsList)</td></tr>
+<tr class="memitem:ac9cb012cd90c04ff7b61471c39814264" id="r_ac9cb012cd90c04ff7b61471c39814264"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_protein_frame.html">ProteinFrame</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9cb012cd90c04ff7b61471c39814264">probe_frame_hetatm_names</a> (const <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &amp;frame)</td></tr>
+<tr class="memdesc:ac9cb012cd90c04ff7b61471c39814264"><td class="mdescLeft">&#160;</td><td class="mdescRight">A frame whose HETATM atoms carry their names from the file.  <br /></td></tr>
+<tr class="memitem:a84e2041f0765d7f195c3943c140ec56a" id="r_a84e2041f0765d7f195c3943c140ec56a"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_protein_frame.html">ProteinFrame</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84e2041f0765d7f195c3943c140ec56a">probe_protein_only_frame</a> (const <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &amp;frame, const std::string &amp;path=&quot;&quot;)</td></tr>
+<tr class="memdesc:a84e2041f0765d7f195c3943c140ec56a"><td class="mdescLeft">&#160;</td><td class="mdescRight">A frame with its protein residues alone.  <br /></td></tr>
 <tr class="memitem:a0af426c547c916086db24ca0827ee0f2" id="r_a0af426c547c916086db24ca0827ee0f2"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0af426c547c916086db24ca0827ee0f2">IMP_VALUES</a> (<a class="el" href="class_probe_rotamer_ensemble.html">ProbeRotamerEnsemble</a>, ProbeRotamerEnsembles)</td></tr>
 <tr class="memitem:a73a8b8ce9316ca2b2e5e3ef05583107a" id="r_a73a8b8ce9316ca2b2e5e3ef05583107a"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73a8b8ce9316ca2b2e5e3ef05583107a">frame_weights_from_partitions</a> (double *z_values, int n_frames, int n_pair, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
 <tr class="memdesc:a73a8b8ce9316ca2b2e5e3ef05583107a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-frame weights from a pair of partition functions.  <br /></td></tr>
@@ -676,6 +680,57 @@ Variables</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">aabb_pad</td><td>padding on each bounding box, Angstrom </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">r_floor</td><td>distance clamp keeping the energy finite </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">out_view,n_out_view</td><td>flat <span class="tt">n_a_conf * n_b_conf</span>. Placed before the defaulted parameters, not after: a parameter without a default may not follow one that has it, and numpy's typemap binds on the pair's <em>names</em>, not its position. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ac9cb012cd90c04ff7b61471c39814264" name="ac9cb012cd90c04ff7b61471c39814264"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9cb012cd90c04ff7b61471c39814264">&#9670;&#160;</a></span>probe_frame_hetatm_names()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT <a class="el" href="struct_protein_frame.html">ProteinFrame</a> probe_frame_hetatm_names </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>frame</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A frame whose HETATM atoms carry their names from the file. </p>
+<p>#IMP::bff::load_protein_frames reads a PDB the way <a class="el" href="namespace_i_m_p.html">IMP</a> does and names a HETATM atom <span class="tt">HET:</span> (its type <span class="tt">HET: SE </span>); this takes the name from the type (<span class="tt">SE</span>). ATOM records are untouched, and so are waters (<a class="el" href="_labelizer_features_8h.html#a83ed5d09323d280ca0590a2a1263fa9f">labelizer_is_water</a>: <span class="tt">WAT</span>; the reader drops <span class="tt">HOH</span> and <span class="tt">DOD</span>), which stay <span class="tt">HET:</span> and so masked with the hydrogens: a water is never an obstacle. </p>
+
+</div>
+</div>
+<a id="a84e2041f0765d7f195c3943c140ec56a" name="a84e2041f0765d7f195c3943c140ec56a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84e2041f0765d7f195c3943c140ec56a">&#9670;&#160;</a></span>probe_protein_only_frame()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT <a class="el" href="struct_protein_frame.html">ProteinFrame</a> probe_protein_only_frame </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="struct_protein_frame.html">ProteinFrame</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>frame</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A frame with its protein residues alone. </p>
+<p>A residue stays when it is one of the twenty standard amino acids (<a class="el" href="_labelizer_features_8h.html#a1a0f994dbec581d2f347155852211f91" title="The twenty standard amino acids, three-letter, uppercase.">labelizer_standard_residues</a>), or when <a class="el" href="_labelizer_features_8h.html#a2425bf01c92309e4f3db56689193d377" title="Which residues recorded as HETATM are part of the polymer chain.">labelizer_polymer_residues</a> says it is part of the polymer and stands for an amino acid (<span class="tt">MSE</span> -&gt; <span class="tt">MET</span>, by the file's <span class="tt">MODRES</span>/<span class="tt">SEQRES</span> records or, without them, a peptide bond). Everything else goes: ligands, ions, nucleic acids, chromophores of several parents (<span class="tt">CRO</span>), waters. The atoms keep their order.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">frame</td><td>the structure </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">path</td><td>the file the frame was read from, for its records; "" decides by the geometry alone </td></tr>
   </table>
   </dd>
 </dl>
