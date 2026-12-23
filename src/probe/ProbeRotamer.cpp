@@ -1325,10 +1325,14 @@ double ProbeRotamerEnsemble::get_effective_sample_size() const {
 ProteinFrame probe_frame_hetatm_names(const ProteinFrame& frame) {
     ProteinFrame out = frame;
     for (std::size_t i = 0; i < out.atom_names.size() && i < out.atom_types.size(); ++i) {
-        if (rs_strip(out.atom_names[i]) != "HET:") continue;
-        // a water stays unnamed, and so no obstacle (the reader drops HOH and
-        // DOD already; WAT reaches here)
-        if (i < out.resnames.size() && labelizer_is_water(out.resnames[i])) continue;
+        // IMP's name of a HETATM atom: "HET:" when the file's name starts in
+        // column 14 (" C1 "), "HET:CL1" when in column 13 ("CL1 ", "ZN  ")
+        if (out.atom_names[i].compare(0, 4, "HET:") != 0) continue;
+        // a water or an ion stays unnamed, and so no obstacle (the reader
+        // drops HOH and DOD already; WAT and the ions reach here)
+        if (i < out.resnames.size() &&
+            (labelizer_is_water(out.resnames[i]) || labelizer_is_ion(out.resnames[i])))
+            continue;
         const std::string& type = out.atom_types[i];
         if (type.compare(0, 4, "HET:") == 0) out.atom_names[i] = rs_strip(type.substr(4));
     }

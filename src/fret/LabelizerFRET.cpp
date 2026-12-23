@@ -146,7 +146,9 @@ void labelizer_alpha_cone_mean_position(const LabelizerStructure& s, int residue
         const std::size_t ne = s.environment_xyz.size() / 3;
         const bool named = s.environment_comp_id.size() == ne;
         for (std::size_t e = 0; e < ne; ++e) {
-            if (named && labelizer_is_water(s.environment_comp_id[e])) continue;
+            if (named && (labelizer_is_water(s.environment_comp_id[e]) ||
+                          labelizer_is_ion(s.environment_comp_id[e])))
+                continue;
             const double* p = &s.environment_xyz[3 * e];
             const double dx = p[0] - c.x, dy = p[1] - c.y, dz = p[2] - c.z;
             if (dx * dx + dy * dy + dz * dz > r2) continue;
@@ -194,8 +196,15 @@ ProbeAccessibleVolume labelizer_site_av(const std::string& pdb_path,
                                        const std::string& chain, int seq_id,
                                        const LabelizerFRETOptions& options,
                                        const std::string& insertion_code) {
-    const std::vector<PDBAtomRecord> kept = labelling_site_obstacles(
+    std::vector<PDBAtomRecord> kept = labelling_site_obstacles(
             read_pdb_records(pdb_path), chain, seq_id, insertion_code);
+    if (!options.obstacle_ions) {
+        std::vector<PDBAtomRecord> no_ions;
+        no_ions.reserve(kept.size());
+        for (const PDBAtomRecord& r : kept)
+            if (!(r.hetatm && labelizer_is_ion(r.res_name))) no_ions.push_back(r);
+        kept.swap(no_ions);
+    }
     // The attachment point: the Cbeta; for a glycine, or a residue whose Cbeta
     // is missing, the ideal one built from N, CA and C
     // (#labelizer_cbeta_position) -- never the C-alpha, which puts the dye

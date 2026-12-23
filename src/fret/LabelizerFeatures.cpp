@@ -305,6 +305,35 @@ bool labelizer_is_water(const std::string& comp_id) {
     return c == "HOH" || c == "WAT" || c == "DOD";
 }
 
+const std::vector<std::string>& labelizer_ion_names() {
+    // wwPDB chemical component dictionary (2026-12): one-atom components of a
+    // metal or a halogen named as an ion. Polyatomic ions are ligands.
+    static const std::vector<std::string> names = [] {
+        std::vector<std::string> v = {
+            // alkali, alkaline earth
+            "LI", "NA", "K", "RB", "CS", "MG", "CA", "SR", "BA",
+            // transition metals (and their other oxidation states)
+            "MN", "MN3", "FE", "FE2", "CO", "3CO", "NI", "3NI", "CU", "CU1", "ZN", "CD",
+            "HG", "AG", "AU", "AU3", "PT", "PD", "IR", "IR3", "OS", "RU", "RH", "RH3",
+            "CR", "V", "W", "ZR", "Y1",
+            // post-transition metals
+            "AL", "GA", "IN", "TL", "PB", "SN",
+            // lanthanides
+            "LA", "CE", "PR", "ND", "SM", "EU", "EU3", "GD", "TB", "DY", "HO", "ER",
+            "TM", "YB", "LU",
+            // halides
+            "F", "CL", "BR", "IOD"};
+        std::sort(v.begin(), v.end());
+        return v;
+    }();
+    return names;
+}
+
+bool labelizer_is_ion(const std::string& comp_id) {
+    const std::vector<std::string>& names = labelizer_ion_names();
+    return std::binary_search(names.begin(), names.end(), lf_strip(comp_id));
+}
+
 std::string labelizer_modified_residue_parent(const std::string& comp_id) {
     // _chem_comp.mon_nstd_parent_comp_id of the wwPDB chemical component
     // dictionary (2026-12), for the modifications deposited most often.
@@ -1392,7 +1421,9 @@ void labelizer_ses_depth(const LabelizerStructure& s, double probe_radius,
                       << " environment atoms", ValueException);
         }
         for (std::size_t e = 0; e < ne; ++e) {
-            if (!waters && named && labelizer_is_water(s.environment_comp_id[e])) continue;
+            if (!waters && named && (labelizer_is_water(s.environment_comp_id[e]) ||
+                                     labelizer_is_ion(s.environment_comp_id[e])))
+                continue;
             xyz.insert(xyz.end(), s.environment_xyz.begin() + 3 * e,
                        s.environment_xyz.begin() + 3 * e + 3);
             radii.push_back(s.environment_radius[e]);

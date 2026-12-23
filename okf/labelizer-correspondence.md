@@ -204,13 +204,33 @@ default:
 
 | option | on (labelizer.org's default) | off | IMP.bff default |
 |---|---|---|---|
-| `ProbeRotamerSiteOptions::hetatm_obstacles` | `rotamer.site/pair`: every HETATM atom by its file name (`probe_frame_hetatm_names`), so ligands, ions, nucleic acids and MSE are steric obstacles; waters never | the same (modified residues are protein either way) | false: the IMP-style reader names every HETATM atom `HET:`, `atom_type` reads `H`, and `ignore_h` masks it -- no HETATM atom was ever an obstacle of the rotamer screen, nor a HETATM site placeable |
+| `ProbeRotamerSiteOptions::hetatm_obstacles` | `rotamer.site/pair`: every HETATM atom by its file name (`probe_frame_hetatm_names`), so ligands, nucleic acids and MSE are steric obstacles; waters and monatomic ions never (`labelizer_is_ion`) | the same (modified residues are protein either way) | false: the IMP-style reader names every HETATM atom `HET:`, `atom_type` reads `H`, and `ignore_h` masks it -- no HETATM atom was ever an obstacle of the rotamer screen, nor a HETATM site placeable |
 | `ProbeRotamerSiteOptions::protein_only` | false | true: `probe_protein_only_frame` keeps the standard amino acids and the modified residues `labelizer_polymer_residues` puts in the polymer with an amino-acid parent (by the file's records; `from_frame` without a file: the peptide bond) | false |
-| `LabelizerFRETOptions::alpha_cone_environment` | the browser labelizer: the alpha cone's neighbour centroid counts `LabelizerStructure::environment_xyz` without waters | false | false |
+| `LabelizerFRETOptions::alpha_cone_environment` | the browser labelizer: the alpha cone's neighbour centroid counts `LabelizerStructure::environment_xyz` without waters and ions | false | false |
+| `LabelizerFRETOptions::obstacle_ions` | false: `labelizer_site_av` drops the monatomic ions from `labelling_site_obstacles` | false | true (FPS's obstacles) |
 
 The accessible volumes need no switch: `labelling_site_obstacles` already
 keeps every atom but the solvent, so the caller decides by what the file
-holds. Tests: `test/label/test_labelizer_obstacles_switch.py`.
+holds; `obstacle_ions` drops the ions for `labelizer_site_av`.
+
+**Ions count as waters do** (owner, 2026-12-23: "ions out everywhere").
+`labelizer_is_ion(comp_id)` is an explicit list (`labelizer_ion_names`) of
+the wwPDB chemical component dictionary's one-atom metal and halide ions:
+alkali and alkaline-earth (LI NA K RB CS MG CA SR BA), transition metals and
+their other oxidation states (MN MN3 FE FE2 CO 3CO NI 3NI CU CU1 ZN CD HG AG
+AU AU3 PT PD IR IR3 OS RU RH RH3 CR V W ZR Y1), post-transition (AL GA IN TL
+PB SN), lanthanides (LA CE PR ND SM EU EU3 GD TB DY HO ER TM YB LU), halides
+(F CL BR IOD). Polyatomic ions (SO4, PO4, NO3, NH4, OH, CO3, ACT) are
+ligands: they are molecules with a shape and occupy a site as a ligand does;
+lone non-metal atoms (O, S, SE) are not ions either. Wherever a water is left
+out an ion is too: `probe_frame_hetatm_names` (the ion stays IMP-named and
+masked), the alpha cone, `labelizer_ses_depth(..., waters=false)` (the `me`
+surface with `exclusion_waters` false); where waters count (`se`,
+`depth_environment`) ions count too. Found on the way:
+`probe_frame_hetatm_names` renamed only atoms IMP names `HET:` (a file name
+starting in column 14); a name starting in column 13 (`CL1`, `C10A`, metals)
+reads `HET:CL1` and stayed masked -- now renamed too.
+Tests: `test/label/test_labelizer_obstacles_switch.py`.
 
 `LabelizerStructure` carries the extras the SES depth reads: `ses_radius`
 (per atom; derived from residue and atom name when empty), the environment

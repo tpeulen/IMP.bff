@@ -148,6 +148,23 @@ IMPBFFEXPORT LabelizerStructure labelizer_read_structure(const std::string& pdb_
 //! Biopython's), `DOD`.
 IMPBFFEXPORT bool labelizer_is_water(const std::string& comp_id);
 
+//! A monatomic ion, by its residue name: the wwPDB chemical component
+//! dictionary's one-atom ions of a metal or a halogen.
+/*! Owner, 2026-12-23: an ion is never an obstacle or part of a surface where
+    a water is not -- labelizer.org counts neither. The list is explicit:
+    the CCD components whose `_chem_comp.formula` is a single metal or halogen
+    atom and whose `_chem_comp.name` is an ion (`NA` sodium, `CL` chloride,
+    `ZN` zinc, `FE2` Fe(II), `IOD` iodide, ...); alkali, alkaline-earth,
+    transition, post-transition and lanthanide metals and the halides.
+    Polyatomic ions (`SO4`, `PO4`, `NO3`, `NH4`, `OH`, `CO3`, ...) are not in
+    it: they are ligands. Neither are lone non-metal atoms (`O`, `S`, `SE`).
+    Water models of MD files (`SOD`, `CLA`, `POT`) are not CCD names and not
+    in it either. */
+IMPBFFEXPORT bool labelizer_is_ion(const std::string& comp_id);
+
+//! The CCD names #labelizer_is_ion knows, sorted.
+IMPBFFEXPORT const std::vector<std::string>& labelizer_ion_names();
+
 //! The standard amino acid or nucleotide a modified residue stands for, by
 //! its name alone: `MSE` -> `MET`, `SEP` -> `SER`, `MLY` -> `LYS`, ... A
 //! standard name stands for itself; a name the table does not know gives "".
@@ -452,7 +469,8 @@ IMPBFFEXPORT void labelizer_residue_depth(const LabelizerStructure& s, double pr
     The surface is built on every atom of `s` with #LabelizerStructure::ses_radius
     (derived from the residue and atom names when empty) and, when
     \p environment is true, on #LabelizerStructure::environment_xyz as well
-    (its waters, #labelizer_is_water, only when \p waters is true too).
+    (its waters, #labelizer_is_water, and its ions, #labelizer_is_ion, only
+    when \p waters is true too: an ion counts exactly as a water does).
     A residue's depth is the mean distance of its atoms, or of its points in
     #LabelizerStructure::depth_xyz when those are given.
 
@@ -460,7 +478,7 @@ IMPBFFEXPORT void labelizer_residue_depth(const LabelizerStructure& s, double pr
     \param[in] probe_radius rolling-probe radius, Angstrom
     \param[in] n_sphere_points samples per atom sphere
     \param[in] environment include the environment atoms in the surface
-    \param[in] waters with \p environment, include its waters as well
+    \param[in] waters with \p environment, include its waters and ions as well
     \param[out] out_view,n_out_view one depth per residue, Angstrom; NaN for a
                 residue without atoms or points
 */

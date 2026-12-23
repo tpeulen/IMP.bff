@@ -152,11 +152,17 @@ struct IMPBFFEXPORT LabelizerFRETOptions {
     //! centroid (#labelizer_alpha_cone_mean_position): the atoms of
     //! #LabelizerStructure::environment_xyz -- ligands, ions, nucleic acids,
     //! partner molecules recorded as HETATM -- but never its waters
-    //! (#labelizer_is_water). Off (the default, as before 2026-12-22): the
+    //! (#labelizer_is_water) or ions (#labelizer_is_ion). Off (the default, as before 2026-12-22): the
     //! residues alone. The accessible volume needs no switch: its obstacles
     //! (#IMP::bff::labelling_site_obstacles) are every atom of the file but
     //! the waters already.
     bool alpha_cone_environment;
+
+    //! The monatomic ions of the file (#labelizer_is_ion, HETATM records) as
+    //! obstacles of a site's accessible volume (#labelizer_site_av). On by
+    //! default (FPS's obstacles: every atom but the solvent); labelizer.org
+    //! turns it off (owner, 2026-12-23: ions count as waters do).
+    bool obstacle_ions;
 
     LabelizerFRETOptions()
         : probe_model(PROBE_MODEL_ALPHA_CONE),
@@ -172,7 +178,7 @@ struct IMPBFFEXPORT LabelizerFRETOptions {
           alpha_cone_radius(20.0), alpha_cone_offset(-1.0),
           model(LABELIZER_MODEL_PUBLISHED), radius_scale(AV_DEFAULT_RADIUS_SCALE),
           allowed_sphere_radius(-1.0), lattice_on_source(true),
-          alpha_cone_environment(false) {}
+          alpha_cone_environment(false), obstacle_ions(true) {}
 };
 
 //! One scored pair of labelling sites.

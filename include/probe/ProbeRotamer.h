@@ -437,7 +437,8 @@ struct IMPBFFEXPORT ProbeRotamerSiteOptions {
     //! HETATM atom `HET:`, which the steric term takes for a hydrogen: with
     //! #ignore_h (the default) ligands, ions, nucleic acids and modified
     //! residues (MSE) were no obstacle at all, and a HETATM site had no
-    //! backbone. Default false: as before 2026-12-22.
+    //! backbone. Waters and monatomic ions stay masked (#probe_frame_hetatm_names).
+    //! Default false: as before 2026-12-22.
     bool hetatm_obstacles;
 
     ProbeRotamerSiteOptions(double temperature = 298.15,
@@ -461,8 +462,9 @@ IMP_VALUES(ProbeRotamerSiteOptions, ProbeRotamerSiteOptionsList);
 /*! #IMP::bff::load_protein_frames reads a PDB the way IMP does and names a
     HETATM atom `HET:` (its type `HET: SE `); this takes the name from the
     type (`SE`). ATOM records are untouched, and so are waters
-    (#labelizer_is_water: `WAT`; the reader drops `HOH` and `DOD`), which stay
-    `HET:` and so masked with the hydrogens: a water is never an obstacle. */
+    (#labelizer_is_water: `WAT`; the reader drops `HOH` and `DOD`) and
+    monatomic ions (#labelizer_is_ion), which stay `HET:` and so masked with
+    the hydrogens: a water or an ion is never an obstacle (owner, 2026-12-23). */
 IMPBFFEXPORT ProteinFrame probe_frame_hetatm_names(const ProteinFrame& frame);
 
 //! A frame with its protein residues alone.

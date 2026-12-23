@@ -199,7 +199,8 @@ struct IMPBFFEXPORT LabelizerOptions {
     //! With #exclusion_environment: the waters of the environment are part of
     //! the `me` term's surface too. On by default; labelizer.org leaves them
     //! out (owner, 2026-12-21: DNA, ligands and bound peptides count, waters
-    //! do not).
+    //! do not). The environment's monatomic ions (#labelizer_is_ion) follow
+    //! the waters (owner, 2026-12-23).
     bool exclusion_waters;
     //! Score the terms that do not need a C-alpha (`cs`, `cr`, `ss`, and `se`
     //! by mean depth or accessibility) for a residue without one, as

@@ -215,3 +215,94 @@ def test_alpha_cone_environment_never_counts_waters(tmp_path):
     s = bff.labelizer_read_structure(str(p))
     assert set(s.environment_comp_id) == {"HOH"}
     np.testing.assert_array_equal(_cone(str(p), site, False), _cone(str(p), site, True))
+
+
+# -- ions count as waters do (owner, 2026-12-23) ----------------------------------
+
+def test_is_ion():
+    for name in ("NA", "K", "MG", "CA", "ZN", "FE", "FE2", "MN", "CU", "NI", "CD", "CL", "BR", "IOD", "F"):
+        assert bff.labelizer_is_ion(name), name
+    assert bff.labelizer_is_ion(" ZN ")
+    # polyatomic ions are ligands; waters, residues and lone non-metals are no ions
+    for name in ("SO4", "PO4", "NO3", "NH4", "OH", "ACT", "HOH", "WAT", "MSE", "CYS", "GLC", "SE", "O", ""):
+        assert not bff.labelizer_is_ion(name), name
+    names = list(bff.labelizer_ion_names())
+    assert names == sorted(names) and len(names) == len(set(names))
+
+
+def _with_ions(tmp_path, near):
+    """1ANF with a zinc and a chloride 3.5 A from an atom of residue `near`."""
+    with open(MBP) as f:
+        lines = [ln for ln in f if not ln.startswith("END")]
+    x = next(ln for ln in lines if ln.startswith("ATOM") and int(ln[22:26]) == near and ln[12:16].strip() == "CA")
+    c = np.array([float(x[30:38]), float(x[38:46]), float(x[46:54])])
+    ions = []
+    for k, (name, d) in enumerate((("ZN", [3.5, 0, 0]), ("CL", [0, 3.5, 0]))):
+        p = c + d
+        ions.append(f"HETATM{9000 + k:5d} {name:<4} {name:>3} D{k + 1:4d}    "
+                    f"{p[0]:8.3f}{p[1]:8.3f}{p[2]:8.3f}  1.00 20.00          {name:>2}  \n")
+    p = tmp_path / "1anf_ions.pdb"
+    p.write_text("".join(lines + ions) + "END\n")
+    return str(p)
+
+
+def test_hetatm_names_leave_ions_unnamed(tmp_path):
+    path = _with_ions(tmp_path, SITE)
+    frame = bff.probe_frame_hetatm_names(bff.load_protein_frames(path, 1)[0])
+    ions = [frame.atom_names[i] for i, n in enumerate(frame.resnames) if n in ("ZN", "CL")]
+    # IMP's names ("HET:ZN": the name starts in column 13), never the file's
+    assert len(ions) == 2 and all(n.startswith("HET:") for n in ions)
+
+
+def test_hetatm_names_from_column_13(tmp_path):
+    """A ligand atom whose name starts in column 13 (CL1, C10A) is renamed too."""
+    with open(MBP) as f:
+        lines = [ln for ln in f if not ln.startswith("END")]
+    x = next(ln for ln in lines if ln.startswith("ATOM") and int(ln[22:26]) == SITE and ln[12:16].strip() == "CA")
+    c = np.array([float(x[30:38]), float(x[38:46]), float(x[46:54])]) + [4.0, 0, 0]
+    lines.append(f"HETATM{9100:5d} CL1  LCL D   1    {c[0]:8.3f}{c[1]:8.3f}{c[2]:8.3f}  1.00 20.00          CL  \n")
+    p = tmp_path / "cl1.pdb"
+    p.write_text("".join(lines) + "END\n")
+    frame = bff.load_protein_frames(str(p), 1)[0]
+    i = [k for k, n in enumerate(frame.resnames) if n == "LCL"]
+    assert [frame.atom_names[k] for k in i] == ["HET:CL1"]
+    assert [bff.probe_frame_hetatm_names(frame).atom_names[k] for k in i] == ["CL1"]
+
+
+def test_ions_are_no_rotamer_obstacle(tmp_path):
+    path = _with_ions(tmp_path, SITE)
+    np.testing.assert_allclose(np.asarray(_ens(path, hetatm_obstacles=True).points),
+                               np.asarray(_ens(MBP, hetatm_obstacles=True).points), rtol=0, atol=1e-12)
+
+
+def test_alpha_cone_environment_never_counts_ions(tmp_path):
+    site = _site_near_maltose()
+    path = _with_ions(tmp_path, site)
+    s = bff.labelizer_read_structure(path)
+    assert {"ZN", "CL"} <= set(s.environment_comp_id)
+    np.testing.assert_array_equal(_cone(path, site, True), _cone(MBP, site, True))
+
+
+def test_exclusion_surface_without_waters_has_no_ions(tmp_path):
+    path = _with_ions(tmp_path, SITE)
+    a, b = bff.labelizer_read_structure(path), bff.labelizer_read_structure(MBP)
+    np.testing.assert_array_equal(np.asarray(bff.labelizer_ses_depth(a, 1.5, 92, True, False)),
+                                  np.asarray(bff.labelizer_ses_depth(b, 1.5, 92, True, False)))
+    # with the waters, the ions count too (the se term's surface)
+    assert not np.array_equal(np.asarray(bff.labelizer_ses_depth(a, 1.5, 92, True, True)),
+                              np.asarray(bff.labelizer_ses_depth(b, 1.5, 92, True, True)))
+
+
+def test_site_av_obstacle_ions(tmp_path):
+    path = _with_ions(tmp_path, SITE)
+
+    def points(p, ions):
+        o = bff.LabelizerFRETOptions()
+        o.grid_resolution = 1.2
+        o.obstacle_ions = ions
+        return np.asarray(bff.labelizer_site_av(p, "A", SITE, o).get_points()).reshape(-1, 4)
+
+    assert bff.LabelizerFRETOptions().obstacle_ions is True     # FPS's obstacles, as before
+    np.testing.assert_array_equal(points(path, False), points(MBP, False))
+    assert points(path, True).shape != points(MBP, True).shape or \
+        not np.array_equal(points(path, True), points(MBP, True))
