@@ -139,6 +139,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a87ac8c815f9a3ebcfacac7b0a2930f21" id="r_a87ac8c815f9a3ebcfacac7b0a2930f21"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87ac8c815f9a3ebcfacac7b0a2930f21">labelizer_read_structure</a> (const std::string &amp;pdb_path, bool protein_only=true, int model=0)</td></tr>
 <tr class="memdesc:a87ac8c815f9a3ebcfacac7b0a2930f21"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read a structure and group it into residues.  <br /></td></tr>
 <tr class="memitem:a83ed5d09323d280ca0590a2a1263fa9f" id="r_a83ed5d09323d280ca0590a2a1263fa9f"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83ed5d09323d280ca0590a2a1263fa9f">labelizer_is_water</a> (const std::string &amp;comp_id)</td></tr>
+<tr class="memitem:a061c26801ee06ca22ee7eed28368f3f6" id="r_a061c26801ee06ca22ee7eed28368f3f6"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a061c26801ee06ca22ee7eed28368f3f6">labelizer_is_ion</a> (const std::string &amp;comp_id)</td></tr>
+<tr class="memitem:a8d1b49fbb50a6b1541e8cfddd48ab9c9" id="r_a8d1b49fbb50a6b1541e8cfddd48ab9c9"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT const std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d1b49fbb50a6b1541e8cfddd48ab9c9">labelizer_ion_names</a> ()</td></tr>
+<tr class="memdesc:a8d1b49fbb50a6b1541e8cfddd48ab9c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The CCD names <a class="el" href="#a061c26801ee06ca22ee7eed28368f3f6">labelizer_is_ion</a> knows, sorted.  <br /></td></tr>
 <tr class="memitem:abb69b831782f13a7ddc48e5fbc4ee58c" id="r_abb69b831782f13a7ddc48e5fbc4ee58c"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb69b831782f13a7ddc48e5fbc4ee58c">labelizer_modified_residue_parent</a> (const std::string &amp;comp_id)</td></tr>
 <tr class="memitem:af34e9323e6563cdd66190429bc445e1e" id="r_af34e9323e6563cdd66190429bc445e1e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af34e9323e6563cdd66190429bc445e1e">IMP_VALUES</a> (<a class="el" href="struct_labelizer_polymer_residue.html">LabelizerPolymerResidue</a>, LabelizerPolymerResidues)</td></tr>
 <tr class="memitem:a2425bf01c92309e4f3db56689193d377" id="r_a2425bf01c92309e4f3db56689193d377"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_labelizer_polymer_residue.html">LabelizerPolymerResidue</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2425bf01c92309e4f3db56689193d377">labelizer_polymer_residues</a> (const <a class="el" href="struct_labelizer_structure.html">LabelizerStructure</a> &amp;s, const std::vector&lt; int &gt; &amp;candidates, const std::string &amp;path, double peptide_bond_tolerance=0.25)</td></tr>
@@ -645,6 +648,44 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a8d1b49fbb50a6b1541e8cfddd48ab9c9" name="a8d1b49fbb50a6b1541e8cfddd48ab9c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d1b49fbb50a6b1541e8cfddd48ab9c9">&#9670;&#160;</a></span>labelizer_ion_names()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT const std::vector&lt; std::string &gt; &amp; labelizer_ion_names </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The CCD names <a class="el" href="#a061c26801ee06ca22ee7eed28368f3f6">labelizer_is_ion</a> knows, sorted. </p>
+
+</div>
+</div>
+<a id="a061c26801ee06ca22ee7eed28368f3f6" name="a061c26801ee06ca22ee7eed28368f3f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a061c26801ee06ca22ee7eed28368f3f6">&#9670;&#160;</a></span>labelizer_is_ion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT bool labelizer_is_ion </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>comp_id</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>A monatomic ion, by its residue name: the wwPDB chemical component dictionary's one-atom ions of a metal or a halogen.</p>
+<p>Owner, 2026-12-23: an ion is never an obstacle or part of a surface where a water is not &ndash; labelizer.org counts neither. The list is explicit: the CCD components whose <span class="tt">_chem_comp.formula</span> is a single metal or halogen atom and whose <span class="tt">_chem_comp.name</span> is an ion (<span class="tt">NA</span> sodium, <span class="tt">CL</span> chloride, <span class="tt">ZN</span> zinc, <span class="tt">FE2</span> Fe(II), <span class="tt">IOD</span> iodide, ...); alkali, alkaline-earth, transition, post-transition and lanthanide metals and the halides. Polyatomic ions (<span class="tt">SO4</span>, <span class="tt">PO4</span>, <span class="tt">NO3</span>, <span class="tt">NH4</span>, <span class="tt">OH</span>, <span class="tt">CO3</span>, ...) are not in it: they are ligands. Neither are lone non-metal atoms (<span class="tt">O</span>, <span class="tt">S</span>, <span class="tt">SE</span>). Water models of MD files (<span class="tt">SOD</span>, <span class="tt">CLA</span>, <span class="tt">POT</span>) are not CCD names and not in it either. </p>
 
 </div>
 </div>
@@ -1189,14 +1230,14 @@ occupies" is the same category of abuse as the score-in-the-B-factor this packag
 </div><div class="memdoc">
 <p>Mean distance from a residue's atoms to the solvent-excluded surface, built by #IMP::bff::SolventExcludedSurface (contact and reentrant parts, exterior only, MSMS's radii).</p>
 <p>MSMS's residue depth, as labelizer.org computes it (probe 1.5 A, the united-atom radii; <span class="tt">okf/validation/ses_depth_msms.md</span>), and the opt-in depth of the <span class="tt">se</span> and <span class="tt">me</span> terms (<a class="el" href="struct_labelizer_options.html#ac2ba457616fa963a603352ab292b7fab" title="How the se and me terms measure depth; LABELIZER_DEPTH_PROBE by default.">LabelizerOptions::depth</a>).</p>
-<p>The surface is built on every atom of <span class="tt">s</span> with <a class="el" href="struct_labelizer_structure.html#a1494dc2c6f3ce9e9361817430819c03e">LabelizerStructure::ses_radius</a> (derived from the residue and atom names when empty) and, when <code class="param">environment</code> is true, on <a class="el" href="struct_labelizer_structure.html#a8e982effcacf89b6d5791bf18448dd82">LabelizerStructure::environment_xyz</a> as well (its waters, <a class="el" href="#a83ed5d09323d280ca0590a2a1263fa9f">labelizer_is_water</a>, only when <code class="param">waters</code> is true too). A residue's depth is the mean distance of its atoms, or of its points in <a class="el" href="struct_labelizer_structure.html#a8f87972715357d5919d820b6b59fb1ac">LabelizerStructure::depth_xyz</a> when those are given.</p>
+<p>The surface is built on every atom of <span class="tt">s</span> with <a class="el" href="struct_labelizer_structure.html#a1494dc2c6f3ce9e9361817430819c03e">LabelizerStructure::ses_radius</a> (derived from the residue and atom names when empty) and, when <code class="param">environment</code> is true, on <a class="el" href="struct_labelizer_structure.html#a8e982effcacf89b6d5791bf18448dd82">LabelizerStructure::environment_xyz</a> as well (its waters, <a class="el" href="#a83ed5d09323d280ca0590a2a1263fa9f">labelizer_is_water</a>, and its ions, <a class="el" href="#a061c26801ee06ca22ee7eed28368f3f6">labelizer_is_ion</a>, only when <code class="param">waters</code> is true too: an ion counts exactly as a water does). A residue's depth is the mean distance of its atoms, or of its points in <a class="el" href="struct_labelizer_structure.html#a8f87972715357d5919d820b6b59fb1ac">LabelizerStructure::depth_xyz</a> when those are given.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">s</td><td>the structure </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">probe_radius</td><td>rolling-probe radius, Angstrom </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">n_sphere_points</td><td>samples per atom sphere </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">environment</td><td>include the environment atoms in the surface </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">waters</td><td>with <code class="param">environment</code>, include its waters as well </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">waters</td><td>with <code class="param">environment</code>, include its waters and ions as well </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">out_view,n_out_view</td><td>one depth per residue, Angstrom; NaN for a residue without atoms or points </td></tr>
   </table>
   </dd>

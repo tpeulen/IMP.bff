@@ -136,6 +136,7 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a93c8a84bb860e46e2fa51c5480f535b7" id="r_a93c8a84bb860e46e2fa51c5480f535b7"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93c8a84bb860e46e2fa51c5480f535b7">allowed_sphere_radius</a></td></tr>
 <tr class="memitem:a504c593c2fcb4354bae58c4def794904" id="r_a504c593c2fcb4354bae58c4def794904"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a504c593c2fcb4354bae58c4def794904">lattice_on_source</a></td></tr>
 <tr class="memitem:a2e44304d75c30d234b4730ae685898ce" id="r_a2e44304d75c30d234b4730ae685898ce"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e44304d75c30d234b4730ae685898ce">alpha_cone_environment</a></td></tr>
+<tr class="memitem:a1969e0a968029187cf607f2185ecc693" id="r_a1969e0a968029187cf607f2185ecc693"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1969e0a968029187cf607f2185ecc693">obstacle_ions</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The dye and pair settings a FRET pair score needs. </p>
@@ -206,7 +207,7 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Count the structure's environment in the alpha cone's neighbour centroid (<a class="el" href="_labelizer_f_r_e_t_8h.html#a4a0827e6c858044f4d69a972ca8c9297" title="The reference&#39;s analytic estimate of the dye&#39;s mean position.">labelizer_alpha_cone_mean_position</a>): the atoms of <a class="el" href="struct_labelizer_structure.html#a8e982effcacf89b6d5791bf18448dd82">LabelizerStructure::environment_xyz</a> &ndash; ligands, ions, nucleic acids, partner molecules recorded as HETATM &ndash; but never its waters (<a class="el" href="_labelizer_features_8h.html#a83ed5d09323d280ca0590a2a1263fa9f">labelizer_is_water</a>). Off (the default, as before 2026-12-22): the residues alone. The accessible volume needs no switch: its obstacles (#IMP::bff::labelling_site_obstacles) are every atom of the file but the waters already. </p>
+<p>Count the structure's environment in the alpha cone's neighbour centroid (<a class="el" href="_labelizer_f_r_e_t_8h.html#a4a0827e6c858044f4d69a972ca8c9297" title="The reference&#39;s analytic estimate of the dye&#39;s mean position.">labelizer_alpha_cone_mean_position</a>): the atoms of <a class="el" href="struct_labelizer_structure.html#a8e982effcacf89b6d5791bf18448dd82">LabelizerStructure::environment_xyz</a> &ndash; ligands, ions, nucleic acids, partner molecules recorded as HETATM &ndash; but never its waters (<a class="el" href="_labelizer_features_8h.html#a83ed5d09323d280ca0590a2a1263fa9f">labelizer_is_water</a>) or ions (<a class="el" href="_labelizer_features_8h.html#a061c26801ee06ca22ee7eed28368f3f6">labelizer_is_ion</a>). Off (the default, as before 2026-12-22): the residues alone. The accessible volume needs no switch: its obstacles (#IMP::bff::labelling_site_obstacles) are every atom of the file but the waters already. </p>
 
 </div>
 </div>
@@ -412,6 +413,21 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>How many top-scoring pairs are recomputed with <code class="param">refine_probe_model</code>. Zero refines nothing. </p>
+
+</div>
+</div>
+<a id="a1969e0a968029187cf607f2185ecc693" name="a1969e0a968029187cf607f2185ecc693"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1969e0a968029187cf607f2185ecc693">&#9670;&#160;</a></span>obstacle_ions</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool LabelizerFRETOptions::obstacle_ions</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The monatomic ions of the file (<a class="el" href="_labelizer_features_8h.html#a061c26801ee06ca22ee7eed28368f3f6">labelizer_is_ion</a>, HETATM records) as obstacles of a site's accessible volume (<a class="el" href="_labelizer_f_r_e_t_8h.html#afab27b3751d0e29458341f92683df65a" title="The accessible volume of a dye at one labelling site.">labelizer_site_av</a>). On by default (FPS's obstacles: every atom but the solvent); labelizer.org turns it off (owner, 2026-12-23: ions count as waters do). </p>
 
 </div>
 </div>
