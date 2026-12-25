@@ -116,12 +116,17 @@ Placing the dye is a cost ladder, and the rungs are not interchangeable:
 | #IMP::bff::PROBE_MODEL_ALPHA_CONE | one neighbour search | the reference's analytic estimate of the dye's mean position |
 | #IMP::bff::PROBE_MODEL_ACCESSIBLE_VOLUME | a grid search | a real accessible volume, this package's own |
 
-**Do not leave `n_refine` at zero for real work.** The analytic cone
-over-reaches by 2–5 Å, and because the pair score peaks sharply at
-\f$R = R_0\f$ that is a large error in the quantity being ranked: measured on
-one structure, *none* of the top five pairs by cone score were still in the top
-five after rebuilding the clouds. The cheap screen is for deciding which pairs
-are worth building volumes for, not for choosing between them.
+**Do not leave `n_refine` at zero for real work.** The analytic cone scatters
+around the rebuilt accessible volume. For 150 pairs of hGBP1 about six
+in ten distances agree within 2 Å, and single ones are off by up to 8 Å. Because
+the pair score peaks sharply at \f$R = R_0\f$, that is enough to change the
+order: the best pair by cone score was number 82 after the rebuild. The cheap
+screen is for deciding which pairs are worth building volumes for, not for
+choosing between them. (The numbers are from
+`doc/workshop/03b_labelizer_pairs.ipynb`.)
+
+A site without an accessible volume pairs with nothing. In a list screened with
+the cone alone such a site is not noticed.
 
 The dyes
 --------

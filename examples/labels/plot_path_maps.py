@@ -82,8 +82,8 @@ path_map.update_tiles()
 # IMP.em.write_map(path_map, "OBSTACLES.mrc")
 
 # %%
-# Path search
-# -----------
+# Searching a path
+# ----------------
 # The path search starts from a tile in the PathMap. Here, we start the path search
 # at the origin (the center) of the PathMap. To find the distance from the start index
 # to all other tiles we use the Dijkstra algorithm and search for an index not in the

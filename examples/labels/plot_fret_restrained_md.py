@@ -188,7 +188,7 @@ plt.show()
 
 # %%
 # Out to OpenMM
-# ------------
+# -------------
 # IMP has no bridge to an MD engine -- ``IMP.modeller`` is its only external
 # package interface and Modeller is not one -- so the way to run these
 # restraints in OpenMM is to export them. ``write_openmm_restraints`` writes a

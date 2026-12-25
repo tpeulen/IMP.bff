@@ -47,6 +47,10 @@ extensions = [
     'myst_parser',
 ]
 
+# A section label carries the name of its page: many pages have a section
+# "Changelog" or "Next", and unprefixed labels collide.
+autosectionlabel_prefix_document = True
+
 for _ext in ('sphinx_copybutton', 'sphinx_design', 'sphinxext.opengraph'):
     try:
         __import__(_ext)
