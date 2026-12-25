@@ -166,8 +166,8 @@ public:
     last measured distance repeat it, so the behaviour is the data's and not a
     branch in a loop.
 
-    The shipped table is in kcal/mol; multiply the restraint's weight by 0.593
-    for kT at 298 K, which is what chisurf's `CEPotential` did.
+    The shipped table is in kcal/mol; divide the restraint's weight by 0.593
+    for kT at 298 K (1 kT = 0.593 kcal/mol).
 */
 class IMPBFFEXPORT UNRESCentroidPairScore
     : public IMP::core::StatisticalPairScore<IMP::bff::ResidueContactType,
@@ -371,6 +371,10 @@ public:
     \f$f_{GB} = \sqrt{r^2 + a_i a_j e^{-r^2/4a_ia_j}}\f$. The sum includes each
     atom with itself, which is where the Born self-energy comes from -- so this
     is a restraint over a set and not a #IMP::PairScore over pairs.
+
+    Every pair \f$i < j\f$ enters once. That is half the weight it has in the
+    standard energy, whose sum runs over all ordered pairs; the self terms are
+    the standard ones.
 
     Charges come from #IMP::atom::Charged and radii from #IMP::core::XYZR,
     which is where #IMP::atom::CoulombPairScore reads them too.

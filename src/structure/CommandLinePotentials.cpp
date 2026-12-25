@@ -178,7 +178,7 @@ void run(const Args& a) {
                             "source is filled in its upper triangle only and that half is what is "
                             "written, where the Python indexed it by the residues' order in the "
                             "chain and so read the empty half for about one contact in two; "
-                            "multiply the restraint's weight by 0.593 for kT at 298 K",
+                            "divide the restraint's weight by 0.593 for kT at 298 K",
                             unres_table.n_changed, json_float(unres_min).c_str())))
       .set("source", Json::str("unres.npy"))
       .set("source_sha256", Json::str(sha256_of(unres_path)));

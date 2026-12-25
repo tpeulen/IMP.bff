@@ -24,23 +24,22 @@
  * | allowed sphere (`allowed_sphere_radius`) | the seed sphere above: `LinkerInitialSphere` 0.5 (`AVGlobalParameters`, `ProjectData.cs:169`, `AVEngine.cs:78`) x W 4.5 = **2.25 A** for its first preset | `_allowedSphereRadius = 0.0` (`Position.h`), off; when set, strips the atoms within it (`Position.cpp`, `stripExpression`) | 2.25 A, on (#AV_DEFAULT_ALLOWED_SPHERE) |
  * | attachment atom | dropped from the obstacles, the atom alone (`av_routines.cpp:67`, `if (i == atom_i) continue;`) | kept (`noself`), cleared by `ignoreSphere` | dropped, the atom alone (FPS) |
  * | linker's first step | `LinkSearchNodes = 3` voxels (a 7x7x7 cube) from every seed | the stencil alone | FPS's (PathMap::set_source_first_step) |
- * | link search | the same 3-voxel cube hop from *every* reached node (`av_routines.cpp:156-209`) | the 74 stencil | FPS's: `link_search = "fps"`, stencil 342 (PathMap::set_cube_stencil) |
+ * | link search | the same 3-voxel cube hop from *every* reached node (`av_routines.cpp:156-209`) | the 74 stencil | the seed's hop, then the 74 stencil: `link_search = "fast"` (#AV_DEFAULT_LINK_SEARCH); FPS's is `"fps"`, stencil 342 (PathMap::set_cube_stencil) |
  * | contact volume | none | thickness 0, trapped fraction -1 (off) | off |
  * | min. sphere volume fraction | none | 0 | 0 |
  * | obstacle radii | element-keyed Bondi (`Fps/data/vdW.txt`: C 1.70, N 1.55, O 1.52) | name-keyed (`vdWRadii.json`) | IMP's united-atom radii x #AV_DEFAULT_RADIUS_SCALE |
  *
- * Where the two disagree the search follows FPS: the seed sphere, the first
- * step and the link search. FPS hops `LinkSearchNodes` voxels from *every*
- * node of the search, landing on any free voxel of the 7x7x7 cube across
- * whatever lies between, and that is the default here too (owner,
- * 2026-10-12, reversing 2026-10-11's "av go fast by default"). It is FPS's
+ * Where the two disagree the seed sphere and the first step follow FPS. The
+ * link search does not: FPS hops `LinkSearchNodes` voxels from *every* node
+ * of the search, landing on any free voxel of the 7x7x7 cube across whatever
+ * lies between; the default here is the "fast" search, which hops out of the
+ * seed only and then walks stencil 74 (owner, 2026-12-01). `link_search =
+ * "fps"`, or `IMP_BFF_AV_LINK_SEARCH=fps` for a whole process, selects FPS's
  * search to the voxel (same reached set as FPS's propagation, path lengths to
- * float precision) and, with the exact shortcuts of PathMap's lattice search,
- * ~1.1x the seed-only search's cost. On T4L 148L's CB sites under FPS's radii
- * it brings the volume from 0.93 to 0.99 of FPS's own routine. The seed-only
- * search stays selectable as `link_search = "fast"` (stencil 74);
- * `okf/validation/fps_screening_ab.md` measures both -- including that the
- * empty sites at W 4.5 are the radii set's, not the search's.
+ * float precision; ~1.1x the cost of "fast"). On T4L 148L's CB sites under
+ * FPS's radii the volume is 0.93 of FPS's own routine with "fast" and 0.99
+ * with "fps"; `okf/validation/fps_screening_ab.md` measures both -- including
+ * that the empty sites at W 4.5 are the radii set's, not the search's.
  * Every consumer, the labelizer's refinement included, takes these values
  * ("all use same defaults"). The grid is the one value both give for an AV1 (0.9); FPS's
  * relative rule would take an AV3 with a 1.5 A radius to 0.6, and that rule

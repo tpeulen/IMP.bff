@@ -205,7 +205,9 @@ inline double soft_sphere_overlap_sum(const double* xyz, const double* radii,
 //! Generalized-Born pair sum, self pairs included, by a cell list.
 /*! Atoms without charge or radius take no part. \p reference_distance2 is the
     squared distance the reference term is taken at (see
-    get_generalized_born_energy()). */
+    get_generalized_born_energy()). A pair i < j enters once: half the weight
+    it has in the standard energy, whose sum runs over all ordered pairs. The
+    self terms are the standard ones. */
 inline double generalized_born_sum(const double* xyz, const double* radii,
                                    const double* charges, int n,
                                    double epsilon_in, double epsilon_out,

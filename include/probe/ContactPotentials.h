@@ -135,6 +135,10 @@ IMPBFFEXPORT double get_matrix_lj_well_energy(
     \f$f(x) = 1/\sqrt{x + a_i a_j e^{-d_{ij}^2 / 4 a_i a_j}}\f$, self pairs
     included, uncharged atoms skipped.
 
+    Every pair \f$i < j\f$ enters once. That is half the weight it has in the
+    standard energy, whose sum runs over all ordered pairs; the self terms are
+    the standard ones.
+
     \p reference_distance2 is \f$\rho\f$, the squared distance the reference
     term is taken at. The cutoff squared is the consistent choice; the
     coarse-grained kernel this replaces passed the *unsquared* cutoff, and a
