@@ -13,6 +13,7 @@
 #include <IMP/bff/fret/DiscreteDistances.h>
 #include <IMP/bff/fret/FRET.h>
 #include <IMP/bff/fret/FRETAcceptorDensity.h>
+#include <IMP/bff/fret/FRETDyeWobbling.h>
 #include <IMP/bff/fret/FRETExchange.h>
 #include <IMP/bff/fret/FRETLandscape.h>
 #include <IMP/bff/fret/FRETLandscapeGrid.h>
@@ -20,6 +21,7 @@
 #include <IMP/bff/fret/FRETNetworkSimulation.h>
 #include <IMP/bff/fret/FRETOrientationFactor.h>
 #include <IMP/bff/fret/FRETSpectrumNode.h>
+#include <IMP/bff/fret/FRETTimeResolvedKappa2.h>
 #include <IMP/bff/fret/GaussianDistances.h>
 #include <IMP/bff/fret/LabelizerFRET.h>
 #include <IMP/bff/fret/LabelizerFeatures.h>
