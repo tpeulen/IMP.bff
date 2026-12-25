@@ -7,6 +7,7 @@ measurements or fitted outputs are used as external experimental results.
 """
 
 import math
+import re
 from pathlib import Path
 
 import nbformat
@@ -174,6 +175,9 @@ def test_notebook_executes_in_clean_kernel(name):
     from nbclient.exceptions import CellExecutionError
 
     notebook = _notebook(name)
+    code = "\n".join(c.source for c in notebook.cells if c.cell_type == "code")
+    if bff.get_build() == "core" and re.search(r"\bIMP\.(?!bff\b)[a-z]", code):
+        pytest.skip(f"{name} uses other modules of IMP, which this build is without")
     try:
         result = NotebookClient(notebook, timeout=360, kernel_name="python3",
                                 resources={"metadata": {"path": str(NB_DIR)}}).execute()
