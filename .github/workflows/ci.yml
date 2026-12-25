@@ -326,18 +326,27 @@ jobs:
               shutil.copytree(Path.cwd() / "examples", fixture_bff)
           os.environ["IMP_EXAMPLE_DATA"] = str(fixture_root)
 
-          tests = sorted(
-              str(p) for p in Path("test").rglob("*.py")
-              if p.name.startswith("test_")
-          )
-          if not tests:
+          # One pytest process per directory: a crash in compiled code ends
+          # that process, and the other directories still report.
+          groups = {}
+          for p in sorted(Path("test").rglob("test_*.py")):
+              groups.setdefault(p.parent.as_posix(), []).append(str(p))
+          if not groups:
               print("No matching fast tests found under test/")
-              sys.exit(0)
+              sys.exit(1)
 
-          print(f"{len(tests)} test files selected")
-          sys.exit(
-              subprocess.call([sys.executable, "-m", "pytest", *tests, "-v"])
-          )
+          print(f"{sum(map(len, groups.values()))} test files selected")
+          failed = []
+          for name, tests in groups.items():
+              print(f"::group::{name}", flush=True)
+              code = subprocess.call([sys.executable, "-m", "pytest", *tests, "-v"])
+              print("::endgroup::", flush=True)
+              # 5: every file of the directory was skipped as a whole
+              if code not in (0, 5):
+                  failed.append(name)
+                  print(f"::error::{name}: pytest ended with exit code {code}", flush=True)
+          print("failed: " + (", ".join(failed) or "none"))
+          sys.exit(1 if failed else 0)
           PY
 
       - uses: actions/upload-artifact@v4
