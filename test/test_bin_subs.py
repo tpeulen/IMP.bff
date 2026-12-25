@@ -41,8 +41,11 @@ def test_help_lists_the_subs(capfd):
     assert "traj2drot" in out
 
 
-def test_unknown_sub_is_a_usage_error():
-    assert IMP.bff.command_line_main(["no-such-sub"]) != 0
+def test_unknown_sub_is_a_usage_error(capfd):
+    capfd.readouterr()
+    assert IMP.bff.command_line_main(["no-such-sub", "--x", "1"]) == 2
+    # the message names the word, not "a subcommand is required"
+    assert "no subcommand 'no-such-sub'" in capfd.readouterr().err
 
 
 def test_pdb2cif_writes_an_atom_site_table(tmp_path, ensemble):
