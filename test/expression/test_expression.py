@@ -5,6 +5,7 @@ bar is not "plausible arithmetic" but "the same number numpy produces" --
 for every equation actually shipped, not just hand-picked ones.
 """
 
+import os
 import pathlib
 import re
 import unittest
@@ -13,8 +14,10 @@ import numpy as np
 
 from IMP import bff
 
+# a ChiSurf checkout: CHISURF_SOURCE, or beside this repository
 CHISURF_MODELS = pathlib.Path(
-    "/Users/tpeulen/dev/chisurf/chisurf/core/models")
+    os.environ.get("CHISURF_SOURCE")
+    or pathlib.Path(__file__).resolve().parents[3] / "chisurf") / "chisurf" / "core" / "models"
 CATALOGUE = CHISURF_MODELS / "parse" / "models.yaml"
 
 

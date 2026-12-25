@@ -81,8 +81,12 @@ def main():
           f"{mean[0]:.3f} {mean[1]:.3f} {mean[2]:.3f}   (truth 2.0 0.5 1.0)")
 
     try:
+        import os
+        import pathlib
         import sys
-        sys.path.insert(0, "/Users/tpeulen/dev/chisurf/test/fitting")
+        # a ChiSurf checkout: CHISURF_SOURCE, or beside this repository
+        chisurf = os.environ.get("CHISURF_SOURCE") or pathlib.Path(__file__).resolve().parents[3] / "chisurf"
+        sys.path.insert(0, str(pathlib.Path(chisurf) / "test" / "fitting"))
         from test_blocked_sampler import _collinear_fit
         from chisurf.core.fitting.fit import get_chi2
         fit = _collinear_fit()
