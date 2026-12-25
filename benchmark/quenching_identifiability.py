@@ -40,12 +40,7 @@ import IMP
 import IMP.atom
 import IMP.bff
 import IMP.core
-import IMP.bff as maps
-from IMP.bff import (
-    GridDiffusionSolver,
-    diffusion_stability_limit,
-    equilibrium_occupancy,
-)
+from IMP.bff import DynamicAccessibleVolume, diffusion_stability_limit
 
 #: Reference site. T4 lysozyme, the structure the AV suite already uses.
 STRUCTURE = "structure/T4L/3GUN.pdb"
@@ -80,6 +75,7 @@ PARAMETERS = (
 N_PEAK_COUNTS = 10_000
 
 TAU0 = 4.0
+DYE_RADIUS = 3.5
 T_MAX = 25.0
 N_TIME = 64
 
@@ -117,6 +113,17 @@ def quencher_table(kQ_scale: float, rC: float):
         rate_scale=kQ_scale, attenuation_length=rC)
 
 
+def obstacle_atoms(atoms):
+    """The atom table as the obstacles of the field model."""
+    obstacles = IMP.bff.ObstacleAtoms()
+    obstacles.chains = atoms["chain"].tolist()
+    obstacles.res_ids = atoms["res_id"].tolist()
+    obstacles.res_names = atoms["res_name"].tolist()
+    obstacles.atom_names = atoms["atom_name"].tolist()
+    obstacles.coords = atoms["coord"].ravel().tolist()
+    return obstacles
+
+
 class Site:
     """One labelling site, ready to be evaluated at many parameter vectors."""
 
@@ -126,43 +133,26 @@ class Site:
         site = SITE if site is None else site
         self.site = site
         self.atoms = load_atoms(pdb_path)
-        # `disc_step` is the grid resolution, and it is the *only* way in.
-        # `get_av` overwrites `source_info["simulation_grid_resolution"]`
-        # from this argument (`fret/av.py:167`) rather than reading it, so
-        # passing the resolution in `source_info` is silently ignored -- which
-        # is how every run before 2026-08-18 was made at the 1.5 A default while
-        # reporting whatever `--resolution` said. Asserted below rather than
-        # trusted.
+        attachment = self.atoms["coord"][
+            (self.atoms["chain"] == site["chain"])
+            & (self.atoms["res_id"] == site["residue"])
+            & (self.atoms["atom_name"] == site["atom"])]
+        if len(attachment) != 1:
+            raise ValueError(f"{site} matches {len(attachment)} atoms, need one")
         self.av = IMP.bff.get_av(
-            np.zeros((1, 4)), np.zeros(3), linker_length, 0.5, (3.5, 3.5, 3.5),
-            disc_step=resolution,
-            pdb_path=pdb_path,
-            source_info={
-                "chain_identifier": site["chain"],
-                "residue_seq_number": site["residue"],
-                "atom_name": site["atom"],
-                "simulation_type": "AV1",
-                "linker_length": linker_length, "linker_width": 0.5,
-                "radius1": 3.5,
-                "allowed_sphere_radius": 2.1,
-            },
+            np.column_stack([self.atoms["coord"], self.atoms["radius"]]),
+            attachment[0].tolist(),
+            linker_length=linker_length, linker_width=0.5, r1=DYE_RADIUS,
+            grid_resolution=resolution, allowed_sphere_radius=2.1,
         )
-        self.density = np.ascontiguousarray(self.av.density, dtype=np.float64)
         self.dg = float(self.av.grid_step)
         if abs(self.dg - float(resolution)) > 1e-9:
             raise RuntimeError(
                 f"asked for a {resolution} A grid and got {self.dg} A -- the "
                 "resolution argument is not reaching the AV builder.")
         self.x0 = np.asarray(self.av.attachment_point, dtype=np.float64)
-        self.bounds = (self.density > 0).astype(np.float64)
-        self.xyz = np.ascontiguousarray(self.atoms["coord"], dtype=np.float64)
-
-        # The stencil cannot reach the outer shell; an AV that touches it would
-        # lose population silently, so the solver raises. Pad instead.
-        edge = self.bounds.copy()
-        edge[1:-1, 1:-1, 1:-1] = 0.0
-        if edge.any():
-            self._pad()
+        self.points = np.asarray(self.av.points, dtype=np.float64)[:, :3]
+        self.obstacles = obstacle_atoms(self.atoms)
 
         self.linker_length = float(linker_length)
         self.flux_form = flux_form
@@ -180,50 +170,28 @@ class Site:
         self.t_step = 0.5 * diffusion_stability_limit(
             max(p[3] for p in PARAMETERS if p[0] == "free_diffusion"), self.dg)
 
-    def _pad(self):
-        """Grow the grid by one voxel a side so the AV clears the boundary."""
-        for name in ("density", "bounds"):
-            grid = getattr(self, name)
-            padded = np.zeros(tuple(n + 2 for n in grid.shape), dtype=np.float64)
-            padded[1:-1, 1:-1, 1:-1] = grid
-            setattr(self, name, np.ascontiguousarray(padded))
-
     def decay(self, theta) -> np.ndarray:
         """The donor decay `F(t)` at a parameter vector, normalised to F(0)=1.
 
         Two solves: the equilibrium occupancy (which depends on the mobility
-        field, so it moves with theta) and the decay itself.
+        field, so it moves with theta) and the decay itself. The occupancy is
+        the closed form `p ∝ 1/D`: iterating for it was still drifting after
+        40 000 steps on this site, and every gradient measured through it was
+        a gradient of an unconverged field.
         """
-        free_diffusion, slow_factor, contact_distance, kQ_scale, rC = theta
+        free_diffusion, slow_factor, contact_distance, kQ_scale, rC = (
+            float(v) for v in theta)
         self.n_evaluations += 1
-
-        d_map = maps.diffusion_coefficient_map(
-            self.density, self.x0, self.dg, self.xyz,
-            free_diffusion=free_diffusion,
-            min_distance=contact_distance,
-            slow_factor=slow_factor,
-        )
-        kQ, rC_atoms = maps.atomic_quenching_parameters(
-            self.atoms["res_name"], self.atoms["atom_name"],
-            quencher_table(kQ_scale, rC))
-        rate = maps.quenching_rate_map(
-            self.density, self.x0, self.dg, self.xyz, kQ, rC_atoms,
-            tau0=TAU0, probe_radius=3.5,
-        )
-
-        # Closed form, `p ∝ 1/D`. Iterating for it is not merely slower: on
-        # this site the compounding slow factor makes `D` span orders of
-        # magnitude and the iteration was still drifting after 40 000 steps, so
-        # every gradient measured through it was a gradient of an unconverged
-        # field.
-        equilibrium = equilibrium_occupancy(d_map, self.bounds, self.flux_form)
-
-        solver = GridDiffusionSolver(
-            d_map, self.bounds, equilibrium, rate,
-            t_step=self.t_step, dg=self.dg, flux_form=self.flux_form)
-        result = solver.run(max(1, int(T_MAX / self.t_step)), n_out=64)
-
-        curve = np.interp(self.time, result.time, result.fluorescence)
+        field = DynamicAccessibleVolume(
+            self.av, self.obstacles, tau0=TAU0, probe_radius=DYE_RADIUS,
+            free_diffusion=free_diffusion, contact_distance=contact_distance,
+            slow_factor=slow_factor, flux_form=self.flux_form)
+        field.update_diffusion_map()
+        field.update_quenching_map(quencher_table(kQ_scale, rC))
+        field.update_occupancy()
+        # The last argument is the number of steps between stored points.
+        result = field.donor_decay(T_MAX, self.t_step, 1)
+        curve = np.interp(self.time, result.get_time(), result.get_fluorescence())
         return curve / curve[0] if curve[0] > 0 else curve
 
 
@@ -274,8 +242,7 @@ def main() -> int:
           f"resolution {args.resolution} A", flush=True)
 
     site = Site(pdb_path, args.resolution)
-    print(f"  grid {site.bounds.shape}, {int(site.bounds.sum())} accessible voxels",
-          flush=True)
+    print(f"  {len(site.points)} accessible voxels", flush=True)
 
     theta0 = np.array([p[1] for p in PARAMETERS], dtype=np.float64)
     names = [p[0] for p in PARAMETERS]
@@ -323,8 +290,7 @@ def main() -> int:
     payload = {
         "structure": STRUCTURE, "site": SITE,
         "resolution": args.resolution,
-        "grid_shape": list(site.bounds.shape),
-        "accessible_voxels": int(site.bounds.sum()),
+        "accessible_voxels": len(site.points),
         "seconds_per_evaluation": one_evaluation,
         "parameters": names,
         "theta0": theta0.tolist(),

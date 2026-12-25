@@ -66,14 +66,11 @@ SITES = (
 
 def geometry(site_obj, quencher_xyz) -> dict:
     """The covariate the hypothesis is about: how far must the dye travel?"""
-    dg, x0 = site_obj.dg, site_obj.x0
-    idx = np.argwhere(site_obj.bounds > 0)
-    centre = (np.array(site_obj.bounds.shape) - 1) // 2
-    points = x0[None, :] + (idx - centre[None, :]) * dg
+    x0, points = site_obj.x0, site_obj.points
     d = np.linalg.norm(points[:, None, :] - quencher_xyz[None, :, :], axis=2)
     nearest = d.min(axis=1)
     return {
-        "accessible_voxels": int(idx.shape[0]),
+        "accessible_voxels": len(points),
         "nearest_quencher_from_attachment": float(
             np.linalg.norm(quencher_xyz - x0, axis=1).min()),
         "min_dye_quencher_distance": float(nearest.min()),
@@ -84,10 +81,10 @@ def geometry(site_obj, quencher_xyz) -> dict:
 
 def quencher_positions(atoms) -> np.ndarray:
     """Coordinates of the redox moieties -- what the PET rate is measured from."""
-    keep = np.zeros(len(atoms), dtype=bool)
-    for i, row in enumerate(atoms):
-        names = IMP.bff.QUENCHER_ATOMS.get(str(row["res_name"]), ())
-        keep[i] = str(row["atom_name"]) in names
+    moieties = IMP.bff.quencher_atoms()
+    names = {name: set(moieties[name]) for name in moieties.keys()}
+    keep = np.array([str(row["atom_name"]) in names.get(str(row["res_name"]), ())
+                     for row in atoms], dtype=bool)
     return np.ascontiguousarray(atoms["coord"][keep], dtype=np.float64)
 
 
@@ -351,7 +348,7 @@ def main() -> int:
         site_obj = Site(pdb_path, args.resolution, site=site,
                         flux_form=args.flux_form)
         geom = geometry(site_obj, quencher_positions(site_obj.atoms))
-        print(f"  grid {site_obj.bounds.shape}, {geom['accessible_voxels']} voxels; "
+        print(f"  {geom['accessible_voxels']} voxels; "
               f"nearest quencher {geom['min_dye_quencher_distance']:.1f} A from the "
               f"volume, {geom['fraction_within_6A'] * 100:.1f} % of it within 6 A",
               flush=True)
