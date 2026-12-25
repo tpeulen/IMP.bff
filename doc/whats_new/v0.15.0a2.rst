@@ -253,10 +253,11 @@ Known gaps in this alpha
 * There are no conda packages of this version. The channel ``tpeulen`` has 0.14.3.
   ``conda-recipe`` builds the core, ``conda-recipe/imp`` builds IMP with this
   module in it.
-* The wheels contain no photon distribution analysis and no hidden Markov
-  surrogate: :class:`PDAHistogram` cannot be evaluated
-  (``PDAHistogram.get_available()`` is false), and ``HmmSurrogate`` is missing. Both
-  need a build that is linked with tttrlib.
+* The wheels are built without tttrlib. In them :class:`PDAHistogram` cannot be
+  evaluated and :class:`PhotonExperiment` cannot simulate (``get_available()`` is
+  false for both), ``FRETNetworkModel.fit`` and ``FRETLandscapeModel.fit`` raise an
+  error, and ``HmmSurrogate`` is missing. The conda recipes do not install tttrlib
+  either. A build inside IMP links it when it finds it.
 * ``get_av_grid_mean_distance``, ``get_av_grid_mean_efficiency`` and
   ``get_av_grid_distance_samples`` crash when one of the volumes is empty. Check
   ``get_points().shape[1]`` first.

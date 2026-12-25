@@ -14,8 +14,8 @@
  *  sums them into the joint generator. That is a continuous-time Bayesian
  *  network (Nodelman, Shelton & Koller, UAI 2002), harvested from aGrUM's
  *  `pyagrum.ctbn` (`CIM.py` `amalgamate`, `CTBNInference.py`
- *  `SimpleInference`; dual LGPL-3.0-or-later / MIT; chisurf
- *  `junk/aGrUM` at 9f2905b60).
+ *  `SimpleInference`; dual LGPL-3.0-or-later / MIT; aGrUM at commit
+ *  9f2905b60).
  *
  *  \par What amalgamation is
  *  For variables X (parents U_X) and Y (parents U_Y), the joint rate from

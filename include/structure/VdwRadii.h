@@ -8,7 +8,7 @@
  * in circulation in this ecosystem and they are not interchangeable:
  *
  *  - **FPS**: element-keyed Bondi, in Angstrom
- *    (`../chisurf/junk/fps/Fps/data/vdW.txt`: C 1.70, N 1.55, O 1.52,
+ *    (`vdW.txt` of the FPS software: C 1.70, N 1.55, O 1.52,
  *    P 1.80, S 1.80);
  *  - **IMP**: united-atom radii assigned by `IMP::atom::read_pdb` from the
  *    CHARMM type, carrying *implicit hydrogens* -- a carbon is 1.85-2.275 A;

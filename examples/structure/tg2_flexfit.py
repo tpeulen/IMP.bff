@@ -1,4 +1,4 @@
-## \example bff/structure/imp_bff_flexfit.py
+## \example bff/structure/tg2_flexfit.py
 """
 Transglutaminase 2: Flexible fitting with AV restraints
 ========================================

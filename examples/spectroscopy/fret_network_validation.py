@@ -4,7 +4,8 @@
 
 Each check simulates bursts (bff.simulate_fret_measurement, then a burst search
 by interphoton time), fits them (MAP by L-BFGS, then Laplace), and prints what
-it measured:
+it measured. The fits need an IMP.bff that is linked with tttrlib; the wheels are
+not. Check c takes many minutes, the others less than a minute each.
 
 a. **Microtimes narrow the posterior.** The same two-state bursts are fitted
    with their microtimes and with only their arrival times and colours.

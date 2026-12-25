@@ -48,8 +48,7 @@ IMPBFFEXPORT void pairwise_rmsd(
     the answer -- this is not a k-medoids that would find better centres.
 
     \note This is NOT the algorithm FRETpredict's shipped libraries were built
-    with, despite what this comment used to claim. Theirs (kept verbatim under
-    `junk/fretpredict_protocol/rotamer_libraries.py`) clusters on *linker
+    with. Theirs (`rotamer_libraries.py` of FRETpredict) clusters on *linker
     dihedrals*: peaks per dihedral via `find_peaks`, cluster centres from the
     combinations of those peaks, two rounds of assign-and-average, then a
     representative frame per centre. What the two share is only the last step,

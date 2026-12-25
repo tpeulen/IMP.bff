@@ -697,7 +697,7 @@ UNRES go in as text in IMP's PMF format, so `IMP.core.StatisticalPairScore`
 reads them directly.
 
 ```bash
-imp_bff potentials2pto --database ../chisurf/chisurf/core/structure/potential/database
+imp_bff potentials2pto --database <chisurf>/chisurf/core/structure/potential/database
 ```
 
 Rebuilding the container is a maintainer's job: the shipped one is in the
