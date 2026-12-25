@@ -257,5 +257,6 @@ Known gaps in this alpha
   surrogate: :class:`PDAHistogram` cannot be evaluated
   (``PDAHistogram.get_available()`` is false), and ``HmmSurrogate`` is missing. Both
   need a build that is linked with tttrlib.
-* ``get_av_grid_mean_distance`` and ``get_av_grid_mean_efficiency`` crash when one of
-  the volumes is empty. Check ``get_points().shape[1]`` first.
+* ``get_av_grid_mean_distance``, ``get_av_grid_mean_efficiency`` and
+  ``get_av_grid_distance_samples`` crash when one of the volumes is empty. Check
+  ``get_points().shape[1]`` first.

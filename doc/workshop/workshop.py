@@ -570,14 +570,11 @@ def hgbp1_consurf_grades(cache: Optional[pathlib.Path] = None) -> pathlib.Path:
     """ConSurf conservation grades for hGBP1, in the form IMP.bff reads.
 
     Two places serve such grades, and both are asked, in this order.
-    **labelizer.org**, the paper's own webserver, exposes its stored grades
-    over REST (the contract ``ipynb/example`` drives); its internal ConSurf
-    job has never delivered for :data:`HGBP1_CRYSTAL` -- an analysis job with
-    the conservation toggle on, submitted 2026-09-18, terminated with the
-    exposure, cysteine and secondary-structure tables and no conservation --
-    so that route answers "no chains" today and wins the day it answers
-    otherwise. **ConSurf-DB**, the precomputed database, holds a finished run
-    for 1F5N chain A: 6252 homologues found, 300 in the final alignment.
+    **labelizer.org**, the paper's own webserver, gives out the grades it
+    holds for an entry. **ConSurf-DB**, the precomputed database, is asked when
+    the webserver has none or cannot be reached. The two use different
+    alignments, so their grades differ, and with them the sites near a
+    threshold.
 
     Either way the grades arrive on the crystal entry's numbering, and one
     remap is needed: 1F5N models residues 7-583 with a disordered gap at
