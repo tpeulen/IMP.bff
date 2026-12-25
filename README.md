@@ -73,7 +73,7 @@ PyPI, and in a room with no PyPI access but a mirror of the release:
 
 ```bash
 pip install --pre \
-  --find-links https://github.com/tpeulen/IMP.bff/releases/expanded_assets/v0.15.0a1 \
+  --find-links https://github.com/tpeulen/IMP.bff/releases/expanded_assets/v0.15.0a2 \
   imp-bff
 ```
 

@@ -1,0 +1,170 @@
+.. currentmodule:: IMP.bff
+
+.. _changes_0_15_0a2:
+
+Version 0.15.0a2
+================
+
+**December, 2026** -- second alpha of the 0.15 line, a pre-release.
+
+The interfaces below are in use but not frozen, and nothing is kept for
+backward compatibility yet: names that changed since 0.15.0a1 are listed under
+`API changes summary`_, without aliases for the old ones.
+
+Install
+-------
+
+.. code-block:: bash
+
+   pip install --pre imp-bff
+
+``--pre`` is needed while this is a pre-release. The wheels are also on the
+release page, where pip picks the one for your platform and Python:
+
+.. code-block:: bash
+
+   pip install --pre \
+     --find-links https://github.com/tpeulen/IMP.bff/releases/expanded_assets/v0.15.0a2 \
+     imp-bff
+
+There are wheels for Python 3.9 to 3.13 on manylinux x86_64, macOS arm64, macOS
+x86_64 and Windows AMD64, and one for Pyodide, so the same core runs in a
+browser. ``IMP.bff.get_build()`` says ``"core"`` for them. The IMP module, with
+the restraints, decorators and dye dynamics that need IMP, is built as a conda
+package from ``conda-recipe/imp`` and says ``"imp"``.
+
+Changelog
+---------
+
+**Single-molecule photon data.** Likelihoods of photon streams, evaluated photon
+by photon: a FRET landscape (:class:`FRETLandscapeModel`, diffusion on a free
+energy discretised with ``sqra_generator``) and a network of states
+(:class:`FRETNetworkModel`), with exact gradients, priors, Laplace
+approximations and the posterior over the hidden distance. Photon streams and
+bursts can be simulated (``simulate_fret_measurement``) and bursts selected
+(``select_bursts``). :class:`PDAHistogram` is the two-colour photon distribution
+histogram as a graph node.
+
+**Bayesian decay analysis on the factor graph.** The decay model is a set of
+factors on one graph, fitted by the generic ``inference_fitting``: linked and
+fixed variables, covariance, evidence, Tierney-Kadane moments, and a reason for
+every stop. Graphs are saved and loaded with their data. Magic-angle data
+(``POL_MAGIC``) need no anisotropy and no g-factor;
+``bayesian_polarized_basis`` gives the VV/VH design matrix.
+
+**Orientation factor.** Averages over any distribution of kappa squared, the
+time-averaged kappa squared of rotating dyes with a surrogate network, and
+time-resolved transfer with the order parameters as inputs of
+:class:`FRETSpectrumNode`.
+
+**Accessible volumes.** One set of defaults and one set of obstacle radii for
+every caller, three ways to lay the grid (anchor-centred with ``get_av_grid``,
+on the attachment point with ``lattice_on_source``, or aligned to an absolute
+grid), contact volumes in the core build, and a faster search.
+``labelizer_site_av`` gives the volume of one labelling site in both builds.
+
+**Which pairs to label.** ``design_probe_network`` chooses probe pairs for a
+structure ensemble, FRET or EPR, with terms for resolution, cost, labelling,
+kinetics and oligomers. ``screen_fps_network`` scores structures and
+trajectories against an ``fps.json`` without IMP.
+
+**Labelling sites.** Residues carry insertion codes throughout, from the
+structure reader to the ``fps.json``. Nucleic acids, ligands and ions count as
+surroundings of a site, and the options of labelizer.org are options here.
+:class:`SolventExcludedSurface` computes the surface behind the residue depth.
+
+**Sequences.** Conservation and co-evolution from an alignment, sequence
+databases in one file, a native homology search, and conservation grades from a
+sequence to the result: ``compute_consurf`` or ``imp_bff consurf``. The command
+line has ``imp_bff sequence-db`` and ``imp_bff sequence-search``. An optional
+protein language model filters the search.
+
+**Neural networks.** Training, 4-bit floating-point and ternary weights, GGUF in
+both directions, safetensors and ONNX export. The hidden Markov surrogate moved
+here from tttrlib.
+
+**NPS and localisation microscopy.** The nano-positioning system for one dye
+and for networks of dyes, with a sampling objective. Localisations from SMLM
+can score, register and average structures.
+
+**Model search.** A trained action policy ships with the package, and one search
+problem (:class:`FittingModelSearchProblem`) covers every structure of a model.
+
+**Numerics without scipy.** ``nnls``, ``bvls``, ``minimize_lbfgsb``,
+``minimize_nelder_mead``, ``minimize_scalar_bounded``, ``root_brentq``,
+``odeint``, :class:`SparseLU`, ``expm`` and the special functions behind the
+fit statistics. A seed gives the same draws on every platform.
+
+**Packaging.** The licence is LGPL-2.1-or-later in every file. ``pooch`` is no
+longer a dependency. The sources and headers are sorted into themes: a C++
+caller includes ``IMP/bff/<theme>/<Header>.h``.
+
+**Fixes in the package without IMP**
+
+* A numpy array is accepted wherever a list of integers is, for example the
+  density of ``simulate_probe_diffusion``; it was refused.
+* An index out of range raises :class:`IndexException` (an ``IndexError``); it
+  raised :class:`ValueException`.
+* Functions returning ``Ints``, such as ``EmbeddingIndex.get_nearest``, return a
+  list as in the IMP module; they returned a tuple.
+* A data directory of which only a part was downloaded is completed on the next
+  use; it was taken for the whole, and the missing files stayed missing.
+* ``imp_bff`` names a subcommand it does not have, and says when the build
+  without IMP is the reason.
+
+API changes summary
+-------------------
+
+Renamed
+^^^^^^^
+
+* ``FRETRotamer`` is :class:`ProbeRotamer`, ``FRETRotamerFrameResult`` is
+  :class:`ProbeRotamerFrameResult`; ``fps_rotamer_fret`` returns a
+  :class:`ProbeRotamer`.
+* ``MultiStructureModelSearchProblem`` is merged into
+  :class:`FittingModelSearchProblem`, whose ``add_structure`` takes the
+  objective, the parameters, their initial values and which are fixed.
+  ``set_objective``, ``add_parameter_group`` and ``set_complexity_penalty`` are
+  gone, and the score and acceptable outputs are set per structure
+  (``set_structure_score_output``, ``set_structure_acceptable_output``).
+
+Removed
+^^^^^^^
+
+* The module ``IMP.bff.labellib`` with ``Grid3D``, ``dyeDensityAV1``,
+  ``dyeDensityAV3``, ``addWeights``, ``minLinkerLength``, ``meanDistance``,
+  ``meanEfficiency`` and ``sampleDistanceDistInv``. Use ``get_av_grid``,
+  ``add_av_grid_weights``, ``get_av_grid_path_lengths``,
+  ``get_av_grid_mean_distance``, ``get_av_grid_mean_efficiency`` and
+  ``get_av_grid_distance_samples``.
+* ``labelizer_set_av_door`` and ``labelizer_get_av_door_name``.
+* ``DEFAULT_ALLOWED_SPHERE_RADIUS``.
+
+Changed
+^^^^^^^
+
+* Fit objectives are of one type, :class:`FitObjective`. ``FitMinimizer.set_objective``,
+  ``FitJointChiSquared.add_member`` and ``GraphNode.add_member_node`` take no
+  residual key, and the ``residuals_port_key`` methods are gone.
+* ``get_av`` and ``get_av_from_pdb``: the default linker width is 4.5 (it was
+  0.5), the default grid 0.9 (it was 1.5), and the sphere around the attachment
+  atom in which the linker ignores obstacles is on by default (2.25).
+  ``get_av_from_pdb`` and ``load_structure_with_vdw`` scale the obstacle radii
+  by 0.84. All lengths are in angstrom.
+* The search along the linker is the fast one by default; set
+  ``IMP_BFF_AV_LINK_SEARCH=fps`` for the search of the FPS program.
+* ``center_grid_indices`` returns its four index arrays; they were arguments.
+* ``quenched_donor_photons`` and ``brownian_walk_in_volume`` take a
+  ``weight_map`` before the last argument.
+* ``ModelSearchSelfPlay.train`` returns the network as bytes, which ``propose``
+  takes.
+* Functions that name a residue take an optional insertion code as their last
+  argument.
+
+Known gaps in this alpha
+------------------------
+
+* CI runs the numerical tests against the IMP module; the wheels get an import
+  and symbol check only.
+* The conda packages are not on conda-forge; ``conda-recipe`` builds the core,
+  ``conda-recipe/imp`` builds IMP with this module in it.
