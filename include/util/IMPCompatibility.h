@@ -37,6 +37,7 @@
 // Built as an IMP module: the macros are IMP's, unchanged.
 // ---------------------------------------------------------------------------
 #include <IMP/exception.h>
+#include <IMP/types.h>
 #include <IMP/showable_macros.h>
 #include <IMP/value_macros.h>
 #include <IMP/object_macros.h>

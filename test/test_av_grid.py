@@ -127,6 +127,16 @@ class TestTheObservables(unittest.TestCase):
         self.assertGreaterEqual(s.min(), 0.0)
         self.assertGreater(s.max(), 0.0)
 
+    def test_an_empty_volume_has_no_distance(self):
+        # the anchor lies on an atom, so no cell of the grid can be reached
+        empty = av(source=list(ATOMS[0, :3]))
+        self.assertEqual(empty.get_points().shape[1], 0)
+        for pair in ((empty, self.g2), (self.g1, empty), (empty, empty)):
+            self.assertTrue(np.isnan(IMP.bff.get_av_grid_mean_distance(*pair, 100)))
+            self.assertTrue(np.isnan(IMP.bff.get_av_grid_mean_efficiency(*pair, 50.0, 100)))
+            samples = np.asarray(IMP.bff.get_av_grid_distance_samples(*pair, 100))
+            self.assertEqual(samples.size, 0)
+
     def test_add_weights_raises_the_weights_it_covers(self):
         before = np.asarray(self.g1.get_grid())
         after = np.asarray(IMP.bff.add_av_grid_weights(

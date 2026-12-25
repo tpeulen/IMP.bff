@@ -453,16 +453,16 @@ IMPBFFEXPORT AVGrid get_av_grid_path_lengths(
 IMPBFFEXPORT AVGrid add_av_grid_weights(
         const AVGrid& grid, double* xyzrq, int n_rows, int n_cols);
 
-//! The mean distance between two grids' clouds (Monte Carlo).
+//! The mean distance between two grids' clouds (Monte Carlo); NaN if one is empty.
 IMPBFFEXPORT double get_av_grid_mean_distance(
         const AVGrid& g1, const AVGrid& g2, int nsamples = 100000);
 
-//! The mean FRET efficiency between two grids' clouds (Monte Carlo).
+//! The mean FRET efficiency between two grids' clouds (Monte Carlo); NaN if one is empty.
 IMPBFFEXPORT double get_av_grid_mean_efficiency(
         const AVGrid& g1, const AVGrid& g2, double R0,
         int nsamples = 100000);
 
-//! Distances drawn from the two grids' clouds by their weights.
+//! Distances drawn from the two grids' clouds by their weights; none if one is empty.
 IMPBFFEXPORT void get_av_grid_distance_samples(
         const AVGrid& g1, const AVGrid& g2, int nsamples,
         double** out_view, int* n_out_view);

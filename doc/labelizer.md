@@ -77,7 +77,6 @@ structure properties, `LabelizerScore.h` computes labelability,
 `LabelizerFRET.h` scores pairs, and `LabelizerIO.h` reads and writes scored
 containers. Each header includes the lower-level declarations it needs.
 
-    #include <IMP/types.h>  // in a build inside IMP, before the headers of bff
     #include <IMP/bff/fret/LabelizerFRET.h>
 
     const std::vector<LabelizerScore> scores = labelizer_score_structure(

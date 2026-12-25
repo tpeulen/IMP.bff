@@ -1073,6 +1073,11 @@ internal::avk::Grid3D av_grid_to_kernel(const AVGrid& g) {
     k.grid = g.get_grid_vector();
     return k;
 }
+
+//! No cell a dye can occupy: there is nothing to draw a distance from.
+bool av_grid_is_empty(const internal::avk::Grid3D& k) {
+    return std::none_of(k.grid.begin(), k.grid.end(), [](float v) { return v > 0.0f; });
+}
 }  // namespace
 
 AVGrid::AVGrid(const std::vector<int>& shape,
@@ -1179,21 +1184,27 @@ AVGrid add_av_grid_weights(const AVGrid& grid, double* xyzrq,
 
 double get_av_grid_mean_distance(const AVGrid& g1, const AVGrid& g2,
                               int nsamples) {
-    return internal::avk::meanDistance(av_grid_to_kernel(g1), av_grid_to_kernel(g2),
-                                       static_cast<unsigned>(nsamples));
+    const internal::avk::Grid3D k1 = av_grid_to_kernel(g1), k2 = av_grid_to_kernel(g2);
+    if (av_grid_is_empty(k1) || av_grid_is_empty(k2))
+        return std::numeric_limits<double>::quiet_NaN();
+    return internal::avk::meanDistance(k1, k2, static_cast<unsigned>(nsamples));
 }
 
 double get_av_grid_mean_efficiency(const AVGrid& g1, const AVGrid& g2,
                                 double R0, int nsamples) {
-    return internal::avk::meanEfficiency(av_grid_to_kernel(g1), av_grid_to_kernel(g2),
-                                         static_cast<float>(R0),
+    const internal::avk::Grid3D k1 = av_grid_to_kernel(g1), k2 = av_grid_to_kernel(g2);
+    if (av_grid_is_empty(k1) || av_grid_is_empty(k2))
+        return std::numeric_limits<double>::quiet_NaN();
+    return internal::avk::meanEfficiency(k1, k2, static_cast<float>(R0),
                                          static_cast<unsigned>(nsamples));
 }
 
 void get_av_grid_distance_samples(const AVGrid& g1, const AVGrid& g2,
                                int nsamples, double** out_view, int* n_out_view) {
-    const std::vector<float> d = internal::avk::sampleDistanceDistInv(
-            av_grid_to_kernel(g1), av_grid_to_kernel(g2), static_cast<unsigned>(nsamples));
+    const internal::avk::Grid3D k1 = av_grid_to_kernel(g1), k2 = av_grid_to_kernel(g2);
+    std::vector<float> d;
+    if (!av_grid_is_empty(k1) && !av_grid_is_empty(k2))
+        d = internal::avk::sampleDistanceDistInv(k1, k2, static_cast<unsigned>(nsamples));
     double* out = internal::new_double_view(d.size(), out_view, n_out_view);
     if (out == nullptr) return;
     for (std::size_t i = 0; i < d.size(); ++i) out[i] = d[i];

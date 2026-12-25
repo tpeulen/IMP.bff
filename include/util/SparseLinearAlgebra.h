@@ -23,6 +23,7 @@
 
 #include <IMP/bff/bff_config.h>
 #include <IMP/Object.h>
+#include <IMP/bff/util/IMPCompatibility.h>
 
 #include <memory>
 #include <string>
