@@ -394,8 +394,10 @@ void GridDiffusionSolver::equilibrium(int n_steps, double tolerance,
     while (remaining > 0) {
         const int take = std::min(chunk, remaining);
         std::vector<double> fluo, next;
-        internal::lattice_propagate_any(cur, d, one, bounds_, kernel_weight(),
-                                        ng_, flux_form_, take, take, fluo, next);
+        // In double precision whatever backend is on: the tolerance is one a
+        // single-precision density never settles to.
+        internal::lattice_propagate_double(cur, d, one, bounds_, kernel_weight(),
+                                           ng_, flux_form_, take, take, fluo, next);
         if (next.empty()) break;
         cur.swap(next);
         n_iterations_ += take;

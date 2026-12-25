@@ -128,7 +128,7 @@ def test_the_accelerator_and_the_cpu_agree():
         y_cpu = np.asarray(net.predict(xl, n_rows))
         assert net.get_last_backend() == "cpu"
     finally:
-        IMP.bff.enable_gpu(quiet=True)
+        IMP.bff.enable_gpu(quiet=True, diffusion=False)
     assert np.abs(y_gpu - y_cpu).max() / np.abs(y_cpu).max() < 1e-5
 
 

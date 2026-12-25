@@ -56,6 +56,19 @@ void check_weight(const std::vector<double>& weight,
 }
 }  // namespace
 
+void lattice_propagate_double(
+        const std::vector<double>& cur, const std::vector<double>& d,
+        const std::vector<double>& decay, const std::vector<double>& bounds,
+        const std::vector<double>& weight, int ng, int flux_form, int n_steps,
+        int n_out, std::vector<double>& fluorescence,
+        std::vector<double>& density) {
+    const int form = lattice_form(flux_form);
+    if (form == LATTICE_FLUX_DETAILED_BALANCE && !weight.empty())
+        check_weight(weight, bounds);
+    density = lattice_propagate(cur, d, decay, bounds, ng, form, n_steps, n_out,
+                                fluorescence, weight);
+}
+
 void lattice_propagate_any(
         const std::vector<double>& cur, const std::vector<double>& d,
         const std::vector<double>& decay, const std::vector<double>& bounds,
@@ -67,20 +80,20 @@ void lattice_propagate_any(
     // Validated here, before a backend sees it: the GPU and the CPU must
     // refuse the same weight field.
     if (weighted) check_weight(weight, bounds);
-    const std::vector<double>& checked = weight;
-    // An accelerator gets the whole propagation or none of it (ComputeBackend.h).
+    // An accelerator gets the whole propagation or none of it, and only when
+    // the caller accepted single precision (ComputeBackend.h).
     // It may decline per call -- too small to be worth the transfer, or a
     // precision it cannot hold -- and then this falls through to the CPU
     // below with nothing written.
     const ImpBffComputeBackend* backend = get_compute_backend();
-    if (backend && backend->propagate && n_steps > 0 && n_out > 0) {
+    if (get_compute_backend_propagation() && n_steps > 0 && n_out > 0) {
         const std::size_t n_voxel = static_cast<std::size_t>(ng) * ng * ng;
         const int n_reported = n_steps / n_out + 1;
         std::vector<double> fl(static_cast<std::size_t>(n_reported), 0.0);
         std::vector<double> dens(n_voxel, 0.0);
         const int rc = backend->propagate(
                 cur.data(), d.data(), decay.data(), bounds.data(),
-                weighted ? checked.data() : nullptr, ng, flux_form,
+                weighted ? weight.data() : nullptr, ng, flux_form,
                 n_steps, n_out, fl.data(), n_reported, dens.data());
         if (rc == 0) {
             fluorescence.swap(fl);
@@ -89,7 +102,7 @@ void lattice_propagate_any(
         }
     }
     density = lattice_propagate(cur, d, decay, bounds, ng, form, n_steps, n_out,
-                                fluorescence, checked);
+                                fluorescence, weight);
 }
 
 void lattice_propagate_adjoint_any(

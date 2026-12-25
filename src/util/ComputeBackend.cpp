@@ -28,8 +28,9 @@ struct State {
     const ImpBffComputeBackend* backend;
     void* handle;
     unsigned long generation;
+    bool propagation;
     std::string error;
-    State() : backend(0), handle(0), generation(0) {}
+    State() : backend(0), handle(0), generation(0), propagation(false) {}
 };
 
 State& state() {
@@ -157,6 +158,13 @@ std::string get_compute_backend_name() {
 }
 
 std::string get_compute_backend_error() { return state().error; }
+
+void set_compute_backend_propagation(bool on) { state().propagation = on; }
+
+bool get_compute_backend_propagation() {
+    const State& s = state();
+    return s.propagation && s.backend && s.backend->propagate;
+}
 
 const ImpBffComputeBackend* get_compute_backend() { return state().backend; }
 

@@ -307,8 +307,17 @@ IMPBFFEXPORT void diffusion_propagate_adjoint(
 namespace internal {
 
 //! diffusion_propagate() for any flux form, with the weight field the
-//! detailed-balance form reads (empty: w = 1). GPU backend when one takes it.
+//! detailed-balance form reads (empty: w = 1). On the GPU backend, in single
+//! precision, when set_compute_backend_propagation() is on and it takes the job.
 IMPBFFEXPORT void lattice_propagate_any(
+        const std::vector<double>& cur, const std::vector<double>& d,
+        const std::vector<double>& decay, const std::vector<double>& bounds,
+        const std::vector<double>& weight, int ng, int flux_form, int n_steps,
+        int n_out, std::vector<double>& fluorescence,
+        std::vector<double>& density);
+
+//! lattice_propagate_any() in double precision, whatever backend is on.
+IMPBFFEXPORT void lattice_propagate_double(
         const std::vector<double>& cur, const std::vector<double>& d,
         const std::vector<double>& decay, const std::vector<double>& bounds,
         const std::vector<double>& weight, int ng, int flux_form, int n_steps,

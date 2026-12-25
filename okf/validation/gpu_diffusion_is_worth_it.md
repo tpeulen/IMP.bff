@@ -208,6 +208,14 @@ apart. The plugin therefore uses f16 for Smoluchowski and f32 for Ito, which
 costs Ito about 1.2× and buys back three orders of magnitude
 (1.2e-7 trace, 5.0e-7 density). `IMP_BFF_GPU_F16=off` turns it off everywhere.
 
+## Not chosen by the import (2026-12-25)
+
+1e-6 is enough for a curve and not for what is done with it: a central
+difference of a loss at h = 1e-6 was 6 to 70 % wrong, population is conserved
+to 2e-6 instead of 1e-12, and `equilibrium()` cannot reach a tolerance of 1e-13.
+So the import loads the plugin for networks, and the diffusion moves to it only
+through `enable_gpu()` called by hand or `set_compute_backend_propagation(True)`.
+
 ## What has not been tried
 
 In rough order of what looks most promising, with the headroom each one is

@@ -588,7 +588,7 @@ def _on_the_cpu(f):
     try:
         return f()
     finally:
-        IMP.bff.enable_gpu(quiet=True)
+        IMP.bff.enable_gpu(quiet=True, diffusion=False)
 
 
 def _odd_widths_net():
@@ -636,7 +636,7 @@ def test_fp4_on_the_gpu_keeps_its_upload_and_drops_it_with_the_backend():
     assert q.get_last_backend() != "cpu"
     np.testing.assert_array_equal(a, b)
     IMP.bff.reset_compute_backend()
-    IMP.bff.enable_gpu(quiet=True)
+    IMP.bff.enable_gpu(quiet=True, diffusion=False)
     c = _batch(q, X)
     assert q.get_last_backend() != "cpu"
     np.testing.assert_array_equal(a, c)
