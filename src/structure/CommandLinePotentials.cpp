@@ -175,9 +175,7 @@ void run(const Args& a) {
       .set("triangle", Json::str("upper"))
       .set("note",
            Json::str(format("%d NaNs in bin 0 and every bin below %s A hold the repulsion; the "
-                            "source is filled in its upper triangle only and that half is what is "
-                            "written, where the Python indexed it by the residues' order in the "
-                            "chain and so read the empty half for about one contact in two; "
+                            "source is symmetric and its upper triangle is written; "
                             "divide the restraint's weight by 0.593 for kT at 298 K",
                             unres_table.n_changed, json_float(unres_min).c_str())))
       .set("source", Json::str("unres.npy"))
@@ -259,8 +257,8 @@ The conversion is not a copy. What it does to the numbers, and why, is written
 into the container's manifest, which is the part four loose `.npy` files cannot
 carry:
 
-* `unres.npy` has six NaNs, all in bin 0 (0 to 0.05 A). They become the
-  short-range repulsion, which is what that bin means.
+* NaNs in bin 0 of `unres.npy` (0 to 0.05 A) become the short-range repulsion,
+  which is what that bin means.
 * `unres.npy` starts at zero distance, but the potential it belongs to applies
   a flat penalty below `min_dist`. That penalty is written into the low bins,
   so the branch is in the data rather than at evaluation time.

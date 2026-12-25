@@ -90,6 +90,29 @@ before it looks -- so a contact scores the same whichever residue the file
 happens to reach first. The manifest records `"triangle": "upper"`, and
 `test_the_unres_table_is_one_value_per_unordered_pair` holds it there.
 
+### Both contact tables were wrong at their source (2026-12-25)
+
+The numbers above are those of the table as it was. Its lower half held no
+energies: the entries with `type_i > type_j` were made from the *standard
+deviations* of the published pair energies. In the upper half, which the container
+took, the fifteen pairs with a negative energy (like charges: Glu-Glu, Asp-Glu,
+Arg-Lys and so on) had a narrow well of up to -1.5 kcal/mol where UNRES repels at
+every distance. The Miyazawa-Jernigan matrix (`mj.npy`) was in the order Ala, Cys,
+Asp ... and read in the order Cys, Met, Phe ..., so every pair carried the energy
+of another one (Cys-Cys -2.72, that of Ala-Ala).
+
+Both sources (ChiSurf's `structure/potential/database`) are now symmetric, in one
+residue order, and carry the published values: AAindex MIYS960101 (Cys-Cys -5.44,
+Phe-Phe -7.26) and the Gay-Berne-Vorobjev form with UNRES's `scinter_GBV.parm`
+(Phe-Phe minimum -1.237 kcal/mol). On T4 lysozyme (3GUN) `MiyazawaJerniganPairScore`
+gives -1441.2 (was -1316.0) and `UNRESCentroidPairScore` -370.9 (was -371.0: the
+fifteen pairs are rare contacts there).
+
+`data/potentials.pto` was rebuilt from them;
+`test_the_contact_matrix_has_the_published_energies` and
+`test_the_centroid_potential_is_the_gay_berne_vorobjev_form` hold the numbers.
+The hydrogen-bond and Ramachandran grids did not change.
+
 ## Two more, while reading the same kernels
 
 - **`potentials.py:go()` carried its accumulator across pairs.** `tmp -= sr`

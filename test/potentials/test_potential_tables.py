@@ -233,10 +233,9 @@ def test_the_residue_type_space_stays_closed(structure):
 
 
 def test_the_unres_table_is_one_value_per_unordered_pair(manifest):
-    """The source is filled in its upper triangle only, and the reference indexed
-    it by the residues' order in the chain -- so about one contact in two read
-    the empty half and scored zero. A pair potential has one value per
-    unordered pair, and that is what the file holds.
+    """A pair potential has one value per unordered pair, and that is what the
+    file holds. The first source had energies in its upper triangle only, and
+    the reference indexed it by the residues' order in the chain.
 
     See `okf/validation/hbond_ca_cutoff.md`.
     """
@@ -251,6 +250,36 @@ def test_the_unres_table_is_one_value_per_unordered_pair(manifest):
     # one row per unordered pair, never both orders
     for a, b in rows:
         assert (b, a) not in rows or a == b
+
+
+def _pairs(name):
+    rows = [line.split() for line in IMP.bff.read_potential_table(name).text.splitlines()[1:]]
+    return {frozenset(row[:2]): np.array(row[2:], dtype=float) for row in rows}
+
+
+def test_the_contact_matrix_has_the_published_energies():
+    """Miyazawa and Jernigan, J. Mol. Biol. 256 (1996) 623, table 3 (upper half).
+
+    The source had the residues in the order of their one-letter codes and was read in that
+    of the publication: Cys-Cys had the energy of Ala-Ala, Lys-Lys nearly that of Trp-Trp.
+    """
+    mj = _pairs("mj")
+    for a, b, energy in (("CYS", "CYS", -5.44), ("PHE", "PHE", -7.26), ("LEU", "LEU", -7.37),
+                         ("TRP", "TRP", -5.06), ("ALA", "ALA", -2.72), ("LYS", "LYS", -0.12),
+                         ("GLU", "LYS", -1.80), ("ILE", "LEU", -7.04)):
+        np.testing.assert_allclose(mj[frozenset((a, b))], energy, atol=1e-6, err_msg=a + b)
+
+
+def test_the_centroid_potential_is_the_gay_berne_vorobjev_form():
+    """E = 4 (|e| x^12 - e x^6), x = r0 / (r - s + r0): a pair with e < 0 repels everywhere.
+
+    With 4 (e x^12 - |e| x^6) such pairs had a well: Glu-Glu -1.29 kcal/mol at 3.6 A.
+    """
+    unres = _pairs("unres")
+    assert unres[frozenset(("GLU", "GLU"))].min() >= 0.0
+    assert unres[frozenset(("ASP", "GLU"))].min() >= 0.0
+    # e of Phe-Phe is 1.237 kcal/mol (Liwo et al., J. Comput. Chem. 18 (1997) 849)
+    assert unres[frozenset(("PHE", "PHE"))].min() == pytest.approx(-1.237, abs=0.005)
 
 
 def test_the_unres_table_repels_at_short_range(manifest):
