@@ -163,8 +163,8 @@ std::vector<double> probe_rotamer_interaction_energies(
                                      coulomb_cutoff, charged);
 
     auto score = [&](int r0, int r1) {
-        std::vector<int> near, near_q;
-        near.reserve(1024);
+        std::vector<int> nearby, nearby_charged;
+        nearby.reserve(1024);
         for (int r = r0; r < r1; ++r) {
             const double* conf =
                     rotamer_coords + static_cast<std::size_t>(r) * n_probe_atoms * 3;
@@ -177,10 +177,10 @@ std::vector<double> probe_rotamer_interaction_energies(
                 }
             double slo[3], shi[3];
             for (int k = 0; k < 3; ++k) { slo[k] = lo[k] - steric_cutoff; shi[k] = hi[k] + steric_cutoff; }
-            cells.gather(slo, shi, near);
+            cells.gather(slo, shi, nearby);
             if (electrostatic && !charged.empty()) {
                 for (int k = 0; k < 3; ++k) { slo[k] = lo[k] - coulomb_cutoff; shi[k] = hi[k] + coulomb_cutoff; }
-                charged_cells.gather(slo, shi, near_q);
+                charged_cells.gather(slo, shi, nearby_charged);
             }
 
             double steric = 0.0, coulomb = 0.0;
@@ -193,7 +193,7 @@ std::vector<double> probe_rotamer_interaction_energies(
                         rmin_ij + static_cast<std::size_t>(a) * n_protein_atoms;
                 const double* eps_row =
                         eps_ij + static_cast<std::size_t>(a) * n_protein_atoms;
-                for (const int b : near) {
+                for (const int b : nearby) {
                     const double dx = ax - protein_coords[3 * b + 0];
                     const double dy = ay - protein_coords[3 * b + 1];
                     const double dz = az - protein_coords[3 * b + 2];
@@ -211,7 +211,7 @@ std::vector<double> probe_rotamer_interaction_energies(
                     }
                 }
                 if (!electrostatic || qa == 0.0) continue;
-                for (const int b : near_q) {
+                for (const int b : nearby_charged) {
                     const double dx = ax - protein_coords[3 * b + 0];
                     const double dy = ay - protein_coords[3 * b + 1];
                     const double dz = az - protein_coords[3 * b + 2];
