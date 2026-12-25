@@ -728,12 +728,24 @@ caller includes <code class="docutils literal notranslate"><span class="pre">IMP
 density of <code class="docutils literal notranslate"><span class="pre">simulate_probe_diffusion</span></code>; it was refused.</p></li>
 <li><p>An index out of range raises <code class="xref py py-class docutils literal notranslate"><span class="pre">IndexException</span></code> (an <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>); it
 raised <code class="xref py py-class docutils literal notranslate"><span class="pre">ValueException</span></code>.</p></li>
-<li><p>Functions returning <code class="docutils literal notranslate"><span class="pre">Ints</span></code>, such as <code class="docutils literal notranslate"><span class="pre">EmbeddingIndex.get_nearest</span></code>, return a
-list as in the IMP module; they returned a tuple.</p></li>
+<li><p>Functions returning <code class="docutils literal notranslate"><span class="pre">Ints</span></code> or <code class="docutils literal notranslate"><span class="pre">Floats</span></code>, such as
+<code class="docutils literal notranslate"><span class="pre">EmbeddingIndex.get_nearest</span></code> and <code class="docutils literal notranslate"><span class="pre">ProteinLanguageModel.get_embedding</span></code>,
+return a numpy array as in the IMP module; they returned a tuple.</p></li>
 <li><p>A data directory of which only a part was downloaded is completed on the next
 use; it was taken for the whole, and the missing files stayed missing.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">imp_bff</span></code> names a subcommand it does not have, and says when the build
 without IMP is the reason.</p></li>
+</ul>
+<p><strong>Fixes in every build</strong></p>
+<ul class="simple">
+<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">PhotophysicsAnisotropySpectrumNode</span></code> with <code class="docutils literal notranslate"><span class="pre">l1</span></code> or <code class="docutils literal notranslate"><span class="pre">l2</span></code> other than
+zero and <code class="docutils literal notranslate"><span class="pre">g</span></code> other than one gave wrong decays (up to 11 % in VH for <code class="docutils literal notranslate"><span class="pre">l1</span></code>
+and <code class="docutils literal notranslate"><span class="pre">l2</span></code> up to 0.1), and an anisotropy that did not invert. It now computes
+what its documentation, ChiSurf and tttrlib state:
+<code class="docutils literal notranslate"><span class="pre">VV</span> <span class="pre">=</span> <span class="pre">f</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">(2</span> <span class="pre">-</span> <span class="pre">3</span> <span class="pre">l1)</span> <span class="pre">r)</span></code>, <code class="docutils literal notranslate"><span class="pre">VH</span> <span class="pre">=</span> <span class="pre">f</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">3</span> <span class="pre">l2)</span> <span class="pre">r)</span> <span class="pre">/</span> <span class="pre">g</span></code>. The spectrum
+of a channel has half as many components as before.</p></li>
+<li><p>The grid diffusion no longer moves to the GPU, and to single precision,
+because <code class="docutils literal notranslate"><span class="pre">wgpu</span></code> is installed. See <code class="docutils literal notranslate"><span class="pre">enable_gpu</span></code> below.</p></li>
 </ul>
 </section>
 <section id="api-changes-summary">
@@ -778,6 +790,11 @@ atom in which the linker ignores obstacles is on by default (2.25).
 by 0.84. All lengths are in angstrom.</p></li>
 <li><p>The search along the linker is the fast one by default; set
 <code class="docutils literal notranslate"><span class="pre">IMP_BFF_AV_LINK_SEARCH=fps</span></code> for the search of the FPS program.</p></li>
+<li><p>At import a GPU is used for neural networks only. <code class="docutils literal notranslate"><span class="pre">enable_gpu()</span></code> moves the
+grid diffusion to it as well (up to ten times faster, about 1e-6 accurate, not
+for finite-difference gradients); <code class="docutils literal notranslate"><span class="pre">enable_gpu(diffusion=False)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">set_compute_backend_propagation(False)</span></code> move it back.
+<code class="docutils literal notranslate"><span class="pre">GridDiffusionSolver.equilibrium</span></code> is always in double precision.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">center_grid_indices</span></code> returns its four index arrays; they were arguments.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">quenched_donor_photons</span></code> and <code class="docutils literal notranslate"><span class="pre">brownian_walk_in_volume</span></code> take a
 <code class="docutils literal notranslate"><span class="pre">weight_map</span></code> before the last argument.</p></li>

@@ -91,6 +91,8 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a8ab55997cbc6d9f8a8b2383494c8170a" id="r_a8ab55997cbc6d9f8a8b2383494c8170a"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ab55997cbc6d9f8a8b2383494c8170a">lattice_propagate_any</a> (const std::vector&lt; double &gt; &amp;cur, const std::vector&lt; double &gt; &amp;d, const std::vector&lt; double &gt; &amp;decay, const std::vector&lt; double &gt; &amp;bounds, const std::vector&lt; double &gt; &amp;weight, int ng, int flux_form, int n_steps, int n_out, std::vector&lt; double &gt; &amp;fluorescence, std::vector&lt; double &gt; &amp;density)</td></tr>
+<tr class="memitem:a7b74820307b1ceb9bcce1ad69cfdb80e" id="r_a7b74820307b1ceb9bcce1ad69cfdb80e"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7b74820307b1ceb9bcce1ad69cfdb80e">lattice_propagate_double</a> (const std::vector&lt; double &gt; &amp;cur, const std::vector&lt; double &gt; &amp;d, const std::vector&lt; double &gt; &amp;decay, const std::vector&lt; double &gt; &amp;bounds, const std::vector&lt; double &gt; &amp;weight, int ng, int flux_form, int n_steps, int n_out, std::vector&lt; double &gt; &amp;fluorescence, std::vector&lt; double &gt; &amp;density)</td></tr>
+<tr class="memdesc:a7b74820307b1ceb9bcce1ad69cfdb80e"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a8ab55997cbc6d9f8a8b2383494c8170a">lattice_propagate_any()</a> in double precision, whatever backend is on.  <br /></td></tr>
 <tr class="memitem:a5c564a700218b85c1f38033f5cdb56dc" id="r_a5c564a700218b85c1f38033f5cdb56dc"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c564a700218b85c1f38033f5cdb56dc">lattice_propagate_adjoint_any</a> (const std::vector&lt; double &gt; &amp;cur, const std::vector&lt; double &gt; &amp;d, const std::vector&lt; double &gt; &amp;decay, const std::vector&lt; double &gt; &amp;bounds, const std::vector&lt; double &gt; &amp;weight, int ng, int flux_form, int n_steps, int n_out, const std::vector&lt; double &gt; &amp;dL_dF, std::vector&lt; double &gt; &amp;dL_dd, std::vector&lt; double &gt; &amp;dL_ddecay, std::vector&lt; double &gt; &amp;dL_dcur)</td></tr>
 <tr class="memdesc:a5c564a700218b85c1f38033f5cdb56dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">The adjoint of <a class="el" href="#a8ab55997cbc6d9f8a8b2383494c8170a">lattice_propagate_any()</a> (the weights held fixed).  <br /></td></tr>
 <tr class="memitem:a4e29110ec9109208830bfde6c5e04b71" id="r_a4e29110ec9109208830bfde6c5e04b71"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e29110ec9109208830bfde6c5e04b71">lattice_krylov</a> (const std::vector&lt; double &gt; &amp;cur, const std::vector&lt; double &gt; &amp;d, const std::vector&lt; double &gt; &amp;decay, const std::vector&lt; double &gt; &amp;bounds, const std::vector&lt; double &gt; &amp;weight, int ng, int flux_form, int n_steps, int n_out, int krylov_dim, std::vector&lt; double &gt; &amp;fluorescence, std::vector&lt; double &gt; *density)</td></tr>
@@ -385,7 +387,75 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><a class="el" href="_diffusion_solver_8h.html#a15ac6a85e70182612fd2b5ffbb3e936d" title="Propagate many steps, reporting the surviving population periodically.">diffusion_propagate()</a> for any flux form, with the weight field the detailed-balance form reads (empty: w = 1). GPU backend when one takes it. </p>
+<p><a class="el" href="_diffusion_solver_8h.html#a15ac6a85e70182612fd2b5ffbb3e936d" title="Propagate many steps, reporting the surviving population periodically.">diffusion_propagate()</a> for any flux form, with the weight field the detailed-balance form reads (empty: w = 1). On the GPU backend, in single precision, when <a class="el" href="_compute_backend_8h.html#a35461aa2c64ab5aab9c7ec134594aa78" title="Let the grid diffusion use the loaded backend. Off until asked for.">set_compute_backend_propagation()</a> is on and it takes the job. </p>
+
+</div>
+</div>
+<a id="a7b74820307b1ceb9bcce1ad69cfdb80e" name="a7b74820307b1ceb9bcce1ad69cfdb80e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b74820307b1ceb9bcce1ad69cfdb80e">&#9670;&#160;</a></span>lattice_propagate_double()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT void internal::lattice_propagate_double </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>cur</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>d</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>decay</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>bounds</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>weight</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>ng</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>flux_form</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_steps</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_out</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>fluorescence</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>density</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="#a8ab55997cbc6d9f8a8b2383494c8170a">lattice_propagate_any()</a> in double precision, whatever backend is on. </p>
 
 </div>
 </div>

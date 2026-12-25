@@ -138,6 +138,10 @@ Functions</h2></td></tr>
 <tr class="memdesc:a6cf96afcd0bf75ad68ac8e883ef3a74a"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">cpu</span>, or whatever the loaded backend calls itself.  <br /></td></tr>
 <tr class="memitem:ad8858fabdf6f3f8c7f6dbe5ae6082f24" id="r_ad8858fabdf6f3f8c7f6dbe5ae6082f24"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8858fabdf6f3f8c7f6dbe5ae6082f24">get_compute_backend_error</a> ()</td></tr>
 <tr class="memdesc:ad8858fabdf6f3f8c7f6dbe5ae6082f24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Why the last <a class="el" href="#ace8d48be708ef49011ecaa8a943edaf6" title="Load a plugin and use it. The CPU stays the default until this succeeds.">load_compute_backend</a> failed; empty when none has.  <br /></td></tr>
+<tr class="memitem:a35461aa2c64ab5aab9c7ec134594aa78" id="r_a35461aa2c64ab5aab9c7ec134594aa78"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35461aa2c64ab5aab9c7ec134594aa78">set_compute_backend_propagation</a> (bool on)</td></tr>
+<tr class="memdesc:a35461aa2c64ab5aab9c7ec134594aa78"><td class="mdescLeft">&#160;</td><td class="mdescRight">Let the grid diffusion use the loaded backend. Off until asked for.  <br /></td></tr>
+<tr class="memitem:a8448ef29d47902203c74237aea7c0254" id="r_a8448ef29d47902203c74237aea7c0254"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8448ef29d47902203c74237aea7c0254">get_compute_backend_propagation</a> ()</td></tr>
+<tr class="memdesc:a8448ef29d47902203c74237aea7c0254"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the grid diffusion uses the backend; false when none is loaded.  <br /></td></tr>
 <tr class="memitem:aec80d2219cbb47c560bfe211cd591e53" id="r_aec80d2219cbb47c560bfe211cd591e53"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT const <a class="el" href="struct_imp_bff_compute_backend.html">ImpBffComputeBackend</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec80d2219cbb47c560bfe211cd591e53">get_compute_backend</a> ()</td></tr>
 <tr class="memdesc:aec80d2219cbb47c560bfe211cd591e53"><td class="mdescLeft">&#160;</td><td class="mdescRight">The backend in force, or null. For the kernels, not for callers.  <br /></td></tr>
 <tr class="memitem:a786e345ef1c5632eb5fcd094361a8946" id="r_a786e345ef1c5632eb5fcd094361a8946"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT unsigned long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a786e345ef1c5632eb5fcd094361a8946">get_compute_backend_generation</a> ()</td></tr>
@@ -389,6 +393,25 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a8448ef29d47902203c74237aea7c0254" name="a8448ef29d47902203c74237aea7c0254"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8448ef29d47902203c74237aea7c0254">&#9670;&#160;</a></span>get_compute_backend_propagation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT bool get_compute_backend_propagation </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether the grid diffusion uses the backend; false when none is loaded. </p>
+
+</div>
+</div>
 <a id="ace8d48be708ef49011ecaa8a943edaf6" name="ace8d48be708ef49011ecaa8a943edaf6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ace8d48be708ef49011ecaa8a943edaf6">&#9670;&#160;</a></span>load_compute_backend()</h2>
 
@@ -436,6 +459,26 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Go back to the CPU. </p>
+
+</div>
+</div>
+<a id="a35461aa2c64ab5aab9c7ec134594aa78" name="a35461aa2c64ab5aab9c7ec134594aa78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a35461aa2c64ab5aab9c7ec134594aa78">&#9670;&#160;</a></span>set_compute_backend_propagation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT void set_compute_backend_propagation </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>on</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Let the grid diffusion use the loaded backend. Off until asked for. </p>
+<p>A backend works in single precision. That is enough for a network and for one decay curve (1e-6), and too little for what is done with the curves: a finite-difference gradient at the usual step is wrong by tens of per cent, and population is conserved to 1e-6 instead of 1e-12. So a loaded backend evaluates networks, and propagates a density only after this was set &ndash; the numbers of a solver do not depend on whether a GPU library happens to be installed. <span class="tt">IMP.bff.enable_gpu()</span> called by hand sets it; the import does not. <a class="el" href="class_grid_diffusion_solver.html#a9146c1dcc201c338689a5ac21430b15c" title="Propagate with no decay until the occupancy stops moving.">GridDiffusionSolver::equilibrium()</a> and the adjoints stay in double precision either way. </p>
 
 </div>
 </div>
