@@ -41,17 +41,22 @@ Coming from 0.15.0a1:
   `Changed`_). For the pair of dyes on hGBP1 in the first notebook of the workshop
   the mean distance went from 48.5 to 47.0 angstrom. Compute old results again
   before you compare them with new ones.
-* **Decays with** ``l1`` **or** ``l2`` **and a g-factor change** if you use
-  :class:`PhotophysicsAnisotropySpectrumNode`: the old ones were wrong by up to
-  11 %.
-* **Without IMP, a function that returns** ``Ints`` **gives a list**, as in the IMP
-  module. It gave a tuple.
+* **Polarised decays with a g-factor other than 1 change** if you use
+  :class:`PhotophysicsAnisotropySpectrumNode` with ``l1`` or ``l2``: the mixing was
+  wrong, by up to 11 % in VH. Fit such data again.
+* **Functions that return** ``Ints`` **or** ``Floats`` **give numpy arrays in both
+  builds.** These are functions of :class:`EmbeddingIndex`,
+  :class:`ProteinLanguageModel`, :class:`SequenceClusters` and
+  :class:`SequenceDatabase`, which are new since 0.15.0a1; development builds
+  without IMP gave tuples. ``if rows:`` and ``rows == [1, 2]`` do not work on an
+  array; write ``if len(rows):`` and ``list(rows) == [1, 2]``.
 * **Without IMP, an index out of range raises an** ``IndexError``
   (:class:`IndexException`). It raised a ``ValueError``
   (:class:`ValueException`).
-* **The grid diffusion runs on a GPU only when you ask for it** with
-  ``enable_gpu()``. The import of ``IMP.bff`` no longer moves it to single
-  precision.
+* **The grid diffusion runs on a GPU only when you ask for it**, with
+  ``enable_gpu()`` or ``set_compute_backend_propagation(True)``. The import of
+  ``IMP.bff`` no longer moves it to single precision.
+  ``get_compute_backend_propagation()`` says which one is used.
 * ``get_av(..., lattice_on_source=True)``, the grid of the labelizer, puts a grid
   point on the attachment point exactly. Builds of the development branch did so in
   single precision; their coordinates differ by up to 2e-6 angstrom.
@@ -167,8 +172,9 @@ caller includes ``IMP/bff/<theme>/<Header>.h``.
   density of ``simulate_probe_diffusion``; it was refused.
 * An index out of range raises :class:`IndexException` (an ``IndexError``); it
   raised :class:`ValueException`.
-* Functions returning ``Ints``, such as ``EmbeddingIndex.get_nearest``, return a
-  list as in the IMP module; they returned a tuple.
+* Functions returning ``Ints`` or ``Floats``, such as
+  ``EmbeddingIndex.get_nearest`` and ``ProteinLanguageModel.get_embedding``,
+  return a numpy array as in the IMP module; they returned a tuple.
 * A data directory of which only a part was downloaded is completed on the next
   use; it was taken for the whole, and the missing files stayed missing.
 * ``imp_bff`` names a subcommand it does not have, and says when the build
