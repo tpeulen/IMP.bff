@@ -759,9 +759,13 @@ ProbeAccessibleVolume get_av(double* atoms_xyzr, int n_atoms, int n_cols,
         const ProbeAccessibleVolume on_node =
                 get_av(atoms.data(), n_atoms, 4, source, linker_length, linker_width, r1, r2,
                        r3, grid_resolution, allowed_sphere_radius, search_stencil, false);
+        // The map keeps its voxel centres in single precision, a few 1e-6 A at
+        // protein coordinates. Every centre here is a multiple of h, so it is
+        // moved back as that: the lattice is on the attachment point exactly.
         std::vector<double> points = on_node.get_points_vector();
         for (std::size_t i = 0; i + 4 <= points.size(); i += 4)
-            for (int k = 0; k < 3; ++k) points[i + k] += shift[k];
+            for (int k = 0; k < 3; ++k)
+                points[i + k] = h * std::nearbyint(points[i + k] / h) + shift[k];
         std::vector<double> origin = on_node.get_grid_origin_vector();
         for (std::size_t k = 0; k < origin.size() && k < 3; ++k) origin[k] += shift[k];
         ProbeAccessibleVolume av(points, on_node.get_density_vector(), origin,

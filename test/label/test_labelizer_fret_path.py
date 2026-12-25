@@ -232,7 +232,7 @@ def test_the_lattice_on_the_source_has_a_node_there():
     atoms, source = _site_array()
     av, pts = _cloud(atoms, source, True)
     offsets = (pts[:, :3] - source) / 0.8
-    np.testing.assert_allclose(offsets, np.rint(offsets), atol=1e-6)
+    np.testing.assert_allclose(offsets, np.rint(offsets), atol=1e-9)
     np.testing.assert_allclose(av.get_attachment_point(), source)
     assert av.get_params()["lattice_on_source"] == "1"
 
