@@ -67,9 +67,9 @@ description.
 * `tttrlib` ≥ 0.27 — the photon stream, the burst search, and the HDBSCAN used
   in notebook 8
 * the ucfret prototype `s88_laplace_posterior.py`, which carries the physics
-  and the posterior. Looked for at
-  `~/dev/ucfret/investigation/pinn_pR_anisotropy`; set `UCFRET_S88` to point
-  elsewhere.
+  and the posterior. **It is not part of IMP.bff.** Without it only notebook 0
+  runs; the others can be read with their stored outputs. Set `UCFRET_S88` to the
+  directory that holds it.
 * `IMP.bff` for notebook 10
 * `numpy`, `scipy`, `torch`, `matplotlib`, `networkx`, and `scikit-learn` for
   the cross-checks in notebooks 8 and 9

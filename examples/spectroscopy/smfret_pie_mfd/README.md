@@ -8,7 +8,10 @@ finds the bursts with `tttrlib`, builds the fluorescence decays out of the burst
 photons, and infers the donor–acceptor distance distribution p(R/R0) from them —
 analytically, with no sampler.
 
-Open the notebook and edit its first cell; everything else follows from it.
+With the prototype named below at hand, open the notebook and edit its first cell;
+everything else follows from it. Without it, read the notebook with its stored
+outputs. The package has its own decay analysis, `inference_fitting` on a
+`bayesian_decay_factor_graph`.
 
 ## Files
 
@@ -21,9 +24,9 @@ Open the notebook and edit its first cell; everything else follows from it.
 
 * `tttrlib` ≥ 0.27 — the photon stream object and the burst search
 * the ucfret prototype `s88_laplace_posterior.py`, which carries the forward
-  model and the Laplace posterior. It is looked for at
-  `~/dev/ucfret/investigation/pinn_pR_anisotropy`; set `UCFRET_S88` to point
-  elsewhere. Its physics maps are cached beside it on first use.
+  model and the Laplace posterior. **It is not part of IMP.bff**, and the
+  notebook does not run without it. Set `UCFRET_S88` to the directory that holds
+  it. Its physics maps are cached beside it on first use.
 * `numpy`, `scipy`, `torch`, `matplotlib`
 
 ## The measurement, in one paragraph

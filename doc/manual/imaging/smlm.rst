@@ -1,5 +1,5 @@
 SMLM particle scoring and selective averaging
-============================================
+=============================================
 
 ``IMP.bff.SMLMIndex`` stores three-dimensional measured localizations in a
 balanced spatial tree. Coordinates and standard deviations must use one physical
@@ -13,6 +13,7 @@ unit. Keep measured localization precision separate from a visualization blur.
    # xyz/sigma are N x 3, ids are source particle identities.
    index = bff.SMLMIndex(xyz.ravel(), sigma.ravel(), np.ones(len(xyz)), ids)
    selected = bff.select_smlm_precision(index, [15, 15, 30])  # example nm limits
+   # all particles ([]), outliers beyond 70 nm count less, at least 80 localizations
    frames = bff.align_smlm_particles(selected, [], 70, 80)
    average = bff.average_smlm_particles(
        selected, frames.particle_ids, frames.transforms,
@@ -20,7 +21,8 @@ unit. Keep measured localization precision separate from a visualization blur.
    score = index.evaluate_score(model_label_positions.ravel())
    print(score.score)  # model positions evaluated against measured density
 
-The example's length unit is nm. For MRC export, supply all coordinates,
+The example's length unit is nm. If no particle has enough localizations,
+``frames.particle_ids`` is empty and the average is refused. For MRC export, supply all coordinates,
 precision, spacing and origin in Angstrom from the outset, then call
 ``write_smlm_average_mrc(average, "density.mrc")``. Maps 1 and 2 write the
 particle half maps. Density arrays use x-fast indexing and voxel-center origins.
