@@ -129,16 +129,21 @@ TypeException = _IMP_bff.TypeException
 }
 %enddef
 
-/* ---- IMP::Ints comes back as a list, as in IMP; std_vector.i makes a tuple,
-   and a numpy array indexed by a tuple is not indexed by its rows ---- */
-%typemap(out) IMP::Ints {
-    const IMP::Ints& imp_bff_out = $1;   // SwigValueWrapper converts to it
-    $result = PyList_New((Py_ssize_t) imp_bff_out.size());
+/* ---- IMP::Ints and IMP::Floats come back as numpy arrays, as in IMP
+   (ConvertSequence in its swig_helpers_base.h); std_vector.i makes tuples, and
+   a numpy array indexed by a tuple is not indexed by its rows ---- */
+%define IMP_BFF_VECTOR_AS_ARRAY(Vector, NpyType, CType)
+%typemap(out) Vector {
+    const Vector& imp_bff_out = $1;      // SwigValueWrapper converts to it
+    npy_intp imp_bff_n = (npy_intp) imp_bff_out.size();
+    $result = PyArray_SimpleNew(1, &imp_bff_n, NpyType);
     if ($result == NULL) SWIG_fail;
-    for (std::size_t imp_bff_i = 0; imp_bff_i < imp_bff_out.size(); ++imp_bff_i) {
-        PyList_SET_ITEM($result, (Py_ssize_t) imp_bff_i, PyLong_FromLong(imp_bff_out[imp_bff_i]));
-    }
+    std::copy(imp_bff_out.begin(), imp_bff_out.end(),
+              static_cast<CType *>(PyArray_DATA((PyArrayObject *) $result)));
 }
+%enddef
+IMP_BFF_VECTOR_AS_ARRAY(IMP::Ints, NPY_INT, int)
+IMP_BFF_VECTOR_AS_ARRAY(IMP::Floats, NPY_DOUBLE, double)
 
 /* ---- values: a std::vector of them crosses as a Python list, as in IMP ---- */
 /* IMP spells a value's plural `IMP::Vector<T>`, which derives from

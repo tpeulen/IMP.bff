@@ -168,6 +168,46 @@ class AnisotropySpectrumTests(unittest.TestCase):
                                    rtol=1e-14)
         np.testing.assert_allclose(mixed[1::2], unmixed[1::2], rtol=1e-14)
 
+    def test_the_decays_follow_from_the_definition(self):
+        """Emission, then mixing in the objective, then the detectors.
+
+        Written out in numpy from the definition (Koshioka 1995, Schaffer
+        1999; the node's header): nothing here comes from bff or ChiSurf.
+        """
+        amplitudes, taus = np.array([0.7, 0.3]), np.array([4.1, 1.3])
+        b, rhos, r0 = np.array([0.5, 0.2]), np.array([0.6, 12.0]), 0.35
+        g, l1, l2 = 1.4, 0.06, 0.09
+        t = np.linspace(0.0, 25.0, 200)
+
+        f = sum(a * np.exp(-t / tau) for a, tau in zip(amplitudes, taus))
+        r = r0 * sum(x * np.exp(-t / rho) for x, rho in zip(b / b.sum(), rhos))
+        parallel, perpendicular = f * (1.0 + 2.0 * r), f * (1.0 - r)
+        vv = (1.0 - l1) * parallel + l1 * perpendicular
+        vh = (l2 * parallel + (1.0 - l2) * perpendicular) / g
+
+        source = make_source(interleaved(amplitudes, taus))
+        def decay(polarization):
+            s = evaluated(make_anisotropy(source, b, rhos, r0=r0, g=g, l1=l1,
+                                          l2=l2, polarization=polarization))
+            return np.exp(-t[:, None] / s[1::2]) @ s[0::2]
+        np.testing.assert_allclose(decay("vv"), vv, rtol=1e-12)
+        np.testing.assert_allclose(decay("vh"), vh, rtol=1e-12)
+        np.testing.assert_allclose(decay("vv/vh"), vv + vh, rtol=1e-12)
+
+        # G before the mixing is another model, and these numbers tell them apart.
+        early = l2 * parallel + (1.0 - l2) * perpendicular / g
+        self.assertGreater(np.max(np.abs(early / vh - 1.0)), 0.02)
+
+    def test_the_amplitudes_worked_out_by_hand(self):
+        """r0 = 0.3: 1.6 and 0.7 emitted; VV = 0.9 * 1.6 + 0.1 * 0.7 = 1.51,
+        VH = (0.05 * 1.6 + 0.95 * 0.7) / 2 = 0.3725."""
+        source = make_source([1.0, 4.0])
+        for polarization, at_zero in (("vv", 1.51), ("vh", 0.3725)):
+            s = evaluated(make_anisotropy(source, [1.0], [10.0], r0=0.3, g=2.0,
+                                          l1=0.1, l2=0.05,
+                                          polarization=polarization))
+            self.assertAlmostEqual(float(s[0::2].sum()), at_zero, 12)
+
     def test_the_pair_inverts_to_the_anisotropy_for_any_g_l1_l2(self):
         """r = (VV - G VH) / ((1 - 3 l2) VV + (2 - 3 l1) G VH), the correction
         ChiSurf and tttrlib apply. Mixing after the division by G failed it."""

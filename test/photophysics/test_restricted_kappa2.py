@@ -29,6 +29,11 @@ def values(window, m, n=20000, seed=1, max_step=0.005, bins=121):
 
 # The free simulator's output before PRD-161 (dev 335a4f756), recorded from that build:
 # (window, D_D, D_A, n, bins, seed, max_step) -> (sum of the values, the first three).
+# Recorded on macOS arm64. Fused multiply-add and the sine and cosine of another
+# platform change the last digits, so the record is compared to 1e-9. That covers
+# the small values too: kappa is a difference of terms of order one, and an error
+# e in it is 2 e / |kappa| in kappa^2, 80 e for the smallest here (6e-4).
+# Free against restricted, the property itself, is exact below.
 BEFORE = [
     ((1.0, 0.3, 0.05, 500, 121, 7, 0.005), 338.60776867987727,
      [1.6458242585854184, 0.3199358798219918, 0.542264492595706]),
@@ -44,8 +49,8 @@ BEFORE = [
 @pytest.mark.parametrize("args,total,first", BEFORE)
 def test_s0_is_the_free_simulator_bit_for_bit(args, total, first):
     v = np.asarray(bff.simulate_time_averaged_kappa2(*args).values, float)
-    assert v[:3].tolist() == first
-    assert v.sum() == total
+    np.testing.assert_allclose(v[:3], first, rtol=1e-9)
+    assert v.sum() == pytest.approx(total, rel=1e-9)
     w, dd, da, n, bins, seed, step = args
     r = values(w, motion(dd, da), n=n, seed=seed, max_step=step, bins=bins)
     np.testing.assert_array_equal(r, v)
