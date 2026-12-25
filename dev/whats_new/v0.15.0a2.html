@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Version 0.15.0a2" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="whats_new/v0.15.0a2.html" />
+<meta property="og:site_name" content="IMP.bff" />
+<meta property="og:description" content="December, 2026 – second alpha of the 0.15 line, a pre-release. The interfaces below are in use but not frozen, and nothing is kept for backward compatibility yet: names that changed since 0.15.0a1 ..." />
+<meta property="og:image:width" content="1146" />
+<meta property="og:image:height" content="600" />
+<meta property="og:image" content="_images/social_previews/summary_whats_new_v0.15.0a2_206a3bf8.png" />
+<meta property="og:image:alt" content="December, 2026 – second alpha of the 0.15 line, a pre-release. The interfaces below are in use but not frozen, and nothing is kept for backward compatibility yet: names that changed since 0.15.0a1 ..." />
+<meta name="description" content="December, 2026 – second alpha of the 0.15 line, a pre-release. The interfaces below are in use but not frozen, and nothing is kept for backward compatibility yet: names that changed since 0.15.0a1 ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Version 0.15.0a2 &#8212; IMP.bff vdev</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=7f41d439"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'whats_new/v0.15.0a2';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://tpeulen.github.io/IMP.bff/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://tpeulen.github.io/IMP.bff/dev/whats_new/v0.15.0a2.html" />
+    <link rel="icon" href="../_static/favicon.ico"/>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Version 0.12.0" href="v0.12.0.html" />
+    <link rel="prev" title="Release History" href="../whats_new.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="dev" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/imp_bff-logo.png" class="logo__image only-light" alt="IMP.bff vdev - Home"/>
+    <img src="../_static/imp_bff-logo.png" class="logo__image only-dark pst-js-only" alt="IMP.bff vdev - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started.html">
+    Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../install.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../workshop/index.html">
+    Workshop: from a structure to a measured ensemble
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../manual/index.html">
+    User manual
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../auto_examples/index.html">
+    Examples
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../labelizer.html">
+    Choosing a labelling site {#labelizer}
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../about.html">
+    About us
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../faq.html">
+    Frequently Asked Questions
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../whats_new.html">
+    Release History
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../roadmap.html">
+    Roadmap
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../related_projects.html">
+    Related Projects
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="../preface.html">
+    Welcome
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../contents.html">
+    Table of contents
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../zreferences.html">
+    References
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/tpeulen/IMP.bff" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started.html">
+    Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../install.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../workshop/index.html">
+    Workshop: from a structure to a measured ensemble
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../manual/index.html">
+    User manual
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../auto_examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../labelizer.html">
+    Choosing a labelling site {#labelizer}
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About us
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../faq.html">
+    Frequently Asked Questions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../whats_new.html">
+    Release History
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../roadmap.html">
+    Roadmap
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../related_projects.html">
+    Related Projects
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../preface.html">
+    Welcome
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../contents.html">
+    Table of contents
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../zreferences.html">
+    References
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/tpeulen/IMP.bff" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../related_projects.html">Related Projects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about.html">About us</a></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../whats_new.html">Release History</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Version 0.15.0a2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="v0.12.0.html">Version 0.12.0</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../roadmap.html">Roadmap</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../whats_new.html" class="nav-link">Release History</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Version 0.15.0a2</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="version-0-15-0a2">
+<span id="changes-0-15-0a2"></span><h1>Version 0.15.0a2<a class="headerlink" href="#version-0-15-0a2" title="Link to this heading">#</a></h1>
+<p><strong>December, 2026</strong> – second alpha of the 0.15 line, a pre-release.</p>
+<p>The interfaces below are in use but not frozen, and nothing is kept for
+backward compatibility yet: names that changed since 0.15.0a1 are listed under
+<a class="reference internal" href="#api-changes-summary">API changes summary</a>, without aliases for the old ones.</p>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--pre<span class="w"> </span>imp-bff
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--pre</span></code> is needed while this is a pre-release. The wheels are also on the
+release page, where pip picks the one for your platform and Python:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--pre<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--find-links<span class="w"> </span>https://github.com/tpeulen/IMP.bff/releases/expanded_assets/v0.15.0a2<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>imp-bff
+</pre></div>
+</div>
+<p>There are wheels for Python 3.9 to 3.13 on manylinux x86_64, macOS arm64, macOS
+x86_64 and Windows AMD64, and one for Pyodide, so the same core runs in a
+browser. <code class="docutils literal notranslate"><span class="pre">IMP.bff.get_build()</span></code> says <code class="docutils literal notranslate"><span class="pre">&quot;core&quot;</span></code> for them. The IMP module, with
+the restraints, decorators and dye dynamics that need IMP, is built as a conda
+package from <code class="docutils literal notranslate"><span class="pre">conda-recipe/imp</span></code> and says <code class="docutils literal notranslate"><span class="pre">&quot;imp&quot;</span></code>.</p>
+</section>
+<section id="changelog">
+<h2>Changelog<a class="headerlink" href="#changelog" title="Link to this heading">#</a></h2>
+<p><strong>Single-molecule photon data.</strong> Likelihoods of photon streams, evaluated photon
+by photon: a FRET landscape (<code class="xref py py-class docutils literal notranslate"><span class="pre">FRETLandscapeModel</span></code>, diffusion on a free
+energy discretised with <code class="docutils literal notranslate"><span class="pre">sqra_generator</span></code>) and a network of states
+(<code class="xref py py-class docutils literal notranslate"><span class="pre">FRETNetworkModel</span></code>), with exact gradients, priors, Laplace
+approximations and the posterior over the hidden distance. Photon streams and
+bursts can be simulated (<code class="docutils literal notranslate"><span class="pre">simulate_fret_measurement</span></code>) and bursts selected
+(<code class="docutils literal notranslate"><span class="pre">select_bursts</span></code>). <code class="xref py py-class docutils literal notranslate"><span class="pre">PDAHistogram</span></code> is the two-colour photon distribution
+histogram as a graph node.</p>
+<p><strong>Bayesian decay analysis on the factor graph.</strong> The decay model is a set of
+factors on one graph, fitted by the generic <code class="docutils literal notranslate"><span class="pre">inference_fitting</span></code>: linked and
+fixed variables, covariance, evidence, Tierney-Kadane moments, and a reason for
+every stop. Graphs are saved and loaded with their data. Magic-angle data
+(<code class="docutils literal notranslate"><span class="pre">POL_MAGIC</span></code>) need no anisotropy and no g-factor;
+<code class="docutils literal notranslate"><span class="pre">bayesian_polarized_basis</span></code> gives the VV/VH design matrix.</p>
+<p><strong>Orientation factor.</strong> Averages over any distribution of kappa squared, the
+time-averaged kappa squared of rotating dyes with a surrogate network, and
+time-resolved transfer with the order parameters as inputs of
+<code class="xref py py-class docutils literal notranslate"><span class="pre">FRETSpectrumNode</span></code>.</p>
+<p><strong>Accessible volumes.</strong> One set of defaults and one set of obstacle radii for
+every caller, three ways to lay the grid (anchor-centred with <code class="docutils literal notranslate"><span class="pre">get_av_grid</span></code>,
+on the attachment point with <code class="docutils literal notranslate"><span class="pre">lattice_on_source</span></code>, or aligned to an absolute
+grid), contact volumes in the core build, and a faster search.
+<code class="docutils literal notranslate"><span class="pre">labelizer_site_av</span></code> gives the volume of one labelling site in both builds.</p>
+<p><strong>Which pairs to label.</strong> <code class="docutils literal notranslate"><span class="pre">design_probe_network</span></code> chooses probe pairs for a
+structure ensemble, FRET or EPR, with terms for resolution, cost, labelling,
+kinetics and oligomers. <code class="docutils literal notranslate"><span class="pre">screen_fps_network</span></code> scores structures and
+trajectories against an <code class="docutils literal notranslate"><span class="pre">fps.json</span></code> without IMP.</p>
+<p><strong>Labelling sites.</strong> Residues carry insertion codes throughout, from the
+structure reader to the <code class="docutils literal notranslate"><span class="pre">fps.json</span></code>. Nucleic acids, ligands and ions count as
+surroundings of a site, and the options of labelizer.org are options here.
+<code class="xref py py-class docutils literal notranslate"><span class="pre">SolventExcludedSurface</span></code> computes the surface behind the residue depth.</p>
+<p><strong>Sequences.</strong> Conservation and co-evolution from an alignment, sequence
+databases in one file, a native homology search, and conservation grades from a
+sequence to the result: <code class="docutils literal notranslate"><span class="pre">compute_consurf</span></code> or <code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">consurf</span></code>. The command
+line has <code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">sequence-db</span></code> and <code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">sequence-search</span></code>. An optional
+protein language model filters the search.</p>
+<p><strong>Neural networks.</strong> Training, 4-bit floating-point and ternary weights, GGUF in
+both directions, safetensors and ONNX export. The hidden Markov surrogate moved
+here from tttrlib.</p>
+<p><strong>NPS and localisation microscopy.</strong> The nano-positioning system for one dye
+and for networks of dyes, with a sampling objective. Localisations from SMLM
+can score, register and average structures.</p>
+<p><strong>Model search.</strong> A trained action policy ships with the package, and one search
+problem (<code class="xref py py-class docutils literal notranslate"><span class="pre">FittingModelSearchProblem</span></code>) covers every structure of a model.</p>
+<p><strong>Numerics without scipy.</strong> <code class="docutils literal notranslate"><span class="pre">nnls</span></code>, <code class="docutils literal notranslate"><span class="pre">bvls</span></code>, <code class="docutils literal notranslate"><span class="pre">minimize_lbfgsb</span></code>,
+<code class="docutils literal notranslate"><span class="pre">minimize_nelder_mead</span></code>, <code class="docutils literal notranslate"><span class="pre">minimize_scalar_bounded</span></code>, <code class="docutils literal notranslate"><span class="pre">root_brentq</span></code>,
+<code class="docutils literal notranslate"><span class="pre">odeint</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">SparseLU</span></code>, <code class="docutils literal notranslate"><span class="pre">expm</span></code> and the special functions behind the
+fit statistics. A seed gives the same draws on every platform.</p>
+<p><strong>Packaging.</strong> The licence is LGPL-2.1-or-later in every file. <code class="docutils literal notranslate"><span class="pre">pooch</span></code> is no
+longer a dependency. The sources and headers are sorted into themes: a C++
+caller includes <code class="docutils literal notranslate"><span class="pre">IMP/bff/&lt;theme&gt;/&lt;Header&gt;.h</span></code>.</p>
+<p><strong>Fixes in the package without IMP</strong></p>
+<ul class="simple">
+<li><p>A numpy array is accepted wherever a list of integers is, for example the
+density of <code class="docutils literal notranslate"><span class="pre">simulate_probe_diffusion</span></code>; it was refused.</p></li>
+<li><p>An index out of range raises <code class="xref py py-class docutils literal notranslate"><span class="pre">IndexException</span></code> (an <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>); it
+raised <code class="xref py py-class docutils literal notranslate"><span class="pre">ValueException</span></code>.</p></li>
+<li><p>Functions returning <code class="docutils literal notranslate"><span class="pre">Ints</span></code>, such as <code class="docutils literal notranslate"><span class="pre">EmbeddingIndex.get_nearest</span></code>, return a
+list as in the IMP module; they returned a tuple.</p></li>
+<li><p>A data directory of which only a part was downloaded is completed on the next
+use; it was taken for the whole, and the missing files stayed missing.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">imp_bff</span></code> names a subcommand it does not have, and says when the build
+without IMP is the reason.</p></li>
+</ul>
+</section>
+<section id="api-changes-summary">
+<h2>API changes summary<a class="headerlink" href="#api-changes-summary" title="Link to this heading">#</a></h2>
+<section id="renamed">
+<h3>Renamed<a class="headerlink" href="#renamed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">FRETRotamer</span></code> is <code class="xref py py-class docutils literal notranslate"><span class="pre">ProbeRotamer</span></code>, <code class="docutils literal notranslate"><span class="pre">FRETRotamerFrameResult</span></code> is
+<code class="xref py py-class docutils literal notranslate"><span class="pre">ProbeRotamerFrameResult</span></code>; <code class="docutils literal notranslate"><span class="pre">fps_rotamer_fret</span></code> returns a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">ProbeRotamer</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MultiStructureModelSearchProblem</span></code> is merged into
+<code class="xref py py-class docutils literal notranslate"><span class="pre">FittingModelSearchProblem</span></code>, whose <code class="docutils literal notranslate"><span class="pre">add_structure</span></code> takes the
+objective, the parameters, their initial values and which are fixed.
+<code class="docutils literal notranslate"><span class="pre">set_objective</span></code>, <code class="docutils literal notranslate"><span class="pre">add_parameter_group</span></code> and <code class="docutils literal notranslate"><span class="pre">set_complexity_penalty</span></code> are
+gone, and the score and acceptable outputs are set per structure
+(<code class="docutils literal notranslate"><span class="pre">set_structure_score_output</span></code>, <code class="docutils literal notranslate"><span class="pre">set_structure_acceptable_output</span></code>).</p></li>
+</ul>
+</section>
+<section id="removed">
+<h3>Removed<a class="headerlink" href="#removed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The module <code class="docutils literal notranslate"><span class="pre">IMP.bff.labellib</span></code> with <code class="docutils literal notranslate"><span class="pre">Grid3D</span></code>, <code class="docutils literal notranslate"><span class="pre">dyeDensityAV1</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dyeDensityAV3</span></code>, <code class="docutils literal notranslate"><span class="pre">addWeights</span></code>, <code class="docutils literal notranslate"><span class="pre">minLinkerLength</span></code>, <code class="docutils literal notranslate"><span class="pre">meanDistance</span></code>,
+<code class="docutils literal notranslate"><span class="pre">meanEfficiency</span></code> and <code class="docutils literal notranslate"><span class="pre">sampleDistanceDistInv</span></code>. Use <code class="docutils literal notranslate"><span class="pre">get_av_grid</span></code>,
+<code class="docutils literal notranslate"><span class="pre">add_av_grid_weights</span></code>, <code class="docutils literal notranslate"><span class="pre">get_av_grid_path_lengths</span></code>,
+<code class="docutils literal notranslate"><span class="pre">get_av_grid_mean_distance</span></code>, <code class="docutils literal notranslate"><span class="pre">get_av_grid_mean_efficiency</span></code> and
+<code class="docutils literal notranslate"><span class="pre">get_av_grid_distance_samples</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">labelizer_set_av_door</span></code> and <code class="docutils literal notranslate"><span class="pre">labelizer_get_av_door_name</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DEFAULT_ALLOWED_SPHERE_RADIUS</span></code>.</p></li>
+</ul>
+</section>
+<section id="changed">
+<h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Fit objectives are of one type, <code class="xref py py-class docutils literal notranslate"><span class="pre">FitObjective</span></code>. <code class="docutils literal notranslate"><span class="pre">FitMinimizer.set_objective</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FitJointChiSquared.add_member</span></code> and <code class="docutils literal notranslate"><span class="pre">GraphNode.add_member_node</span></code> take no
+residual key, and the <code class="docutils literal notranslate"><span class="pre">residuals_port_key</span></code> methods are gone.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_av</span></code> and <code class="docutils literal notranslate"><span class="pre">get_av_from_pdb</span></code>: the default linker width is 4.5 (it was
+0.5), the default grid 0.9 (it was 1.5), and the sphere around the attachment
+atom in which the linker ignores obstacles is on by default (2.25).
+<code class="docutils literal notranslate"><span class="pre">get_av_from_pdb</span></code> and <code class="docutils literal notranslate"><span class="pre">load_structure_with_vdw</span></code> scale the obstacle radii
+by 0.84. All lengths are in angstrom.</p></li>
+<li><p>The search along the linker is the fast one by default; set
+<code class="docutils literal notranslate"><span class="pre">IMP_BFF_AV_LINK_SEARCH=fps</span></code> for the search of the FPS program.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">center_grid_indices</span></code> returns its four index arrays; they were arguments.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">quenched_donor_photons</span></code> and <code class="docutils literal notranslate"><span class="pre">brownian_walk_in_volume</span></code> take a
+<code class="docutils literal notranslate"><span class="pre">weight_map</span></code> before the last argument.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ModelSearchSelfPlay.train</span></code> returns the network as bytes, which <code class="docutils literal notranslate"><span class="pre">propose</span></code>
+takes.</p></li>
+<li><p>Functions that name a residue take an optional insertion code as their last
+argument.</p></li>
+</ul>
+</section>
+</section>
+<section id="known-gaps-in-this-alpha">
+<h2>Known gaps in this alpha<a class="headerlink" href="#known-gaps-in-this-alpha" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>CI runs the numerical tests against the IMP module; the wheels get an import
+and symbol check only.</p></li>
+<li><p>The conda packages are not on conda-forge; <code class="docutils literal notranslate"><span class="pre">conda-recipe</span></code> builds the core,
+<code class="docutils literal notranslate"><span class="pre">conda-recipe/imp</span></code> builds IMP with this module in it.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../whats_new.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Release History</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="v0.12.0.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Version 0.12.0</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changelog">Changelog</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#api-changes-summary">API changes summary</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#renamed">Renamed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#removed">Removed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changed">Changed</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#known-gaps-in-this-alpha">Known gaps in this alpha</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2021 - 2026, IMP developers.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
