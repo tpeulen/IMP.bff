@@ -45,7 +45,7 @@ def test_the_compiled_default_is_the_fast_search():
     assert IMP.bff.av_link_search_name(342) == "fps"
     for stencil in (26, 30, 74):
         assert IMP.bff.av_link_search_name(stencil) == "fast"
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(IMP.bff.ValueException):
         IMP.bff.av_link_search_stencil("dijkstra")
 
 
@@ -92,7 +92,7 @@ def test_the_decorator_defaults_to_fps_and_fast_is_selectable():
     assert site.av.get_link_search() == "fast"
     site.av.set_search_stencil(26)
     assert site.av.get_link_search() == "fast"   # every radius stencil is seed-only
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(IMP.bff.ValueException):
         site.av.set_link_search("everywhere")
 
 

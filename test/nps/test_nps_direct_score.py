@@ -42,21 +42,21 @@ def test_joint_mode_likelihood_pin():
 
 @pytest.mark.parametrize("bad", [[0.0, 0.0], [0.0, 0.0, 0.0, 0.0]])
 def test_positions_must_have_three_coordinates(bad):
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         efficiency(donor=bad)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         score(acceptor=bad)
 
 
 @pytest.mark.parametrize("obs", [float("nan"), float("inf"), float("-inf")])
 def test_rejects_non_finite_observations(obs):
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         score(obs=obs)
 
 
 @pytest.mark.parametrize("sigma", [float("nan"), float("inf"), float("-inf"), 0.0, -0.1])
 def test_rejects_invalid_scales(sigma):
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         score(sigma=sigma)
 
 

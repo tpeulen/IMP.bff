@@ -124,7 +124,7 @@ def test_network_fret_evaluates_the_inclusive_150_angstrom_cutoff():
 def test_network_fret_rejects_coincident_dyes():
     config = _config([(0.0, 0.0, 0.0, 0.0, 0.0),
                       (0.0, 0.0, 0.0, 0.0, 0.0)])
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_fret_efficiency(
             config, [_dye(), _dye()], 0, 1, 50.0 ** 6)
 
@@ -132,23 +132,23 @@ def test_network_fret_rejects_coincident_dyes():
 def test_network_fret_rejects_invalid_dye_states():
     config = _config([(0.0, 0.0, 0.0, 1.5, 0.0),
                       (0.0, 0.0, 50.0, 0.0, 0.0)])
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_fret_efficiency(
             config, [_dye(), _dye()], 0, 1, 50.0 ** 6)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_fret_efficiency(
             config, [_dye(1.5), _dye()], 0, 1, 50.0 ** 6)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_fret_efficiency(
             _config([(0.0, 0.0, 0.0, 0.0, 0.0)]), [_dye(), _dye()],
             0, 1, 50.0 ** 6)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_fret_efficiency(
             config, [_dye()], 0, 1, 50.0 ** 6)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_fret_efficiency(
             config, [_dye(), _dye()], 0, 5, 50.0 ** 6)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_fret_efficiency(
             config, [_dye(), _dye()], 0, 1, 0.0)
 
@@ -203,18 +203,18 @@ def test_convolved_efficiency_evaluates_the_inclusive_cutoff():
 
 
 def test_convolved_efficiency_rejects_wrong_coefficient_counts():
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_convolved_efficiency(10.0, [1.0] * 11)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_convolved_efficiency(10.0, [1.0] * 13)
 
 
 def test_convolved_efficiency_rejects_non_finite_inputs():
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_convolved_efficiency(float("nan"), [1.0] + [0.0] * 11)
     bad = [1.0] + [0.0] * 11
     bad[3] = float("inf")
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_convolved_efficiency(10.0, bad)
 
 
@@ -309,12 +309,12 @@ def test_network_fret_convolved_without_coefficients_raises():
                       (0.0, 0.0, 60.0, 0.0, 0.0)])
     dyes = [_dye(0.0, iso=True, dist_conv=True),
             _dye(0.0, iso=True, dist_conv=True)]
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_fret_efficiency(config, dyes, 0, 1, 50.0 ** 6, [])
     # A table too short for the regime's grid raises as well: a 1-row
     # table cannot serve the 625-row non-iso pair grid.
     pair_dyes = [_dye(0.5, dist_conv=True), _dye(0.5, dist_conv=True)]
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_fret_efficiency(
             config, pair_dyes, 0, 1, 50.0 ** 6, [[0.5] + [0.0] * 11])
 
@@ -405,10 +405,10 @@ def test_log_likelihood_accumulates_over_multiple_measurements():
 def test_log_likelihood_rejects_invalid_measurement_indices():
     config = _config([(0.0, 0.0, 0.0, 0.0, 0.0),
                       (0.0, 0.0, 50.0, 0.0, 0.0)])
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_log_likelihood(
             config, [_dye(), _dye()], [_meas(fret=True, dye2=2)])
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_log_likelihood(
             config, [_dye(), _dye()], [_meas(ta=True, dye1=-1)])
 
@@ -416,13 +416,13 @@ def test_log_likelihood_rejects_invalid_measurement_indices():
 def test_log_likelihood_rejects_non_positive_or_non_finite_errors():
     config = _config([(0.0, 0.0, 0.0, 0.0, 0.0),
                       (0.0, 0.0, 50.0, 0.0, 0.0)])
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_log_likelihood(
             config, [_dye(), _dye()], [_meas(fret=True, e_err=0.0)])
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_log_likelihood(
             config, [_dye(), _dye()], [_meas(ta=True, r_t_err=-1.0)])
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_log_likelihood(
             config, [_dye(), _dye()],
             [_meas(fret=True, e_err=float("nan"))])
@@ -431,10 +431,10 @@ def test_log_likelihood_rejects_non_positive_or_non_finite_errors():
 def test_log_likelihood_rejects_mismatched_config_and_dye_lengths():
     config = _config([(0.0, 0.0, 0.0, 0.0, 0.0),
                       (0.0, 0.0, 50.0, 0.0, 0.0)])
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_log_likelihood(
             config, [_dye()], [_meas(fret=True)])
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_log_likelihood(
             _config([(0.0, 0.0, 0.0, 0.0, 0.0)]),
             [_dye(), _dye()], [_meas(ta=True)])

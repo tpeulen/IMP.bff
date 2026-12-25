@@ -94,11 +94,11 @@ def test_network_chi2_rejects_inactive_and_bad_measurements():
     dyes, meas = _world()
     meas[0].fret_active = False
     meas[0].ta_active = False
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_chi2(_config_at(70.0), dyes, meas)
     dyes2, meas2 = _world()
     meas2[0].e_err = -1.0
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_network_chi2(_config_at(70.0), dyes2, meas2)
 
 
@@ -337,7 +337,7 @@ def test_objective_rejects_oriented_direct_dyes():
     node can never sample (angles frozen at m=0, phi=0)."""
     dyes, meas = _angle_free_world()
     dyes[0].dep = 0.5
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.NPSNetworkObjective(dyes, meas, 2)
 
 
@@ -350,7 +350,7 @@ def test_objective_rejects_orientation_grid_pairs():
         d.iso = False
     meas[0].set_eff_conv_coeff(
         [[0.4] + [0.0] * 11 for _ in range(625)])
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.NPSNetworkObjective(dyes, meas, 2)
 
 
@@ -379,7 +379,7 @@ def test_objective_rejects_transfer_anisotropy_on_ordered_dyes():
     meas[0].ta_active = True
     meas[0].r_t_avg = 0.1
     meas[0].r_t_err = 0.02
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.NPSNetworkObjective(dyes, meas, 2)
 
 
@@ -406,7 +406,7 @@ def test_objective_accepts_transfer_anisotropy_with_one_depolarized_dye():
 def test_objective_rejects_out_of_range_measurement_dyes():
     dyes, meas = _angle_free_world()
     meas[0].dye2 = 5  # no such dye in a 2-dye network
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.NPSNetworkObjective(dyes, meas, 2)
 
 
@@ -420,5 +420,5 @@ def test_cross_entropy_skips_non_finite_priors():
 
 
 def test_cross_entropy_rejects_all_unscorable_records():
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_cross_entropy([1.0, 2.0], [float("nan"), float("inf")])

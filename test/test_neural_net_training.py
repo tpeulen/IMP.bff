@@ -124,13 +124,13 @@ class Tests(IMP.test.TestCase):
     def test_rejects_bad_input(self):
         """Inconsistent sizes and options are refused"""
         X, Y = _regression(n=20)
-        with self.assertRaises(IMP.ValueException):
+        with self.assertRaises(IMP.bff.ValueException):
             IMP.bff.train_neural_net(X.ravel().tolist(), 21, 3,
                                      Y.ravel().tolist(), 2, _options())
-        with self.assertRaises(IMP.ValueException):
+        with self.assertRaises(IMP.bff.ValueException):
             IMP.bff.train_neural_net(X.ravel().tolist(), 20, 3,
                                      Y.ravel().tolist(), 2, _options(batch_size=0))
-        with self.assertRaises(IMP.ValueException):
+        with self.assertRaises(IMP.bff.ValueException):
             IMP.bff.train_neural_net(X.ravel().tolist(), 20, 3,
                                      Y.ravel().tolist(), 2,
                                      _options(activation="nope"))

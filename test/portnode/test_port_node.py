@@ -12,7 +12,7 @@ test/test_node.py onto the bff C++ implementation. Differences from the
 chinet suite, all deliberate (see include/graph/GraphPort.h):
 
 - chinet's GraphLinkCycleError subclasses ValueError; here it crosses the
-  wrapper as IMP.ValueException, also a ValueError -- so the tests catch
+  wrapper as IMP.bff.ValueException, also a ValueError -- so the tests catch
   ValueError, the contract chisurf's callers rely on.
 - values are stored as double; the int/float distinction lives in the
   value-type code (0/1 scalar, 2/3 vector) and integral ports round.
