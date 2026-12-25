@@ -2,20 +2,18 @@
 
 # imp_bff {#imp_bff}
 
-Bayesian Fluorescence Framework (BFF) processes and analyzes 
-fluorescence data. BFF contains functions to computed label 
-distributions and forward models. Among other data the program 
-imp_bff samples can sample biomolecular conformations restrained 
-by experimental data by  simulating fluorophore distributions 
-around attachment sites and  by comparing simulated observables 
-to experimental data.
+The Bayesian Fluorescence Framework (BFF) processes and analyzes
+fluorescence data. It computes label distributions and forward models. Inside
+IMP it samples biomolecular conformations restrained by experimental data: it
+simulates the distributions of the fluorophores around their attachment sites
+and compares the simulated observables with the measured ones.
 
-Labels are modelled two ways: as **accessible volumes** (`IMP.bff.AV`,
-`ProbeNetworkRestraint`, the `fret` docking layer) or as **explicit dyes** — an
+Labels are modelled two ways: as **accessible volumes** (`get_av`,
+`ProbeNetworkRestraint`, the docking functions) or as **explicit dyes** — an
 atomistic dye + linker placed on a residue from a rotamer library (the
 FRETpredict libraries ship as module data) or sampled over its linker degrees
 of freedom, screened against the protein and turned into R0/κ²/FRET
-efficiencies (`IMP.bff.ProbeRotamer`, `IMP.bff.attach_dyes`, ...). Every public
+efficiencies (`IMP.bff.ProbeRotamer`, `IMP.bff.attach_probes`, ...). Every public
 name is reachable flat as `IMP.bff.<Name>`; the manual page
 `doc/manual/structure/structure_cgprobe.ipynb` walks the explicit route, and
 `okf/cgprobe.md` records how the code is organised.
@@ -47,38 +45,31 @@ same files, so install one or the other, not both.
 explicit dyes from a rotamer library (`ProbeRotamer`), dye diffusion on a
 grid (`ProbeDiffusionSimulation`, `DynamicAccessibleVolume`), linker
 sampling (`RRTTree`), probe force fields (`create_forcefield_system`),
-side-chain packing (`pack_protein_sidechains`), the whole fitting stack (`Minimizer`,
-`TCSPCDecay`, `ChiSquared`, FCS, κ²), the labelling-site score, and
+side-chain packing (`pack_protein_sidechains`), the whole fitting stack (`FitMinimizer`,
+`TCSPCDecay`, `FitChiSquared`, FCS, κ²), the labelling-site score, and
 structure and trajectory IO. It needs nothing but Python and numpy: the wheel
 links no library outside itself.
 
-```bash
-pip install imp-bff                      # wheels for Linux, macOS and Windows
-conda install -c conda-forge bff         # the same core as a conda package
-```
-
-Publishing a GitHub release builds the wheels for every platform, uploads them
-to PyPI and attaches the same files to the release page, so both routes below
-carry exactly what CI built.
-
-A **pre-release** — an `a`/`b`/`rc` version, which is what the 0.15 line is
-right now — is only taken when asked for:
+The wheels (Python 3.9 to 3.13; Linux x86_64, macOS arm64 and x86_64, Windows)
+are attached to the
+[GitHub releases](https://github.com/tpeulen/IMP.bff/releases). pip installs them
+from there:
 
 ```bash
-pip install --pre imp-bff
-```
-
-Straight from the release page, which also works for a version that is not on
-PyPI, and in a room with no PyPI access but a mirror of the release:
-
-```bash
-pip install --pre \
+pip install \
   --find-links https://github.com/tpeulen/IMP.bff/releases/expanded_assets/v0.15.0a2 \
-  imp-bff
+  "imp-bff==0.15.0a2"
 ```
 
-(`--find-links` adds the release page to the places pip looks; PyPI still
-serves numpy, so do not add `--no-index`.)
+`--find-links` adds the release page to the places pip looks. PyPI still serves
+numpy, so do not add `--no-index`.
+
+`imp-bff` is not on PyPI yet. Once it is, `pip install --pre imp-bff` takes the
+newest pre-release and `pip install imp-bff` the newest release.
+
+From a clone, `pip install .` builds the same wheel. It needs a C++17 compiler,
+CMake and the headers of Boost, Eigen 3 and cereal; see the
+[installation page](https://tpeulen.github.io/IMP.bff/dev/install.html).
 
 **`imp.bff` — the IMP module.** The same library built inside the Integrative
 Modeling Platform, with the connection layer: restraints IMP's optimizers
@@ -88,9 +79,11 @@ dye roads that run on them, attaching a dye onto a structure
 (`make_langevin_simulator`, `AttachedProbeDynamics`), which use IMP's own
 integrators.
 
-```bash
-conda install -c conda-forge imp.bff
-```
+There is no conda package of this version. The channel `tpeulen` has 0.14.3 for
+Linux x86_64, macOS x86_64 and Windows, not for Apple silicon. Build the module
+with the recipe in `conda-recipe/imp`, or as `modules/bff` of an IMP source tree;
+the [installation page](https://tpeulen.github.io/IMP.bff/dev/install.html) has
+the steps.
 
 `IMP.bff.get_build()` says which one you have: `"core"` or `"imp"`.
 
@@ -125,7 +118,8 @@ matplotlib, scipy, scikit-learn, pandas, tttrlib and py3Dmol:
 git clone https://github.com/tpeulen/IMP.bff
 cd IMP.bff
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install --pre "imp-bff[notebooks]"
+pip install --find-links https://github.com/tpeulen/IMP.bff/releases/expanded_assets/v0.15.0a2 \
+  "imp-bff[notebooks]==0.15.0a2"
 imp_bff_fetch_data                                    # the 62 MB of libraries, once
 jupyter lab doc/manual/quickstart_core.ipynb
 ```
@@ -133,19 +127,18 @@ jupyter lab doc/manual/quickstart_core.ipynb
 `doc/manual/quickstart_core.ipynb` is the start: a dye's accessible volume on a
 structure, the distance distribution between two of them, and a fluorescence
 decay through the same instrument model a fit optimises. It runs on the pip
-package alone — it is executed against the built wheel, so it either works or
-the release is wrong.
+package alone.
 
 What else runs on the core: `doc/manual/structure/structure_label_sites.ipynb`
-(scoring the labelling sites of a structure) and
-`examples/labels/plot_labelizer_score.py`.
+(scoring the labelling sites of a structure),
+`examples/labels/plot_labelizer_score.py`, and the workshop in `doc/workshop`
+except `05_site_selection_homodimer.ipynb` and `06_docking_homodimer.ipynb`.
 
 **What needs more than the core.** Most of `doc/manual/structure/` and
 `examples/labels/` build IMP restraints, hierarchies or RMF trajectories, and
-want the conda module below — their first cell says `import IMP`, and the pip
-package deliberately does not carry IMP. `examples/spectroscopy/bayesian_decays`
-is a research log rather than a tutorial: it needs `torch` and a prototype
-directory that is not part of this repository (point `UCFRET_S88` at it).
+need the module built inside IMP: they say `import IMP`, and the pip package does
+not contain IMP. `examples/spectroscopy/bayesian_decays` is a research log rather
+than a tutorial: it needs `torch` and files that are not part of this repository.
 
 ## One accessible volume, centred on its anchor
 
@@ -157,17 +150,20 @@ door (an absolute lattice, rasters shared between volumes of one structure).
 ```python
 import IMP.bff
 
-# atoms (N, 4): x, y, z, radius; one dye radius (AV1) or three (AV3)
-g1 = IMP.bff.get_av_grid(atoms_xyzr, anchor1_xyz, 20.0, 4.5, [3.5], 0.9)
-g2 = IMP.bff.get_av_grid(atoms_xyzr, anchor2_xyz, 20.0, 4.5, [5.0, 4.5, 1.5], 0.9)
+# atoms (N, 4): x, y, z, radius; one dye radius (AV1) or three (AV3);
+# grid step 0.9 A, anchor clearance 3 A
+g1 = IMP.bff.get_av_grid(atoms_xyzr, anchor1_xyz, 20.0, 4.5, [3.5], 0.9, 3.0)
+g2 = IMP.bff.get_av_grid(atoms_xyzr, anchor2_xyz, 20.0, 4.5, [5.0, 4.5, 1.5], 0.9, 3.0)
 cloud = g1.get_points()                                  # (4, n): x, y, z, weight
 d = IMP.bff.get_av_grid_mean_distance(g1, g2)
 e = IMP.bff.get_av_grid_mean_efficiency(g1, g2, 52.0)
-paths = IMP.bff.get_av_grid_path_lengths(atoms_xyzr, anchor1_xyz, 20.0, 4.5, 3.5, 0.9)
+paths = IMP.bff.get_av_grid_path_lengths(atoms_xyzr, anchor1_xyz, 20.0, 4.5, 3.5, 0.9, 3.0)
 ```
 
 `anchor_clearance` (the last argument) frees the cells that close to the anchor
-for the linker whatever the atoms say, so that a buried anchor is not walled in.
+for the linker whatever the atoms say. Its default is 0, and then an anchor that
+lies on an atom of the structure is walled in and the volume is empty. Check
+`cloud.shape[1]` before you compute a distance.
 
 ## A first volume
 
@@ -188,12 +184,19 @@ print(IMP.bff.average_distance(av.get_points(), av2.get_points()))
 print(IMP.bff.mean_fret_distance(av.get_points(), av2.get_points(), 52.0))
 ```
 
-Explicit dyes instead of volumes, with no IMP either:
+Explicit dyes from a rotamer library instead of volumes, with no IMP either:
 
 ```python
-fret = IMP.bff.ProbeRotamer()             # dye + linker from a rotamer library
-sim = IMP.bff.ProbeDiffusionSimulation()  # a dye diffusing on its linker
+donor = IMP.bff.ProbeRotamerEnsemble.from_site(
+    "structure.pdb", "A", 132, "AlexaFluor 488 C1R cutoff10")
+acceptor = IMP.bff.ProbeRotamerEnsemble.from_site(
+    "structure.pdb", "A", 55, "AlexaFluor 647 C2R cutoff10")
+pair = donor.pair_distribution(acceptor, 52.0)
+print(pair.kappa2_avg, pair.static_efficiency, pair.dynamic1, pair.dynamic2)
 ```
+
+`ProbeRotamer` does the same over a trajectory, and `ProbeDiffusionSimulation`
+lets a dye diffuse through its accessible volume.
 
 Attaching a dye onto a structure and running Langevin dynamics on it
 (`attach_probes`, `make_langevin_simulator`) is the one road that needs
@@ -228,7 +231,7 @@ Then, select the "score set", i.e., a set of distances that are used for
 score calculation from a FPS.JSON file:
 
 ```python
-fps_json_fn = str(root_dir / "screening.fps.json")
+fps_json_fn = "labels.fps.json"
 score_set = "inter"
 ```
 
@@ -252,21 +255,21 @@ is written out in `examples/structure/t4l_pmi.py`.
 
 
 The command line is one compiled program, `imp_bff` (`bin/imp_bff.cpp`, the
-dispatcher in `include/util/CommandLine.h`). Every program that used to be a script
-in `bin/` is a group of it, named after the old file without the `imp_bff_`
-prefix -- `imp_bff fps ...`, `imp_bff fps-av`, `imp_bff fps-distance`,
-`imp_bff fps-export ...`, `imp_bff labelizer`, `imp_bff potentials2pto`,
-`imp_bff probe-pdb2cif`, `imp_bff traj2bcif` and `imp_bff traj2drot`. The modelling commands sit at the top level: `flexfit`
-and `rmsd` fit against distance restraints, `select-pairs` ranks labelling
-pairs before an experiment is done, `openmm` writes a restrained OpenMM run,
-`av-export` writes one volume for a viewer, `dye` is explicit-dye labelling
-and sampling, `rotamer` is rotamer-library FRET, `av-vs-rotamer` regenerates
-the comparison note, `analyze-trajectories`, `simulate` and `build-system`
-drive the probe force field, and `dock`/`dock-errors` dock rigid bodies.
-`imp_bff help` lists them all; `imp_bff <command> --help` explains one. The
-wheel's `imp_bff` console script runs the same dispatcher. Run from a build
-tree, the program reads IMP's data through `IMP_DATA`, which
-`setup_environment.sh` sets.
+dispatcher in `include/util/CommandLine.h`). `imp_bff help` lists the commands of
+the build you have; `imp_bff <command> --help` explains one.
+
+In both builds: `labelizer`, `consurf`, `sequence-db`, `sequence-search`,
+`fps-distance`, `traj2bcif`, `traj2drot`, `probe-pdb2cif`, `potentials2pto` and
+`rmsd`.
+
+Only in the module built inside IMP: `fps`, `fps-av` and `fps-export` (the modes
+of FPS), `dock` and `dock-errors` (rigid bodies), `flexfit` (fit against distance
+restraints), `select-pairs` (rank labelling pairs before an experiment),
+`openmm` (write a restrained OpenMM run), `av-export` (one volume for a viewer),
+`dye` (explicit-dye labelling and sampling), `rotamer` (rotamer-library FRET),
+`av-vs-rotamer` (compare the two label models), `analyze-trajectories`,
+`simulate` and `build-system` (the probe force field). Run from a build tree, the
+program reads IMP's data through `IMP_DATA`, which `setup_environment.sh` sets.
 
 ## FRET-restrained docking
 
@@ -282,8 +285,8 @@ imp_bff dock -p bodyA.pdb -p bodyB.pdb -j labels.fps.json -o out/ \
 One PDB per rigid body, `--fixed-body` anchors the frame. The Monte-Carlo
 sampler is a command rather than a library call because it drives IMP.pmi
 (Python-only) and writes a directory of results; scoring, minimising and
-screening stay in the library -- `IMP.bff.score`, `dock_minimize`, `refine`,
-`screen` -- because an application drives those with a cancellation callback
+screening stay in the library -- `score_assembly`, `dock_minimize`,
+`refine_docking`, `screen_structures` -- because an application drives those with a cancellation callback
 and reads the `DockingResult` back.
 
 ## Which FRET pair to measure next
@@ -435,7 +438,7 @@ corpora where that does not hold. DCD and XTC are both read by the library
 
 Converts a trajectory (`.bcif`, `.dcd` or `.xtc`) plus a
 template PDB into a `.drot` rotamer library -- the internal-coordinate store
-the shipped libraries use (PRD-118), written as `<stem>.drot.pto` in the PTO
+the shipped libraries use, written as `<stem>.drot.pto` in the PTO
 container this stack shares with tttrlib's photon streams and chimol's
 structures. `--bundle` files several of them into one container per family,
 which is how the libraries ship: `dyes.drot.pto` (95 dye+linker ensembles),
@@ -499,8 +502,7 @@ why a site can be open in FPS and buried here.
 The optimiser underneath differs from FPS's damped rigid-body dynamics, so
 **scores are comparable with FPS and coordinates are not**. A single run is one
 local minimum: repeat with different `--seed`s and compare before believing a
-pose. See [`okf/prds/prd-121.md`](okf/prds/prd-121.md) for what has been
-measured against FPS itself.
+pose.
 
 ## imp_bff fps-av -- compute one accessible volume {#imp_bff_fps_av}
 
@@ -546,9 +548,9 @@ sigma_DA  =     7.45 A     width of that distribution
 ```
 
 The three distances are **not** interchangeable and an experiment measures one
-of them; `<RDA>_E` is always the shortest, because efficiency weights close
-pairs as `1/r^6`. Reporting one where the data mean another is a
-several-Angstrom error.
+of them. `Rmp` is never longer than `<RDA>`. `<RDA>_E` has no fixed place: it is
+longer than `<RDA>` at short distances, close to it near R0, and shorter at long
+ones. Reporting one where the data mean another is a several-Angstrom error.
 
 It reads both `.xyz` dialects. One trap it handles rather than hides: an FPS
 `.xyz` is **duplicate-expanded** — its AV3 export writes a voxel once per dye
@@ -581,9 +583,9 @@ imp_bff labelizer structure.mmfdb.pto --show
 The model, what a score means and the traps worth knowing are in
 [Choosing a labelling site](@ref labelizer).
 
-The published arithmetic is the **default, defects included**, because that is
-what the paper's numbers were computed with; `--corrected` selects the
-arithmetic the reference documents, and the container records which was used.
+The published arithmetic is the **default**, because that is what the paper's
+numbers were computed with; `--corrected` puts one- and two-state pair scores on
+one scale and ignores terms of weight zero. The container records which was used.
 Conservation is imported -- a ConSurf `.grades` table or a PDB carrying the
 grade in its B-factor column -- or computed here the way ConSurf computes it,
 from an alignment or end to end from a sequence database
@@ -678,7 +680,7 @@ reproduce known FPS defects on demand.
 
 Writes the `_atom_site` records for a dye structure, deriving the element from
 the atom name where the PDB does not carry one. The conversion itself is
-`IMP.bff.io.structure.convert_pdb_to_cif`; this is its command-line driver.
+`IMP.bff.convert_pdb_to_cif`; this is its command-line driver.
 
 ## imp_bff potentials2pto -- build the potential-table container {#imp_bff_potentials2pto}
 

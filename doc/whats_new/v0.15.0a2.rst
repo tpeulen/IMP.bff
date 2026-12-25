@@ -14,27 +14,74 @@ backward compatibility yet: names that changed since 0.15.0a1 are listed under
 Install
 -------
 
-.. code-block:: bash
-
-   pip install --pre imp-bff
-
-``--pre`` is needed while this is a pre-release. The wheels are also on the
-release page, where pip picks the one for your platform and Python:
+The wheels are on the release page; pip picks the one for your platform and
+Python:
 
 .. code-block:: bash
 
-   pip install --pre \
+   pip install \
      --find-links https://github.com/tpeulen/IMP.bff/releases/expanded_assets/v0.15.0a2 \
-     imp-bff
+     "imp-bff==0.15.0a2"
 
-There are wheels for Python 3.9 to 3.13 on manylinux x86_64, macOS arm64, macOS
+``imp-bff`` is not on PyPI yet. Once it is, ``pip install --pre imp-bff`` installs
+it. There are wheels for Python 3.9 to 3.13 on manylinux x86_64, macOS arm64, macOS
 x86_64 and Windows AMD64, and one for Pyodide, so the same core runs in a
 browser. ``IMP.bff.get_build()`` says ``"core"`` for them. The IMP module, with
 the restraints, decorators and dye dynamics that need IMP, is built as a conda
-package from ``conda-recipe/imp`` and says ``"imp"``.
+package from ``conda-recipe/imp`` and says ``"imp"``. Other ways to build are on
+the page :doc:`../install`.
+
+What changes for you
+--------------------
+
+Coming from 0.15.0a1:
+
+* **Accessible volumes, and every distance computed from them, change.** The
+  defaults, the obstacle radii and the search along the linker are new (see
+  `Changed`_). For the pair of dyes on hGBP1 in the first notebook of the workshop
+  the mean distance went from 48.5 to 47.0 angstrom. Compute old results again
+  before you compare them with new ones.
+* **Decays with** ``l1`` **or** ``l2`` **and a g-factor change** if you use
+  :class:`PhotophysicsAnisotropySpectrumNode`: the old ones were wrong by up to
+  11 %.
+* **Without IMP, a function that returns** ``Ints`` **gives a list**, as in the IMP
+  module. It gave a tuple.
+* **Without IMP, an index out of range raises an** ``IndexError``
+  (:class:`IndexException`). It raised a ``ValueError``
+  (:class:`ValueException`).
+* **The grid diffusion runs on a GPU only when you ask for it** with
+  ``enable_gpu()``. The import of ``IMP.bff`` no longer moves it to single
+  precision.
+* ``get_av(..., lattice_on_source=True)``, the grid of the labelizer, puts a grid
+  point on the attachment point exactly. Builds of the development branch did so in
+  single precision; their coordinates differ by up to 2e-6 angstrom.
+* **Containers name version 1.18 of the MMFDB dictionary**; 0.15.0a1 named 1.8. The
+  terms that ``IMP.bff`` writes have been the same since version 1.11.
+* ``labelizer_pair_scores_two_states`` uses ``n_refine``, which it ignored: the best
+  pairs are computed again with accessible volumes in both conformations. A site
+  without an accessible volume is no longer paired.
+* Some names changed or are gone, see `API changes summary`_.
+
+Coming from 0.14.3, nearly every name is new:
+
+* The package without IMP did not exist. There was only the module inside IMP.
+* ``AV`` is :class:`ProbeAccessibleVolumeDecorator`, ``AVNetworkRestraint`` is
+  :class:`ProbeNetworkRestraint`.
+* ``IMP.bff.restraints.AVNetworkRestraintWrapper`` is replaced by
+  ``probe_network_restraint_set``. It returns a restraint set; the wrapper for
+  ``IMP.pmi`` is written out in ``examples/structure/t4l_pmi.py``.
+* The ``Decay...`` classes and ``IMP.bff.spectroscopy`` are replaced by
+  :class:`TCSPCDecay` and the graph nodes around it.
+* The modules ``IMP.bff.restraints``, ``IMP.bff.spectroscopy`` and
+  ``IMP.bff.tools`` are gone. Every public name is ``IMP.bff.<Name>``.
+* The program is ``imp_bff <command>``; ``imp_bff help`` lists the commands.
 
 Changelog
 ---------
+
+New since 0.15.0a1. The
+`text of that release <https://github.com/tpeulen/IMP.bff/releases/tag/v0.15.0a1>`__
+says what came before.
 
 **Single-molecule photon data.** Likelihoods of photon streams, evaluated photon
 by photon: a FRET landscape (:class:`FRETLandscapeModel`, diffusion on a free
@@ -55,7 +102,8 @@ every stop. Graphs are saved and loaded with their data. Magic-angle data
 **Orientation factor.** Averages over any distribution of kappa squared, the
 time-averaged kappa squared of rotating dyes with a surrogate network, and
 time-resolved transfer with the order parameters as inputs of
-:class:`FRETSpectrumNode`.
+:class:`FRETSpectrumNode`. ``forster_radius_from_curves`` computes a Förster radius
+from two measured spectra.
 
 **Accessible volumes.** One set of defaults and one set of obstacle radii for
 every caller, three ways to lay the grid (anchor-centred with ``get_av_grid``,
@@ -78,6 +126,20 @@ databases in one file, a native homology search, and conservation grades from a
 sequence to the result: ``compute_consurf`` or ``imp_bff consurf``. The command
 line has ``imp_bff sequence-db`` and ``imp_bff sequence-search``. An optional
 protein language model filters the search.
+
+**Structures and motion.** :class:`ElasticNetworkModes` gives the slow motions of a
+structure, for choosing FRET pairs that see them. Coarse-grained contact
+potentials are available on plain arrays as well as IMP objects. Dye diffusion on a
+grid takes a weight field and obeys detailed balance.
+
+**Counterfactuals.** :class:`CausalLinearGaussian`,
+:class:`CounterfactualMarkovChain` and :class:`CounterfactualDistanceNetwork`
+compute what a molecule would have shown under other conditions; the last
+notebook of the workshop explains them.
+
+**Optics.** The focus of a confocal microscope and its collection of polarised
+light (``confocal_focus_tensor``, ``confocal_collection_tensor``), Jones matrices of
+folded beam paths, and the mixing factors that follow from them.
 
 **Neural networks.** Training, 4-bit floating-point and ternary weights, GGUF in
 both directions, safetensors and ONNX export. The hidden Markov surrogate moved
@@ -182,5 +244,12 @@ Known gaps in this alpha
 
 * CI runs the numerical tests against the IMP module; the wheels get an import
   and symbol check only.
-* The conda packages are not on conda-forge; ``conda-recipe`` builds the core,
-  ``conda-recipe/imp`` builds IMP with this module in it.
+* There are no conda packages of this version. The channel ``tpeulen`` has 0.14.3.
+  ``conda-recipe`` builds the core, ``conda-recipe/imp`` builds IMP with this
+  module in it.
+* The wheels contain no photon distribution analysis and no hidden Markov
+  surrogate: :class:`PDAHistogram` cannot be evaluated
+  (``PDAHistogram.get_available()`` is false), and ``HmmSurrogate`` is missing. Both
+  need a build that is linked with tttrlib.
+* ``get_av_grid_mean_distance`` and ``get_av_grid_mean_efficiency`` crash when one of
+  the volumes is empty. Check ``get_points().shape[1]`` first.

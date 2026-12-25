@@ -10,9 +10,9 @@ and measured before anyone finds out that the dye was buried, that it stuck to
 a hydrophobic patch, or that the two sites never move relative to each other.
 
 `IMP.bff` answers both questions with a native port of the label-site score of
-Gebhardt *et al.*, *Nat. Commun.* **16**, 3305 (2025). Everything is prefixed
-`labelizer_` / `Labelizer`, so the ported model is distinguishable from this package's own
-physics without consulting a design note.
+Gebhardt *et al.*, *Nat. Commun.* **16**, 4147 (2025),
+https://doi.org/10.1038/s41467-025-58602-y. Every name of the port begins with
+`labelizer_` or `Labelizer`.
 
 Why it is here at all
 ---------------------
@@ -89,8 +89,10 @@ reference writes `-1` for "excluded" and `0` for "no contribution" into the
 same column as real scores, so its output cannot be read back, and the shipped
 example's conservation column is degenerate as a direct consequence.
 
-Conservation is **imported, never computed** (#IMP::bff::labelizer_read_consurf). An
-alignment and a rate estimate are a different program; this reads its result.
+Conservation is an input: #IMP::bff::labelizer_read_consurf reads a ConSurf
+`.grades` table or a PDB with the grades in its B-factor column.
+#IMP::bff::compute_consurf (`imp_bff consurf` on the command line) computes the
+grades from a sequence and a sequence database.
 
 Which pair to measure
 ---------------------
@@ -161,18 +163,24 @@ items, the complete settings, and provenance edges tying them together. A
 `.pto` is an EBML document, so a walker in any language can read it without
 this package.
 
-Reproducing the paper, defects and all
---------------------------------------
+Reproducing the paper
+---------------------
 
 The default is #IMP::bff::LABELIZER_MODEL_PUBLISHED, which reproduces the reference
-**including three defects**, because the paper's numbers were computed with
-them: the joined label score of a pair uses `prod ** 0.5` where the geometric
-mean is `prod ** (1/N)`; a term of weight *zero* that happens to read exactly
-`0.0` still zeroes the whole score; and the configurable excluded amino acid is
-written to one attribute and read from another, so it is always methionine.
+as published, because the paper's numbers were computed that way. Two points are
+worth knowing:
 
-#IMP::bff::LABELIZER_MODEL_CORRECTED fixes all three. Which was used is recorded in
-the container, so a file always says which numbers it holds.
+- For two states the pair score uses the square root of the product of all four
+  label scores (eq. 6 of the paper). That is the square of their geometric mean,
+  so one-state and two-state scores are not on one scale.
+- A term of weight *zero* that reads exactly `0.0` still sets the whole score to
+  zero.
+
+#IMP::bff::LABELIZER_MODEL_CORRECTED uses the geometric mean for any number of
+label scores and ignores terms of weight zero. Which model was used is recorded in
+the container, so a file always says which numbers it holds. The amino acid whose
+neighbourhood is excluded is always methionine in the reference; here it is an
+option, whichever model is used.
 
 Where to look next
 ------------------
