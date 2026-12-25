@@ -680,6 +680,18 @@ before you compare them with new ones.</p></li>
 <li><p><strong>Polarised decays with a g-factor other than 1 change</strong> if you use
 <code class="xref py py-class docutils literal notranslate"><span class="pre">PhotophysicsAnisotropySpectrumNode</span></code> with <code class="docutils literal notranslate"><span class="pre">l1</span></code> or <code class="docutils literal notranslate"><span class="pre">l2</span></code>: the mixing was
 wrong, by up to 11 % in VH. Fit such data again.</p></li>
+<li><p><strong>The energies of the residue contact potentials change.</strong> The Miyazawa-Jernigan table
+was stored in another residue order than it was read, so nearly every pair had the
+energy of another pair: Lys-Lys had -4.66 instead of -0.12 kT, Phe-Phe -1.21 instead of
+-7.26 kT. In the UNRES table 15 pairs, such as Glu-Glu, attracted each other near 3.5
+angstrom; they repel now. Repeat scores and simulations made with either table. The
+hydrogen bond and Ramachandran terms are the same as before.</p></li>
+<li><p><strong>A distance distribution narrower than the step of its axis</strong> gives the result of the
+single distance. It gave too little weight, and NaN for a width of zero.</p></li>
+<li><p><strong>The newest object of a</strong> <code class="docutils literal notranslate"><span class="pre">.pto</span></code> <strong>container</strong> is found after space in the file was used
+again. An older object of the same name could be returned.</p></li>
+<li><p><strong>An accessible volume without a grid point has no distance</strong>: the mean distance and
+efficiency are NaN and there are no samples. This was a crash.</p></li>
 <li><p><strong>Functions that return</strong> <code class="docutils literal notranslate"><span class="pre">Ints</span></code> <strong>or</strong> <code class="docutils literal notranslate"><span class="pre">Floats</span></code> <strong>give numpy arrays in both
 builds.</strong> These are functions of <code class="xref py py-class docutils literal notranslate"><span class="pre">EmbeddingIndex</span></code>,
 <code class="xref py py-class docutils literal notranslate"><span class="pre">ProteinLanguageModel</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceClusters</span></code> and

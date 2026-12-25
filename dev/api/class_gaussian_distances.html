@@ -240,7 +240,8 @@ Additional Inherited Members</h2></td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">mean0</span>, <span class="tt">sigma0</span>, <span class="tt">shape0</span>, <span class="tt">amplitude0</span>, ...  </td><td class="markdownTableBodyNone">one distance component  </td></tr>
 </table>
-<p>The output is interleaved <span class="tt">(p0, <a class="el" href="_photophysics_quenching_8h.html#a85e5d70f08114dbf580ddbb9eba40e7a">r0</a>, p1, r1, ...)</span> &ndash; weight and distance, the layout <span class="tt"><a class="el" href="class_f_r_e_t_spectrum_node.html">FRETSpectrumNode</a></span> reads. </p>
+<p>The output is interleaved <span class="tt">(p0, <a class="el" href="_photophysics_quenching_8h.html#a85e5d70f08114dbf580ddbb9eba40e7a">r0</a>, p1, r1, ...)</span> &ndash; weight and distance, the layout <span class="tt"><a class="el" href="class_f_r_e_t_spectrum_node.html">FRETSpectrumNode</a></span> reads.</p>
+<p>A component narrower than the axis steps is shared between the points around its mean, so <span class="tt">sigma</span> may go to 0: that is a single distance. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a8fc652531ce0f8be10c9974eca2852de" name="a8fc652531ce0f8be10c9974eca2852de"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8fc652531ce0f8be10c9974eca2852de">&#9670;&#160;</a></span>GaussianDistances()</h2>
