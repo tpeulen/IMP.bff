@@ -138,8 +138,8 @@ std::vector<double> GaussianDistances::get_weights_jacobian() const {
     const Dual3 sigma = Dual3::variable(component_ports_[base + 1]->get_value(), tttrlib::GradVec<3>::Unit(1));
     const Dual3 shape = Dual3::variable(component_ports_[base + 2]->get_value(), tttrlib::GradVec<3>::Unit(2));
     g[c] = distance_between_gaussians_
-               ? internal::distance_between_gaussian_t(axis_, mean, sigma)
-               : internal::generalized_normal_density_t(axis_, mean, sigma, shape, true);
+               ? internal::distance_between_gaussian_component_t(axis_, mean, sigma)
+               : internal::generalized_normal_component_t(axis_, mean, sigma, shape);
   }
 
   // The mixture D = sum_c |a_c| g_c and its normalisation p = D / S, as

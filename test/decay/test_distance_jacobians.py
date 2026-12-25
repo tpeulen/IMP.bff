@@ -99,6 +99,19 @@ def test_gaussian_weights_jacobian_is_the_derivative_of_the_output(two_cloud, sh
     np.testing.assert_allclose(analytic.sum(axis=0), 0.0, atol=1e-12)
 
 
+@pytest.mark.parametrize("two_cloud", [False, True])
+@pytest.mark.parametrize("sigma", [0.3, 0.7])
+def test_the_jacobian_of_a_component_narrower_than_the_grid(two_cloud, sigma):
+    """The grid has steps of 1.05 A at 41 A: shared between points, and blended."""
+    node = _gaussian(two_cloud)
+    values = {"mean0": 41.0, "sigma0": sigma, "shape0": 0.0, "amplitude0": 0.7,
+              "mean1": 66.0, "sigma1": 9.0, "shape1": 0.0, "amplitude1": 0.3}
+    _weights(node, "g", values)
+    names = list(node.get_parameter_names())
+    analytic = np.asarray(node.get_weights_jacobian()).reshape(GRID.size, len(names))
+    assert _worst(analytic, _richardson(node, "g", values, names, step=1e-4)) < 1e-5
+
+
 def test_a_negative_mean_or_amplitude_carries_its_sign():
     node = _gaussian(False)
     values = {"mean0": -41.0, "sigma0": 5.5, "shape0": 0.0, "amplitude0": -0.7,

@@ -81,7 +81,7 @@ IMPBFFEXPORT void worm_like_chain(
     \param[in] distances the r axis
     \param[in] kappa dimensionless persistence length
     \param[in] chain_length total length; 0 takes the largest r on the axis
-    \param[in] sigma linker broadening in Angstrom
+    \param[in] sigma linker broadening in Angstrom; 0 leaves the chain as it is
     \param[in] normalize divide by the sum
     \param[out] out_view,n_out_view the broadened ring as a managed view
 */

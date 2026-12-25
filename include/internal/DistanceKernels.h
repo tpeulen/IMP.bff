@@ -181,6 +181,92 @@ inline std::vector<T> distance_between_gaussian_t(const std::vector<double>& dis
   return pr;
 }
 
+//! The weights of a distance component on `axis`, also of one narrower than the axis steps.
+/*! `density(points, loc, scale)` gives the component's density at any points.
+
+    From a `scale` of one step at `loc` on, its values at the axis points are the weights, and
+    they are returned as they are. Below that the component can lie between two points, which
+    lose it. It is then evaluated on 16 points per step, and each of these is shared between
+    its two neighbours on the axis in proportion to its position: that keeps the weight and the
+    mean distance. Between half a step and one step the two are blended, so that the weights
+    have a derivative everywhere. A `scale` below 1/16 step, 0 included, is a single distance;
+    one beyond the axis counts at the end of the axis.
+
+    An axis that does not ascend gets the values at its points. */
+template <typename T, typename Density>
+inline std::vector<T> component_weights_t(const std::vector<double>& axis, const T& loc,
+                                          const T& scale, const Density& density) {
+  const std::size_t n = axis.size();
+  for (std::size_t i = 1; i < n; ++i) {
+    if (!(axis[i] > axis[i - 1])) return density(axis, loc, scale);
+  }
+  if (n < 2) return density(axis, loc, scale);
+
+  // The step at `loc`: the mean of the two steps at a point, linear between points.
+  T centre = loc;
+  if (!(ad_value(centre) > axis.front())) centre = T(axis.front());
+  if (ad_value(centre) > axis.back()) centre = T(axis.back());
+  const std::size_t right = static_cast<std::size_t>(
+      std::upper_bound(axis.begin() + 1, axis.end() - 1, ad_value(centre)) - axis.begin());
+  const auto step_at = [&](std::size_t i) {
+    const std::size_t lo = i > 0 ? i - 1 : 0, hi = std::min(i + 1, n - 1);
+    return (axis[hi] - axis[lo]) / static_cast<double>(hi - lo);
+  };
+  const T x = (centre - T(axis[right - 1])) / T(axis[right] - axis[right - 1]);
+  const T step = T(step_at(right - 1)) + x * T(step_at(right) - step_at(right - 1));
+  const T width = (ad_value(scale) < 0.0 ? T(-1.0) : T(1.0)) * scale / step;
+  if (ad_value(width) >= 1.0) return density(axis, loc, scale);
+
+  const int fine = 16;
+  std::vector<double> points;
+  points.reserve((n - 1) * fine + 1);
+  for (std::size_t i = 0; i + 1 < n; ++i) {
+    for (int k = 0; k < fine; ++k) {
+      points.push_back(axis[i] + (axis[i + 1] - axis[i]) * k / fine);
+    }
+  }
+  points.push_back(axis.back());
+  const T narrow = ad_value(width) * fine < 1.0 ? step / T(fine) : scale;
+  const std::vector<T> values = density(points, centre, narrow);
+  std::vector<T> weights(n, T(0.0));
+  for (std::size_t p = 0; p < points.size(); ++p) {
+    const std::size_t i = p / fine;
+    const double share = static_cast<double>(p % fine) / fine;
+    weights[i] += values[p] * T((1.0 - share) / fine);
+    if (share > 0.0) weights[i + 1] += values[p] * T(share / fine);
+  }
+  if (ad_value(width) <= 0.5) return weights;
+  const T u = T(2.0) * width - T(1.0);
+  const T resolved = u * u * (T(3.0) - T(2.0) * u);
+  const std::vector<T> sampled = density(axis, loc, scale);
+  for (std::size_t i = 0; i < n; ++i) {
+    weights[i] = resolved * sampled[i] + (T(1.0) - resolved) * weights[i];
+  }
+  return weights;
+}
+
+//! A generalized-normal component of a distance mixture, normalised to unit sum.
+template <typename T>
+inline std::vector<T> generalized_normal_component_t(const std::vector<double>& axis, const T& loc,
+                                                     const T& scale, const T& shape) {
+  std::vector<T> w = component_weights_t(
+      axis, loc, scale, [&](const std::vector<double>& x, const T& m, const T& s) {
+        return generalized_normal_density_t(x, m, s, shape, false);
+      });
+  normalize_sum_t(w);
+  return w;
+}
+
+//! A two-cloud component of a distance mixture, not normalised.
+template <typename T>
+inline std::vector<T> distance_between_gaussian_component_t(const std::vector<double>& axis,
+                                                            const T& separation, const T& sigma) {
+  return component_weights_t(axis, separation, sigma,
+                             [](const std::vector<double>& x, const T& m, const T& s) {
+                               return distance_between_gaussian_t(x, m, s);
+                             });
+}
+
 //! The worm-like chain of Becker, Rosa and Everaers; see PolymerChain.h.
 template <typename T>
 inline std::vector<T> worm_like_chain_t(const std::vector<double>& distances, const T& kappa,
@@ -254,17 +340,19 @@ template <typename T>
 inline std::vector<T> worm_like_chain_linker_t(const std::vector<double>& distances,
                                                const T& kappa, const T& chain_length,
                                                const T& sigma, bool normalize) {
-  std::vector<T> pn(distances.size(), T(0.0));
-  if (ad_value(sigma) != 0.0) {
-    const std::vector<T> pr =
-        worm_like_chain_t(distances, kappa, chain_length, normalize, false);
-    for (std::size_t i = 0; i < distances.size(); ++i) {
-      if (ad_value(pr[i]) == 0.0) continue;
-      const std::vector<T> broad = distance_between_gaussian_t(distances, distances[i], sigma);
-      for (std::size_t j = 0; j < pn.size(); ++j) pn[j] += pr[i] * broad[j];
-    }
-    if (normalize) normalize_sum_t(pn);
+  // A linker without extent leaves the chain as it is.
+  if (ad_value(sigma) == 0.0) {
+    return worm_like_chain_t(distances, kappa, chain_length, normalize, false);
   }
+  std::vector<T> pn(distances.size(), T(0.0));
+  const std::vector<T> pr =
+      worm_like_chain_t(distances, kappa, chain_length, normalize, false);
+  for (std::size_t i = 0; i < distances.size(); ++i) {
+    if (ad_value(pr[i]) == 0.0) continue;
+    const std::vector<T> broad = distance_between_gaussian_t(distances, distances[i], sigma);
+    for (std::size_t j = 0; j < pn.size(); ++j) pn[j] += pr[i] * broad[j];
+  }
+  if (normalize) normalize_sum_t(pn);
   return pn;
 }
 

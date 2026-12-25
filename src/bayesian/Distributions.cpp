@@ -117,17 +117,27 @@ std::vector<double> gaussian_distance_mixture_impl(
         const double amplitude = c < amplitudes.size() ? amplitudes[c] : 0.0;
         std::vector<double> component;
         if (kernel == GAUSSIAN_MIXTURE_DISTANCE_BETWEEN_GAUSSIANS) {
-            component = distance_between_gaussian_impl(axis, means[c], sigma);
+            component = internal::distance_between_gaussian_component_t<double>(
+                    axis, means[c], sigma);
             if (normalize_components) internal::normalize_sum(component);
         } else if (kernel == GAUSSIAN_MIXTURE_NORMAL) {
-            component = sigma > 0.0 ? normal_density(axis, means[c], sigma)
-                                    : std::vector<double>(axis.size(), 0.0);
+            component = sigma >= 0.0
+                    ? internal::component_weights_t(
+                              axis, means[c], sigma,
+                              [](const std::vector<double>& x, double m, double s) {
+                                  return normal_density(x, m, s);
+                              })
+                    : std::vector<double>(axis.size(), 0.0);
             if (normalize_components) internal::normalize_sum(component);
         } else {
             const double shape = c < shapes.size() ? shapes[c] : 0.0;
-            component = generalized_normal_density_impl(axis, means[c], sigma,
-                                                        shape,
-                                                        normalize_components);
+            // Not normalised, the density has no 1 / sigma: its values are
+            // asked for, not the weights of a component.
+            component = normalize_components
+                    ? internal::generalized_normal_component_t<double>(
+                              axis, means[c], sigma, shape)
+                    : generalized_normal_density_impl(axis, means[c], sigma,
+                                                      shape, false);
         }
         for (std::size_t j = 0; j < axis.size(); ++j) {
             density[j] += amplitude * component[j];

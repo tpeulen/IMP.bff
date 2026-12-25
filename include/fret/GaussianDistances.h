@@ -44,6 +44,9 @@ IMPBFF_BEGIN_NAMESPACE
  *
  * The output is interleaved `(p0, r0, p1, r1, ...)` -- weight and distance,
  * the layout `FRETSpectrumNode` reads.
+ *
+ * A component narrower than the axis steps is shared between the points around
+ * its mean, so `sigma` may go to 0: that is a single distance.
  */
 class IMPBFFEXPORT GaussianDistances : public GraphNode {
  public:

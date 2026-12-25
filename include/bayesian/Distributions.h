@@ -156,6 +156,12 @@ enum GaussianMixtureKernel {
     * the two-Gaussian branch calls `distance_between_gaussian`, whose
       `normalize` defaults to **false**, so each component is not.
 
+    A component narrower than the axis steps at its mean is shared between the
+    axis points around it, in proportion to their distance, so that its weight
+    and its mean are kept; with `sigma` = 0 it is a single distance. Only the
+    unnormalised generalised normal, which has no factor `1/sigma`, is always
+    the density at the points.
+
     So the caller states which it wants rather than the kernel assuming.
     Normalising per component matters when a wide component falls partly off
     the axis: without it that component contributes less than its weight says.
