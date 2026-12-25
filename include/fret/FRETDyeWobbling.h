@@ -1,7 +1,7 @@
 /**
  *  \file IMP/bff/fret/FRETDyeWobbling.h
  *  \brief A dye's local motion: order parameter S, wobbling time phi_w, and the
- *         diffusion coefficient D behind them (PRD-161).
+ *         diffusion coefficient D behind them.
  *
  * The model is Kappa2Motion's: rotational diffusion D in the potential
  * \f$-k P_2(\cos\beta)\f$ about a fixed axis, \f$\langle P_2\rangle = S\f$ (S is

@@ -15,7 +15,7 @@ Why a modelling package wants this: an explicit dye (``cgprobe``) is attached
 where a side chain used to be, and the *neighbouring* side chains shape the
 steric and quenching environment the dye feels. Packing them properly --
 instead of trusting crystal coordinates that mutation or modelling may have
-invalidated -- is part of PRD-118's accurate dye-quencher geometry.
+invalidated -- is part of an accurate dye-quencher geometry.
 
 The Dunbrack library is not redistributed with IMP.bff; this example finds
 FASPR's ``dun2010bbdep.bin`` through ``$IMP_BFF_FASPR_ROT_LIB`` or the

@@ -842,7 +842,7 @@ def unidentified(rows, threshold=0.05):
 # --------------------------------------------------------------------------
 
 def check_against_prototype(verbose=True) -> dict:
-    """E2 of the PRD.  The derived channel keys must equal the hand-written
+    """The derived channel keys must equal the hand-written
     lists, and the derived scopes must partition the channels exactly as the
     hand-written `channel_scope` does.
 

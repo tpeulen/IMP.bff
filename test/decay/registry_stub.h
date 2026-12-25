@@ -1,4 +1,4 @@
-// registry_stub.h -- TEST ONLY (PRD-156 step 3, 2026-11-11, claude-code/Opus 5.5 for tpeulen).
+// registry_stub.h -- TEST ONLY.
 // The standalone C++ drivers of test/decay compile bff sources directly; the real registry
 // (src/util/Registry.cpp) pulls in model search and data paths they do not build. This stands in
 // for the three registry functions the factor graph's save/load calls, with the same contract

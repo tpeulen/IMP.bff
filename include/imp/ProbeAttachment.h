@@ -102,7 +102,7 @@ IMPBFFEXPORT int strip_hierarchy(IMP::atom::Hierarchy hierarchy,
     accessible-volume convention: an explicit linker is built off CA and
     replaces the whole side chain, so a CB left behind clashes with the
     linker's first atom -- as true of a spin label's linker as of a dye's.
-    Each consumer owns its default; the engine takes the mask (PRD-106). */
+    Each consumer owns its default; the engine takes the mask. */
 IMPBFFEXPORT std::vector<std::string> site_keep_atom_names();
 
 //! Strip the side chain at a labelling site, in place; returns how many went.
@@ -170,8 +170,7 @@ IMPBFFEXPORT std::string quencher_flrcif_items();
     The *position* half of a labelling site and nothing else. How the probe's
     accessible volume is computed -- linker length, radii, grid resolution --
     is a representation parameter and belongs to whichever representation is
-    used; conflating the two is why an `AV` ended up doubling as "the dye"
-    (PRD-113).
+    used; conflating the two is why an `AV` ended up doubling as "the dye".
 
     **A label is not a dye.** A spin label at a cysteine, a quencher
     tryptophan and a fluorophore are, structurally, the same object: a

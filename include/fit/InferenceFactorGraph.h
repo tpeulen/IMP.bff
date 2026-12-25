@@ -32,7 +32,7 @@
  *  a continuous posterior; the structural machinery does, and needs nothing
  *  beyond the C++ standard library.
  *
- *  Ported from ChiSurf's chisurf.core.fitting.factorgraph (PRD-68). This
+ *  Ported from ChiSurf's chisurf.core.fitting.factorgraph. This
  *  layer is deliberately standalone: no IMP particles, restraints or
  *  decorators participate in the graph. Structural state is expected to
  *  enter as plain values at the model boundary.
@@ -111,7 +111,7 @@ inline std::ostream& operator<<(std::ostream& out,
   return out;
 }
 
-//! The numbers of a factor: what makes a structural factor evaluable (PRD-155).
+//! The numbers of a factor: what makes a structural factor evaluable.
 /*!
     A factor of InferenceFactorGraph is a term of the log posterior over its
     scope. A score computes it. `x` is the factor's scope values in scope
@@ -153,7 +153,7 @@ class IMPBFFEXPORT InferenceFactorScore : public IMP::Object {
   /*! A graph saved with its data (InferenceFactorGraph::save with `embed_data`) writes each
       score as this type and document; loading calls the factory registered under the type
       (register_factor_score, registry capability `factor_score`). Scores that return the same
-      type and the same document bytes are written once and rebuilt by one factory call (PRD-156). */
+      type and the same document bytes are written once and rebuilt by one factory call. */
   virtual std::string get_score_type() { return std::string(); }
   //! Everything the factory of get_score_type() needs to rebuild this score, as msgpack bytes.
   virtual MsgpackBytes get_score_document() { return MsgpackBytes(); }
@@ -198,7 +198,7 @@ typedef std::function<std::map<std::string, IMP::Pointer<InferenceFactorScore> >
     const MsgpackBytes& document, const std::vector<std::string>& factor_keys)>
     InferenceFactorScoreFactory;
 
-//! Register a factor-score type under registry capability `factor_score` (PRD-156).
+//! Register a factor-score type under registry capability `factor_score`.
 /*! \p entry_json is the registry entry (label, summary, ...). \return false if the type is taken. */
 IMPBFFEXPORT bool register_factor_score(const std::string& type, const std::string& entry_json,
                                         InferenceFactorScoreFactory factory);
@@ -348,7 +348,7 @@ class IMPBFFEXPORT InferenceFactorGraph {
   //! Drop every cached derived structure (moral graph, orders, cliques).
   void invalidate();
 
-  /** \name Scores (PRD-155)
+  /** \name Scores
       A factor may carry an InferenceFactorScore; then the graph is a log
       posterior that can be evaluated and fitted (`inference_fitting`). A graph
       without scores answers every structural query exactly as before.
@@ -427,7 +427,7 @@ class IMPBFFEXPORT InferenceFactorGraph {
       type -- a Python subclass, an unregistered closure) is refused, naming the factor:
       nothing is dropped silently. Factors without a score stay without one. Without
       \p embed_data the document holds the structure only. The point a graph was fitted at
-      is not graph state; store it beside the file (PRD-156).
+      is not graph state; store it beside the file.
       \throws IMP::ValueException for a score that cannot be written
   */
   MsgpackBytes to_msgpack(bool embed_data = false) const;
@@ -571,7 +571,7 @@ class IMPBFFEXPORT InferenceFactorGraph {
     int size;
     std::vector<int> evidence;  // held variable positions read, not in scope
     std::vector<int> children;  // generated variable positions (subset of scope)
-    IMP::Pointer<InferenceFactorScore> score;  // optional (PRD-155)
+    IMP::Pointer<InferenceFactorScore> score;  // optional
   };
   //! A factor's flat-parameter positions, scope order, `size` per variable.
   std::vector<int> factor_positions(const Factor& f) const;

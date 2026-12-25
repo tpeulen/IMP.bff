@@ -1,5 +1,4 @@
-"""PRD-155 step 8: the decay model's fitting in the Pyodide wheel equals the native one.
-Written 2026-11-10 by claude-code/Opus 5.5 for tpeulen.
+"""The decay model's fitting in the Pyodide wheel equals the native one.
 
 Runs only when `IMPBFF_PYODIDE_WHEEL` names a built Pyodide wheel (tools/pyodide/build_wheel.sh)
 and Node with the npm `pyodide` package is available (as for tools/pyodide/smoke_test.mjs); skips

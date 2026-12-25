@@ -1,6 +1,6 @@
 /**
  *  \file IMP/bff/fit/InferenceFitting.h
- *  \brief One generic fit of an evaluable factor graph: the mode and its Laplace evidence (PRD-155).
+ *  \brief One generic fit of an evaluable factor graph: the mode and its Laplace evidence.
  *
  *
  *  The graph (InferenceFactorGraph with an InferenceFactorScore on every
@@ -60,7 +60,7 @@ struct IMPBFFEXPORT InferenceFit {
     is not accepted (converged if the last decrement was below 1e-3, as
     `bayesian_decay_fit_node` decides), or after `max_iterations`.
 
-    `fixed` names variables held at their `theta0` values (PRD-156 D1). The steps and
+    `fixed` names variables held at their `theta0` values. The steps and
     the Laplace evidence then run over the free coordinates only, so with a
     hyperparameter held (e.g. the P-spline weight `log10_lam`) `laplace_evidence` is
     log p(y | hyperparameter) -- what a user's hyperparameter loop weights by.

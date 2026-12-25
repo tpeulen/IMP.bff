@@ -1,5 +1,5 @@
 """Bias of the static, dynamic and one-window kappa^2 approximations against the time-resolved
-donor decay, with restricted dye motion (PRD-161 step 7; paper Figs. 7 and 8).
+donor decay, with restricted dye motion (paper Figs. 7 and 8).
 
 Setup shared with ucfret's free-rotation study (ucfret/investigation/kappa2_time_resolved/
 s01_kappa2_window_bias.py, commit 3b7658a) so the numbers compare: Gaussian p(R) 50 +- 4 A,

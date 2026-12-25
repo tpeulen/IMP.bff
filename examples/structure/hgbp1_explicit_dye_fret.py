@@ -6,7 +6,7 @@
 # 496 (acceptor, Alexa594 C1R library). Every name used here is reachable as
 # IMP.bff.<Name>: the namespace is flat, and there are no sub-packages. What
 # the numbers mean, and how they compare with the AV model, is recorded in
-# okf/validation/av_vs_rotamer.md (PRD-108).
+# okf/validation/av_vs_rotamer.md.
 
 import json
 

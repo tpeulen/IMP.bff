@@ -176,7 +176,7 @@ public:
      *  and dropping them is the single largest error in a torsion-only
      *  store: 0.016 A RMSD on the shipped dye libraries, which is enough to
      *  move a FRET efficiency in the third decimal. This is what the `.drot`
-     *  v9 grids hold (PRD-118).
+     *  v9 grids hold.
      *
      *  All three vectors are resized to the row count. */
     void frame_internals(const std::vector<algebra::Vector3D>& xyz,

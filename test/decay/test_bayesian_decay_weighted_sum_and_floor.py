@@ -1,8 +1,6 @@
-"""PRD-155 steps 2 and 4: the weighted sum of p(R) with its derivatives, and the softplus response
-floor. Written 2026-11-10 by claude-code/Opus 5.5 for tpeulen; the observation term this file
-first tested moved out of the decay posterior into the factor graph the same day (external FRET
-measurements are factors there, in the docking restraint's vocabulary --
-test_bayesian_decay_factor_graph.py).
+"""The weighted sum of p(R) with its derivatives, and the softplus response floor. External FRET
+measurements are factors of the graph, in the docking restraint's vocabulary; see
+test_bayesian_decay_factor_graph.py.
 
 **The weighted sum.** Many summaries of the distance distribution p(R) are weighted sums
 `sum_j p_j w_j`: the mean R/R0 (weights R/R0), the mean FRET efficiency (weights

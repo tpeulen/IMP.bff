@@ -26,7 +26,7 @@ IMPBFF_BEGIN_NAMESPACE
 //! @{
 
 //! The Poisson deviance `2 sum [m - y + y log(y/m)]` and its signed-root residuals are
-//! tttrlib's (`internal/PoissonScore.h`), moved there 2026-09-15 (PRD-143 A4.1).
+//! tttrlib's (`internal/PoissonScore.h`), moved there 2026-09-15.
 using ::tttrlib::poisson_deviance;
 using ::tttrlib::deviance_residuals;
 

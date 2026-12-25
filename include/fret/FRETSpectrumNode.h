@@ -82,7 +82,7 @@ IMPBFF_BEGIN_NAMESPACE
  * where there are more pairs than bins: fewer pairs stay exact, so a delta
  * distribution at `kappa^2` is the dynamic model at `kappa^2`.
  *
- * \par Time-resolved orientation (PRD-161)
+ * \par Time-resolved orientation
  * `orientation: "time_resolved"`: each molecule's transfer has averaged
  * kappa^2 only over the time since excitation, `p(kbar2(t))` at every t
  * (time_resolved_transfer_kernel()). The node's output is a lifetime spectrum, so the

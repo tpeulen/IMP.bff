@@ -498,7 +498,7 @@ class IMPBFFEXPORT FitMinimizer {
   //! chisurf's `_internal2external_grad`, one coordinate.
   double external_gradient(double xi, unsigned int i) const;
   //! The forward-difference step in *internal* coordinates for parameter
-  //! `i`, given MINPACK's relative-step fraction `eps` (PRD-120).
+  //! `i`, given MINPACK's relative-step fraction `eps`.
   double fdjac2_step(double xi, unsigned int i, double eps) const;
 
   int lmdif(std::vector<double>* x, std::vector<double>* fvec);

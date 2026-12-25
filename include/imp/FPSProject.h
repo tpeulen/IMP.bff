@@ -7,9 +7,9 @@
  * per-mode search parameters, the AV globals, and the pose the bodies are
  * currently in. FPS calls that a *project* and stores it in one file; this
  * module had no such object, so every run was a twelve-flag invocation and
- * nothing about it was repeatable (PRD-121 G1).
+ * nothing about it was repeatable.
  *
- * **Two doors, and only one of them writes** (PRD-121 D3):
+ * **Two doors, and only one of them writes**:
  *
  * 1. #IMP::bff::read_fps_project_txt reads the **text twin** FPS writes beside
  *    every project it saves (`MainForm.cs:559-560` calls `om.Save(f)` and then
@@ -59,7 +59,7 @@ IMPBFFEXPORT std::vector<std::string> fps_mode_names();
 
     * `viscosity_factor`, `time_step_factor`, `e_tolerance`, `k_tolerance`,
       `f_tolerance`, `t_tolerance` drive FPS's damped rigid-body integrator.
-      **This port does not reproduce that integrator** (PRD-121 D1), so they
+      **This port does not reproduce that integrator**, so they
       are stored and not read. They are not dropped because dropping them makes
       the file lossy and the provenance unrecoverable.
     * `max_iterations` is FPS's integrator step budget, and is **not** IMP's
@@ -69,7 +69,7 @@ IMPBFFEXPORT std::vector<std::string> fps_mode_names();
       beside it.
     * `max_force` and `clash_tolerance` **do** change the answer here and are
       honoured: #IMP::bff::DockingParameters::max_force and
-      #IMP::bff::DockingParameters::clash_tolerance (PRD-121 G7).
+      #IMP::bff::DockingParameters::clash_tolerance.
     * `rkt` is \f$1/kT\f$ and is read by Sample mode alone.
     * `optimize_selected` is `"Selected"`, `"All"` or `"SelectedThenAll"`;
       #IMP::bff::DockingParameters normalises the spelling, so FPS's own
@@ -275,7 +275,7 @@ struct IMPBFFEXPORT FPSProject {
         #clash_tolerance and #optimize_selected from the block, and the
         project's #fixed_body, #ev_weight, #sigma_da, #shuffle,
         #refine_av_cycles and #score_set. FPS's integrator settings do not,
-        because there is no integrator here to give them to (PRD-121 D1), and
+        because there is no integrator here to give them to, and
         #max_iterations does not, because #iterations is the budget of a
         different optimiser.
     */

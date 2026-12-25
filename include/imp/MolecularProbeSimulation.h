@@ -13,7 +13,7 @@
  * #IMP::bff::ProbeSimulation -- coordinates in arrays, `minimize()`,
  * `step()`, `run()` -- and it names no IMP type anywhere in this header.
  * That is what lets it be wrapped without IMP's own SWIG interfaces and
- * shipped in a package that carries IMP as a private library (PRD-139).
+ * shipped in a package that carries IMP as a private library.
  *
  * \authors Thomas-Otavio Peulen
  * Copyright 2007-2026 IMP Inventors. All rights reserved.

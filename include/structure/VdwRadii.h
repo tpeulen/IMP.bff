@@ -19,7 +19,7 @@
  * not a preference. Measured: with FPS's `ClashTolerance` constants against
  * IMP's united-atom radii, HIV-RT's protein-DNA interface put 102.9 of a 134.8
  * parent score into the clash term and the bootstrap spread collapsed to
- * 0.000 +/- 0.000 A (PRD-121 G2). The volume must use **one** set.
+ * 0.000 +/- 0.000 A. The volume must use **one** set.
  *
  * That set is **IMP's** -- the radius each particle carries (owner,
  * 2026-09-01). Not because it reproduces Olga's published numbers best; it

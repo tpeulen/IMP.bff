@@ -15,7 +15,7 @@
 
 #include <IMP/bff/bff_config.h>
 
-// RMF is optional (PRD-139), and opt-*out*: every build has it unless one
+// RMF is optional, and opt-*out*: every build has it unless one
 // says otherwise, so IMP's own tooling -- which knows nothing of this flag --
 // keeps building what it always built. It is one file and four functions,
 // called from `bin/imp_bff` and nowhere in the library, and it costs a wheel

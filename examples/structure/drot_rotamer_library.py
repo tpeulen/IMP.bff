@@ -2,7 +2,7 @@
 # Building a rotamer library and using it for FRET, end to end.
 #
 # A dye rotamer library is an ensemble of conformers of one dye+linker with a
-# weight each. `.drot` (PRD-118) stores that ensemble the way a chemist thinks
+# weight each. `.drot` stores that ensemble the way a chemist thinks
 # about it: one template, a Z-matrix, and per conformer its own base
 # coordinates, bond lengths, bond angles and dihedrals. Two consequences --
 # the file is self-contained (atom names, residue names and elements ride

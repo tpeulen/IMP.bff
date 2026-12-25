@@ -5,7 +5,7 @@
  * The core plans, samples and stores in plain numbers; IMP holds rigid
  * bodies as Transformation3D. The conversions live here, in the connection
  * layer, so the core's headers name none of IMP's geometry beyond VectorD
- * (PRD-137 step 6). Formerly in RRT.h.
+ *. Formerly in RRT.h.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */

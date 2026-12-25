@@ -1,9 +1,8 @@
 /**
  *  \file IMP/bff/bayesian/InferenceSampling.h
- *  \brief Any evaluable factor graph as a SamplingTarget (PRD-156 step 4).
+ *  \brief Any evaluable factor graph as a SamplingTarget.
  *
- *  Written 2026-11-11 by claude-code/Opus 5.5 for tpeulen; replaces the decay-specific
- *  `bayesian_decay_sampling_target` (BayesianDecaySampling.h): every kernel registered in the
+ *  Replaces the decay-specific `bayesian_decay_sampling_target` (BayesianDecaySampling.h): every kernel registered in the
  *  sampler interface (Sampling.h; NUTS needs the gradient) runs on a graph's log posterior.
  *  Variables in `fixed` are held at their values in `theta`; the target's coordinates are the
  *  free ones, in theta order. A hyperparameter may be left free here -- a sampler integrates it,

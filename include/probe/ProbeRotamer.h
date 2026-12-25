@@ -379,7 +379,7 @@ IMPBFF_END_NAMESPACE
  *  (formerly IMP/bff/ProbeRotamerEnsemble.h, now a section of this file)
  *  \brief A rotamer library placed and screened at one labelling site.
  *
- * The fps.json position type `R1` (PRD-108): a FRETpredict-style 1:1 rotamer
+ * The fps.json position type `R1`: a FRETpredict-style 1:1 rotamer
  * library transformed into a residue's backbone frame and Boltzmann-screened
  * against the protein. Per rotamer the chromophore centre, the transition
  * dipole and the weight are kept -- and every atom, so nothing downstream has

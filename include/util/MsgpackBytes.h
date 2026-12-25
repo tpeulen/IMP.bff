@@ -2,8 +2,7 @@
  *  \file IMP/bff/util/MsgpackBytes.h
  *  \brief The type of a msgpack document as raw bytes.
  *
- *  Moved out of learn/NeuralNet.h on 2026-11-11 (PRD-156 step 3, claude-code/Opus 5.5 for
- *  tpeulen), unchanged, because factor-graph documents use it too.
+ *  Shared by the network documents and the factor-graph documents.
  *
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
  */

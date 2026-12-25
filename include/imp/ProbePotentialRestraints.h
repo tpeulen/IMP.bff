@@ -619,7 +619,7 @@ IMPBFFEXPORT double ramachandran_energy(double phi, double psi,
 // These are the IMP side of RotamerScoring.h: everything above in that header is
 // arithmetic over arrays and typed systems and stays in the core; these five
 // return IMP restraints and scores over IMP particles, so they live here in
-// the connection layer (PRD-137 step 5).
+// the connection layer.
 
 //! The \c IMP::core::Cosine a torsion type spells, converted from CHARMM.
 /*!
@@ -627,7 +627,7 @@ IMPBFFEXPORT double ramachandran_energy(double phi, double psi,
     \f$V = k(1 + \cos(n\phi - \delta))\f$, and \c IMP::core::Cosine scores
     \f$k(1 - \cos(n\phi - \delta'))\f$ -- so the phase needs
     \f$\delta' = \delta + \pi\f$. Getting that wrong put every conjugated
-    torsion's minimum at 90 degrees (PRD-108); it is one conversion, in one
+    torsion's minimum at 90 degrees; it is one conversion, in one
     place, for that reason.
 */
 IMPBFFEXPORT IMP::core::Cosine* torsion_cosine(const FFTorsionType& type);

@@ -995,7 +995,7 @@ IMPBFFEXPORT void write_screening_pairs_csv(
         const std::vector<ScreenedStructure>& structures);
 
 /* ------------------------------------------------------------------------
- * Error estimation -- the parametric bootstrap (PRD-121 G2)
+ * Error estimation -- the parametric bootstrap
  * ------------------------------------------------------------------------ */
 
 //! How a replica's synthetic distance is drawn around the truth.

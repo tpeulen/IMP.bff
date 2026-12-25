@@ -7,7 +7,7 @@
  * Copyright 2007-2023 IMP Inventors. All rights reserved.
  *
  * Ported 2026-09-14 from ucfret's `investigation/pinn_pR_anisotropy/s89_cpp`
- * (PRD-142 step 1), where it was gated against the Python prototype
+ *, where it was gated against the Python prototype
  * (`s88_laplace_posterior.InstrumentModel`, torch) at 5e-15 per basis column on
  * the CBM56 measurement.
  */
@@ -127,11 +127,11 @@ struct BayesianResponseBasis {
   std::size_t n = 0, K = 0;
   std::vector<double> response;        //!< the prepared response (column 0), n
   std::vector<double> B, dB_background, dB_shift;
-  //! `d B / d tail_fraction` and `d B / d tail_log10_tau` (PRD-144), when `tail_tangents`
+  //! `d B / d tail_fraction` and `d B / d tail_log10_tau`, when `tail_tangents`
   std::vector<double> dB_tail_fraction, dB_tail_log10_tau;
 };
 
-//! How the shifted response and the kernel columns are kept non-negative (PRD-148).
+//! How the shifted response and the kernel columns are kept non-negative.
 enum class BayesianResponseFloor {
   hard,  //!< clamp at zero (the forward model gated against the torch prototype)
   none,  //!< no floor; for diagnosis only (PRD-148 step 1: NUTS diverges without it as well)
@@ -159,7 +159,7 @@ inline double bayesian_softplus_slope(double t, double s) {
 struct BayesianResponseOptions {
   double soft = 0.05;                   //!< the soft floor of the background removal, in units of `1e-4 * max`
   bool clamp = true;                    //!< floor the shifted response (false: no floor there; the columns keep `floor`)
-  BayesianResponseFloor floor = BayesianResponseFloor::hard;  //!< which floor (PRD-148)
+  BayesianResponseFloor floor = BayesianResponseFloor::hard;  //!< which floor
   //! softplus floor's scale, relative to the total: `s = softplus_scale * sum(measured)` on the
   //! shifted response (in counts) and `s = softplus_scale` on the kernel columns (whose sum is
   //! that of a unit-sum response times a kernel's). Fixed by the data, never by the

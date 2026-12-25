@@ -1,7 +1,7 @@
 /**
  *  \file IMP/bff/fit/InferenceLaplace.h
  *  \brief The curvature, covariance, exact-curvature polish and evidence, and Tierney-Kadane moments
- *         of any evaluable factor graph at a point (PRD-156 step 4).
+ *         of any evaluable factor graph at a point.
  *
  * These were written for the Bayesian decay model only
  *  (`bayesian_decay_hessian`, `_covariance`, `_polish_exact`, `_laplace_evidence_exact`,

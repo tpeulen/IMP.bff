@@ -1,6 +1,6 @@
 /**
  *  \file IMP/bff/bayesian/BayesianDecayFactorGraph.h
- *  \brief The Bayesian decay model as an evaluable factor graph (PRD-155).
+ *  \brief The Bayesian decay model as an evaluable factor graph.
  *
  *
  *  A Bayesian decay analysis turns time-resolved fluorescence decays -- photon

@@ -24,7 +24,7 @@ IMPBFF_BEGIN_NAMESPACE
 
 //! The Poisson score and information matrices are tttrlib's (`internal/PoissonScore.h`:
 //! `tttrlib::poisson_score`, `tttrlib::poisson_score_blocks`, `tttrlib::PoissonInformationKind`),
-//! moved there 2026-09-15 (PRD-143 A4.1) so that fit2x and this model share them.
+//! moved there 2026-09-15 so that fit2x and this model share them.
 
 /**
  * \brief `s log(1 + exp(x/s))`: a mean that stays positive without a kink.

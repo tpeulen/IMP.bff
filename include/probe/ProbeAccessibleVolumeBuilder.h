@@ -15,12 +15,12 @@
  * The doors that go through an `IMP::Model` -- #IMP::bff::resample_av, which
  * decorates a particle as an #IMP::bff::ProbeAccessibleVolumeDecorator, and #IMP::bff::get_av_from_structure
  * and #IMP::bff::get_avs_for_structure, which read a PDB with `IMP::atom` --
- * are the connection layer's, in ProbeAccessibleVolumeDecorator.h (PRD-137 step 5). Both roads compute
+ * are the connection layer's, in ProbeAccessibleVolumeDecorator.h. Both roads compute
  * the same volume, and test/test_density_grid.py pins that with records
  * taken from each: the array door used to build a Model of its own to reach
  * the decorator, and the lessons that road taught -- IMP numbers voxels with
  * *x* fastest, so a C-order reshape into `(nx, ny, nz)` returns the volume
- * **transposed** (PRD-113 stage 3a) -- are kept in the read-out here.
+ * **transposed** -- are kept in the read-out here.
  *
  * \authors Thomas-Otavio Peulen
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.

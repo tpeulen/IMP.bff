@@ -4,7 +4,7 @@
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
- * One implementation of each, used by every kernel that adapts (PRD-147 step 3):
+ * One implementation of each, used by every kernel that adapts:
  * - **warmup_windows**: Stan's windowed schedule -- an initial buffer (75), slow windows starting at 25
  *   and doubling, a terminal buffer (50), the last window stretched to the terminal buffer. Checked
  *   against CmdStan 2.39.0's `windowed_adaptation` compiled from its source: identical window ends for

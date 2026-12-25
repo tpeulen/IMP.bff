@@ -474,9 +474,9 @@ def environment(n_coef=25, n=488, cache=True, verbose=True, rho_grid=None, maps=
     import s53_phase1_pseudolik as S53
     maps = MAPS if maps is None else maps
     if maps == 'exact':
-        #: the ridge by QR (PRD-143 A3, 2026-09-15): the normal equations carried 3e-7 of
+        #: the ridge by QR (2026-09-15): the normal equations carried 3e-7 of
         #: error in the map coefficients; the cache tag changes with it
-        #: and the acceptor maps periodic too (PRD-143 A4.3: 4 % / 41 % / 1.7 % off before)
+        #: and the acceptor maps periodic too (4 % / 41 % / 1.7 % off before)
         S53.KERNEL, S.MAP_TARGET, S.MAP_SOLVER, S.ACCEPTOR_MAPS = 'exact', 'periodic', 'ridgeqr', 'exact'
     elif maps == 'exact_sampled_acceptor':
         #: the QR ridge with the prototype's sampled acceptor maps (2026-09-15, between A3 and A4.3)

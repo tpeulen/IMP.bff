@@ -119,7 +119,7 @@ constexpr double BAYESIAN_TRANSFER_RIDGE = 1e-8;
  * where neighbouring lifetime columns are nearly collinear -- a plain least squares
  * gives large cancelling coefficients, harmless until a rotational map multiplies
  * them. `lambda = BAYESIAN_TRANSFER_RIDGE * trace(B^T B) / K`, as ucfret's `s79._ridge`.
- * Solved by Householder QR of `[B; sqrt(lambda) I]` (PRD-143 A3): on the CBM56 basis the
+ * Solved by Householder QR of `[B; sqrt(lambda) I]`: on the CBM56 basis the
  * normal equations carry 3e-7 of error in the coefficients, QR 4e-13 (50-digit reference).
  */
 inline ::tttrlib::RidgeProjector bayesian_transfer_projector(const BayesianResponseBasis& basis,
@@ -270,7 +270,7 @@ inline double bayesian_bin_factor(double tau, double dt) { return tau * -std::ex
  * convolved by `internal::BayesianTrapezoidConvolver` -- NOT the exact periodic
  * kernel the basis and the donor maps use. That inconsistency is the prototype's and
  * is kept here so that the port can be gated; an exact construction is a separate,
- * named decision (PRD-143 #18f).
+ * named decision.
  *
  * With `t_i = i dt`, for FRET rate `k_j` and basis lifetime `tau_c`:
  * `tau_q = 1/(1/tau_c + k_j)`, efficiency `E = k_j tau_q`, the quenched donor
@@ -326,7 +326,7 @@ inline std::vector<BayesianDecayTerm> bayesian_sensitised_terms(double tau_d, do
 //! How the acceptor maps are built.
 enum class BayesianAcceptorConstruction {
   faithful,  //!< as ucfret's prototype: sampled exponentials, non-periodic trapezoid convolution
-  exact      //!< as the basis: exact bin-integrated periodic kernels (PRD-143 A4.3)
+  exact      //!< as the basis: exact bin-integrated periodic kernels
 };
 
 /**

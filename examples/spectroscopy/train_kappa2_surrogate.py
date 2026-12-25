@@ -1,6 +1,6 @@
 """Train the time-averaged kappa^2 surrogate shipped as data/kappa2/time_averaged_kappa2.msgpack.
 
-PRD-157. Two dyes rotate freely (rotational diffusion coefficients D_D, D_A); kappa^2 is
+Two dyes rotate freely (rotational diffusion coefficients D_D, D_A); kappa^2 is
 averaged over a window T. The distribution of that average depends on T*D_D and T*D_A only,
 and IMP.bff.simulate_time_averaged_kappa2 simulates it. The surrogate is a bff NeuralNet,
 (log10 T*D_min, log10 T*D_max) -> 64 tanh -> 64 tanh -> 120 logits, whose softmax is the
@@ -176,7 +176,7 @@ def main():
     tv_noise = total_variation(Ph, Ph2)
     doc = net.to_msgpack()
     (out / "time_averaged_kappa2.msgpack").write_bytes(doc if isinstance(doc, bytes) else doc.encode("latin-1"))
-    report = {"prd": "PRD-157", "inputs": "log10(T*D_min), log10(T*D_max)", "range": [LOG_MIN, LOG_MAX],
+    report = {"inputs": "log10(T*D_min), log10(T*D_max)", "range": [LOG_MIN, LOG_MAX],
               "bins": N_BINS, "hidden": [64, 64], "activation": "tanh", "settings": vars(a),
               "n_train": len(train_x), "n_heldout": len(held_x), "simulation_s": t_sim,
               "warm_start_excess_ce": warm, "gradient_check_rel_error": grad_err,

@@ -1,12 +1,12 @@
 """Train the order-parameter kappa^2 surrogate shipped as data/kappa2/restricted_kappa2.msgpack.
 
-PRD-161 step 5. Two dyes diffuse in wobbling potentials of order parameters S_D, S_A about
+Two dyes diffuse in wobbling potentials of order parameters S_D, S_A about
 isotropically random axes (IMP.bff.Kappa2Motion); kappa^2 is averaged over a window T. With
 x = log10(T / phi_w(S, D)) per dye the distribution depends on (x_1, x_2, S_1, S_2) only
 (IMP.bff.restricted_kappa2_inputs builds them, ordered and clamped, with the same code that
 evaluates the network). The surrogate is a bff NeuralNet, 4 -> 96 tanh -> 96 tanh -> 120
 logits, whose softmax is the histogram over kappa^2 in [0, 4]; its S = 0 slice is the
-shipped free-rotation network of PRD-157.
+shipped free-rotation network.
 
 The data are lines: one simulation of (S_slow, S_fast, Delta = log10(phi_slow/phi_fast))
 with phi_fast = 1 ns, read at many windows at once (IMP.bff.simulate_kappa2_windows), so a
@@ -194,7 +194,7 @@ def main():
     s0 = np.array(s0)
     doc = net.to_msgpack()
     (out / "restricted_kappa2.msgpack").write_bytes(doc if isinstance(doc, bytes) else doc.encode("latin-1"))
-    report = {"prd": "PRD-161", "inputs": "x1, x2, S1, S2 (restricted_kappa2_inputs)",
+    report = {"inputs": "x1, x2, S1, S2 (restricted_kappa2_inputs)",
               "range": {"x": [x_min, x_max], "s_max": s_max}, "bins": N_BINS,
               "hidden": opts.hidden_layer_sizes, "activation": "tanh", "settings": vars(a),
               "n_lines": len(jobs), "n_train": int(len(X)), "n_heldout": int(len(Xh)), "simulation_s": t_sim,

@@ -6,7 +6,7 @@
  *
  * Copyright 2007-2023 IMP Inventors. All rights reserved.
  *
- * Ported 2026-09-14 from ucfret's `s89_cpp/cbm56_fit.h` (PRD-142 step 4), where it
+ * Ported 2026-09-14 from ucfret's `s89_cpp/cbm56_fit.h`, where it
  * was gated against the Python prototype (`s88_laplace_posterior`: the prior and
  * posterior at 3e-14 / 4e-7 nats of 1.7e8, the gradient at 4e-9 of its peak) and,
  * fitted from the same start, landed on the Newton-polished Python mode: evidence
@@ -198,7 +198,7 @@ inline double bayesian_decay_log_likelihood(const BayesianDecayExperiment& f, co
 
 /**
  * \brief A weighted sum of the distance distribution, `f = sum_j p_j w_j`, with its exact
- *        derivatives in the free coordinates of the distribution (PRD-155).
+ *        derivatives in the free coordinates of the distribution.
  *
  * `p = softmax(spl @ Q z)`, so with `M = spl @ Q` and `g_j = p_j (w_j - f)`:
  *
@@ -264,7 +264,7 @@ inline double bayesian_decay_log_posterior(const BayesianDecayExperiment& f, con
 //! everything one scoring step needs at theta
 struct BayesianDecayPoint {
     std::vector<double> theta, lam, J, grad, A;   // grad of log posterior; A = J'WJ - H_prior
-    //! logpost = loglik + logprior: the counts' Poisson log-likelihood and the log prior (PRD-155)
+    //! logpost = loglik + logprior: the counts' Poisson log-likelihood and the log prior
     double logpost = 0.0, logprior = 0.0, loglik = 0.0;
 };
 
@@ -294,7 +294,7 @@ inline BayesianDecayPoint bayesian_decay_evaluate(const BayesianDecayExperiment&
 }
 
 //! The log posterior and its gradient, without the information matrix `bayesian_decay_evaluate`
-//! also accumulates: what a gradient-based sampler needs per leapfrog step (PRD-146).
+//! also accumulates: what a gradient-based sampler needs per leapfrog step.
 //! `grad = sum_b w_b (y_b/m_b - 1) dm_b/dtheta + d log prior/dtheta`, with the same floor on m.
 inline double bayesian_decay_log_posterior_and_gradient(const BayesianDecayExperiment& f, const BayesianDecayTensors& e,
                                                         const std::vector<double>& th, std::vector<double>& grad) {
@@ -478,7 +478,7 @@ inline BayesianDecayFit bayesian_decay_fit_node(const BayesianDecayExperiment& f
  * term (observed vs expected information: 0.04), concentrated in weakly identified,
  * nonlinearly parameterised blocks -- the donor spectrum (5.3), the acceptor weights (2.4),
  * the rotational weights, the spline -- with the exact curvature up to 5.6x Fisher's there
- * (PRD-143 A4.9). The Laplace approximation is defined by the exact Hessian.
+ *. The Laplace approximation is defined by the exact Hessian.
  *
  * `h = rel * max(1, |theta_j|)`; `2 dim` gradient evaluations, run serially over coordinates
  * (each evaluation already uses the pool).
@@ -623,7 +623,7 @@ struct BayesianDecayTkSummary {
 };
 
 /**
- * \brief The posterior mean and sd of mean R/R0 at one node by Tierney-Kadane (PRD-149 step 3).
+ * \brief The posterior mean and sd of mean R/R0 at one node by Tierney-Kadane.
  *
  * Two tilted fits (`power` 1 and 2) started from the node's own mode, combined by
  * `bayesian_tierney_kadane`. Both tilted integrals are given the curvature rule that ratio
@@ -710,7 +710,7 @@ inline BayesianDecayTkSummary bayesian_decay_tk_mean_rel(const BayesianDecayExpe
  * on minus the log posterior with the full gradient, step size `adam_lr`) before the
  * scoring fit. On CBM56 every start without such a phase -- three line-search schedules
  * and ten Fisher-scaled perturbations of the data start -- ends in the posterior's
- * second mode, 0.48 nats below the first; 150 Adam steps reach the first (PRD-143 A4.7).
+ * second mode, 0.48 nats below the first; 150 Adam steps reach the first.
  */
 struct BayesianDecayStart {
     std::string name;
@@ -843,7 +843,7 @@ struct BayesianDecayLambdaOptions {
     //! trial unless it is already better than the node's own mode -- one evaluation against a whole fit.
     //! **Off by default, because it is not free**: on CBM56 D0+DA it took the grid from 89 s to 62 s but
     //! found 9 of the 18 moves, shifting single-node evidences by up to 0.16 nats and the mixture's mean
-    //! R/R0 from 1.07957 to 1.07991 (PRD-149 A1). A trial started from a point that is worse at this node
+    //! R/R0 from 1.07957 to 1.07991. A trial started from a point that is worse at this node
     //! can still descend into a better mode, which is what the screen throws away.
     bool sweep_screen = false;
     //! the evidence with the exact Hessian (`bayesian_decay_polish_exact` + `bayesian_decay_laplace_evidence_exact`)
@@ -852,7 +852,7 @@ struct BayesianDecayLambdaOptions {
     int max_iter = 1000;
     //! the node fit's stopping rule: `g' A^-1 g / 2` below this. It is not a formality -- against the Python
     //! prototype on CBM56 both sides stopped 0.07-0.6 nats short of their modes at the default, which is
-    //! larger than the 0.05 nats an evidence comparison between the two was declared to need (PRD-149 A3).
+    //! larger than the 0.05 nats an evidence comparison between the two was declared to need.
     double tol = 1e-6;
     //! `"delta"` (the linearisation at each node's mode) or `"tk"` (Tierney-Kadane, two tilted fits per node).
     //! TK is run only where a node carries at least `tk_min_weight` of the mixture -- it doubles that node's
@@ -863,7 +863,7 @@ struct BayesianDecayLambdaOptions {
     int tk_max_iter = 100;
     //! the curvature both tilted integrals share: Fisher's matrix (false, the prototype's rule and the
     //! default, because the exact Hessian is indefinite at some CBM56 nodes -- A4.9) or the exact Hessian.
-    //! Measured on the simulated fixture against a converged NUTS reference (PRD-149 A2): the exact base
+    //! Measured on the simulated fixture against a converged NUTS reference: the exact base
     //! gives the sd to 0.6 % and the mean to 0.25 posterior sd, Fisher's 2.5 % and 0.39.
     bool tk_exact_curvature = false;
 };
@@ -876,7 +876,7 @@ struct BayesianDecayLambdaOptions {
  * `lambda^{rank/2}` and grows without bound as the coefficients approach the penalty's
  * null space, so a joint maximum over (c, lambda) runs to large lambda: on CBM56 it went
  * to log10 lambda 3.9 while the evidence, with c integrated out, put 40 % of its weight at
- * -1 (PRD-143 A4.6). The evidence is the density of lambda given the data (with its flat
+ * -1. The evidence is the density of lambda given the data (with its flat
  * prior on log10 lambda), so the grid integrates lambda out; the mixture's sd includes
  * the spread between nodes (`BayesianEvidenceMixture`).
  *
@@ -884,7 +884,7 @@ struct BayesianDecayLambdaOptions {
  * the exact Hessian and uses it -- the Laplace approximation's definition -- but on CBM56 that
  * evidence jumps by ~2 nats between neighbouring nodes and is undefined (indefinite) at one,
  * after the polish too: the posterior is not locally Gaussian there, and neither matrix gives
- * reliable weights; sampling does (PRD-143 A4.9/A4.10).
+ * reliable weights; sampling does.
  *
  * The node nearest `theta_centre`'s lambda is fitted from `theta_centre`, the others from
  * their inner neighbour's end, outwards. `f` is copied; its `fixed_values["log10_lam"]`

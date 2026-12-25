@@ -1,7 +1,7 @@
 /**
  *  \file IMP/bff/fret/FRETTimeResolvedKappa2.h
  *  \brief The donor decay with the time-averaged \f$\kappa^2\f$ of every time since
- *         excitation (PRD-161).
+ *         excitation.
  *
  * A donor excited at 0 and still excited at t has averaged \f$\kappa^2\f$ over [0, t]
  * only. For R fixed over the excited state the donor survival is exact (paper eqs. 3-5):

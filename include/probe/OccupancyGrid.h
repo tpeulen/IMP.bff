@@ -4,7 +4,7 @@
  *
  * The raster the accessible-volume search reads its obstacles from, over a
  * plain list of spheres -- (x, y, z, radius) -- and nothing else. This is
- * the core of what was `ProbeAccessibleVolumeOccupancyMap` (PRD-105); that class is now the
+ * the core of what was `ProbeAccessibleVolumeOccupancyMap`; that class is now the
  * connection layer's view of it, adding only the reading of the spheres
  * from IMP particles. Everything below -- the global lattice indexing, the
  * subtract-old / add-new deltas, the windows, the change history -- is
@@ -32,7 +32,7 @@
 IMPBFF_BEGIN_NAMESPACE
 
 //! Occupancy counts of atoms, inflated by one extra radius, on the AV lattice.
-/** The AV lattice (PRD-105) is absolute: voxel centres sit at integer
+/** The AV lattice is absolute: voxel centres sit at integer
     multiples of the grid spacing, anchored at the world origin. This class
     keeps, for a rectangular extent of that lattice, the number of inflated
     atoms covering every lattice point -- exactly what `PathMap::sample_obstacles`

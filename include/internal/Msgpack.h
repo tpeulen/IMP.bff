@@ -2,9 +2,7 @@
  *  \file IMP/bff/internal/Msgpack.h
  *  \brief A minimal, strict msgpack tree with `bin` support.
  *
- *  Moved out of internal/NetworkDocument.h on 2026-11-11 (PRD-156 step 3, claude-code/Opus 5.5
- *  for tpeulen) with no change, so the factor graph's documents and the network documents share
- *  one msgpack path. The vendored nlohmann::json (3.6.1) predates its binary type and can
+ *  The factor graph's documents and the network documents share this one msgpack path. The vendored nlohmann::json (3.6.1) predates its binary type and can
  *  neither write nor read msgpack `bin`, which carries packed arrays; so documents with `bin`
  *  are written and read here, strictly (every msgpack type bff writes; ext is refused; a caller
  *  checks `Reader::p` against the size, so trailing bytes are an error).

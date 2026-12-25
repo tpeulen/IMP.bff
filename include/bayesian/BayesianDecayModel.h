@@ -7,7 +7,7 @@
  * Copyright 2007-2023 IMP Inventors. All rights reserved.
  *
  * Ported 2026-09-14 from ucfret's `investigation/pinn_pR_anisotropy/s89_cpp`
- * (PRD-142 step 3), where every quantity here was gated against the Python
+ *, where every quantity here was gated against the Python
  * prototype (`s88_laplace_posterior`, torch) on the CBM56 measurement:
  * amplitudes 9e-16, the amplitude Jacobian 6e-16, expected counts 2e-15, the
  * count Jacobian 4e-15, each relative to its peak.
@@ -189,7 +189,7 @@ inline BayesianTransferBasisSpec bayesian_transfer_spec_from_json(const nlohmann
 
 /**
  * \brief Build the transfer tensors an experiment's model reads, from its manifest's
- *        `transfer` block, instead of reading them as arrays (PRD-143 #18e).
+ *        `transfer` block, instead of reading them as arrays.
  *
  * The block: `response_sigma` (ns), optional `response_position` (ns; default 0.10
  * of the window), `log10_tau_lo`, optional `log10_tau_hi` (default three windows),
@@ -251,7 +251,7 @@ inline void bayesian_decay_build_transfer_tensors(const nlohmann::json& t, Bayes
  */
 //! The experiment from a parsed manifest, its arrays read by `read_array(name, file, out)`
 //! (`out` sized to the manifest's shape). bayesian_decay_experiment_load reads them from a
-//! directory; a saved factor graph reads them from its document (PRD-156).
+//! directory; a saved factor graph reads them from its document.
 inline void bayesian_decay_experiment_from_manifest(
     nlohmann::json m, const std::function<void(const std::string&, const std::string&, std::vector<double>&)>& read_array,
     BayesianDecayExperiment& ex) {

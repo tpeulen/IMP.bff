@@ -79,7 +79,7 @@ IMPBFFEXPORT std::vector<std::string> hierarchy_atom_metadata(
 //! An `IMP::atom::Hierarchy` built from a frame's arrays -- no file, no parser.
 /*!
     The inverse of #IMP::bff::protein_frame_from_hierarchy, and the door that
-    lets the dye roads take coordinates rather than a PDB (PRD-139): a caller
+    lets the dye roads take coordinates rather than a PDB: a caller
     who has positions, names and residues in arrays -- from a trajectory, from
     a generator, from anywhere -- gets the model IMP's machinery needs without
     a structure file in between.

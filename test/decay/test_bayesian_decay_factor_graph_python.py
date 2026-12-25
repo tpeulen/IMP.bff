@@ -1,5 +1,4 @@
-"""PRD-155 step 8: the scored factor graph from Python -- what a caller such as ucfret uses.
-Written 2026-11-10 by claude-code/Opus 5.5 for tpeulen.
+"""The scored factor graph from Python -- what a caller such as ucfret uses.
 
 * a Python subclass of `InferenceFactorScore` (a director) makes a toy graph that
   `inference_fitting` fits to its closed-form mode and evidence -- any model can be written this way;

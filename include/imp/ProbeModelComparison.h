@@ -99,8 +99,8 @@ struct IMPBFFEXPORT AVRotamerPair {
 };
 IMP_VALUES(AVRotamerPair, AVRotamerPairs);
 
-//! FRETpredict's partition-function cutoff: below it every rotamer clashes and
-//! the ensemble is the uniform fallback, which is excluded from the chi^2 sums.
+//! FRETpredict's partition-function cutoff: below it nearly every rotamer
+//! clashes, and the ensemble is excluded from the chi^2 sums.
 inline double av_rotamer_z_cutoff() { return 0.05; }
 
 //! R0 of the Alexa488/Alexa594 pairs the reference cases use, A.

@@ -1440,11 +1440,11 @@ IMPBFFEXPORT void lattice_window(const IMP::algebra::Vector3D &source, double ll
     it, so the source sat inside its own inflated sphere and the volume came
     back empty unless the clearance was raised past it -- a knob standing in
     for a missing rule. Measured on FPS's own reference cloud, dropping it
-    takes `p_1bp` from 0.88 to **0.99** of FPS's volume (PRD-121).
+    takes `p_1bp` from 0.88 to **0.99** of FPS's volume.
 
     It is done here rather than through the radii override because the
     occupancy raster is **shared** between every volume of the same (spacing,
-    extra-radius) class (PRD-105), and each volume drops a *different* atom.
+    extra-radius) class, and each volume drops a *different* atom.
     Giving each its own raster would cost that sharing. The raster stores a
     per-voxel atom **count**, so one atom's contribution subtracts exactly: a
     voxel only this atom covered falls to zero and opens, a voxel any other

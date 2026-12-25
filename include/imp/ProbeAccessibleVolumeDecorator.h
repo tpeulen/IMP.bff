@@ -281,7 +281,7 @@ public:
         layer is up-weighted, and the 33 <R_DA> of that file all shorten, by
         3.04 A on average.
 
-        Inert until 2026-09-01 (PRD-121 G9): both fields were read, stored, and
+        Inert until 2026-09-01: both fields were read, stored, and
         never used. Wiring them up immediately found a second defect behind the
         first -- set_av_parameter() read the fraction with an `int` default, so
         every fps.json value was truncated to 0 or 1 -- and answered the +2 A
@@ -878,7 +878,7 @@ IMPBFFEXPORT double av_distance(
 
 /**
  * @brief Deterministic distance between two accessible volumes by lattice
- * quadrature (PRD-105).
+ * quadrature.
  *
  * Each cloud is coarsened to at most `quad_k` weighted representative
  * points (ProbeAccessibleVolumeDecorator::get_quadrature_points); the pair quantity is the weighted

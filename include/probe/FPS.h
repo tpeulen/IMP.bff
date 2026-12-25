@@ -144,7 +144,7 @@ IMPBFFEXPORT std::vector<FPSField> fps_score_set_fields();
     two are a union. */
 IMPBFFEXPORT std::vector<FPSField> fps_document_fields();
 
-//! The fields of the `Project` section: what binds one run together (PRD-121 G1).
+//! The fields of the `Project` section: what binds one run together.
 /*! Three of them (`parameters`, `conversion`, `av`) are nested objects whose
     own tables are #fps_mode_parameter_fields, #fps_conversion_fields and
     #fps_av_global_fields. #IMP::bff::FPSProject is the typed form. */

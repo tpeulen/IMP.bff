@@ -18,7 +18,7 @@
  * This is the other road. It belongs to the connection layer -- it exists
  * only where IMP is linked -- but it names no IMP type, which is what lets it
  * be wrapped without IMP's own SWIG interfaces and offered by a package that
- * carries IMP as a private library (PRD-139), the same rule
+ * carries IMP as a private library, the same rule
  * #IMP::bff::MolecularProbeSimulation is built on.
  *
  * \authors Thomas-Otavio Peulen

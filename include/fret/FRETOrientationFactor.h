@@ -295,7 +295,7 @@ IMPBFFEXPORT Kappa2Distribution simulate_time_averaged_kappa2(
         int n_trajectories = 20000, int n_bins = 121, int seed = 0,
         double max_step = 0.005);
 
-//! How the two dyes move: restricted rotational diffusion about fixed axes (PRD-161).
+//! How the two dyes move: restricted rotational diffusion about fixed axes.
 /*!
     Each transition dipole diffuses on the sphere with the bare rotational
     diffusion coefficient \p d_donor / \p d_acceptor (1/ns) in the restoring
