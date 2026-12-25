@@ -83,6 +83,48 @@ class TestDirectoryFetch(unittest.TestCase):
             self.assertEqual(lines[1], str(["fakedir/a.txt", "fakedir/sub/b.txt"]))
             self.assertEqual(lines[2], "miss stays a miss")
 
+    def test_a_directory_there_in_part_is_completed(self):
+        """The first file of a directory makes the directory: a fetch that was
+        interrupted, or runs in another process, left the lookup with a
+        directory it took for the whole."""
+        if not hasattr(IMP.bff, "set_data_fetcher"):
+            self.skipTest("the IMP module build resolves data through IMP's own lookup")
+        for lookup in ("get_data_path", "_installed_get_data_path"):
+            with tempfile.TemporaryDirectory() as cache, tempfile.TemporaryDirectory() as empty:
+                os.makedirs(os.path.join(cache, "fakedir"))
+                with open(os.path.join(cache, "fakedir", "a.txt"), "w") as fh:
+                    fh.write("x")
+                script = _FAKE_FETCH + textwrap.dedent('''
+                    print(bff.%s("fakedir"))
+                    print(bff.%s("fakedir"))
+                    print(fetched)
+                ''') % (lookup, lookup)
+                env = dict(os.environ, IMP_BFF_CACHE=cache, IMP_BFF_DATA=empty)
+                out = subprocess.run([sys.executable, "-c", script], capture_output=True,
+                                     text=True, env=env)
+                self.assertEqual(out.returncode, 0, out.stderr[-2000:])
+                lines = out.stdout.strip().splitlines()[-3:]
+                self.assertEqual(lines[0], os.path.join(cache, "fakedir"))
+                self.assertEqual(lines[1], lines[0])
+                self.assertEqual(lines[2], str(["fakedir/sub/b.txt"]))
+
+    def test_a_directory_installed_elsewhere_is_left_alone(self):
+        if not hasattr(IMP.bff, "set_data_fetcher"):
+            self.skipTest("the IMP module build resolves data through IMP's own lookup")
+        with tempfile.TemporaryDirectory() as cache, tempfile.TemporaryDirectory() as data:
+            os.makedirs(os.path.join(data, "fakedir"))
+            script = _FAKE_FETCH + textwrap.dedent('''
+                print(bff.get_data_path("fakedir"))
+                print(bff._installed_get_data_path("fakedir"))
+                print(fetched)
+            ''')
+            env = dict(os.environ, IMP_BFF_CACHE=cache, IMP_BFF_DATA=data)
+            out = subprocess.run([sys.executable, "-c", script], capture_output=True,
+                                 text=True, env=env)
+            self.assertEqual(out.returncode, 0, out.stderr[-2000:])
+            lines = out.stdout.strip().splitlines()[-3:]
+            self.assertEqual(lines, [os.path.join(data, "fakedir")] * 2 + ["[]"])
+
 
 if __name__ == "__main__":
     unittest.main()

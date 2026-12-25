@@ -168,6 +168,9 @@ def _registry_names_under(file_name):
     return under
 
 
+_complete_in_cache = set()   # directories whose registry files are all in the cache
+
+
 def _fetch_into_cache(file_name):
     """Fetch what *file_name* stands for into the cache; False when the registry
     has nothing for it."""
@@ -177,12 +180,31 @@ def _fetch_into_cache(file_name):
     missing = [n for n in names if not _os.path.isfile(_os.path.join(get_data_cache_dir(), n))]
     if missing:
         fetch_data(missing)
+    _complete_in_cache.add(_os.path.join(get_data_cache_dir(), file_name))
     return True
+
+
+def _complete_cached_directory(path, file_name):
+    """*path* is where the lookup found *file_name*. When that is a directory of
+    the cache, fetch the registry files still missing from it: the directory
+    exists as soon as its first file does. What cannot be fetched (offline) is
+    a warning, since the file that is wanted may be among those that are there."""
+    cached = _os.path.join(get_data_cache_dir(), file_name)
+    if (cached not in _complete_in_cache and _os.path.isdir(path)
+            and _os.path.normpath(path) == _os.path.normpath(cached)):
+        try:
+            _fetch_into_cache(file_name)
+        except OSError as e:
+            import warnings
+            warnings.warn("IMP.bff data directory %s is incomplete and the rest of it "
+                          "could not be fetched: %s" % (path, e), RuntimeWarning,
+                          stacklevel=3)
+    return path
 
 
 def _fetching_get_data_path(file_name):
     try:
-        return _installed_get_data_path(file_name)
+        return _complete_cached_directory(_installed_get_data_path(file_name), file_name)
     except IOException:
         cached = _os.path.join(get_data_cache_dir(), file_name)
         if _os.path.isfile(cached):
@@ -221,7 +243,14 @@ if hasattr(_IMP_bff, "set_data_fetcher"):
                 return False
             _fetching.active = True
             try:
-                return _fetch_into_cache(file_name)
+                # what the lookup itself finds: with `active` set it does not
+                # come back here
+                try:
+                    found = _installed_get_data_path(file_name)
+                except IOException:
+                    return _fetch_into_cache(file_name)
+                _complete_cached_directory(found, file_name)
+                return True
             except Exception:  # noqa: BLE001 - the C++ caller reports its own miss
                 return False
             finally:
