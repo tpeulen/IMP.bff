@@ -12,7 +12,7 @@ import argparse
 import json
 from pathlib import Path
 
-DEFAULT_BASE_URL = "https://fluorescence-tools.github.io/imp.bff"
+DEFAULT_BASE_URL = "https://tpeulen.github.io/IMP.bff"
 
 
 def build_entries(versions: list, base_url: str) -> list:
