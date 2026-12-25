@@ -4,7 +4,7 @@
 Workshop: from a structure to a measured ensemble
 =====================================================
 
-Seven steps, and the question they answer together is the one a FRET
+Ten notebooks, and the question they answer together is the one a FRET
 experiment has to answer: which residues to label, what they will report, and
 what the measured distances say about the structure.
 
@@ -21,13 +21,14 @@ numbers in them come from those runs. What is measured and what is simulated
 is set out in :doc:`README <README>`: the structures, volumes, rotamers,
 scores, selection, docking and inversion are real computations; the measured
 distances that ship with hGBP1 belong to its dimer and cannot be used against
-the single-chain topology, which notebook 07 demonstrates rather than asserts.
+the single-chain topology, which ``07_distance_networks`` shows.
 
 .. toctree::
    :maxdepth: 1
 
    README
    01_accessible_volumes
+   02_rotamers
    03_labelizer
    03b_labelizer_pairs
    04_pair_selection_olga
