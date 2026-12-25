@@ -105,8 +105,9 @@ caller includes ``IMP/bff/<theme>/<Header>.h``.
   density of ``simulate_probe_diffusion``; it was refused.
 * An index out of range raises :class:`IndexException` (an ``IndexError``); it
   raised :class:`ValueException`.
-* Functions returning ``Ints``, such as ``EmbeddingIndex.get_nearest``, return a
-  list as in the IMP module; they returned a tuple.
+* Functions returning ``Ints`` or ``Floats``, such as
+  ``EmbeddingIndex.get_nearest`` and ``ProteinLanguageModel.get_embedding``,
+  return a numpy array as in the IMP module; they returned a tuple.
 * A data directory of which only a part was downloaded is completed on the next
   use; it was taken for the whole, and the missing files stayed missing.
 * ``imp_bff`` names a subcommand it does not have, and says when the build
