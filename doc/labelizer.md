@@ -77,6 +77,7 @@ structure properties, `LabelizerScore.h` computes labelability,
 `LabelizerFRET.h` scores pairs, and `LabelizerIO.h` reads and writes scored
 containers. Each header includes the lower-level declarations it needs.
 
+    #include <IMP/types.h>  // in a build inside IMP, before the headers of bff
     #include <IMP/bff/fret/LabelizerFRET.h>
 
     const std::vector<LabelizerScore> scores = labelizer_score_structure(
@@ -96,6 +97,8 @@ grades from a sequence and a sequence database.
 
 Which pair to measure
 ---------------------
+
+    #include <IMP/bff/probe/ProbeLibrary.h>
 
     LabelizerFRETOptions options;
     options.forster_radius = forster_radius(get_probe("Alexa488"),
@@ -158,6 +161,9 @@ right.
 The output is one file
 ----------------------
 
+    #include <IMP/bff/fret/LabelizerIO.h>
+
+    // settings: a JSON text with what you want to record of the run
     labelizer_write_pto("scored.mmfdb.pto", "protein.pdb", scores, pairs, settings);
 
 The reference writes six CSVs, four PDBs carrying a dimensionless score in the

@@ -258,6 +258,9 @@ Known gaps in this alpha
   false for both), ``FRETNetworkModel.fit`` and ``FRETLandscapeModel.fit`` raise an
   error, and ``HmmSurrogate`` is missing. The conda recipes do not install tttrlib
   either. A build inside IMP links it when it finds it.
+* In C++, in a build inside IMP, the headers of ``sequence``, ``learn``,
+  ``structure/Consurf.h`` and the ``fret/Labelizer*.h`` compile only after
+  ``#include <IMP/types.h>``.
 * ``get_av_grid_mean_distance``, ``get_av_grid_mean_efficiency`` and
   ``get_av_grid_distance_samples`` crash when one of the volumes is empty. Check
   ``get_points().shape[1]`` first.
