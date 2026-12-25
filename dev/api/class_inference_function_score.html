@@ -89,7 +89,7 @@ Inheritance diagram for InferenceFunctionScore:</div>
 <div class="center"><img src="class_inference_function_score__inherit__graph.png" border="0" usemap="#a_inference_function_score_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="a_inference_function_score_inherit__map" id="a_inference_function_score_inherit__map">
 <area shape="rect" title="A score from plain functions, for C++ callers that build a graph from closures." alt="" coords="5,380,194,586"/>
-<area shape="rect" href="class_inference_factor_score.html" title="The numbers of a factor: what makes a structural factor evaluable (PRD&#45;155)." alt="" coords="5,126,194,332"/>
+<area shape="rect" href="class_inference_factor_score.html" title="The numbers of a factor: what makes a structural factor evaluable." alt="" coords="5,126,194,332"/>
 <area shape="poly" title=" " alt="" coords="100,344,102,381,97,380,99,349"/>
 <area shape="rect" title=" " alt="" coords="58,5,142,78"/>
 <area shape="poly" title=" " alt="" coords="100,90,102,126,97,126,100,95"/>
@@ -101,7 +101,7 @@ Collaboration diagram for InferenceFunctionScore:</div>
 <div class="center"><img src="class_inference_function_score__coll__graph.png" border="0" usemap="#a_inference_function_score_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_inference_function_score_coll__map" id="a_inference_function_score_coll__map">
 <area shape="rect" title="A score from plain functions, for C++ callers that build a graph from closures." alt="" coords="5,380,194,586"/>
-<area shape="rect" href="class_inference_factor_score.html" title="The numbers of a factor: what makes a structural factor evaluable (PRD&#45;155)." alt="" coords="5,126,194,332"/>
+<area shape="rect" href="class_inference_factor_score.html" title="The numbers of a factor: what makes a structural factor evaluable." alt="" coords="5,126,194,332"/>
 <area shape="poly" title=" " alt="" coords="100,344,102,381,97,380,99,349"/>
 <area shape="rect" title=" " alt="" coords="58,5,142,78"/>
 <area shape="poly" title=" " alt="" coords="100,90,102,126,97,126,100,95"/>
@@ -134,7 +134,7 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A score from plain functions, for C++ callers that build a graph from closures. </p>
-<p>Not wrapped for Python (a Python caller subclasses <a class="el" href="class_inference_factor_score.html" title="The numbers of a factor: what makes a structural factor evaluable (PRD-155).">InferenceFactorScore</a>). </p>
+<p>Not wrapped for Python (a Python caller subclasses <a class="el" href="class_inference_factor_score.html" title="The numbers of a factor: what makes a structural factor evaluable.">InferenceFactorScore</a>). </p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="a00edc840b23a85acc3849e9909765841" name="a00edc840b23a85acc3849e9909765841"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a00edc840b23a85acc3849e9909765841">&#9670;&#160;</a></span>Eval</h2>
@@ -320,7 +320,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The registered type that rebuilds this score from <a class="el" href="#a7f77bb5228b3e74f5f87105edb465b01" title="Everything the factory of get_score_type() needs to rebuild this score, as msgpack bytes.">get_score_document()</a>; empty if it cannot be written. </p>
-<p>A graph saved with its data (<a class="el" href="class_inference_factor_graph.html#a1c3b78391f1c9faf42636ab46c8fd833" title="Save to a file: to_json&#39;s text (the default, unchanged), or with embed_data to_msgpack.">InferenceFactorGraph::save</a> with <span class="tt">embed_data</span>) writes each score as this type and document; loading calls the factory registered under the type (register_factor_score, registry capability <span class="tt">factor_score</span>). Scores that return the same type and the same document bytes are written once and rebuilt by one factory call (PRD-156). </p>
+<p>A graph saved with its data (<a class="el" href="class_inference_factor_graph.html#a1c3b78391f1c9faf42636ab46c8fd833" title="Save to a file: to_json&#39;s text (the default, unchanged), or with embed_data to_msgpack.">InferenceFactorGraph::save</a> with <span class="tt">embed_data</span>) writes each score as this type and document; loading calls the factory registered under the type (register_factor_score, registry capability <span class="tt">factor_score</span>). Scores that return the same type and the same document bytes are written once and rebuilt by one factory call. </p>
 
 <p>Reimplemented from <a class="el" href="class_inference_factor_score.html#a812ebd5b7cdec98f8b527ae377848285">InferenceFactorScore</a>.</p>
 

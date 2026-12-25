@@ -8,7 +8,7 @@
 <area shape="poly" id="edge7_Node000000_Node000004" title=" " alt="" coords="56,328,66,287,83,238,110,189,127,167,147,148,168,135,193,127,189,131,170,140,150,152,131,171,114,192,88,241,71,289,62,329"/>
 <area shape="rect" id="Node000005" href="$class_fit_residual_function.html" title="A residual vector as a function of the parameter vector." alt="" coords="198,161,346,189"/>
 <area shape="poly" id="edge8_Node000000_Node000005" title=" " alt="" coords="61,328,74,297,92,263,116,228,147,200,171,187,200,179,196,183,173,192,150,204,121,232,97,265,79,300,66,330"/>
-<area shape="rect" id="Node000006" href="$class_inference_factor_score.html" title="The numbers of a factor: what makes a structural factor evaluable (PRD&#45;155)." alt="" coords="194,213,351,241"/>
+<area shape="rect" id="Node000006" href="$class_inference_factor_score.html" title="The numbers of a factor: what makes a structural factor evaluable." alt="" coords="194,213,351,241"/>
 <area shape="poly" id="edge9_Node000000_Node000006" title=" " alt="" coords="69,330,102,289,123,268,147,251,195,235,192,239,150,256,127,273,106,292,74,332"/>
 <area shape="rect" id="Node000008" href="$class_interaction_term.html" title="One deactivation channel." alt="" coords="211,265,334,293"/>
 <area shape="poly" id="edge11_Node000000_Node000008" title=" " alt="" coords="87,334,148,303,212,287,208,291,150,308,91,337"/>

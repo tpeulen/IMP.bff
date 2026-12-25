@@ -80,7 +80,7 @@
     <link rel="author" title="About these documents" href="../../about.html" />
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Fluorescence correlation spectroscopy" href="../fcs/index.html" />
+    <link rel="next" title="Intensity-based spectroscopy" href="../intensity/index.html" />
     <link rel="prev" title="Scoring a coarse-grained protein" href="structure_potentials.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -175,7 +175,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -397,7 +397,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -579,24 +579,44 @@
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../quickstart_core.html">Quickstart — the core, with no IMP</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../concepts/index.html">Concepts</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/fret.html">Förster resonance energy transfer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/fcs.html">Fluorescence correlation spectroscopy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../glossary.html">Glossary</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Structural modeling</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="structure_path_search.html">Path search</a></li>
 <li class="toctree-l2"><a class="reference internal" href="structure_accessible_volumes.html">Accessible Volumes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="structure_distance_restraints.html">Inter-label distance restraint</a></li>
 <li class="toctree-l2"><a class="reference internal" href="structure_cgprobe.html">Explicit dyes: labelling, rotamer libraries and FRET</a></li>
 <li class="toctree-l2"><a class="reference internal" href="structure_potentials.html">Scoring a coarse-grained protein</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Choosing where to put the dye</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../fcs/index.html">Fluorescence correlation spectroscopy</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../intensity/index.html">Intensity-based spectroscopy</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../intensity/intensity_pda.html">Photon distribution analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../fcs/index.html">Analysis of correlation curves</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../fcs/fcs_chisurf.html">Fluorescence correlation spectroscopy analysis in ChiSurf</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="simple">
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="../fcs/fcs_two_state_systems.html">Two-state system</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../single-molecule/index.html">Single molecule spectroscopy</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../single-molecule/single_molecule_experiment_simulation.html">Simulating confocal smFRET experiments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../single-molecule/single_molecule_burst_analysis.html">Burst Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../single-molecule/single_molecule_fret_lines.html">FRET-lines</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../imaging/index.html">Fluorescence imaging</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../imaging/smlm.html">SMLM particle scoring and selective averaging</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../input_output/index.html">Photon data</a></li>
 </ul>
 </div>
 </nav></div>
@@ -663,22 +683,23 @@
   <section id="Choosing-where-to-put-the-dye">
 <h1>Choosing where to put the dye<a class="headerlink" href="#Choosing-where-to-put-the-dye" title="Link to this heading">#</a></h1>
 <p>Before any FRET experiment there is a question that has nothing to do with photons: <strong>which residue should carry the label, and which pair should be measured?</strong></p>
-<p>The Labelizer score (Gebhardt <em>et al.</em>, <em>Nat. Commun.</em> <strong>16</strong>, 3305, 2025) answers it by combining four per-residue quantities — how conserved a position is, how exposed it is, what secondary structure it sits in, and how much the residue already resembles a cysteine — into one number, and then scoring pairs of the good sites by how informative a FRET measurement between them would be.</p>
+<p>The Labelizer score (Gebhardt <em>et al.</em>, <em>Nat. Commun.</em> <strong>16</strong>, 4147, 2025) answers it by combining four per-residue quantities — how conserved a position is, how exposed it is, what secondary structure it sits in, and how much the residue already resembles a cysteine — into one number, and then scoring pairs of the good sites by how informative a FRET measurement between them would be.</p>
 <p><code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> carries a 1:1 native port of that model. This page walks it end to end and, along the way, shows what happened when it was checked against the reference implementation’s own published output.</p>
 <p>Two things to know before reading any number:</p>
 <ul class="simple">
 <li><p><strong>A score is a likelihood ratio, not a probability.</strong> Each fitted table holds <span class="math notranslate nohighlight">\(P(\text{labelable} \mid s) / P(\text{labelable})\)</span>, so 1 is the base rate and the combined score is unbounded above.</p></li>
-<li><p><strong>The published arithmetic is the default, defects included</strong>, because that is what the paper’s numbers were computed with. <code class="docutils literal notranslate"><span class="pre">LABELIZER_MODEL_CORRECTED</span></code> selects the arithmetic the reference documents instead, and a written container always records which was used.</p></li>
+<li><p><strong>The published arithmetic is the default</strong>, because that is what the paper’s numbers were computed with. <code class="docutils literal notranslate"><span class="pre">LABELIZER_MODEL_CORRECTED</span></code> puts one- and two-state pair scores on one scale and ignores terms of weight zero; a written container always records which was used.</p></li>
 </ul>
 <section id="The-structure">
 <h2>The structure<a class="headerlink" href="#The-structure" title="Link to this heading">#</a></h2>
 <p>Mouse BID (PDB 1DDB, model 39, chain A) — the worked example the reference ships, which is what makes the comparison below possible at all.</p>
-<p>Conservation is <strong>imported, never computed</strong>: an alignment and a rate estimate are a different program. <code class="docutils literal notranslate"><span class="pre">labelizer_read_consurf</span></code> takes a ConSurf <code class="docutils literal notranslate"><span class="pre">.grades</span></code> table or a PDB carrying the normalised grade in its B-factor column.</p>
+<p>Conservation is an input. <code class="docutils literal notranslate"><span class="pre">labelizer_read_consurf</span></code> takes a ConSurf <code class="docutils literal notranslate"><span class="pre">.grades</span></code> table or a PDB carrying the normalised grade in its B-factor column. <code class="docutils literal notranslate"><span class="pre">compute_consurf</span></code>, or <code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">consurf</span></code> on the command line, computes such grades from a sequence.</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
 </pre></div>
 </div>
 <div class="input_area highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -822,7 +843,7 @@
 <br/></pre></div>
 </div>
 </div>
-<p>The refined pairs have <strong>fallen out of the top five</strong>. The cone places the dye 2–5 Å too far out, and because the pair score peaks sharply at <span class="math notranslate nohighlight">\(R = R_0\)</span> that is a ~30 % score error. This is why <code class="docutils literal notranslate"><span class="pre">n_refine</span></code> should not be left at zero for real work — the cheap screen is for ranking candidates, not for choosing between them.</p>
+<p>The refined distances differ from the cone’s by a few ångström, and because the pair score peaks sharply at <span class="math notranslate nohighlight">\(R = R_0\)</span> that is enough to change the order: some of the five pairs the cone ranked best <strong>leave the top five</strong>. This is why <code class="docutils literal notranslate"><span class="pre">n_refine</span></code> should not be left at zero for real work — the cheap screen is for ranking candidates, not for choosing between them.</p>
 </section>
 <section id="One-file-out">
 <h2>One file out<a class="headerlink" href="#One-file-out" title="Link to this heading">#</a></h2>
@@ -831,15 +852,17 @@
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
 </pre></div>
 </div>
-<div class="input_area highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">out</span> <span class="o">=</span> <span class="s1">'1DDB-39.mmfdb.pto'</span>
+<div class="input_area highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">work</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">()</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s1">'1DDB-39.mmfdb.pto'</span><span class="p">)</span>
+<span class="n">recovered</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s1">'recovered.pdb'</span><span class="p">)</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="n">bff</span><span class="o">.</span><span class="n">labelizer_settings_json</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">bff</span><span class="o">.</span><span class="n">LabelizerOptions</span><span class="p">(),</span> <span class="n">options</span><span class="p">,</span> <span class="n">conservation</span><span class="p">)</span>
 <span class="n">bff</span><span class="o">.</span><span class="n">labelizer_write_pto</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">pdb</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">pairs</span><span class="p">[:</span><span class="mi">200</span><span class="p">],</span> <span class="n">settings</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s1">  </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="si">}</span><span class="s1"> bytes'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="si">}</span><span class="s1">  </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="si">}</span><span class="s1"> bytes'</span><span class="p">)</span>
 
 <span class="c1"># The structure comes back byte for byte, verified against its checksum.</span>
-<span class="n">digest</span> <span class="o">=</span> <span class="n">bff</span><span class="o">.</span><span class="n">labelizer_extract_pto_structure</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s1">'recovered.pdb'</span><span class="p">)</span>
+<span class="n">digest</span> <span class="o">=</span> <span class="n">bff</span><span class="o">.</span><span class="n">labelizer_extract_pto_structure</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">recovered</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'recovered, sha256 verified:'</span><span class="p">,</span> <span class="n">digest</span><span class="p">[:</span><span class="mi">16</span><span class="p">],</span> <span class="s1">'...'</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'identical:'</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="n">pdb</span><span class="p">,</span> <span class="s1">'rb'</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span> <span class="o">==</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'recovered.pdb'</span><span class="p">,</span> <span class="s1">'rb'</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'identical:'</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="n">pdb</span><span class="p">,</span> <span class="s1">'rb'</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span> <span class="o">==</span> <span class="nb">open</span><span class="p">(</span><span class="n">recovered</span><span class="p">,</span> <span class="s1">'rb'</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
 
 <span class="n">back</span> <span class="o">=</span> <span class="n">bff</span><span class="o">.</span><span class="n">labelizer_read_pto_scores</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">back</span><span class="p">)</span><span class="si">}</span><span class="s1"> score rows read back'</span><span class="p">)</span>
@@ -915,11 +938,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="../fcs/index.html"
+       href="../intensity/index.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Fluorescence correlation spectroscopy</p>
+        <p class="prev-next-title">Intensity-based spectroscopy</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

@@ -132,7 +132,7 @@ Classes</h2></td></tr>
 <tr class="memitem:InferenceJunctionTreeEdge" id="r_InferenceJunctionTreeEdge"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_inference_junction_tree_edge.html">InferenceJunctionTreeEdge</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One edge of a junction (clique) tree, joining two maximal cliques.  <a href="struct_inference_junction_tree_edge.html#details">More...</a><br /></td></tr>
 <tr class="memitem:InferenceFactorScore" id="r_InferenceFactorScore"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_inference_factor_score.html">InferenceFactorScore</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The numbers of a factor: what makes a structural factor evaluable (PRD-155).  <a href="class_inference_factor_score.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The numbers of a factor: what makes a structural factor evaluable.  <a href="class_inference_factor_score.html#details">More...</a><br /></td></tr>
 <tr class="memitem:InferenceFunctionScore" id="r_InferenceFunctionScore"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_inference_function_score.html">InferenceFunctionScore</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A score from plain functions, for C++ callers that build a graph from closures.  <a href="class_inference_function_score.html#details">More...</a><br /></td></tr>
 <tr class="memitem:InferenceScore" id="r_InferenceScore"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_inference_score.html">InferenceScore</a></td></tr>
@@ -159,7 +159,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a47492c6307478349bfb154c1c254ee7c" id="r_a47492c6307478349bfb154c1c254ee7c"><td class="memItemLeft" align="right" valign="top">std::ostream &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47492c6307478349bfb154c1c254ee7c">operator&lt;&lt;</a> (std::ostream &amp;out, const <a class="el" href="struct_inference_junction_tree_edge.html">InferenceJunctionTreeEdge</a> &amp;e)</td></tr>
 <tr class="memdesc:a47492c6307478349bfb154c1c254ee7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stream a junction-tree edge (clique pair and its separator).  <br /></td></tr>
 <tr class="memitem:a021531a676dfbeecdd2b9d31558cf54b" id="r_a021531a676dfbeecdd2b9d31558cf54b"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a021531a676dfbeecdd2b9d31558cf54b">register_factor_score</a> (const std::string &amp;type, const std::string &amp;entry_json, <a class="el" href="#a3924d782aca48d1731da3bb7322e50ca">InferenceFactorScoreFactory</a> factory)</td></tr>
-<tr class="memdesc:a021531a676dfbeecdd2b9d31558cf54b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a factor-score type under registry capability <span class="tt">factor_score</span> (PRD-156).  <br /></td></tr>
+<tr class="memdesc:a021531a676dfbeecdd2b9d31558cf54b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a factor-score type under registry capability <span class="tt">factor_score</span>.  <br /></td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a3924d782aca48d1731da3bb7322e50ca" name="a3924d782aca48d1731da3bb7322e50ca"></a>
@@ -261,7 +261,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Register a factor-score type under registry capability <span class="tt">factor_score</span> (PRD-156). </p>
+<p>Register a factor-score type under registry capability <span class="tt">factor_score</span>. </p>
 <p><code class="param">entry_json</code> is the registry entry (label, summary, ...). </p><dl class="section return"><dt>Returns</dt><dd>false if the type is taken. </dd></dl>
 
 </div>

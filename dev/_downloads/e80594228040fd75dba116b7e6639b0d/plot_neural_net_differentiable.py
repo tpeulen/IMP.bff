@@ -1,7 +1,7 @@
 """
-=================================================
+===================================================
 A neural network as a differentiable building block
-=================================================
+===================================================
 
 ``IMP.bff.NeuralNet`` is a small dense network -- the kind that replaces an
 expensive fit with a learned map (the HMM surrogate is built on it) or that

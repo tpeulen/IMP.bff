@@ -172,7 +172,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -394,7 +394,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -653,24 +653,76 @@ backward compatibility yet: names that changed since 0.15.0a1 are listed under
 <a class="reference internal" href="#api-changes-summary">API changes summary</a>, without aliases for the old ones.</p>
 <section id="install">
 <h2>Install<a class="headerlink" href="#install" title="Link to this heading">#</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--pre<span class="w"> </span>imp-bff
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">--pre</span></code> is needed while this is a pre-release. The wheels are also on the
-release page, where pip picks the one for your platform and Python:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--pre<span class="w"> </span><span class="se">\</span>
+<p>The wheels are on the release page; pip picks the one for your platform and
+Python:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--find-links<span class="w"> </span>https://github.com/tpeulen/IMP.bff/releases/expanded_assets/v0.15.0a2<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>imp-bff
+<span class="w">  </span><span class="s2">"imp-bff==0.15.0a2"</span>
 </pre></div>
 </div>
-<p>There are wheels for Python 3.9 to 3.13 on manylinux x86_64, macOS arm64, macOS
+<p><code class="docutils literal notranslate"><span class="pre">imp-bff</span></code> is not on PyPI yet. Once it is, <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--pre</span> <span class="pre">imp-bff</span></code> installs
+it. There are wheels for Python 3.9 to 3.13 on manylinux x86_64, macOS arm64, macOS
 x86_64 and Windows AMD64, and one for Pyodide, so the same core runs in a
 browser. <code class="docutils literal notranslate"><span class="pre">IMP.bff.get_build()</span></code> says <code class="docutils literal notranslate"><span class="pre">&quot;core&quot;</span></code> for them. The IMP module, with
 the restraints, decorators and dye dynamics that need IMP, is built as a conda
-package from <code class="docutils literal notranslate"><span class="pre">conda-recipe/imp</span></code> and says <code class="docutils literal notranslate"><span class="pre">&quot;imp&quot;</span></code>.</p>
+package from <code class="docutils literal notranslate"><span class="pre">conda-recipe/imp</span></code> and says <code class="docutils literal notranslate"><span class="pre">&quot;imp&quot;</span></code>. Other ways to build are on
+the page <a class="reference internal" href="../install.html"><span class="doc">Installation</span></a>.</p>
+</section>
+<section id="what-changes-for-you">
+<h2>What changes for you<a class="headerlink" href="#what-changes-for-you" title="Link to this heading">#</a></h2>
+<p>Coming from 0.15.0a1:</p>
+<ul class="simple">
+<li><p><strong>Accessible volumes, and every distance computed from them, change.</strong> The
+defaults, the obstacle radii and the search along the linker are new (see
+<a class="reference internal" href="#changed">Changed</a>). For the pair of dyes on hGBP1 in the first notebook of the workshop
+the mean distance went from 48.5 to 47.0 angstrom. Compute old results again
+before you compare them with new ones.</p></li>
+<li><p><strong>Polarised decays with a g-factor other than 1 change</strong> if you use
+<code class="xref py py-class docutils literal notranslate"><span class="pre">PhotophysicsAnisotropySpectrumNode</span></code> with <code class="docutils literal notranslate"><span class="pre">l1</span></code> or <code class="docutils literal notranslate"><span class="pre">l2</span></code>: the mixing was
+wrong, by up to 11 % in VH. Fit such data again.</p></li>
+<li><p><strong>Functions that return</strong> <code class="docutils literal notranslate"><span class="pre">Ints</span></code> <strong>or</strong> <code class="docutils literal notranslate"><span class="pre">Floats</span></code> <strong>give numpy arrays in both
+builds.</strong> These are functions of <code class="xref py py-class docutils literal notranslate"><span class="pre">EmbeddingIndex</span></code>,
+<code class="xref py py-class docutils literal notranslate"><span class="pre">ProteinLanguageModel</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceClusters</span></code> and
+<code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDatabase</span></code>, which are new since 0.15.0a1; development builds
+without IMP gave tuples. <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">rows:</span></code> and <code class="docutils literal notranslate"><span class="pre">rows</span> <span class="pre">==</span> <span class="pre">[1,</span> <span class="pre">2]</span></code> do not work on an
+array; write <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">len(rows):</span></code> and <code class="docutils literal notranslate"><span class="pre">list(rows)</span> <span class="pre">==</span> <span class="pre">[1,</span> <span class="pre">2]</span></code>.</p></li>
+<li><p><strong>Without IMP, an index out of range raises an</strong> <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>
+(<code class="xref py py-class docutils literal notranslate"><span class="pre">IndexException</span></code>). It raised a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>
+(<code class="xref py py-class docutils literal notranslate"><span class="pre">ValueException</span></code>).</p></li>
+<li><p><strong>The grid diffusion runs on a GPU only when you ask for it</strong>, with
+<code class="docutils literal notranslate"><span class="pre">enable_gpu()</span></code> or <code class="docutils literal notranslate"><span class="pre">set_compute_backend_propagation(True)</span></code>. The import of
+<code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> no longer moves it to single precision.
+<code class="docutils literal notranslate"><span class="pre">get_compute_backend_propagation()</span></code> says which one is used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_av(...,</span> <span class="pre">lattice_on_source=True)</span></code>, the grid of the labelizer, puts a grid
+point on the attachment point exactly. Builds of the development branch did so in
+single precision; their coordinates differ by up to 2e-6 angstrom.</p></li>
+<li><p><strong>Containers name version 1.18 of the MMFDB dictionary</strong>; 0.15.0a1 named 1.8. The
+terms that <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> writes have been the same since version 1.11.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">labelizer_pair_scores_two_states</span></code> uses <code class="docutils literal notranslate"><span class="pre">n_refine</span></code>, which it ignored: the best
+pairs are computed again with accessible volumes in both conformations. A site
+without an accessible volume is no longer paired.</p></li>
+<li><p>Some names changed or are gone, see <a class="reference internal" href="#api-changes-summary">API changes summary</a>.</p></li>
+</ul>
+<p>Coming from 0.14.3, nearly every name is new:</p>
+<ul class="simple">
+<li><p>The package without IMP did not exist. There was only the module inside IMP.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AV</span></code> is <code class="xref py py-class docutils literal notranslate"><span class="pre">ProbeAccessibleVolumeDecorator</span></code>, <code class="docutils literal notranslate"><span class="pre">AVNetworkRestraint</span></code> is
+<code class="xref py py-class docutils literal notranslate"><span class="pre">ProbeNetworkRestraint</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">IMP.bff.restraints.AVNetworkRestraintWrapper</span></code> is replaced by
+<code class="docutils literal notranslate"><span class="pre">probe_network_restraint_set</span></code>. It returns a restraint set; the wrapper for
+<code class="docutils literal notranslate"><span class="pre">IMP.pmi</span></code> is written out in <code class="docutils literal notranslate"><span class="pre">examples/structure/t4l_pmi.py</span></code>.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">Decay...</span></code> classes and <code class="docutils literal notranslate"><span class="pre">IMP.bff.spectroscopy</span></code> are replaced by
+<code class="xref py py-class docutils literal notranslate"><span class="pre">TCSPCDecay</span></code> and the graph nodes around it.</p></li>
+<li><p>The modules <code class="docutils literal notranslate"><span class="pre">IMP.bff.restraints</span></code>, <code class="docutils literal notranslate"><span class="pre">IMP.bff.spectroscopy</span></code> and
+<code class="docutils literal notranslate"><span class="pre">IMP.bff.tools</span></code> are gone. Every public name is <code class="docutils literal notranslate"><span class="pre">IMP.bff.&lt;Name&gt;</span></code>.</p></li>
+<li><p>The program is <code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">&lt;command&gt;</span></code>; <code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">help</span></code> lists the commands.</p></li>
+</ul>
 </section>
 <section id="changelog">
 <h2>Changelog<a class="headerlink" href="#changelog" title="Link to this heading">#</a></h2>
+<p>New since 0.15.0a1. The
+<a class="reference external" href="https://github.com/tpeulen/IMP.bff/releases/tag/v0.15.0a1">text of that release</a>
+says what came before.</p>
 <p><strong>Single-molecule photon data.</strong> Likelihoods of photon streams, evaluated photon
 by photon: a FRET landscape (<code class="xref py py-class docutils literal notranslate"><span class="pre">FRETLandscapeModel</span></code>, diffusion on a free
 energy discretised with <code class="docutils literal notranslate"><span class="pre">sqra_generator</span></code>) and a network of states
@@ -688,7 +740,8 @@ every stop. Graphs are saved and loaded with their data. Magic-angle data
 <p><strong>Orientation factor.</strong> Averages over any distribution of kappa squared, the
 time-averaged kappa squared of rotating dyes with a surrogate network, and
 time-resolved transfer with the order parameters as inputs of
-<code class="xref py py-class docutils literal notranslate"><span class="pre">FRETSpectrumNode</span></code>.</p>
+<code class="xref py py-class docutils literal notranslate"><span class="pre">FRETSpectrumNode</span></code>. <code class="docutils literal notranslate"><span class="pre">forster_radius_from_curves</span></code> computes a Förster radius
+from two measured spectra.</p>
 <p><strong>Accessible volumes.</strong> One set of defaults and one set of obstacle radii for
 every caller, three ways to lay the grid (anchor-centred with <code class="docutils literal notranslate"><span class="pre">get_av_grid</span></code>,
 on the attachment point with <code class="docutils literal notranslate"><span class="pre">lattice_on_source</span></code>, or aligned to an absolute
@@ -707,6 +760,17 @@ databases in one file, a native homology search, and conservation grades from a
 sequence to the result: <code class="docutils literal notranslate"><span class="pre">compute_consurf</span></code> or <code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">consurf</span></code>. The command
 line has <code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">sequence-db</span></code> and <code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">sequence-search</span></code>. An optional
 protein language model filters the search.</p>
+<p><strong>Structures and motion.</strong> <code class="xref py py-class docutils literal notranslate"><span class="pre">ElasticNetworkModes</span></code> gives the slow motions of a
+structure, for choosing FRET pairs that see them. Coarse-grained contact
+potentials are available on plain arrays as well as IMP objects. Dye diffusion on a
+grid takes a weight field and obeys detailed balance.</p>
+<p><strong>Counterfactuals.</strong> <code class="xref py py-class docutils literal notranslate"><span class="pre">CausalLinearGaussian</span></code>,
+<code class="xref py py-class docutils literal notranslate"><span class="pre">CounterfactualMarkovChain</span></code> and <code class="xref py py-class docutils literal notranslate"><span class="pre">CounterfactualDistanceNetwork</span></code>
+compute what a molecule would have shown under other conditions; the last
+notebook of the workshop explains them.</p>
+<p><strong>Optics.</strong> The focus of a confocal microscope and its collection of polarised
+light (<code class="docutils literal notranslate"><span class="pre">confocal_focus_tensor</span></code>, <code class="docutils literal notranslate"><span class="pre">confocal_collection_tensor</span></code>), Jones matrices of
+folded beam paths, and the mixing factors that follow from them.</p>
 <p><strong>Neural networks.</strong> Training, 4-bit floating-point and ternary weights, GGUF in
 both directions, safetensors and ONNX export. The hidden Markov surrogate moved
 here from tttrlib.</p>
@@ -772,7 +836,8 @@ gone, and the score and acceptable outputs are set per structure
 <code class="docutils literal notranslate"><span class="pre">meanEfficiency</span></code> and <code class="docutils literal notranslate"><span class="pre">sampleDistanceDistInv</span></code>. Use <code class="docutils literal notranslate"><span class="pre">get_av_grid</span></code>,
 <code class="docutils literal notranslate"><span class="pre">add_av_grid_weights</span></code>, <code class="docutils literal notranslate"><span class="pre">get_av_grid_path_lengths</span></code>,
 <code class="docutils literal notranslate"><span class="pre">get_av_grid_mean_distance</span></code>, <code class="docutils literal notranslate"><span class="pre">get_av_grid_mean_efficiency</span></code> and
-<code class="docutils literal notranslate"><span class="pre">get_av_grid_distance_samples</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">get_av_grid_distance_samples</span></code>. If a volume is empty, the two means are NaN and
+there are no samples.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">labelizer_set_av_door</span></code> and <code class="docutils literal notranslate"><span class="pre">labelizer_get_av_door_name</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">DEFAULT_ALLOWED_SPHERE_RADIUS</span></code>.</p></li>
 </ul>
@@ -810,8 +875,14 @@ argument.</p></li>
 <ul class="simple">
 <li><p>CI runs the numerical tests against the IMP module; the wheels get an import
 and symbol check only.</p></li>
-<li><p>The conda packages are not on conda-forge; <code class="docutils literal notranslate"><span class="pre">conda-recipe</span></code> builds the core,
-<code class="docutils literal notranslate"><span class="pre">conda-recipe/imp</span></code> builds IMP with this module in it.</p></li>
+<li><p>There are no conda packages of this version. The channel <code class="docutils literal notranslate"><span class="pre">tpeulen</span></code> has 0.14.3.
+<code class="docutils literal notranslate"><span class="pre">conda-recipe</span></code> builds the core, <code class="docutils literal notranslate"><span class="pre">conda-recipe/imp</span></code> builds IMP with this
+module in it.</p></li>
+<li><p>The wheels are built without tttrlib. In them <code class="xref py py-class docutils literal notranslate"><span class="pre">PDAHistogram</span></code> cannot be
+evaluated and <code class="xref py py-class docutils literal notranslate"><span class="pre">PhotonExperiment</span></code> cannot simulate (<code class="docutils literal notranslate"><span class="pre">get_available()</span></code> is
+false for both), <code class="docutils literal notranslate"><span class="pre">FRETNetworkModel.fit</span></code> and <code class="docutils literal notranslate"><span class="pre">FRETLandscapeModel.fit</span></code> raise an
+error, and <code class="docutils literal notranslate"><span class="pre">HmmSurrogate</span></code> is missing. The conda recipes do not install tttrlib
+either. A build inside IMP links it when it finds it.</p></li>
 </ul>
 </section>
 </section>
@@ -864,6 +935,7 @@ and symbol check only.</p></li>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-changes-for-you">What changes for you</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changelog">Changelog</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#api-changes-summary">API changes summary</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#renamed">Renamed</a></li>

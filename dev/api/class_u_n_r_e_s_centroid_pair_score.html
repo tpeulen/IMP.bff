@@ -113,7 +113,7 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>UNRES side-chain centroid contact energy between two centroids. </p>
 <p>A distance-binned energy per residue-type pair &ndash; the GBV side-chain potential &ndash; which is IMP::core::StatisticalPairScore exactly. The repulsion below <span class="tt">min_dist</span> and the clamp above <span class="tt">max_dist</span> are <b>in the table</b>: the bins below the minimum hold the penalty and the bins above the last measured distance repeat it, so the behaviour is the data's and not a branch in a loop.</p>
-<p>The shipped table is in kcal/mol; multiply the restraint's weight by 0.593 for kT at 298 K, which is what chisurf's <span class="tt">CEPotential</span> did. </p>
+<p>The shipped table is in kcal/mol; divide the restraint's weight by 0.593 for kT at 298 K (1 kT = 0.593 kcal/mol). </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="afeb52fd43e1b51fc9ca724cf2188058f" name="afeb52fd43e1b51fc9ca724cf2188058f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afeb52fd43e1b51fc9ca724cf2188058f">&#9670;&#160;</a></span>UNRESCentroidPairScore() <span class="overload">[1/2]</span></h2>

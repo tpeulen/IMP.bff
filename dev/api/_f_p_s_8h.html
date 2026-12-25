@@ -164,7 +164,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a90c1fa743ad6c219ec3a78a1617a2ff5" id="r_a90c1fa743ad6c219ec3a78a1617a2ff5"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_f_p_s_field.html">FPSField</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90c1fa743ad6c219ec3a78a1617a2ff5">fps_document_fields</a> ()</td></tr>
 <tr class="memdesc:a90c1fa743ad6c219ec3a78a1617a2ff5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The fields an fps.json carries at the top level, beside its three sections.  <br /></td></tr>
 <tr class="memitem:a87a6b18f3cdd2112ab18f4d15f3c86e7" id="r_a87a6b18f3cdd2112ab18f4d15f3c86e7"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_f_p_s_field.html">FPSField</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87a6b18f3cdd2112ab18f4d15f3c86e7">fps_project_fields</a> ()</td></tr>
-<tr class="memdesc:a87a6b18f3cdd2112ab18f4d15f3c86e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The fields of the <span class="tt">Project</span> section: what binds one run together (PRD-121 G1).  <br /></td></tr>
+<tr class="memdesc:a87a6b18f3cdd2112ab18f4d15f3c86e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The fields of the <span class="tt">Project</span> section: what binds one run together.  <br /></td></tr>
 <tr class="memitem:a6aa94002be76a1a3d89135f3f6193efe" id="r_a6aa94002be76a1a3d89135f3f6193efe"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_f_p_s_field.html">FPSField</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6aa94002be76a1a3d89135f3f6193efe">fps_mode_parameter_fields</a> ()</td></tr>
 <tr class="memdesc:a6aa94002be76a1a3d89135f3f6193efe"><td class="mdescLeft">&#160;</td><td class="mdescRight">One mode's block of <span class="tt">Project.parameters</span> &ndash; FPS's <span class="tt">FPSParameters</span>.  <br /></td></tr>
 <tr class="memitem:a19bba64a9ba37f3a3ffe7fe2ce8ebb35" id="r_a19bba64a9ba37f3a3ffe7fe2ce8ebb35"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; <a class="el" href="struct_f_p_s_field.html">FPSField</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19bba64a9ba37f3a3ffe7fe2ce8ebb35">fps_conversion_fields</a> ()</td></tr>
@@ -394,7 +394,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p><span class="tt">distance_type</span> values and their flrCIF spellings. </p>
-<p><span class="tt">RDAMean</span> = <picture><source srcset="form_0_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\langle R_{DA}\rangle$" src="form_0.png"/></picture>, <span class="tt">RDAMeanE</span> = <picture><source srcset="form_382_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\langle R_{DA}\rangle_E$" src="form_382.png"/></picture>, <span class="tt">Rmp</span> = <picture><source srcset="form_1_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{mp}$" src="form_1.png"/></picture>. </p>
+<p><span class="tt">RDAMean</span> = <picture><source srcset="form_0_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\langle R_{DA}\rangle$" src="form_0.png"/></picture>, <span class="tt">RDAMeanE</span> = <picture><source srcset="form_387_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\langle R_{DA}\rangle_E$" src="form_387.png"/></picture>, <span class="tt">Rmp</span> = <picture><source srcset="form_1_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_{mp}$" src="form_1.png"/></picture>. </p>
 
 </div>
 </div>
@@ -532,7 +532,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>The fields of the <span class="tt">Project</span> section: what binds one run together (PRD-121 G1). </p>
+<p>The fields of the <span class="tt">Project</span> section: what binds one run together. </p>
 <p>Three of them (<span class="tt">parameters</span>, <span class="tt">conversion</span>, <span class="tt">av</span>) are nested objects whose own tables are <a class="el" href="#a6aa94002be76a1a3d89135f3f6193efe" title="One mode&#39;s block of Project.parameters – FPS&#39;s FPSParameters.">fps_mode_parameter_fields</a>, <a class="el" href="#a19bba64a9ba37f3a3ffe7fe2ce8ebb35" title="Project.conversion – FPS&#39;s ConversionParameters.">fps_conversion_fields</a> and <a class="el" href="#aed4eebe8dea78707b0cc1d62bf9eb9af" title="Project.av – FPS&#39;s AVGlobalParameters.">fps_av_global_fields</a>. #IMP::bff::FPSProject is the typed form. </p>
 
 </div>

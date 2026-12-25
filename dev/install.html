@@ -10,12 +10,12 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="install.html" />
 <meta property="og:site_name" content="IMP.bff" />
-<meta property="og:description" content="IMP.bff is installed from prebuilt binaries using the Conda package manager. Conda is included as part of the Anaconda Python distribution, which you can download from https://docs.continuum.io/ana..." />
+<meta property="og:description" content="IMP.bff exists as two packages. Both are imported as IMP.bff, and both own the same files, so install one or the other, not both.,, package, what it is,,, imp-bff, The core, without IMP: accessible..." />
 <meta property="og:image:width" content="1146" />
 <meta property="og:image:height" content="600" />
-<meta property="og:image" content="_images/social_previews/summary_install_025c7b4d.png" />
-<meta property="og:image:alt" content="IMP.bff is installed from prebuilt binaries using the Conda package manager. Conda is included as part of the Anaconda Python distribution, which you can download from https://docs.continuum.io/ana..." />
-<meta name="description" content="IMP.bff is installed from prebuilt binaries using the Conda package manager. Conda is included as part of the Anaconda Python distribution, which you can download from https://docs.continuum.io/ana..." />
+<meta property="og:image" content="_images/social_previews/summary_install_56a1e869.png" />
+<meta property="og:image:alt" content="IMP.bff exists as two packages. Both are imported as IMP.bff, and both own the same files, so install one or the other, not both.,, package, what it is,,, imp-bff, The core, without IMP: accessible..." />
+<meta name="description" content="IMP.bff exists as two packages. Both are imported as IMP.bff, and both own the same files, so install one or the other, not both.,, package, what it is,,, imp-bff, The core, without IMP: accessible..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>Installation &#8212; IMP.bff vdev</title>
@@ -80,7 +80,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Workshop: from a structure to a measured ensemble" href="workshop/index.html" />
-    <link rel="prev" title="Getting Started" href="getting_started.html" />
+    <link rel="prev" title="Getting started" href="getting_started.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -174,7 +174,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -396,7 +396,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -646,42 +646,79 @@
                   
   <section id="Installation">
 <h1>Installation<a class="headerlink" href="#Installation" title="Link to this heading">#</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> is installed from prebuilt binaries using the <a class="reference external" href="https://docs.conda.io">Conda</a> package manager. Conda is included as part of the Anaconda Python distribution, which you can download from <a class="reference external" href="https://docs.continuum.io/anaconda/install">https://docs.continuum.io/anaconda/install</a>. Anaconda is a Python distribution specifically designed for scientific applications, with many of the most popular mathematical and scientific packages preinstalled. Alternatively, <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> can be installed in a Miniconda distribuition (available from
-<a class="reference external" href="https://docs.conda.io/en/latest/miniconda.html">https://docs.conda.io/en/latest/miniconda.html</a>). Miniconda includes only Python itself, plus the Conda package manager. Miniconda offers a much smaller initial download, with the ability to then install only the packages you want.</p>
-<section id="Binaries">
-<h2>Binaries<a class="headerlink" href="#Binaries" title="Link to this heading">#</a></h2>
-<ol class="arabic simple">
-<li><p>Begin by installing a recent 64 bit, Python 3.x version of either Anaconda or Miniconda.</p></li>
-<li><p>Open a command line terminal and type the following command</p></li>
-</ol>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>imp.bff
+<p><code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> exists as two packages. Both are imported as <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code>, and both own the same files, so install one or the other, not both.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>package</p></th>
+<th class="head"><p>what it is</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">imp-bff</span></code></p></td>
+<td><p>The core, without IMP: accessible volumes, rotamer libraries, dye diffusion, the labelling-site score, decay, FCS and photon models, and the fitting code. It needs only Python and numpy.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">imp</span></code> with this module in it</p></td>
+<td><p>The IMP module: the same library built inside the <a class="reference external" href="https://integrativemodeling.org">Integrative Modeling Platform</a>, with restraints, decorators on IMP particles, docking and the molecular dynamics of attached dyes.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">IMP.bff.get_build()</span></code> says which one is installed, <code class="docutils literal notranslate"><span class="pre">&quot;core&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;imp&quot;</span></code>.</p>
+<section id="The-core-from-a-wheel">
+<h2>The core from a wheel<a class="headerlink" href="#The-core-from-a-wheel" title="Link to this heading">#</a></h2>
+<p>The wheels are attached to the <a class="reference external" href="https://github.com/tpeulen/IMP.bff/releases">releases on GitHub</a>. There are wheels for Python 3.9 to 3.13 on Linux (x86_64, glibc 2.28 or newer), macOS 11 or newer (arm64 and x86_64) and Windows (64 bit). pip picks the right one from the release page:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--find-links<span class="w"> </span>https://github.com/tpeulen/IMP.bff/releases/expanded_assets/v0.15.0a2<span class="w"> </span><span class="s2">"imp-bff==0.15.0a2"</span>
 </pre></div>
 </div>
-<p>This will install a version of <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> compiled with the latest version of IMP. Alternatively you can request a version that is compiled for a specific IMP version with the command</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>tpeulen<span class="w"> </span>imp.bff<span class="w"> </span><span class="nv">imp</span><span class="o">=</span><span class="m">2</span>.17
+<p>Check the installation:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import IMP.bff; print(IMP.bff.get_build(), IMP.bff.get_module_version())"</span>
 </pre></div>
 </div>
-<p>where <code class="docutils literal notranslate"><span class="pre">2.17</span></code> should be replaced with the particular IMP version you want to target. We build packages for IMP 2.17 and above for Linux, Windows, and macOS (x86). Because different IMP releases are not binary compatible with each other, <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> can only work with the particular IMP version it was compiled with.</p>
-<div class="admonition note">
-<p>Future IMP.bff releases may be distributed together with IMP.</p>
-</div>
-<ol class="arabic simple" start="3">
-<li><p>Optionally verify your installation using the unit-test that ship with the <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> git repository by typing the following commands:</p></li>
-</ol>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>install<span class="w"> </span>nose<span class="w"> </span>git
-git<span class="w"> </span>clone<span class="w"> </span>https://github.com/tpeulen/IMP.bff
-<span class="nb">cd</span><span class="w"> </span>bff/test
-nosetests
+<p>prints <code class="docutils literal notranslate"><span class="pre">core</span> <span class="pre">0.15.0a2</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">imp-bff</span></code> is not on PyPI yet. Once it is, this is enough:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--pre<span class="w"> </span>imp-bff
 </pre></div>
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">nosetests</span></code> command verifies that <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> produces consistent results.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--pre</span></code> is needed for as long as the version is a pre-release.</p>
+<p>Two extras add packages: <code class="docutils literal notranslate"><span class="pre">&quot;imp-bff[notebooks]==0.15.0a2&quot;</span></code> what the notebooks import (Jupyter, matplotlib, scipy, scikit-learn, pandas, tttrlib, py3Dmol and nglview), and <code class="docutils literal notranslate"><span class="pre">&quot;imp-bff[gpu]==0.15.0a2&quot;</span></code> the <code class="docutils literal notranslate"><span class="pre">wgpu</span></code> library for computations on a GPU. With it, neural networks run on the GPU. The diffusion on a grid stays on the CPU, in double precision, until you call <code class="docutils literal notranslate"><span class="pre">IMP.bff.enable_gpu()</span></code>.</p>
 </section>
-<section id="Compilation">
-<h2>Compilation<a class="headerlink" href="#Compilation" title="Link to this heading">#</a></h2>
-<p>A second option is to compile <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> from source. This provides more flexibility, but it is much more work, and there is rarely a need for anyone but advanced users to compile from source. <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> can be compiled and installed using the source code provided in the git repository. The continuous integration pipeline in <code class="docutils literal notranslate"><span class="pre">.github/workflows/ci.yml</span></code> can serve as a reference for compilation. As an IMP module <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> can be compiled either together with IMP or out of tree
-(<a class="reference external" href="https://integrativemodeling.org/2.17.0/doc/manual/outoftree.html">https://integrativemodeling.org/2.17.0/doc/manual/outoftree.html</a>).</p>
-<p>On windows <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> is compiled with the <a class="reference external" href="https://visualstudio.microsoft.com">Visual Studio 2019</a>. For compilation the Visual Studio Community edition is sufficient. In addition to Visual Studio the libraries and the include files as listed above need to be installed. The prebuilt binaries are compiled on Windows 10 with using 64bit anaconda Python environments <a class="reference external" href="https://docs.conda.io/en/latest/miniconda.html">miniconda</a> using the conda build recipe that is provided with the source code
-in the <code class="docutils literal notranslate"><span class="pre">conda-recipe</span></code> folder or take a look at the <code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code> that is used to create a Windows build environment. For MacOS the prebuilt binaries are compiled on MacOS 10.14 with the Apple clang compiler using a anaconda distribution and the provided <code class="docutils literal notranslate"><span class="pre">conda-recipe</span></code>. The Linux prebuilt binaries are compiled on Ubuntu 18.04 in an anaconda distribution and the provided <code class="docutils literal notranslate"><span class="pre">conda-recipe</span></code>.</p>
+<section id="Data">
+<h2>Data<a class="headerlink" href="#Data" title="Link to this heading">#</a></h2>
+<p>The wheel holds the small tables. The rotamer libraries and the coarse-grained probe inputs (62 MB) are downloaded into a cache of the user when they are first needed. To get all of them at once, for example before going offline:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>imp_bff_fetch_data
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">IMP_BFF_CACHE</span></code> names another directory for the cache.</p>
+</section>
+<section id="The-core-from-source">
+<h2>The core from source<a class="headerlink" href="#The-core-from-source" title="Link to this heading">#</a></h2>
+<p>This needs a C++17 compiler, CMake 3.18 or newer, and the headers of Boost, Eigen 3 and cereal. pip fetches SWIG and the other build tools itself. With the headers from conda-forge:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/tpeulen/IMP.bff
+<span class="nb">cd</span><span class="w"> </span>IMP.bff
+conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>libboost-devel<span class="w"> </span>eigen<span class="w"> </span>cereal
+<span class="nv">CMAKE_PREFIX_PATH</span><span class="o">=</span><span class="nv">$CONDA_PREFIX</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">standalone/README.md</span></code> describes the build without pip.</p>
+<p>The wheels, and a build with the commands above, do not contain tttrlib. Without it, <code class="docutils literal notranslate"><span class="pre">PDAHistogram</span></code>, <code class="docutils literal notranslate"><span class="pre">PhotonExperiment</span></code>, <code class="docutils literal notranslate"><span class="pre">HmmSurrogate</span></code> and the <code class="docutils literal notranslate"><span class="pre">fit</span></code> methods of <code class="docutils literal notranslate"><span class="pre">FRETNetworkModel</span></code> and <code class="docutils literal notranslate"><span class="pre">FRETLandscapeModel</span></code> are not available. The CMake option <code class="docutils literal notranslate"><span class="pre">IMPBFF_WITH_TTTRLIB_SIMULATION=ON</span></code> links tttrlib, which must then be installed with its CMake files. A build inside IMP links tttrlib when it finds the library and its headers; the recipe below does not install it.</p>
+</section>
+<section id="The-IMP-module">
+<h2>The IMP module<a class="headerlink" href="#The-IMP-module" title="Link to this heading">#</a></h2>
+<p>There is no binary package of this version for IMP. The conda channel <code class="docutils literal notranslate"><span class="pre">tpeulen</span></code> still holds 0.14.3 for Linux, Windows and macOS on x86_64 (<code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">-c</span> <span class="pre">tpeulen</span> <span class="pre">-c</span> <span class="pre">conda-forge</span> <span class="pre">imp.bff</span></code>); this documentation does not describe that version, and there is no package for macOS on arm64. The version described here is built together with IMP, in one of two ways.</p>
+<p><strong>As a conda package.</strong> <code class="docutils literal notranslate"><span class="pre">conda-recipe/imp</span></code> builds IMP 2.25 with this module and the modules it needs, and leaves out the rest of IMP. In a clone of the repository:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>rattler-build
+rattler-build<span class="w"> </span>build<span class="w"> </span>--recipe<span class="w"> </span>conda-recipe/imp/recipe.yaml<span class="w"> </span>--channel<span class="w"> </span>conda-forge<span class="w"> </span>--output-dir<span class="w"> </span>imp-bld
+conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>imp-bff<span class="w"> </span>--strict-channel-priority<span class="w"> </span>-c<span class="w"> </span>./imp-bld<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>imp
+conda<span class="w"> </span>activate<span class="w"> </span>imp-bff
+<span class="nb">export</span><span class="w"> </span><span class="nv">IMP_DATA</span><span class="o">=</span><span class="nv">$CONDA_PREFIX</span>/share/IMP
+</pre></div>
+</div>
+<p><strong>In the source tree of IMP.</strong> Put a clone of this repository in the place of <code class="docutils literal notranslate"><span class="pre">modules/bff</span></code> of the IMP sources, and configure and build IMP as <a class="reference external" href="https://integrativemodeling.org/2.25.0/doc/manual/installation.html">its manual</a> describes:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/tpeulen/IMP.bff<span class="w"> </span>imp/modules/bff
+python<span class="w"> </span>imp/modules/bff/utility/data_registry.py<span class="w"> </span>--fetch<span class="w"> </span>imp/modules/bff/data
+</pre></div>
+</div>
+<p>The second line downloads the rotamer libraries, which are not in the repository.</p>
 </section>
 </section>
 
@@ -701,7 +738,7 @@ in the <code class="docutils literal notranslate"><span class="pre">conda-recipe
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Getting Started</p>
+        <p class="prev-next-title">Getting started</p>
       </div>
     </a>
     <a class="right-next"
@@ -732,8 +769,10 @@ in the <code class="docutils literal notranslate"><span class="pre">conda-recipe
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Binaries">Binaries</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Compilation">Compilation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#The-core-from-a-wheel">The core from a wheel</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Data">Data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#The-core-from-source">The core from source</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#The-IMP-module">The IMP module</a></li>
 </ul>
   </nav></div>
 

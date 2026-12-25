@@ -81,7 +81,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Scoring a coarse-grained protein" href="structure_potentials.html" />
-    <link rel="prev" title="Accessible Volumes" href="structure_accessible_volumes.html" />
+    <link rel="prev" title="Inter-label distance restraint" href="structure_distance_restraints.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -175,7 +175,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -397,7 +397,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -579,24 +579,44 @@
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../quickstart_core.html">Quickstart — the core, with no IMP</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../concepts/index.html">Concepts</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/fret.html">Förster resonance energy transfer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/fcs.html">Fluorescence correlation spectroscopy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../glossary.html">Glossary</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Structural modeling</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="structure_path_search.html">Path search</a></li>
 <li class="toctree-l2"><a class="reference internal" href="structure_accessible_volumes.html">Accessible Volumes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="structure_distance_restraints.html">Inter-label distance restraint</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Explicit dyes: labelling, rotamer libraries and FRET</a></li>
 <li class="toctree-l2"><a class="reference internal" href="structure_potentials.html">Scoring a coarse-grained protein</a></li>
 <li class="toctree-l2"><a class="reference internal" href="structure_label_sites.html">Choosing where to put the dye</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../fcs/index.html">Fluorescence correlation spectroscopy</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../intensity/index.html">Intensity-based spectroscopy</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../intensity/intensity_pda.html">Photon distribution analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../fcs/index.html">Analysis of correlation curves</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../fcs/fcs_chisurf.html">Fluorescence correlation spectroscopy analysis in ChiSurf</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="simple">
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="../fcs/fcs_two_state_systems.html">Two-state system</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../single-molecule/index.html">Single molecule spectroscopy</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../single-molecule/single_molecule_experiment_simulation.html">Simulating confocal smFRET experiments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../single-molecule/single_molecule_burst_analysis.html">Burst Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../single-molecule/single_molecule_fret_lines.html">FRET-lines</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../imaging/index.html">Fluorescence imaging</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../imaging/smlm.html">SMLM particle scoring and selective averaging</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../input_output/index.html">Photon data</a></li>
 </ul>
 </div>
 </nav></div>
@@ -664,10 +684,10 @@
 <h1>Explicit dyes: labelling, rotamer libraries and FRET<a class="headerlink" href="#Explicit-dyes:-labelling,-rotamer-libraries-and-FRET" title="Link to this heading">#</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> models a fluorescent label in two ways. The <strong>accessible volume</strong> (AV, see <em>Accessible volumes</em>) treats the dye as a point on a flexible linker and enumerates where it can go. The <strong>explicit dye</strong> route (the <code class="docutils literal notranslate"><span class="pre">cgprobe</span></code> layer) places an atomistic dye + linker on a residue, either from a <strong>rotamer library</strong> (FRETpredict’s libraries ship as module data) or by <strong>sampling the linker degrees of freedom</strong>, and scores each conformer against the protein. This page walks the explicit route
 with the flat <code class="docutils literal notranslate"><span class="pre">IMP.bff.*</span></code> API; everything shown here is reachable as <code class="docutils literal notranslate"><span class="pre">IMP.bff.&lt;Name&gt;</span></code> (the sub-packages are just where the code lives).</p>
-<p>Physics pins behind this page (PRD-107): rotamer FRET reproduces FRETpredict on its Hsp90 and pp11 references (<code class="docutils literal notranslate"><span class="pre">test/cgprobe/rotamer/test_fretpredict_pins.py</span></code>), and the invariants of κ², R0, the FRET regimes and the kinetic master equation are asserted in <code class="docutils literal notranslate"><span class="pre">test/cgprobe/test_physics_invariants.py</span></code>.</p>
+<p>Tests behind this page: rotamer FRET reproduces FRETpredict on its Hsp90 and pp11 references (<code class="docutils literal notranslate"><span class="pre">test/cgprobe/rotamer/test_fretpredict_pins.py</span></code>), and the invariants of κ², R0, the FRET regimes and the kinetic master equation are asserted in <code class="docutils literal notranslate"><span class="pre">test/cgprobe/test_physics_invariants.py</span></code>.</p>
 <section id="1.-Label-a-structure-with-an-explicit-dye">
 <h2>1. Label a structure with an explicit dye<a class="headerlink" href="#1.-Label-a-structure-with-an-explicit-dye" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">attach_probes</span></code> moves a dye hierarchy (read from MOL2 or PDB) into the backbone frame of a residue (origin CA, x along CA→N, y in the N–CA–C plane) and, on request, strips the residue’s side chain first. Note the keep-set: cgprobe keeps <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">CA</span> <span class="pre">C</span> <span class="pre">O</span> <span class="pre">OXT</span></code> and <strong>strips CB</strong>, because the explicit linker is built off CA and replaces the whole side chain; the AV convention keeps CB. Both go through one strip engine (<code class="docutils literal notranslate"><span class="pre">IMP.bff.strip_hierarchy</span></code>, PRD-106).</p>
+<p><code class="docutils literal notranslate"><span class="pre">attach_probes</span></code> moves a dye hierarchy (read from MOL2 or PDB) into the backbone frame of a residue (origin CA, x along CA→N, y in the N–CA–C plane) and, on request, strips the residue’s side chain first. Note the keep-set: cgprobe keeps <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">CA</span> <span class="pre">C</span> <span class="pre">O</span> <span class="pre">OXT</span></code> and <strong>strips CB</strong>, because the explicit linker is built off CA and replaces the whole side chain; the AV convention keeps CB. Both go through one function (<code class="docutils literal notranslate"><span class="pre">IMP.bff.strip_hierarchy</span></code>).</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -703,14 +723,14 @@ dye atoms: 83 site keep-set: (&#39;N&#39;, &#39;CA&#39;, &#39;C&#39;, &#39;O&#39
 <section id="2.-Rotamer-libraries">
 <h2>2. Rotamer libraries<a class="headerlink" href="#2.-Rotamer-libraries" title="Link to this heading">#</a></h2>
 <p>The FRETpredict rotamer libraries are IMP.bff module data (<code class="docutils literal notranslate"><span class="pre">data/rotamer_library</span></code>). A library name selects the dye, the linker and the clustering cutoff; the cutoff in the name is honoured (<code class="docutils literal notranslate"><span class="pre">cutoff10</span></code> = 711 rotamers for Alexa488 C1R, <code class="docutils literal notranslate"><span class="pre">cutoff30</span></code> = 33 — the default).</p>
-<p>The libraries ship as one <strong>``.drot.pto``</strong> container per family (PRD-118): a PTO/EBML document holding, per library, the template, the Z-matrix and, per conformer, its own base coordinates, bond lengths, bond angles and dihedrals. Two things follow. It is <em>self-contained</em> — atom names, residue names and elements ride inside it, so unlike the BinaryCIF frame store it needs no <code class="docutils literal notranslate"><span class="pre">.pdb</span></code> beside it — and a conformer <em>is</em> a dihedral vector, which is what continuous side-chain sampling needs. It is
-also lossless: rebuilding a conformer reproduces the source to ~1e-6 Å, which is what keeps the FRETpredict parity pins inside their 1e-5 tolerance, at ~0.65× the size of the BinaryCIF of the same ensemble (which still ships, and still reads).</p>
-<p>Building a library from a trajectory is one program — <code class="docutils literal notranslate"><span class="pre">.bcif</span></code>, <code class="docutils literal notranslate"><span class="pre">.dcd</span></code> and (through mdtraj) <code class="docutils literal notranslate"><span class="pre">.xtc</span></code> all read:</p>
+<p>The libraries ship as one <strong>``.drot.pto``</strong> container per family: a PTO/EBML document holding, per library, the template, the Z-matrix and, per conformer, its own base coordinates, bond lengths, bond angles and dihedrals. Two things follow. It is <em>self-contained</em> — atom names, residue names and elements ride inside it, so unlike the BinaryCIF frame store it needs no <code class="docutils literal notranslate"><span class="pre">.pdb</span></code> beside it — and a conformer <em>is</em> a dihedral vector, which is what continuous side-chain sampling needs. It is also
+lossless: rebuilding a conformer reproduces the source to ~1e-6 Å, which is what keeps the FRETpredict parity pins inside their 1e-5 tolerance, at ~0.65× the size of the BinaryCIF of the same ensemble (which still ships, and still reads).</p>
+<p>Building a library from a trajectory is one program — it reads <code class="docutils literal notranslate"><span class="pre">.bcif</span></code>, <code class="docutils literal notranslate"><span class="pre">.dcd</span></code> and <code class="docutils literal notranslate"><span class="pre">.xtc</span></code>:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>imp_bff traj2drot lib.bcif lib.drot --top lib.pdb --weights lib_weights.txt
 imp_bff traj2drot raw.dcd  lib.drot --top lib.pdb --cluster 1.0
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">--cluster</span> <span class="pre">A</span></code> takes PRD-118’s raw-MD path: the frames are leader-clustered by <code class="docutils literal notranslate"><span class="pre">cluster_frames_leader</span></code> — the algorithm FRETpredict’s own libraries were built with — the leaders become the rotamers and the cluster populations the weights. A path is a library name everywhere a name is taken, so a library you just built drops straight into <code class="docutils literal notranslate"><span class="pre">ProbeRotamerEnsemble.from_site</span></code> and <code class="docutils literal notranslate"><span class="pre">ProbeRotamer</span></code>; <code class="docutils literal notranslate"><span class="pre">examples/structure/drot_rotamer_library.py</span></code> runs that path end to end.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--cluster</span> <span class="pre">A</span></code> takes a raw trajectory: the frames are leader-clustered by <code class="docutils literal notranslate"><span class="pre">cluster_frames_leader</span></code> — the algorithm FRETpredict’s own libraries were built with — the leaders become the rotamers and the cluster populations the weights. A path is a library name everywhere a name is taken, so a library you just built drops straight into <code class="docutils literal notranslate"><span class="pre">ProbeRotamerEnsemble.from_site</span></code> and <code class="docutils literal notranslate"><span class="pre">ProbeRotamer</span></code>; <code class="docutils literal notranslate"><span class="pre">examples/structure/drot_rotamer_library.py</span></code> runs that path end to end.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
 </pre></div>
@@ -814,8 +834,8 @@ E (kinetic, donor exchange): 0.6167689346520641
 </section>
 <section id="6.-Sampling-the-linker-yourself">
 <h2>6. Sampling the linker yourself<a class="headerlink" href="#6.-Sampling-the-linker-yourself" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">LinkerSampler</span></code> / <code class="docutils literal notranslate"><span class="pre">generate_linker_rotamers</span></code> Metropolis-sample a dye’s linker torsions and bond angles (bonded 1-2/1-3/1-4 pairs excluded from the LJ score), cluster the frames and Boltzmann-weight the clusters; <code class="docutils literal notranslate"><span class="pre">run_torsion_rrt</span></code> and <code class="docutils literal notranslate"><span class="pre">run_rigid_body_rrt</span></code> grow collision-free trees. Real stochastic dynamics of an attached dye – Langevin-thermostat MD or Brownian dynamics on the dye force field with the protein as soft-sphere obstacles – is <code class="docutils literal notranslate"><span class="pre">AttachedProbeDynamics</span></code>
-(<code class="docutils literal notranslate"><span class="pre">integrator=&quot;md&quot;|&quot;bd&quot;</span></code>; thermodynamic pins in <code class="docutils literal notranslate"><span class="pre">test/cgprobe/test_langevin_sampler.py</span></code>). The command line (<code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">--help</span></code>) drives the same code; <code class="docutils literal notranslate"><span class="pre">examples/structure/hgbp1_explicit_dye_fret.py</span></code> strings ensembles, FRET, an fps.json with <code class="docutils literal notranslate"><span class="pre">R1</span></code> positions and a Langevin run together.</p>
+<p><code class="docutils literal notranslate"><span class="pre">generate_linker_rotamers</span></code> Metropolis-samples a dye’s linker torsions and bond angles (bonded 1-2/1-3/1-4 pairs excluded from the LJ score), clusters the frames and Boltzmann-weights the clusters; <code class="docutils literal notranslate"><span class="pre">grow_torsion_rrt</span></code> and <code class="docutils literal notranslate"><span class="pre">grow_rigid_body_rrt</span></code> grow collision-free trees. Real stochastic dynamics of an attached dye – Langevin-thermostat MD or Brownian dynamics on the dye force field with the protein as soft-sphere obstacles – is <code class="docutils literal notranslate"><span class="pre">AttachedProbeDynamics</span></code> (<code class="docutils literal notranslate"><span class="pre">integrator=&quot;md&quot;|&quot;bd&quot;</span></code>;
+thermodynamic pins in <code class="docutils literal notranslate"><span class="pre">test/cgprobe/test_langevin_sampler.py</span></code>). The command line (<code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">--help</span></code>) drives the same code; <code class="docutils literal notranslate"><span class="pre">examples/structure/hgbp1_explicit_dye_fret.py</span></code> strings ensembles, FRET, an fps.json with <code class="docutils literal notranslate"><span class="pre">R1</span></code> positions and a Langevin run together.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
 </pre></div>
@@ -859,12 +879,12 @@ E (kinetic, donor exchange): 0.6167689346520641
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="structure_accessible_volumes.html"
+       href="structure_distance_restraints.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Accessible Volumes</p>
+        <p class="prev-next-title">Inter-label distance restraint</p>
       </div>
     </a>
     <a class="right-next"

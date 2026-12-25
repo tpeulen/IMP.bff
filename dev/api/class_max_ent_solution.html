@@ -105,7 +105,6 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a4de5ef27ad0611b750aee0fdbf6ff843" id="r_a4de5ef27ad0611b750aee0fdbf6ff843"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4de5ef27ad0611b750aee0fdbf6ff843">chisq</a> = 0.0</td></tr>
 <tr class="memitem:a2aa4c389f79972eb7d9ff3a5419fdbc3" id="r_a2aa4c389f79972eb7d9ff3a5419fdbc3"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2aa4c389f79972eb7d9ff3a5419fdbc3">entropy</a> = 0.0</td></tr>
 <tr class="memitem:a4ecc53aeac8f0af3c76236553c36d1ad" id="r_a4ecc53aeac8f0af3c76236553c36d1ad"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ecc53aeac8f0af3c76236553c36d1ad">objective</a> = 0.0</td></tr>
-<tr class="memdesc:a4ecc53aeac8f0af3c76236553c36d1ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">chisq - nu * entropy at the amplitudes.  <br /></td></tr>
 <tr class="memitem:ad59bca5f0523d8c409cbc7a2c7214b31" id="r_ad59bca5f0523d8c409cbc7a2c7214b31"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad59bca5f0523d8c409cbc7a2c7214b31">early_stop_amplitudes</a></td></tr>
 <tr class="memitem:a14d792391f75b907ed8a9bc0780dfecb" id="r_a14d792391f75b907ed8a9bc0780dfecb"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14d792391f75b907ed8a9bc0780dfecb">early_stop_chisq</a> = 0.0</td></tr>
 <tr class="memitem:a361aa75fe1f8ea3a66f1fb73324673f8" id="r_a361aa75fe1f8ea3a66f1fb73324673f8"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a361aa75fe1f8ea3a66f1fb73324673f8">early_stop_entropy</a> = 0.0</td></tr>
@@ -324,8 +323,7 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-
-<p>chisq - nu * entropy at the amplitudes. </p>
+<p>chisq - nu/2 * entropy at the amplitudes; from <a class="el" href="_max_ent_8h.html#acb805aeffcaac7fb3ba7a9f2d190de48" title="Maximum-entropy inversion of a linear model.">maxent_invert()</a>, which passes 2 nu^2, this is chisq - nu^2 * entropy. </p>
 
 </div>
 </div>

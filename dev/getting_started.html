@@ -6,19 +6,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta property="og:title" content="Getting Started" />
+<meta property="og:title" content="Getting started" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="getting_started.html" />
 <meta property="og:site_name" content="IMP.bff" />
-<meta property="og:description" content="IMP.bff is an open source framework for Bayesian modeling of fluorescence data. BFF provides various tools for data processing and preprocessing. IMP.bff is not an application in the traditional se..." />
+<meta property="og:description" content="IMP.bff is an open source library for Bayesian modeling of fluorescence data. It computes where a fluorescent label can be on a molecule, which distances and signals follow from that, and how well ..." />
 <meta property="og:image:width" content="1146" />
 <meta property="og:image:height" content="600" />
-<meta property="og:image" content="_images/social_previews/summary_getting_started_0a160949.png" />
-<meta property="og:image:alt" content="IMP.bff is an open source framework for Bayesian modeling of fluorescence data. BFF provides various tools for data processing and preprocessing. IMP.bff is not an application in the traditional se..." />
-<meta name="description" content="IMP.bff is an open source framework for Bayesian modeling of fluorescence data. BFF provides various tools for data processing and preprocessing. IMP.bff is not an application in the traditional se..." />
+<meta property="og:image" content="_images/social_previews/summary_getting_started_80b289f5.png" />
+<meta property="og:image:alt" content="IMP.bff is an open source library for Bayesian modeling of fluorescence data. It computes where a fluorescent label can be on a molecule, which distances and signals follow from that, and how well ..." />
+<meta name="description" content="IMP.bff is an open source library for Bayesian modeling of fluorescence data. It computes where a fluorescent label can be on a molecule, which distances and signals follow from that, and how well ..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>Getting Started &#8212; IMP.bff vdev</title>
+    <title>Getting started &#8212; IMP.bff vdev</title>
   
   
   
@@ -174,7 +174,7 @@
     
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="#" aria-current="page">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -396,7 +396,7 @@
     
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="#" aria-current="page">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -616,7 +616,7 @@
         <i class="fa-solid fa-house"></i>
       </a>
     </li>
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Getting Started</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Getting started</span></li>
   </ul>
 </nav>
 </div>
@@ -633,29 +633,73 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="Getting-Started">
-<h1>Getting Started<a class="headerlink" href="#Getting-Started" title="Link to this heading">#</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> is an open source framework for Bayesian modeling of fluorescence data. BFF provides various tools for data processing and preprocessing. IMP.bff is not an application in the traditional sense: there is no program called <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> that you run. <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> is a collection of libraries and different programs written in C++ and the Python programming language. Those libraries and programs can easily be chained together to create tools and pipelines for integrative modeling with
-fluorescence information with the integrative modeling platform (IMP). Don’t worry, you don’t need to know anything about Python programming to use existing simulation pipelines. You can use the existing application examples as templates.</p>
-<p>On the other hand, if you do not mind doing a little programming, this approach gives you enormous power and flexibility. Your script has complete access to the entire IMP and <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> application programming interface (API), as well as the full power of the Python language and libraries. You have complete control over every detail of the integrative modeling process, from defining the representation of your system to analyzing the results.</p>
-<p>The purpose of this guide is to illustrate some of the main <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> features. It assumes a very basic working knowledge on the integrative modeling platform (IMP), fluorescence spectroscopy (decay analysis, correlation spectroscopy, etc.). Please refer to our <a class="reference internal" href="install.html"><span class="doc">installation instructions</span></a> for installing <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code>.</p>
-<p>Given an set of AVs features such as the distribution between AVs can be computed.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="n">rda_start</span><span class="p">,</span> <span class="n">rda_stop</span><span class="p">,</span> <span class="n">n_bins</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">128</span>
-<span class="n">n_samples</span> <span class="o">=</span> <span class="mi">10000</span>
-<span class="n">rda</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">rda_start</span><span class="p">,</span> <span class="n">rda_stop</span><span class="p">,</span> <span class="n">n_bins</span><span class="p">)</span>
-<span class="n">p_rda</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">av_distance_distribution</span><span class="p">(</span><span class="n">av1</span><span class="p">,</span> <span class="n">av2</span><span class="p">,</span> <span class="n">rda</span><span class="p">,</span> <span class="n">n_samples</span><span class="o">=</span><span class="n">n_samples</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Such distance distributions can be used to compute experimental observables. More details on fluorescence experiments and observables provided in the <a class="reference internal" href="manual/index.html"><span class="doc">user manual</span></a> section of the user manual and in the <a class="reference internal" href="auto_examples/index.html"><span class="doc">example</span></a> section if <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code>.</p>
-<section id="Restrained-integrative-modeling">
-<h2>Restrained integrative modeling<a class="headerlink" href="#Restrained-integrative-modeling" title="Link to this heading">#</a></h2>
-<p>!!!!!STOP!!!!!!!</p>
-<p>A feature that is likely used the most for integrative modeling are FRET-restraints. A set of simulated labeled can be used as restraint for integrative modeling. To incorporate a restraint for integrative modeling, first, import the module:</p>
+  <section id="Getting-started">
+<h1>Getting started<a class="headerlink" href="#Getting-started" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> is an open source library for Bayesian modeling of fluorescence data. It computes where a fluorescent label can be on a molecule, which distances and signals follow from that, and how well a structure or a kinetic model agrees with a measurement. It is written in C++ and used from Python or C++. The command line program <code class="docutils literal notranslate"><span class="pre">imp_bff</span></code> covers common tasks such as scoring labelling sites; <code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">help</span></code> lists what the installed build can do.</p>
+<p>There are two builds with the same import name, see the <a class="reference internal" href="install.html"><span class="doc">installation instructions</span></a>. The first example below runs with both. The others use particles, hierarchies and restraints of the <a class="reference external" href="https://integrativemodeling.org/">Integrative Modeling Platform</a> (IMP) and need the build inside IMP.</p>
+<p>The examples read a structure of T4 lysozyme that is part of the repository. <code class="docutils literal notranslate"><span class="pre">IMP.bff.get_example_path</span></code> finds it in an installation of the IMP module; with the wheel, use the path to <code class="docutils literal notranslate"><span class="pre">examples/</span></code> in a clone of the repository. This page assumes basic knowledge of fluorescence spectroscopy and, for the restraints, of IMP.</p>
+<section id="Accessible-volumes">
+<h2>Accessible volumes<a class="headerlink" href="#Accessible-volumes" title="Link to this heading">#</a></h2>
+<p>To relate a structure to a fluorescence observable, the label has to be modeled along with the molecule <span class="bibtex-citation" id="id1">[<a class="reference internal" href="zreferences.html#id71" title="Stanislav Kalinin, Thomas Peulen, Simon Sindbert, Paul J Rothwell, Sylvia Berger, Tobias Restle, Roger S Goody, Holger Gohlke, and Claus AM Seidel. A toolkit and benchmark study for fret-restrained high-precision structural modeling. Nature methods, 9(12):1218–1225, 2012. doi:10.1038/nmeth.2222.">KPS+12</a>]</span>. An efficient way is to compute the space that the label can reach without clashing with the molecule: its accessible volume (AV). For a site in a PDB file:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">IMP.bff</span>
+
+<span class="n">pdb</span> <span class="o">=</span> <span class="s2">"examples/structure/T4L/3GUN.pdb"</span>
+<span class="n">donor</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">get_av_from_pdb</span><span class="p">(</span><span class="n">pdb</span><span class="p">,</span> <span class="n">chain</span><span class="o">=</span><span class="s2">"A"</span><span class="p">,</span> <span class="n">resseq</span><span class="o">=</span><span class="mi">132</span><span class="p">,</span> <span class="n">atom_name</span><span class="o">=</span><span class="s2">"CB"</span><span class="p">,</span>
+                                <span class="n">linker_length</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">linker_width</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">r1</span><span class="o">=</span><span class="mf">3.5</span><span class="p">)</span>
+<span class="n">acceptor</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">get_av_from_pdb</span><span class="p">(</span><span class="n">pdb</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="mi">55</span><span class="p">,</span> <span class="s2">"CB"</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">donor</span><span class="o">.</span><span class="n">get_n_points</span><span class="p">(),</span> <span class="n">donor</span><span class="o">.</span><span class="n">get_mean_position</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">average_distance</span><span class="p">(</span><span class="n">donor</span><span class="o">.</span><span class="n">get_points</span><span class="p">(),</span> <span class="n">acceptor</span><span class="o">.</span><span class="n">get_points</span><span class="p">()))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">mean_fret_distance</span><span class="p">(</span><span class="n">donor</span><span class="o">.</span><span class="n">get_points</span><span class="p">(),</span> <span class="n">acceptor</span><span class="o">.</span><span class="n">get_points</span><span class="p">(),</span> <span class="mf">52.0</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>Then, define a <code class="docutils literal notranslate"><span class="pre">fps.json</span></code> file that contain experimental information:</p>
+<p>All lengths are in Angstrom. The <a class="reference internal" href="manual/quickstart_core.html"><span class="doc">quickstart</span></a> continues from here with a distance distribution and a fluorescence decay.</p>
+<p>Within IMP, a volume is a decorator on a particle that follows an atom:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">IMP</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">IMP.atom</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">IMP.core</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">IMP.bff</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span>
+<span class="n">pdb</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">get_example_path</span><span class="p">(</span><span class="s2">"structure/T4L/3GUN.pdb"</span><span class="p">)</span>
+<span class="n">hier</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">atom</span><span class="o">.</span><span class="n">read_pdb</span><span class="p">(</span><span class="n">pdb</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">IMP</span><span class="o">.</span><span class="n">atom</span><span class="o">.</span><span class="n">NonWaterPDBSelector</span><span class="p">())</span>
+
+<span class="n">av_parameter</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"linker_length"</span><span class="p">:</span> <span class="mf">20.0</span><span class="p">,</span>
+    <span class="s2">"radii"</span><span class="p">:</span> <span class="p">(</span><span class="mf">3.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+    <span class="s2">"linker_width"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span>
+    <span class="s2">"allowed_sphere_radius"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span>
+    <span class="s2">"contact_volume_thickness"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
+    <span class="s2">"contact_volume_trapped_fraction"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+    <span class="s2">"simulation_grid_resolution"</span><span class="p">:</span> <span class="mf">0.9</span>
+<span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="n">residue</span><span class="p">):</span>
+    <span class="n">atom</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">atom</span><span class="o">.</span><span class="n">Selection</span><span class="p">(</span><span class="n">hier</span><span class="p">,</span> <span class="n">chain_id</span><span class="o">=</span><span class="s2">"A"</span><span class="p">,</span> <span class="n">residue_index</span><span class="o">=</span><span class="n">residue</span><span class="p">,</span>
+                              <span class="n">atom_type</span><span class="o">=</span><span class="n">IMP</span><span class="o">.</span><span class="n">atom</span><span class="o">.</span><span class="n">AT_CB</span><span class="p">)</span><span class="o">.</span><span class="n">get_selected_particles</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">probe</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">Particle</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+    <span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">ProbeAccessibleVolumeDecorator</span><span class="o">.</span><span class="n">do_setup_particle</span><span class="p">(</span>
+        <span class="n">m</span><span class="p">,</span> <span class="n">probe</span><span class="p">,</span> <span class="n">atom</span><span class="p">,</span> <span class="o">**</span><span class="n">av_parameter</span><span class="p">)</span>
+    <span class="n">av</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">ProbeAccessibleVolumeDecorator</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">probe</span><span class="p">)</span>
+    <span class="n">av</span><span class="o">.</span><span class="n">resample</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">av</span>
+
+<span class="n">av1</span> <span class="o">=</span> <span class="n">label</span><span class="p">(</span><span class="mi">55</span><span class="p">)</span>
+<span class="n">av2</span> <span class="o">=</span> <span class="n">label</span><span class="p">(</span><span class="mi">132</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The <a class="reference external" href="https://integrativemodeling.org/doc.html">IMP documentation</a> explains particles, hierarchies and models.</p>
+<p>The distribution of the distances between two volumes is sampled with:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">rda</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">128</span><span class="p">)</span>
+<span class="n">p_rda</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">av_distance_distribution</span><span class="p">(</span><span class="n">av1</span><span class="p">,</span> <span class="n">av2</span><span class="p">,</span> <span class="n">rda</span><span class="p">,</span> <span class="n">n_samples</span><span class="o">=</span><span class="mi">10000</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">p_rda</span></code> counts the sampled pairs in each bin. Experimental observables follow from such distributions; the <a class="reference internal" href="manual/index.html"><span class="doc">user manual</span></a> and the <a class="reference internal" href="auto_examples/index.html"><span class="doc">examples</span></a> show how.</p>
+</section>
+<section id="Restraints-for-integrative-modeling">
+<h2>Restraints for integrative modeling<a class="headerlink" href="#Restraints-for-integrative-modeling" title="Link to this heading">#</a></h2>
+<p>Measured FRET distances can restrain a model. The distances, their errors and the labels are described in a <code class="docutils literal notranslate"><span class="pre">fps.json</span></code> file. <code class="docutils literal notranslate"><span class="pre">Distances</span></code> lists the measurements, <code class="docutils literal notranslate"><span class="pre">Positions</span></code> the labels, and <code class="docutils literal notranslate"><span class="pre">χ²</span></code> names sets of distances that are scored together:</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">"Distances"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"5-44_C3"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -718,32 +762,36 @@ fluorescence information with the integrative modeling platform (IMP). Don’t w
 <span class="w">    </span><span class="p">},</span>
 <span class="w">    </span><span class="nt">"chi2_C3"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">      </span><span class="nt">"distances"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="s2">"5-132_C2"</span>
+<span class="w">        </span><span class="s2">"5-132_C3"</span>
 <span class="w">      </span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </pre></div>
 </div>
-<p>In your modeling script import the module:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">IMP.bff</span>
-</pre></div>
-</div>
-<p>Finally, select the “score set”, i.e., a set of distances that are used for score calculation, create the restraint and add it to the model.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fps_json_fn</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">root_dir</span> <span class="o">/</span> <span class="s2">"screening.fps.json"</span><span class="p">)</span>
-<span class="n">score_set</span> <span class="o">=</span> <span class="s2">"chi2_C3_all"</span>
+<p>The structure of T4 lysozyme comes with such a file. Pick a set of distances, create the restraints and add them to the model:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">IMP.pmi.tools</span>
+
+<span class="n">fps_json_fn</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">get_example_path</span><span class="p">(</span><span class="s2">"structure/T4L/fret.fps.json"</span><span class="p">)</span>
 <span class="n">fret_rs</span> <span class="o">=</span> <span class="n">IMP</span><span class="o">.</span><span class="n">bff</span><span class="o">.</span><span class="n">probe_network_restraint_set</span><span class="p">(</span>
     <span class="n">hier</span><span class="p">,</span> <span class="n">fps_json_fn</span><span class="p">,</span>
     <span class="n">mean_position_restraint</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="n">score_set</span><span class="o">=</span><span class="n">score_set</span>
+    <span class="n">score_set</span><span class="o">=</span><span class="s2">"chi2_C3"</span>
 <span class="p">)</span>
 <span class="n">IMP</span><span class="o">.</span><span class="n">pmi</span><span class="o">.</span><span class="n">tools</span><span class="o">.</span><span class="n">add_restraint_to_model</span><span class="p">(</span><span class="n">hier</span><span class="o">.</span><span class="n">get_model</span><span class="p">(),</span> <span class="n">fret_rs</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fret_rs</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="kc">False</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>The restraint has two modes of operation. Either the AVs are computed once and the label mean positions are attached to rigid bodies and the distance between the mean positions are used for scoring (mean_position_restraint) or the AVs are recomputed at every iteration. The later is computationally more expensive (but more accurate). More features of <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> are described the examples.</p>
+<p>There are two modes. With <code class="docutils literal notranslate"><span class="pre">mean_position_restraint=True</span></code> the volumes are computed once, their mean positions are attached to the rigid bodies, and the distances between the mean positions are scored. With <code class="docutils literal notranslate"><span class="pre">False</span></code> the volumes are computed again in every evaluation, which is more accurate and slower.</p>
 </section>
 <section id="Next-steps">
 <h2>Next steps<a class="headerlink" href="#Next-steps" title="Link to this heading">#</a></h2>
-<p>We have briefly covered how <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> can be used for restrained simulations. Please refer to our <a class="reference external" href="user%20manual">user manual</a> for details on all the tools that we provide. You can also find an exhaustive list of the public API in the <a class="reference external" href="api_ref">API</a> or the numerous <a class="reference external" href="auto_examples/index">examples</a> that illustrate the use of <code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> in many different contexts.</p>
+<ul class="simple">
+<li><p>The <a class="reference internal" href="manual/index.html"><span class="doc">user manual</span></a> describes the tools by topic.</p></li>
+<li><p>The <a class="reference internal" href="workshop/index.html"><span class="doc">workshop</span></a> goes from choosing a labelling site to an ensemble that agrees with the measured distances.</p></li>
+<li><p>The <a class="reference internal" href="auto_examples/index.html"><span class="doc">examples</span></a> are short scripts for single tasks.</p></li>
+<li><p>The <a class="reference external" href="https://tpeulen.github.io/IMP.bff/dev/api/index.html">C++ API reference</a> lists all classes and functions. The Python names are the same.</p></li>
+</ul>
 </section>
 </section>
 
@@ -794,7 +842,8 @@ fluorescence information with the integrative modeling platform (IMP). Don’t w
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Restrained-integrative-modeling">Restrained integrative modeling</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Accessible-volumes">Accessible volumes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Restraints-for-integrative-modeling">Restraints for integrative modeling</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Next-steps">Next steps</a></li>
 </ul>
   </nav></div>

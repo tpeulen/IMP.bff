@@ -229,7 +229,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Maximum entropy under a quadratic chi-square. </p>
-<p><span class="tt">chi^2(p) = 1/2 p^T H p - g^T p + chisq_constant</span>, maximised against the entropy relative to <span class="tt">prior</span> (strictly positive; the entropy peaks at p = prior) with weight <span class="tt">nu</span>; <span class="tt">nu = 0</span> is the bound-constrained least squares solution.</p>
+<p>Minimises <span class="tt">chi^2(p) - nu/2 S(p; prior)</span> with <span class="tt">chi^2(p) = 1/2 p^T H p - g^T p + chisq_constant</span> and <span class="tt">S</span> the entropy relative to <span class="tt">prior</span> (strictly positive; the entropy peaks at p = prior). <span class="tt">nu = 0</span> is the bound-constrained least squares solution.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">hessian</td><td>n x n, row-major </td></tr>

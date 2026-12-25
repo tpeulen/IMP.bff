@@ -80,7 +80,7 @@
     <link rel="author" title="About these documents" href="../../about.html" />
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Explicit dyes: labelling, rotamer libraries and FRET" href="structure_cgprobe.html" />
+    <link rel="next" title="Inter-label distance restraint" href="structure_distance_restraints.html" />
     <link rel="prev" title="Path search" href="structure_path_search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -175,7 +175,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -397,7 +397,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -579,24 +579,44 @@
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../quickstart_core.html">Quickstart — the core, with no IMP</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../concepts/index.html">Concepts</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/fret.html">Förster resonance energy transfer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/fcs.html">Fluorescence correlation spectroscopy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../glossary.html">Glossary</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Structural modeling</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="structure_path_search.html">Path search</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Accessible Volumes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="structure_distance_restraints.html">Inter-label distance restraint</a></li>
 <li class="toctree-l2"><a class="reference internal" href="structure_cgprobe.html">Explicit dyes: labelling, rotamer libraries and FRET</a></li>
 <li class="toctree-l2"><a class="reference internal" href="structure_potentials.html">Scoring a coarse-grained protein</a></li>
 <li class="toctree-l2"><a class="reference internal" href="structure_label_sites.html">Choosing where to put the dye</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../fcs/index.html">Fluorescence correlation spectroscopy</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../intensity/index.html">Intensity-based spectroscopy</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../intensity/intensity_pda.html">Photon distribution analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../fcs/index.html">Analysis of correlation curves</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../fcs/fcs_chisurf.html">Fluorescence correlation spectroscopy analysis in ChiSurf</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="simple">
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="../fcs/fcs_two_state_systems.html">Two-state system</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../single-molecule/index.html">Single molecule spectroscopy</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../single-molecule/single_molecule_experiment_simulation.html">Simulating confocal smFRET experiments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../single-molecule/single_molecule_burst_analysis.html">Burst Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../single-molecule/single_molecule_fret_lines.html">FRET-lines</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../imaging/index.html">Fluorescence imaging</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../imaging/smlm.html">SMLM particle scoring and selective averaging</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../input_output/index.html">Photon data</a></li>
 </ul>
 </div>
 </nav></div>
@@ -713,9 +733,9 @@
 </div>
 </div>
 </section>
-<section id="IMP.bff.ProbeAccessibleVolumeDecorator-decorator">
-<h2>IMP.bff.ProbeAccessibleVolumeDecorator decorator<a class="headerlink" href="#IMP.bff.ProbeAccessibleVolumeDecorator-decorator" title="Link to this heading">#</a></h2>
-<p>An AV decorated particle has a source particle (usually the attachment site of the label). The `IMP.atom.Hierarch`` root of the source particle is used to find the obstacles.</p>
+<section id="The-decorator">
+<h2>The decorator<a class="headerlink" href="#The-decorator" title="Link to this heading">#</a></h2>
+<p>An AV decorated particle has a source particle (usually the attachment site of the label). The <code class="docutils literal notranslate"><span class="pre">IMP.atom.Hierarchy</span></code> root of the source particle is used to find the obstacles.</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
 </pre></div>
@@ -928,11 +948,11 @@ True
       </div>
     </a>
     <a class="right-next"
-       href="structure_cgprobe.html"
+       href="structure_distance_restraints.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Explicit dyes: labelling, rotamer libraries and FRET</p>
+        <p class="prev-next-title">Inter-label distance restraint</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -956,7 +976,7 @@ True
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#IMP-accessible-volume-decorator">IMP accessible volume decorator</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#IMP.bff.ProbeAccessibleVolumeDecorator-decorator">IMP.bff.ProbeAccessibleVolumeDecorator decorator</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#The-decorator">The decorator</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#Tile-feature">Tile feature</a></li>
 </ul>
   </nav></div>

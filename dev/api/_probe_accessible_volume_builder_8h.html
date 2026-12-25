@@ -174,11 +174,11 @@ Functions</h2></td></tr>
 <tr class="memitem:a4462d692fb9f55bccba617baa3a7c71a" id="r_a4462d692fb9f55bccba617baa3a7c71a"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_a_v_grid.html">AVGrid</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4462d692fb9f55bccba617baa3a7c71a">add_av_grid_weights</a> (const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;grid, double *xyzrq, int n_rows, int n_cols)</td></tr>
 <tr class="memdesc:a4462d692fb9f55bccba617baa3a7c71a"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">xyzrq</span> (N, 5) adds q to the occupied cells within r of (x, y, z).  <br /></td></tr>
 <tr class="memitem:a698893546931cf19d9a966f24b52d2e8" id="r_a698893546931cf19d9a966f24b52d2e8"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a698893546931cf19d9a966f24b52d2e8">get_av_grid_mean_distance</a> (const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;g1, const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;g2, int nsamples=100000)</td></tr>
-<tr class="memdesc:a698893546931cf19d9a966f24b52d2e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The mean distance between two grids' clouds (Monte Carlo).  <br /></td></tr>
+<tr class="memdesc:a698893546931cf19d9a966f24b52d2e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The mean distance between two grids' clouds (Monte Carlo); NaN if one is empty.  <br /></td></tr>
 <tr class="memitem:a1fd42e7edc915990d9a3450af30ddc61" id="r_a1fd42e7edc915990d9a3450af30ddc61"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1fd42e7edc915990d9a3450af30ddc61">get_av_grid_mean_efficiency</a> (const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;g1, const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;g2, double R0, int nsamples=100000)</td></tr>
-<tr class="memdesc:a1fd42e7edc915990d9a3450af30ddc61"><td class="mdescLeft">&#160;</td><td class="mdescRight">The mean FRET efficiency between two grids' clouds (Monte Carlo).  <br /></td></tr>
+<tr class="memdesc:a1fd42e7edc915990d9a3450af30ddc61"><td class="mdescLeft">&#160;</td><td class="mdescRight">The mean FRET efficiency between two grids' clouds (Monte Carlo); NaN if one is empty.  <br /></td></tr>
 <tr class="memitem:a4527e02713733b8bc20ee71b06f6f632" id="r_a4527e02713733b8bc20ee71b06f6f632"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4527e02713733b8bc20ee71b06f6f632">get_av_grid_distance_samples</a> (const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;g1, const <a class="el" href="class_a_v_grid.html">AVGrid</a> &amp;g2, int nsamples, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
-<tr class="memdesc:a4527e02713733b8bc20ee71b06f6f632"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distances drawn from the two grids' clouds by their weights.  <br /></td></tr>
+<tr class="memdesc:a4527e02713733b8bc20ee71b06f6f632"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distances drawn from the two grids' clouds by their weights; none if one is empty.  <br /></td></tr>
 <tr class="memitem:a1b2e74a1f859aedb3083daf64d3d7743" id="r_a1b2e74a1f859aedb3083daf64d3d7743"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b2e74a1f859aedb3083daf64d3d7743">IMP_VALUES</a> (<a class="el" href="class_f_p_s_screening.html">FPSScreening</a>, FPSScreenings)</td></tr>
 <tr class="memitem:ae4b5c4ffe0cea27a67d6d10bf6aebd93" id="r_ae4b5c4ffe0cea27a67d6d10bf6aebd93"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT <a class="el" href="class_f_p_s_screening.html">FPSScreening</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4b5c4ffe0cea27a67d6d10bf6aebd93">screen_fps_network</a> (const std::string &amp;fps_json, const std::vector&lt; std::string &gt; &amp;structure_paths, const std::string &amp;trajectory_path=&quot;&quot;, int n_samples=50000, int max_frames=-1)</td></tr>
 <tr class="memdesc:ae4b5c4ffe0cea27a67d6d10bf6aebd93"><td class="mdescLeft">&#160;</td><td class="mdescRight">Screen structures, or the frames of a trajectory, against an fps.json network.  <br /></td></tr>
@@ -828,7 +828,7 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
       </table>
 </div><div class="memdoc">
 
-<p>Distances drawn from the two grids' clouds by their weights. </p>
+<p>Distances drawn from the two grids' clouds by their weights; none if one is empty. </p>
 
 </div>
 </div>
@@ -856,7 +856,7 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
       </table>
 </div><div class="memdoc">
 
-<p>The mean distance between two grids' clouds (Monte Carlo). </p>
+<p>The mean distance between two grids' clouds (Monte Carlo); NaN if one is empty. </p>
 
 </div>
 </div>
@@ -889,7 +889,7 @@ Efficiencies</span>, else its <span class="tt">Distances</span> when they are pl
       </table>
 </div><div class="memdoc">
 
-<p>The mean FRET efficiency between two grids' clouds (Monte Carlo). </p>
+<p>The mean FRET efficiency between two grids' clouds (Monte Carlo); NaN if one is empty. </p>
 
 </div>
 </div>

@@ -172,7 +172,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -394,7 +394,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -640,9 +640,9 @@ wrong is expensive in the way that matters — the protein is expressed, labelle
 and measured before anyone finds out that the dye was buried, that it stuck to
 a hydrophobic patch, or that the two sites never move relative to each other.</p>
 <p><code class="docutils literal notranslate"><span class="pre">IMP.bff</span></code> answers both questions with a native port of the label-site score of
-Gebhardt <em>et al.</em>, <em>Nat. Commun.</em> <strong>16</strong>, 3305 (2025). Everything is prefixed
-<code class="docutils literal notranslate"><span class="pre">labelizer_</span></code> / <code class="docutils literal notranslate"><span class="pre">Labelizer</span></code>, so the ported model is distinguishable from this package’s own
-physics without consulting a design note.</p>
+Gebhardt <em>et al.</em>, <em>Nat. Commun.</em> <strong>16</strong>, 4147 (2025),
+https://doi.org/10.1038/s41467-025-58602-y. Every name of the port begins with
+<code class="docutils literal notranslate"><span class="pre">labelizer_</span></code> or <code class="docutils literal notranslate"><span class="pre">Labelizer</span></code>.</p>
 <section id="why-it-is-here-at-all">
 <h2>Why it is here at all<a class="headerlink" href="#why-it-is-here-at-all" title="Link to this heading">#</a></h2>
 <p>The reference implementation is a Python package, and it does not run. Its
@@ -733,12 +733,16 @@ no value at all</strong> — <code class="docutils literal notranslate"><span cl
 reference writes <code class="docutils literal notranslate"><span class="pre">-1</span></code> for “excluded” and <code class="docutils literal notranslate"><span class="pre">0</span></code> for “no contribution” into the
 same column as real scores, so its output cannot be read back, and the shipped
 example’s conservation column is degenerate as a direct consequence.</p>
-<p>Conservation is <strong>imported, never computed</strong> (#IMP::bff::labelizer_read_consurf). An
-alignment and a rate estimate are a different program; this reads its result.</p>
+<p>Conservation is an input: #IMP::bff::labelizer_read_consurf reads a ConSurf
+<code class="docutils literal notranslate"><span class="pre">.grades</span></code> table or a PDB with the grades in its B-factor column.
+#IMP::bff::compute_consurf (<code class="docutils literal notranslate"><span class="pre">imp_bff</span> <span class="pre">consurf</span></code> on the command line) computes the
+grades from a sequence and a sequence database.</p>
 </section>
 <section id="which-pair-to-measure">
 <h2>Which pair to measure<a class="headerlink" href="#which-pair-to-measure" title="Link to this heading">#</a></h2>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>LabelizerFRETOptions options;
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#include &lt;IMP/bff/probe/ProbeLibrary.h&gt;
+
+LabelizerFRETOptions options;
 options.forster_radius = forster_radius(get_probe("Alexa488"),
                                         get_probe("Alexa647"));
 const std::vector&lt;LabelizerFRETPairScore&gt; pairs = labelizer_fret_pair_scores(
@@ -773,12 +777,16 @@ matters is that the distance <em>moves</em>.</p>
 </tbody>
 </table>
 </div>
-<p><strong>Do not leave <code class="docutils literal notranslate"><span class="pre">n_refine</span></code> at zero for real work.</strong> The analytic cone
-over-reaches by 2–5 Å, and because the pair score peaks sharply at
-\f$R = R_0\f$ that is a large error in the quantity being ranked: measured on
-one structure, <em>none</em> of the top five pairs by cone score were still in the top
-five after rebuilding the clouds. The cheap screen is for deciding which pairs
-are worth building volumes for, not for choosing between them.</p>
+<p><strong>Do not leave <code class="docutils literal notranslate"><span class="pre">n_refine</span></code> at zero for real work.</strong> The analytic cone scatters
+around the rebuilt accessible volume. For 150 pairs of hGBP1 about six
+in ten distances agree within 2 Å, and single ones are off by up to 8 Å. Because
+the pair score peaks sharply at \f$R = R_0\f$, that is enough to change the
+order: the best pair by cone score was number 82 after the rebuild. The cheap
+screen is for deciding which pairs are worth building volumes for, not for
+choosing between them. (The numbers are from
+<code class="docutils literal notranslate"><span class="pre">doc/workshop/03b_labelizer_pairs.ipynb</span></code>.)</p>
+<p>A site without an accessible volume pairs with nothing. In a list screened with
+the cone alone such a site is not noticed.</p>
 </section>
 <section id="the-dyes">
 <h2>The dyes<a class="headerlink" href="#the-dyes" title="Link to this heading">#</a></h2>
@@ -805,7 +813,10 @@ right.</p>
 </section>
 <section id="the-output-is-one-file">
 <h2>The output is one file<a class="headerlink" href="#the-output-is-one-file" title="Link to this heading">#</a></h2>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>labelizer_write_pto("scored.mmfdb.pto", "protein.pdb", scores, pairs, settings);
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#include &lt;IMP/bff/fret/LabelizerIO.h&gt;
+
+// settings: a JSON text with what you want to record of the run
+labelizer_write_pto("scored.mmfdb.pto", "protein.pdb", scores, pairs, settings);
 </pre></div>
 </div>
 <p>The reference writes six CSVs, four PDBs carrying a dimensionless score in the
@@ -816,16 +827,23 @@ items, the complete settings, and provenance edges tying them together. A
 <code class="docutils literal notranslate"><span class="pre">.pto</span></code> is an EBML document, so a walker in any language can read it without
 this package.</p>
 </section>
-<section id="reproducing-the-paper-defects-and-all">
-<h2>Reproducing the paper, defects and all<a class="headerlink" href="#reproducing-the-paper-defects-and-all" title="Link to this heading">#</a></h2>
+<section id="reproducing-the-paper">
+<h2>Reproducing the paper<a class="headerlink" href="#reproducing-the-paper" title="Link to this heading">#</a></h2>
 <p>The default is #IMP::bff::LABELIZER_MODEL_PUBLISHED, which reproduces the reference
-<strong>including three defects</strong>, because the paper’s numbers were computed with
-them: the joined label score of a pair uses <code class="docutils literal notranslate"><span class="pre">prod</span> <span class="pre">**</span> <span class="pre">0.5</span></code> where the geometric
-mean is <code class="docutils literal notranslate"><span class="pre">prod</span> <span class="pre">**</span> <span class="pre">(1/N)</span></code>; a term of weight <em>zero</em> that happens to read exactly
-<code class="docutils literal notranslate"><span class="pre">0.0</span></code> still zeroes the whole score; and the configurable excluded amino acid is
-written to one attribute and read from another, so it is always methionine.</p>
-<p>#IMP::bff::LABELIZER_MODEL_CORRECTED fixes all three. Which was used is recorded in
-the container, so a file always says which numbers it holds.</p>
+as published, because the paper’s numbers were computed that way. Two points are
+worth knowing:</p>
+<ul class="simple">
+<li><p>For two states the pair score uses the square root of the product of all four
+label scores (eq. 6 of the paper). That is the square of their geometric mean,
+so one-state and two-state scores are not on one scale.</p></li>
+<li><p>A term of weight <em>zero</em> that reads exactly <code class="docutils literal notranslate"><span class="pre">0.0</span></code> still sets the whole score to
+zero.</p></li>
+</ul>
+<p>#IMP::bff::LABELIZER_MODEL_CORRECTED uses the geometric mean for any number of
+label scores and ignores terms of weight zero. Which model was used is recorded in
+the container, so a file always says which numbers it holds. The amino acid whose
+neighbourhood is excluded is always methionine in the reference; here it is an
+option, whichever model is used.</p>
 </section>
 <section id="where-to-look-next">
 <h2>Where to look next<a class="headerlink" href="#where-to-look-next" title="Link to this heading">#</a></h2>
@@ -895,7 +913,7 @@ symbol, and what was deliberately not ported.</p></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#which-pair-to-measure">Which pair to measure</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-dyes">The dyes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-output-is-one-file">The output is one file</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproducing-the-paper-defects-and-all">Reproducing the paper, defects and all</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproducing-the-paper">Reproducing the paper</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-look-next">Where to look next</a></li>
 </ul>
   </nav></div>

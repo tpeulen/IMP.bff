@@ -10,12 +10,12 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="workshop/README.html" />
 <meta property="og:site_name" content="IMP.bff" />
-<meta property="og:description" content="Seven steps. The question they answer together is the one a FRET experiment has to answer — which residues do I label, what will they tell me, and what do the distances I measure say about the stru..." />
+<meta property="og:description" content="Ten notebooks. The question they answer together is the one a FRET experiment has to answer — which residues do I label, what will they tell me, and what do the distances I measure say about the st..." />
 <meta property="og:image:width" content="1146" />
 <meta property="og:image:height" content="600" />
-<meta property="og:image" content="_images/social_previews/summary_workshop_README_012729d4.png" />
-<meta property="og:image:alt" content="Seven steps. The question they answer together is the one a FRET experiment has to answer — which residues do I label, what will they tell me, and what do the distances I measure say about the stru..." />
-<meta name="description" content="Seven steps. The question they answer together is the one a FRET experiment has to answer — which residues do I label, what will they tell me, and what do the distances I measure say about the stru..." />
+<meta property="og:image" content="_images/social_previews/summary_workshop_README_f746f022.png" />
+<meta property="og:image:alt" content="Ten notebooks. The question they answer together is the one a FRET experiment has to answer — which residues do I label, what will they tell me, and what do the distances I measure say about the st..." />
+<meta name="description" content="Ten notebooks. The question they answer together is the one a FRET experiment has to answer — which residues do I label, what will they tell me, and what do the distances I measure say about the st..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>FRET workshop: from a structure to a measured, modelled ensemble &#8212; IMP.bff vdev</title>
@@ -172,7 +172,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -394,7 +394,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -580,13 +580,14 @@
 <li class="toctree-l1"><a class="reference internal" href="01_accessible_volumes.html">Label models: accessible volumes and rotamer ensembles</a></li>
 
 
-<li class="toctree-l1"><a class="reference internal" href="03_labelizer.html">1. Which residues can carry a dye?</a></li>
-<li class="toctree-l1"><a class="reference internal" href="03b_labelizer_pairs.html">2. Which pair should be measured?</a></li>
-<li class="toctree-l1"><a class="reference internal" href="04_pair_selection_olga.html">4. hGBP1: which FRET pair do you measure first?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02_rotamers.html">The explicit dye: rotamer ensembles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03_labelizer.html">Which residues can carry a dye?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03b_labelizer_pairs.html">Which pair should be measured?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="04_pair_selection_olga.html">hGBP1: which FRET pair do you measure first?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="05_site_selection_homodimer.html">BmrA: which <em>sites</em> to mutate in a homodimer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="06_docking_homodimer.html">Docking two protomers against a FRET distance network</a></li>
 <li class="toctree-l1"><a class="reference internal" href="07_distance_networks.html">Reading a FRET distance network as a picture</a></li>
-<li class="toctree-l1"><a class="reference internal" href="08_ensemble_maxent.html">7 - Maximum entropy: a population of structures, not a structure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="08_ensemble_maxent.html">Maximum entropy: a population of structures, not a structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="09_counterfactuals.html">Counterfactuals: what a FRET model could say about <em>this</em> molecule</a></li>
 </ul>
 </div>
@@ -650,7 +651,7 @@
                   
   <section id="fret-workshop-from-a-structure-to-a-measured-modelled-ensemble">
 <h1>FRET workshop: from a structure to a measured, modelled ensemble<a class="headerlink" href="#fret-workshop-from-a-structure-to-a-measured-modelled-ensemble" title="Link to this heading">#</a></h1>
-<p>Seven steps. The question they answer together is the one a FRET experiment
+<p>Ten notebooks. The question they answer together is the one a FRET experiment
 has to answer — <em>which residues do I label, what will they tell me, and what do
 the distances I measure say about the structure?</em> — and they answer it with the
 library rather than with slides.</p>
@@ -704,11 +705,13 @@ related work, including an author-hosted copy of the maximum-entropy article.</p
 </section>
 <section id="before-the-room">
 <h2>Before the room<a class="headerlink" href="#before-the-room" title="Link to this heading">#</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>imp.bff<span class="w">      </span><span class="c1"># the IMP module: needed for the docking step</span>
-pip<span class="w"> </span>install<span class="w"> </span>--pre<span class="w"> </span><span class="s2">"imp-bff[notebooks]"</span><span class="w">    </span><span class="c1"># or the core alone, for everything else</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--find-links<span class="w"> </span>https://github.com/tpeulen/IMP.bff/releases/expanded_assets/v0.15.0a2<span class="w"> </span><span class="s2">"imp-bff[notebooks]==0.15.0a2"</span>
 imp_bff_fetch_data<span class="w">                        </span><span class="c1"># rotamer libraries, once, 62 MB</span>
 </pre></div>
 </div>
+<p>This is the core without IMP. It runs every step except the docking
+(<code class="docutils literal notranslate"><span class="pre">06_docking_homodimer.ipynb</span></code>), which needs the module built inside IMP; see the
+installation page.</p>
 <p>BmrA’s two structures download themselves on first use into <code class="docutils literal notranslate"><span class="pre">_data/</span></code> beside
 these notebooks; hGBP1’s trajectory ships with the repository. <code class="docutils literal notranslate"><span class="pre">IMP.bff.get_build()</span></code>
 says which package is in the interpreter: <code class="docutils literal notranslate"><span class="pre">&quot;core&quot;</span></code> (pip) or <code class="docutils literal notranslate"><span class="pre">&quot;imp&quot;</span></code> (conda).</p>
@@ -725,28 +728,31 @@ says which package is in the interpreter: <code class="docutils literal notransl
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">01_accessible_volumes.ipynb</span></code></p></td>
 <td><p>Where can the dye be? Label models: accessible volumes (Part A) and explicit rotamers (Part B), with comparison graph.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">03_labelizer.ipynb</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">02_rotamers.ipynb</span></code></p></td>
+<td><p>Part B of the first notebook on its own: the explicit dye as a rotamer ensemble.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">03_labelizer.ipynb</span></code></p></td>
 <td><p>Which residues can carry a dye at all — every term of the label score, not just the total.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">03b_labelizer_pairs.ipynb</span></code></p></td>
-<td><p>The Labelizer’s own pair score, in one state and across two. A companion to step 3.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">03b_labelizer_pairs.ipynb</span></code></p></td>
+<td><p>The Labelizer’s own pair score, in one state and across two. A companion to <code class="docutils literal notranslate"><span class="pre">03_labelizer.ipynb</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">04_pair_selection_olga.ipynb</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">04_pair_selection_olga.ipynb</span></code></p></td>
 <td><p><strong>hGBP1, one polypeptide:</strong> choose individual FRET <em>pairs</em> and ask which measurement to make first (Olga’s criterion).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">05_site_selection_homodimer.ipynb</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">05_site_selection_homodimer.ipynb</span></code></p></td>
 <td><p><strong>BmrA, a homodimer:</strong> choose labelling <em>sites</em>, because every mutation creates all of the pairs it implies.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">06_docking_homodimer.ipynb</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">06_docking_homodimer.ipynb</span></code></p></td>
 <td><p>Given the distances, where does the second protomer sit?</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">07_distance_networks.ipynb</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">07_distance_networks.ipynb</span></code></p></td>
 <td><p>Reading a network: which measurements a model still disagrees with, and what the pattern means.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">08_ensemble_maxent.ipynb</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">08_ensemble_maxent.ipynb</span></code></p></td>
 <td><p>Not one structure but a population, with as little assumed as the data allow.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">09_counterfactuals.ipynb</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">09_counterfactuals.ipynb</span></code></p></td>
 <td><p>Beyond fitting: interventions and counterfactuals. Per burst, would it have looked static? Which path carries an allosteric signal? Selection or induced fit, per binding event? Can a correctly fitted FRET network still be wrong? (tttrlib-simulated smFRET, IMP.bff Bayesian graph)</p></td>
 </tr>
 </tbody>
@@ -761,9 +767,9 @@ are all real computations by <code class="docutils literal notranslate"><span cl
 radius in the hGBP1 steps are the published ones.</p>
 <p>The <em>measurements</em> are not. <code class="docutils literal notranslate"><span class="pre">examples/structure/GBP/hGBP1.fps.json</span></code> holds 68
 real measured distances, but they belong to the hGBP1 <strong>dimer</strong>: all 34
-distinct values are inter-protomer, and 14 of the 20 whose residues exist in
+distinct values are inter-protomer, and 15 of the 20 whose residues exist in
 the single-chain topology lie outside the whole range one molecule can produce
-over the entire trajectory. Notebook 07 shows that rather than asserting it.
+over the entire trajectory. <code class="docutils literal notranslate"><span class="pre">07_distance_networks.ipynb</span></code> shows that.
 So where measured distances are needed, the notebooks generate them from a
 known structure with stated noise, and say so where they do it — which also
 makes every one of those steps a recovery test, where the answer can be
@@ -772,12 +778,12 @@ checked.</p>
 <section id="two-things-the-material-insists-on">
 <h2>Two things the material insists on<a class="headerlink" href="#two-things-the-material-insists-on" title="Link to this heading">#</a></h2>
 <p><strong>A score is not a usable site.</strong> A residue can pass the label score and have
-nowhere for the dye to go. The pair screen then falls back to the attachment
-point and ranks the pair anyway: on hGBP1, 123 of 1953 pairs rest on a site
-with no accessible volume, the best of them at rank 73. Every notebook that
-ranks pairs audits its shortlist by rebuilding the volumes.</p>
+nowhere for the dye to go. The screen with accessible volumes leaves such a site
+out. The quick screen with the analytic cone does not see it, and neither warns
+about a site where the dye hardly fits. <code class="docutils literal notranslate"><span class="pre">03b_labelizer_pairs.ipynb</span></code> therefore
+counts the points of the volume at every site it uses.</p>
 <p><strong>A better χ² is not a better model.</strong> The networks step scores data from the
-middle of a transition against the two end states: one of them wins at χ² 7.7,
+middle of a transition against the two end states: one of them wins at χ² 5.9,
 and both are wrong — and they fail with opposite signs, which is what a
 two-state model of a continuous motion cannot express.</p>
 </section>

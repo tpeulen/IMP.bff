@@ -80,7 +80,7 @@
     <link rel="author" title="About these documents" href="../../about.html" />
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Examples" href="../../auto_examples/index.html" />
+    <link rel="next" title="Burst Analysis" href="single_molecule_burst_analysis.html" />
     <link rel="prev" title="Single molecule spectroscopy" href="index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -175,7 +175,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -397,7 +397,7 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../getting_started.html">
-    Getting Started
+    Getting started
   </a>
 </li>
 
@@ -579,24 +579,44 @@
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../quickstart_core.html">Quickstart — the core, with no IMP</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../concepts/index.html">Concepts</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/fret.html">Förster resonance energy transfer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../concepts/fcs.html">Fluorescence correlation spectroscopy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../glossary.html">Glossary</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../structure/index.html">Structural modeling</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../structure/structure_path_search.html">Path search</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../structure/structure_accessible_volumes.html">Accessible Volumes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../structure/structure_distance_restraints.html">Inter-label distance restraint</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../structure/structure_cgprobe.html">Explicit dyes: labelling, rotamer libraries and FRET</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../structure/structure_potentials.html">Scoring a coarse-grained protein</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../structure/structure_label_sites.html">Choosing where to put the dye</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../fcs/index.html">Fluorescence correlation spectroscopy</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../intensity/index.html">Intensity-based spectroscopy</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../intensity/intensity_pda.html">Photon distribution analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../fcs/index.html">Analysis of correlation curves</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../fcs/fcs_chisurf.html">Fluorescence correlation spectroscopy analysis in ChiSurf</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="simple">
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="../fcs/fcs_two_state_systems.html">Two-state system</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Single molecule spectroscopy</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Simulating confocal smFRET experiments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="single_molecule_burst_analysis.html">Burst Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="single_molecule_fret_lines.html">FRET-lines</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../imaging/index.html">Fluorescence imaging</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../imaging/smlm.html">SMLM particle scoring and selective averaging</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../input_output/index.html">Photon data</a></li>
 </ul>
 </div>
 </nav></div>
@@ -695,11 +715,12 @@ distribution of the label around their attachment site (see below).</p>
 </section>
 <section id="QuEst:-PET-donor-quenching">
 <h2>QuEst: PET donor quenching<a class="headerlink" href="#QuEst:-PET-donor-quenching" title="Link to this heading">#</a></h2>
+<p><em>Input</em>: Molecular structure</p>
+<p><em>Output</em>: Fluorescence properties of donor (e.g., decay) in the absence of FRET</p>
 <p><code class="docutils literal notranslate"><span class="pre">QuEst</span></code> simulates the diffusion and interaction of dyes tethered to a protein to simulate dynmaic quenching by PET, <a class="reference external" href="https://pubs.acs.org/doi/full/10.1021/acs.jpcb.7b03441">[ET]</a>). <code class="docutils literal notranslate"><span class="pre">QuEst</span></code> is available at <a class="github reference external" href="https://github.com/fluorescence-tools/QuEst">fluorescence-tools/QuEst</a>. The output of a <code class="docutils literal notranslate"><span class="pre">QuEst</span></code> simulation is a fluorescence decay curve of a dye along with the corresponding fluorescence quantum yield that can serve as an input for donor fluorescence properties in FRET experiment simulations.</p>
-<p><img alt="Quest_gui" src="https://github.com/Fluorescence-Tools/quest/raw/master/doc/img/readme_screenshot_0.png?raw=true" /></p>
-<p><code class="docutils literal notranslate"><span class="pre">QuEst</span></code> simulates fluorescence decays is three stages:</p>
+<p><code class="docutils literal notranslate"><span class="pre">QuEst</span></code> simulates fluorescence decays in three stages:</p>
 <ol class="arabic simple">
-<li><p>Identification of quenching amino acids (above highlighted in red)</p></li>
+<li><p>Identification of quenching amino acids</p></li>
 <li><p>Simulation of the dye diffusion and interaction (sticking) to the protein surface</p></li>
 <li><p>Using the dye simulation the excitation, quenching, and fluorescence of the dye is simulated</p></li>
 </ol>
@@ -707,20 +728,16 @@ distribution of the label around their attachment site (see below).</p>
 </section>
 <section id="ChiSurf:-Computing-of-decay-pattern">
 <h2>ChiSurf: Computing of decay pattern<a class="headerlink" href="#ChiSurf:-Computing-of-decay-pattern" title="Link to this heading">#</a></h2>
-<hr class="docutils" />
 <p><em>Input</em>: Instrumental features (e.g., IRF), Fluorescence decay in the absence of FRET, distance distributions</p>
 <p><em>Output</em>: Fluorescence decay in the presence of FRET</p>
-<hr class="docutils" />
 <p><code class="docutils literal notranslate"><span class="pre">ChiSurf</span></code> is software to design representations and optimize, sampling, over representation parameters of fluorescence data. <code class="docutils literal notranslate"><span class="pre">ChiSurf</span></code> provides scoring functions and forward models and scripting capabilities. A subset of the functionality us used here to compute fluorescence decay pattern as an input for the simulation software <code class="docutils literal notranslate"><span class="pre">Burbulator</span></code>. Releases of <code class="docutils literal notranslate"><span class="pre">ChiSurf</span></code> can be downloaded at <a class="reference external" href="https://github.com/fluorescence-tools/chisurf">GitHub</a> and the release
 <a class="reference external" href="https://peulen.xyz/downloads/chisurf/">archive</a>.</p>
 <p><em>Output</em>: Fluorescence decays in the presence of FRET</p>
 </section>
 <section id="Burbulator:-Single-molecule-spectroscopy-simulation">
 <h2>Burbulator: Single-molecule spectroscopy simulation<a class="headerlink" href="#Burbulator:-Single-molecule-spectroscopy-simulation" title="Link to this heading">#</a></h2>
-<hr class="docutils" />
 <p><em>Input</em>: decay pattern, kinetic rate constants, diffusion coefficients</p>
 <p><em>Output</em>: Single photon trace</p>
-<hr class="docutils" />
 <p>The simulation software for confocal single molecule (FRET) experiment (<code class="docutils literal notranslate"><span class="pre">Burbulator</span></code>) was developed for Windows and that can be used on other platforms such as Linux and macOS using <a class="reference external" href="https://www.winehq.org/">Wine</a>. To obtain Burbulator download the data accompanying <a class="reference external" href="https://www.sciencedirect.com/science/article/pii/S0959440X1630197X">[CO]</a> either with curl or using a webbrowser with the following <a class="reference external" href="https://www.modelarchive.org/doi/10.5452/ma-a2hbq">link</a>. Unfortunatelly, the
 <code class="docutils literal notranslate"><span class="pre">modelarchive</span></code> website will provide you with a file named wrongly as a <code class="docutils literal notranslate"><span class="pre">.cif</span></code>. Thus, you need to rename the file to correct file type <code class="docutils literal notranslate"><span class="pre">.tar.gz</span></code>.</p>
 <div class="nbinput docutils container">
@@ -769,11 +786,11 @@ software</a>.</p>
       </div>
     </a>
     <a class="right-next"
-       href="../../auto_examples/index.html"
+       href="single_molecule_burst_analysis.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Examples</p>
+        <p class="prev-next-title">Burst Analysis</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

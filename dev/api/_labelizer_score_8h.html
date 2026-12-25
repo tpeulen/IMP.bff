@@ -112,7 +112,7 @@ Enumerations</h2></td></tr>
 <tr class="memitem:a1ccf5dbbe50a0e73028d86bfc6b54af6" id="r_a1ccf5dbbe50a0e73028d86bfc6b54af6"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1ccf5dbbe50a0e73028d86bfc6b54af6">LabelizerModel</a> { <a class="el" href="#a1ccf5dbbe50a0e73028d86bfc6b54af6adccfbbff6760e28ea82708804b841ad8">LABELIZER_MODEL_PUBLISHED</a> = 0
 , <a class="el" href="#a1ccf5dbbe50a0e73028d86bfc6b54af6a811b209e392934a9bf8bd816a9b4361f">LABELIZER_MODEL_CORRECTED</a> = 1
  }</td></tr>
-<tr class="memdesc:a1ccf5dbbe50a0e73028d86bfc6b54af6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reproduce the published implementation, or its intended arithmetic.  <a href="#a1ccf5dbbe50a0e73028d86bfc6b54af6">More...</a><br /></td></tr>
+<tr class="memdesc:a1ccf5dbbe50a0e73028d86bfc6b54af6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reproduce the published arithmetic, or a variant with one scale.  <a href="#a1ccf5dbbe50a0e73028d86bfc6b54af6">More...</a><br /></td></tr>
 <tr class="memitem:a868c6345f88c34a35570f0fd9f774fdf" id="r_a868c6345f88c34a35570f0fd9f774fdf"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a868c6345f88c34a35570f0fd9f774fdf">LabelizerDepth</a> { <a class="el" href="#a868c6345f88c34a35570f0fd9f774fdfa28e34585943b5a00f915f4aaf27f18dd">LABELIZER_DEPTH_PROBE</a> = 0
 , <a class="el" href="#a868c6345f88c34a35570f0fd9f774fdfa5b726d6d3c8610b98777ed5db4bbeaae">LABELIZER_DEPTH_SES</a> = 1
  }</td></tr>
@@ -183,18 +183,18 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Reproduce the published implementation, or its intended arithmetic. </p>
-<p>Three defects in the reference change a number, and all three are reproduced under <a class="el" href="#a1ccf5dbbe50a0e73028d86bfc6b54af6adccfbbff6760e28ea82708804b841ad8" title="The arithmetic the paper&#39;s numbers were computed with. The default.">LABELIZER_MODEL_PUBLISHED</a> because the paper's values were computed with them.</p>
+<p>Reproduce the published arithmetic, or a variant with one scale. </p>
+<p>Two choices change a number; <a class="el" href="#a1ccf5dbbe50a0e73028d86bfc6b54af6adccfbbff6760e28ea82708804b841ad8" title="The arithmetic the paper&#39;s numbers were computed with. The default.">LABELIZER_MODEL_PUBLISHED</a> takes both as the paper's values were computed.</p>
 <ol type="1">
-<li>The joined label score of a pair takes <span class="tt">prod() ** 0.5</span> where the geometric mean is <span class="tt">prod() ** (1/N)</span> (<span class="tt">fret_score.py:220</span>, with the correct line commented out directly beneath it). For a two-residue, one-conformation pair the two agree; for the four values of a two-conformation pair the published form is the geometric mean squared*, so the single- and double-conformation scores are not on the same scale.</li>
-<li>A parameter whose weight is zero is still evaluated, and if its value is exactly <span class="tt">0.0</span> it zeroes the whole labeling score (<span class="tt">labeling_score.py:166</span>). Weight zero does not mean "ignored".</li>
-<li>The excluded amino acid of the exclusion term is configurable, written to <span class="tt">bad_aa</span> and read from <span class="tt">self.aa</span>, so it is always methionine (<span class="tt">labelizer.py:233</span>). Not selected by the model any more: the excluded residue is <a class="el" href="struct_labelizer_options.html#a010601dee704719089955ef5958ed810">LabelizerOptions::exclusion_residue</a> in both, methionine by default, so the published numbers are unchanged (labelizer.org honours the user's choice; owner, 2026-12-21).</li>
+<li>The joined label score of a pair is the square root of the product of its label scores. That is the published definition (eqs. 5 and 6 of the paper; <span class="tt">fret_score.py:220</span>). For a two-residue, one-conformation pair it is the geometric mean; for the four values of a two-conformation pair it is the geometric mean <em>squared</em>, so the single- and double-conformation scores are not on the same scale. <a class="el" href="#a1ccf5dbbe50a0e73028d86bfc6b54af6a811b209e392934a9bf8bd816a9b4361f" title="The geometric mean of a pair&#39;s label scores, and weight zero ignored.">LABELIZER_MODEL_CORRECTED</a> takes <span class="tt">prod() ** (1/N)</span> and departs from the paper here.</li>
+<li>A parameter whose weight is zero is still evaluated, and if its value is exactly <span class="tt">0.0</span> it zeroes the whole labeling score (<span class="tt">labeling_score.py:166</span>). Weight zero does not mean "ignored". This is a defect of the reference implementation.</li>
 </ol>
+<p>A second defect of the reference is not reproduced: the excluded amino acid of the exclusion term is configurable there, written to <span class="tt">bad_aa</span> and read from <span class="tt">self.aa</span>, so it is always methionine (<span class="tt">labelizer.py:233</span>). Here the excluded residue is <a class="el" href="struct_labelizer_options.html#a010601dee704719089955ef5958ed810">LabelizerOptions::exclusion_residue</a> in both models, methionine by default, so the published numbers are unchanged.</p>
 <p>Two further reference defects are not selectable because they make the code raise rather than compute, and are ported as fixed: the tryptophan and charge terms call their base <span class="tt">set_up</span> without a table name and fail on load (<span class="tt">tryptophan_proximity.py:40</span>, <span class="tt">charge_environment.py:63</span>), and the accessible-volume guard tests its import the wrong way round (<span class="tt">fret_score.py:121</span>). Both are noted where they occur. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a1ccf5dbbe50a0e73028d86bfc6b54af6adccfbbff6760e28ea82708804b841ad8" name="a1ccf5dbbe50a0e73028d86bfc6b54af6adccfbbff6760e28ea82708804b841ad8"></a>LABELIZER_MODEL_PUBLISHED&#160;</td><td class="fielddoc"><p>The arithmetic the paper's numbers were computed with. The default. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a1ccf5dbbe50a0e73028d86bfc6b54af6a811b209e392934a9bf8bd816a9b4361f" name="a1ccf5dbbe50a0e73028d86bfc6b54af6a811b209e392934a9bf8bd816a9b4361f"></a>LABELIZER_MODEL_CORRECTED&#160;</td><td class="fielddoc"><p>The arithmetic the reference's own documentation describes. </p>
+<tr><td class="fieldname"><a id="a1ccf5dbbe50a0e73028d86bfc6b54af6a811b209e392934a9bf8bd816a9b4361f" name="a1ccf5dbbe50a0e73028d86bfc6b54af6a811b209e392934a9bf8bd816a9b4361f"></a>LABELIZER_MODEL_CORRECTED&#160;</td><td class="fielddoc"><p>The geometric mean of a pair's label scores, and weight zero ignored. </p>
 </td></tr>
 </table>
 
@@ -358,7 +358,7 @@ Functions</h2></td></tr>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">parameter_scores</td><td>the output of <a class="el" href="#a779b260742872f5c8d562b0569cbc437" title="Every per-residue parameter score of one structure, tidy.">labelizer_parameter_scores</a> </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">model</td><td>the same model, for the weights </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">options</td><td>for <a class="el" href="#a1ccf5dbbe50a0e73028d86bfc6b54af6" title="Reproduce the published implementation, or its intended arithmetic.">LabelizerModel</a> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">options</td><td>for <a class="el" href="#a1ccf5dbbe50a0e73028d86bfc6b54af6" title="Reproduce the published arithmetic, or a variant with one scale.">LabelizerModel</a> </td></tr>
   </table>
   </dd>
 </dl>

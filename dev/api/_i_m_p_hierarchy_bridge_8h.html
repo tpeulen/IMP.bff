@@ -333,7 +333,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>An <span class="tt">IMP::atom::Hierarchy</span> built from a frame's arrays &ndash; no file, no parser. </p>
-<p>The inverse of #IMP::bff::protein_frame_from_hierarchy, and the door that lets the dye roads take coordinates rather than a PDB (PRD-139): a caller who has positions, names and residues in arrays &ndash; from a trajectory, from a generator, from anywhere &ndash; gets the model <a class="el" href="namespace_i_m_p.html">IMP</a>'s machinery needs without a structure file in between.</p>
+<p>The inverse of #IMP::bff::protein_frame_from_hierarchy, and the door that lets the dye roads take coordinates rather than a PDB: a caller who has positions, names and residues in arrays &ndash; from a trajectory, from a generator, from anywhere &ndash; gets the model <a class="el" href="namespace_i_m_p.html">IMP</a>'s machinery needs without a structure file in between.</p>
 <p>Chains come from <span class="tt">chain_ids</span>, residues from <span class="tt">residue_indices</span> paired with <span class="tt">resnames</span>, and each atom's type from its name; an unknown name still becomes an atom, with a type made from the name, because refusing here would reject every non-standard label. Radii and masses are set the way #IMP::atom::read_pdb sets them, from the element the name implies.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">

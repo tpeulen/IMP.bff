@@ -413,10 +413,10 @@ timestep_fs, n_steps, write_every, minimize_steps}</span>). Missing keys take th
 </div><div class="memdoc">
 
 <p>R0 in <b>Angstrom</b> from any two measured curves. </p>
-<p><picture><source srcset="form_443_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0 = 0.2108\,(\kappa^2\, \Phi_D\, n^{-4}\, J)^{1/6}$" src="form_443.png"/></picture> Angstrom, J from <a class="el" href="#a90763a86529d1cebd110538430e95d6c" title="The overlap integral J of any two measured curves, in M^-1 cm^-1 nm^4.">spectral_overlap_from_curves</a>. No overlap (J &lt;= 0) gives 0. Every other Forster radius in this package is this one, on a library dye's curves.</p>
+<p><picture><source srcset="form_448_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0 = 0.2108\,(\kappa^2\, \Phi_D\, n^{-4}\, J)^{1/6}$" src="form_448.png"/></picture> Angstrom, J from <a class="el" href="#a90763a86529d1cebd110538430e95d6c" title="The overlap integral J of any two measured curves, in M^-1 cm^-1 nm^4.">spectral_overlap_from_curves</a>. No overlap (J &lt;= 0) gives 0. Every other Forster radius in this package is this one, on a library dye's curves.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">donor_quantum_yield</td><td><picture><source srcset="form_444_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\Phi_D$" src="form_444.png"/></picture> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">donor_quantum_yield</td><td><picture><source srcset="form_449_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\Phi_D$" src="form_449.png"/></picture> </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">k2</td><td>orientation factor; the isotropic 2/3 by default </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">refractive_index</td><td>of the medium between the dyes </td></tr>
   </table>
@@ -998,8 +998,8 @@ timestep_fs, n_steps, write_every, minimize_steps}</span>). Missing keys take th
 </div><div class="memdoc">
 
 <p>The Forster radius of a donor/acceptor pair named in a container, Angstrom. </p>
-<p>The convenience a labelling run wants: two names in, <picture><source srcset="form_31_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0$" src="form_31.png"/></picture> out, with the spectra and the quantum yield coming from a file whose vocabulary is checkable. Names resolve through #IMP::bff::resolve_probe_name, so <span class="tt">"Alexa488"</span> works as well as <span class="tt">"AlexaFluor488"</span>.</p>
-<p>Angstrom**, like every length in this package &ndash; #IMP::bff::LabelizerFRETOptions::forster_radius (default 52), #IMP::bff::av_distance, #IMP::bff::fret_efficiency. This function used to be the one place nanometres met Angstrom, because #IMP::bff::forster_radius returned nm; since 2026-08-25 that conversion lives inside <span class="tt"><a class="el" href="#a6fcc551b0710fa70fa792baf8cf4790e" title="R0 in Angstrom for a pair of dyes, in a medium.">forster_radius</a></span> itself, so this one simply forwards. The reason it mattered either way: a caller who forgets the factor of ten scores every pair against an <picture><source srcset="form_31_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0$" src="form_31.png"/></picture> ten times too small, which does not look like an error &ndash; it looks like a protein where no pair is worth measuring.</p>
+<p>The convenience a labelling run wants: two names in, <picture><source srcset="form_34_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0$" src="form_34.png"/></picture> out, with the spectra and the quantum yield coming from a file whose vocabulary is checkable. Names resolve through #IMP::bff::resolve_probe_name, so <span class="tt">"Alexa488"</span> works as well as <span class="tt">"AlexaFluor488"</span>.</p>
+<p>Angstrom**, like every length in this package &ndash; #IMP::bff::LabelizerFRETOptions::forster_radius (default 52), #IMP::bff::av_distance, #IMP::bff::fret_efficiency. This function used to be the one place nanometres met Angstrom, because #IMP::bff::forster_radius returned nm; since 2026-08-25 that conversion lives inside <span class="tt"><a class="el" href="#a6fcc551b0710fa70fa792baf8cf4790e" title="R0 in Angstrom for a pair of dyes, in a medium.">forster_radius</a></span> itself, so this one simply forwards. The reason it mattered either way: a caller who forgets the factor of ten scores every pair against an <picture><source srcset="form_34_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0$" src="form_34.png"/></picture> ten times too small, which does not look like an error &ndash; it looks like a protein where no pair is worth measuring.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">path</td><td>a dye container </td></tr>
@@ -1009,7 +1009,7 @@ timestep_fs, n_steps, write_every, minimize_steps}</span>). Missing keys take th
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><picture><source srcset="form_31_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0$" src="form_31.png"/></picture> in <b>Angstrom</b> </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><picture><source srcset="form_34_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0$" src="form_34.png"/></picture> in <b>Angstrom</b> </dd></dl>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
     <tr><td class="paramname">ValueException</td><td>when either dye is missing or lacks a spectrum </td></tr>
@@ -1247,8 +1247,8 @@ timestep_fs, n_steps, write_every, minimize_steps}</span>). Missing keys take th
 <p>The overlap integral J of any two measured curves, in M^-1 cm^-1 nm^4. </p>
 <p>The general form: a donor's emission and an acceptor's excitation (absorption) as measured, each on its own wavelength grid &ndash; a datasheet, a spectrometer file, a dye that is in no library.</p>
 <p class="formulaDsp">
-<picture><source srcset="form_442_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaDsp" alt="\&zwj;[ J = \frac{\int F_D(\lambda)\, \varepsilon_A\, E_A(\lambda)\, \lambda^4\, d\lambda}
-             {\int F_D(\lambda)\, d\lambda} \&zwj;]" src="form_442.png"/></picture>
+<picture><source srcset="form_447_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaDsp" alt="\&zwj;[ J = \frac{\int F_D(\lambda)\, \varepsilon_A\, E_A(\lambda)\, \lambda^4\, d\lambda}
+             {\int F_D(\lambda)\, d\lambda} \&zwj;]" src="form_447.png"/></picture>
 </p>
 <p>Trapezoidal. The emission integral is taken on the donor's own grid, so the donor's scale cancels. The numerator is taken where both curves are measured: on the union of the two grids' points inside the overlap of their ranges, each curve linear between its points. On one shared grid this is the plain trapezoid on that grid. Outside its range a curve is zero; no curve is extrapolated.</p>
 <dl class="params"><dt>Parameters</dt><dd>
@@ -1367,7 +1367,7 @@ timestep_fs, n_steps, write_every, minimize_steps}</span>). Missing keys take th
 <p>A dye library as one <span class="tt">.mmfdb.pto</span>: probes, their optical properties and their spectra, in the vocabulary the database already uses. </p>
 <p>(formerly IMP/bff/ProbeContainer.h, now a section of this file) </p>
 <p>The bundled library is a CIF with two bff-native categories, <span class="tt">_bff_probe</span> and <span class="tt">_bff_probe_spectrum</span>, invented because no dictionary in the stack declared an item for a quantum yield, an extinction coefficient or a fluorescence spectrum. Those items exist now — <span class="tt">_mmfdb_optical_property.*</span> and <span class="tt">_mmfdb_spectrum.*</span>, dictionary 1.8 — and they describe the <span class="tt">probes</span>, <span class="tt">optical_properties</span> and <span class="tt">spectra</span> tables this stack's databases already have. So a dye library can be written in the same words a database row uses, and this writes it.</p>
-<p>The point is not the file format. It is that a labelling run reads its dyes from something whose every name resolves to a dictionary item, so <picture><source srcset="form_31_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0$" src="form_31.png"/></picture> can be traced back to the quantum yield and the two spectra it was derived from rather than taken on trust from a number in a config.</p>
+<p>The point is not the file format. It is that a labelling run reads its dyes from something whose every name resolves to a dictionary item, so <picture><source srcset="form_34_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0$" src="form_34.png"/></picture> can be traced back to the quantum yield and the two spectra it was derived from rather than taken on trust from a number in a config.</p>
 <p>Kinds are under <span class="tt">mfdb.</span> — the generic probe namespace, not <span class="tt">label.</span>, because nothing here is specific to label-site scoring; <span class="tt">drot.</span> and <span class="tt">rot.bbdep.</span> belong to the rotamer containers.</p>
 <dl class="section author"><dt>Authors</dt><dd>Thomas-Otavio Peulen Copyright 2007-2026 <a class="el" href="namespace_i_m_p.html">IMP</a> Inventors. All rights reserved. The probe table: one row per dye, at <span class="tt">species</span> grain. </dd></dl>
 

@@ -263,7 +263,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The (length, angle, dihedral) a conformer actually has, per row. </p>
-<p>Where <code>encode</code> measures only the dihedral and lets <code>decode</code> supply the template's rigid geometry, this measures all three degrees of freedom &ndash; so the conformer can be rebuilt exactly, bond stretching and angle bending included. Real MD flexes both (~0.004 A, ~1 deg), and dropping them is the single largest error in a torsion-only store: 0.016 A RMSD on the shipped dye libraries, which is enough to move a FRET efficiency in the third decimal. This is what the <span class="tt">.drot</span> v9 grids hold (PRD-118).</p>
+<p>Where <code>encode</code> measures only the dihedral and lets <code>decode</code> supply the template's rigid geometry, this measures all three degrees of freedom &ndash; so the conformer can be rebuilt exactly, bond stretching and angle bending included. Real MD flexes both (~0.004 A, ~1 deg), and dropping them is the single largest error in a torsion-only store: 0.016 A RMSD on the shipped dye libraries, which is enough to move a FRET efficiency in the third decimal. This is what the <span class="tt">.drot</span> v9 grids hold.</p>
 <p>All three vectors are resized to the row count. </p>
 
 </div>
