@@ -93,6 +93,7 @@ def test_shared_directors_and_exception_boundary(tmp_path, standalone):
 namespace IMP {
 struct Exception : std::runtime_error { using std::runtime_error::runtime_error; };
 struct ValueException : Exception { using Exception::Exception; };
+struct IndexException : ValueException { using ValueException::ValueException; };
 struct ModelException : Exception { using Exception::Exception; };
 struct UsageException : Exception { using Exception::Exception; };
 struct IOException : Exception { using Exception::Exception; };

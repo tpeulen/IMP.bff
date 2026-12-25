@@ -18,6 +18,14 @@ set(_imp_bff_version "0.15.0")
 if(DEFINED SKBUILD_PROJECT_VERSION)
   string(REGEX MATCH "^[0-9]+(\\.[0-9]+)*" _imp_bff_version "${SKBUILD_PROJECT_VERSION}")
 endif()
+# What get_module_version() says and written files record: with the pre-release
+# part, so that 0.15.0a2 does not call itself 0.15.0. The .devN+g<sha> of a
+# build between tags stays out, it would make every commit a new compile.
+set(_imp_bff_module_version "${_imp_bff_version}")
+if(DEFINED SKBUILD_PROJECT_VERSION_FULL)
+  string(REGEX MATCH "^[0-9]+(\\.[0-9]+)*((a|b|rc)[0-9]+)?" _imp_bff_module_version
+    "${SKBUILD_PROJECT_VERSION_FULL}")
+endif()
 project(imp_bff_core VERSION ${_imp_bff_version} LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -324,7 +332,7 @@ if(NOT IMPBFF_WITH_RMF)
   target_compile_definitions(imp_bff PUBLIC IMPBFF_NO_RMF=1)
 endif()
 target_compile_definitions(imp_bff PRIVATE IMPBFF_COMPILATION IMPBFF_EXPORTS
-  IMPBFF_STANDALONE_VERSION="${PROJECT_VERSION}"
+  IMPBFF_STANDALONE_VERSION="${_imp_bff_module_version}"
   IMPBFF_STANDALONE_DATA_DIR="${IMPBFF_DATA_DIR}"
   IMPBFF_STANDALONE_EXAMPLE_DIR="${IMPBFF_EXAMPLE_DIR}")
 if(IMPBFF_WITH_IMP)

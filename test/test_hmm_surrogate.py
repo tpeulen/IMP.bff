@@ -218,7 +218,7 @@ class Tests(IMP.test.TestCase):
 
     def test_decode_rejects_wrong_length(self):
         """A target vector of the wrong length is refused"""
-        with self.assertRaises(IMP.ValueException):
+        with self.assertRaises(IMP.bff.ValueException):
             IMP.bff.HmmSurrogate.decode_arrays([0.1, 0.2], 3, 2)
 
     def test_encode_is_label_invariant(self):
@@ -310,7 +310,7 @@ class Tests(IMP.test.TestCase):
         """A dataset with another stream count is refused"""
         s = _train_small()
         times, streams = _simulate(10, 40, 3, seed=9)
-        with self.assertRaises(IMP.ValueException) as cm:
+        with self.assertRaises(IMP.bff.ValueException) as cm:
             s.predict_hmm(_hmm(times, streams, 3))
         self.assertIn("n_streams", str(cm.exception))
 
@@ -357,7 +357,7 @@ class Tests(IMP.test.TestCase):
         """A model built for another feature layout fails loudly"""
         doc = msgpack.unpackb(_train_small().to_msgpack(), raw=False)
         doc["features_version"] = IMP.bff.HmmSurrogate.FEATURES_VERSION + 1
-        with self.assertRaises(IMP.ValueException) as cm:
+        with self.assertRaises(IMP.bff.ValueException) as cm:
             IMP.bff.HmmSurrogate.from_msgpack(msgpack.packb(doc, use_bin_type=True))
         self.assertIn("features_version", str(cm.exception))
 
@@ -366,12 +366,12 @@ class Tests(IMP.test.TestCase):
         for tag in ("bff.neural_net", "tttrlib.hmm_surrogate"):
             doc = msgpack.unpackb(_train_small().to_msgpack(), raw=False)
             doc["format"] = tag
-            with self.assertRaises(IMP.ValueException):
+            with self.assertRaises(IMP.bff.ValueException):
                 IMP.bff.HmmSurrogate.from_msgpack(msgpack.packb(doc, use_bin_type=True))
 
     def test_malformed_bytes_are_rejected(self):
         """Bytes that are not msgpack, or text, are refused"""
-        with self.assertRaises(IMP.ValueException):
+        with self.assertRaises(IMP.bff.ValueException):
             IMP.bff.HmmSurrogate.from_msgpack(b"\xc1")
         with self.assertRaises(TypeError):
             IMP.bff.HmmSurrogate.from_msgpack('{"format": "bff.hmm_surrogate"}')
@@ -380,7 +380,7 @@ class Tests(IMP.test.TestCase):
         """A net whose output width disagrees with n_states is refused"""
         doc = msgpack.unpackb(_train_small().to_msgpack(), raw=False)
         doc["n_states"] = 3
-        with self.assertRaises(IMP.ValueException) as cm:
+        with self.assertRaises(IMP.bff.ValueException) as cm:
             IMP.bff.HmmSurrogate.from_msgpack(msgpack.packb(doc, use_bin_type=True))
         self.assertIn("outputs", str(cm.exception))
 

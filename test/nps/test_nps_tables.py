@@ -288,15 +288,15 @@ def test_generated_table_feeds_the_network_evaluator(iso_curve):
 
 def test_table_rejects_bad_clouds_and_parameters():
     cloud = _cloud_on_sphere(20.0, 500, seed=23)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_convolved_efficiency_table(
             cloud, cloud, 1.5, 1.0, 55.0 ** 6)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_convolved_efficiency_table(
             cloud, cloud, 1.0, float("nan"), 55.0 ** 6)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_convolved_efficiency_table(cloud, cloud, 1.0, 1.0, 0.0)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_convolved_efficiency_table(
             [1.0, 2.0], cloud, 1.0, 1.0, 55.0 ** 6)
 

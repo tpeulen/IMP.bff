@@ -58,7 +58,10 @@ static void imp_bff_handle_exception(void) {
         PyErr_SetString(imp_bff_io_exception, e.what());
     } catch (const std::length_error &e) {
         PyErr_SetString(imp_bff_internal_exception, e.what());
-    /* the module's own (IMPCompatibility.h's standalone branch) */
+    /* the module's own (IMPCompatibility.h's standalone branch); IndexException
+       derives from ValueException there, so it is caught first */
+    } catch (const IMP::IndexException &e) {
+        PyErr_SetString(imp_bff_index_exception, e.what());
     } catch (const IMP::ValueException &e) {
         PyErr_SetString(imp_bff_value_exception, e.what());
     } catch (const IMP::ModelException &e) {
@@ -125,6 +128,17 @@ TypeException = _IMP_bff.TypeException
     std::string __repr__() const { std::ostringstream o; self->show(o); return o.str(); }
 }
 %enddef
+
+/* ---- IMP::Ints comes back as a list, as in IMP; std_vector.i makes a tuple,
+   and a numpy array indexed by a tuple is not indexed by its rows ---- */
+%typemap(out) IMP::Ints {
+    const IMP::Ints& imp_bff_out = $1;   // SwigValueWrapper converts to it
+    $result = PyList_New((Py_ssize_t) imp_bff_out.size());
+    if ($result == NULL) SWIG_fail;
+    for (std::size_t imp_bff_i = 0; imp_bff_i < imp_bff_out.size(); ++imp_bff_i) {
+        PyList_SET_ITEM($result, (Py_ssize_t) imp_bff_i, PyLong_FromLong(imp_bff_out[imp_bff_i]));
+    }
+}
 
 /* ---- values: a std::vector of them crosses as a Python list, as in IMP ---- */
 /* IMP spells a value's plural `IMP::Vector<T>`, which derives from

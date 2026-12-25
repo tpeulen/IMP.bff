@@ -135,6 +135,7 @@ def test_reconstruct_refuses_a_library_without_jump_counts(capfd, tmp_path):
     assert "0 counts" in output
 
 
+@needs_imp_layer
 def test_rotamer_r0_reports_a_forster_radius(capfd):
     """`rotamer r0` is compiled now (`imp_bff rotamer r0`)."""
     capfd.readouterr()

@@ -357,6 +357,19 @@ int command_line_main(int argc, char** argv) {
   std::shared_ptr<int> rc = std::make_shared<int>(0);
   std::unique_ptr<CLI::App> app = cli::dispatch::build_app(rc);
   cli::set_current_sub("imp_bff");
+  // A group this program does not have: CLI11 would only say that a
+  // subcommand is required, although one was given.
+  if (argc > 1 && argv[1] && argv[1][0] != '-' && argv[1][0] != '\0' &&
+      app->get_subcommand_no_throw(argv[1]) == nullptr) {
+    std::cout << std::flush;
+    std::cerr << "imp_bff: no subcommand '" << argv[1] << "'"
+#if !IMPBFF_CLI_HAS_IMP_LAYER
+              << " in this build, which is without IMP; the subcommands that"
+                 " work on IMP models come with the IMP module"
+#endif
+              << ". `imp_bff --help` lists the subcommands.\n" << std::flush;
+    return 2;
+  }
   try {
     app->parse(argc, argv);
   } catch (const CLI::ParseError& e) {

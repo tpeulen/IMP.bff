@@ -11,6 +11,8 @@ them under `IMP.bff` as well (`pyext/swig.i-in`), so that a caller writes
 This test names nothing of IMP but `IMP.bff`, so it runs in both lanes.
 """
 
+import os
+import tempfile
 import unittest
 
 import IMP.bff
@@ -42,6 +44,22 @@ class TestExceptionFamily(unittest.TestCase):
             IMP.bff.load_structure("/no/such/structure.pdb")
         with self.assertRaises(IOError):
             IMP.bff.load_structure("/no/such/structure.pdb")
+
+    def test_an_index_out_of_range_is_an_index_exception(self):
+        # In C++ the standalone IndexException is a ValueException, so the
+        # translation has to look for it first.
+        with tempfile.TemporaryDirectory() as d:
+            fasta = os.path.join(d, "one.fasta")
+            with open(fasta, "w") as fh:
+                fh.write(">a\nMKTAYIAKQR\n")
+            out = os.path.join(d, "one.pto")
+            IMP.bff.create_sequence_database(fasta, out)
+            db = IMP.bff.SequenceDatabase(out)
+            with self.assertRaises(IMP.bff.IndexException):
+                db.get_sequence(1)
+            with self.assertRaises(IndexError):
+                db.get_sequence(1)
+            del db
 
 
 if __name__ == "__main__":

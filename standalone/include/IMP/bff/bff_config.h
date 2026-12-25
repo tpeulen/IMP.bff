@@ -58,13 +58,14 @@ IMPBFFEXPORT std::string get_example_path(std::string file_name);
     for whole directories (`get_data_path("rotamer_library")`), so the lookup
     itself has to reach it. fetch() puts \a file_name -- a file, or every
     registry file under a directory -- where get_data_path() looks and returns
-    true; false when it has nothing to offer. The Python module installs one. */
+    true; false when it has nothing to offer. It is also asked for a directory
+    that is already there, to complete one fetched in part. The Python module installs one. */
 class IMPBFFEXPORT DataFetcher {
  public:
   virtual ~DataFetcher() {}
   virtual bool fetch(std::string file_name) = 0;
 };
-//! Install the fetcher get_data_path() asks on a miss (nullptr: none). Not owned.
+//! Install the fetcher get_data_path() asks (nullptr: none). Not owned.
 IMPBFFEXPORT void set_data_fetcher(DataFetcher* fetcher);
 } }
 

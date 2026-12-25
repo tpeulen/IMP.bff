@@ -52,15 +52,15 @@ def test_bandwidth_is_strictly_positive_and_finite_for_real_clouds():
 
 def test_bandwidth_rejects_degenerate_clouds():
     empty = []
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_cloud_bandwidth(empty)
     # all weights zero -> no spread to estimate
     zero_w = np.zeros((4, 4))
     zero_w[:, :3] = 1.0
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_cloud_bandwidth(zero_w.ravel())
     # ragged (not a multiple of 4)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_cloud_bandwidth([1.0, 2.0, 3.0])
 
 
@@ -110,11 +110,11 @@ def test_log_prior_is_finite_everywhere_and_largest_inside_the_cloud():
 
 def test_log_prior_rejects_bad_input():
     cloud = _cloud_gaussian([0.0, 0.0, 0.0], n_points=50)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_cloud_log_prior(cloud, float("nan"), 0.0, 0.0)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_cloud_log_prior(cloud, float("inf"), 0.0, 0.0)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_cloud_log_prior([1.0, 2.0], 0.0, 0.0, 0.0)
 
 
@@ -167,9 +167,9 @@ def test_score_is_minus_the_cloud_log_prior():
 def test_score_rejects_bad_configuration():
     cloud = _cloud_gaussian([0.0, 0.0, 0.0], n_points=100)
     for scale in (0.0, -1.0, float("nan"), float("inf")):
-        with pytest.raises(IMP.ValueException):
+        with pytest.raises(bff.ValueException):
             bff.nps_cloud_prior_score(cloud, 0.0, 0.0, 0.0, scale)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_cloud_prior_score([1.0, 2.0], 0.0, 0.0, 0.0)
 
 

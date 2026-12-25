@@ -87,7 +87,7 @@ def test_the_factor_must_be_positive():
     m, h = _t4l()
     av = _av(m, h)
     for bad in (0.0, -1.0, float("nan")):
-        with pytest.raises(IMP.ValueException):
+        with pytest.raises(IMP.bff.ValueException):
             av.set_radius_scale(bad)
 
 
@@ -114,7 +114,7 @@ def test_a_shared_raster_refuses_a_second_factor():
     first.resample()
     assert registry.get_radius_scale() == IMP.bff.AV_DEFAULT_RADIUS_SCALE
     second.set_radius_scale(1.0)
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(IMP.bff.ValueException):
         second.resample()
 
 

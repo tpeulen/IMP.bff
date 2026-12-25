@@ -129,7 +129,7 @@ IMPORT_ONLY_TYPES = IMPORT_ONLY_K_TYPES + IMPORT_ONLY_IQ_TYPES
 def test_float_export_rejects_import_only_iq_types(tensor_type):
     """Read-only IQ formats fail explicitly instead of writing zero payloads."""
     net = _make_net(n_in=256, hidden=(), n_out=1)
-    with pytest.raises(IMP.ValueException, match="import only"):
+    with pytest.raises(IMP.bff.ValueException, match="import only"):
         net.to_gguf(tensor_type)
 
 
@@ -329,7 +329,7 @@ def test_foreign_architecture_refused():
     i = data.find(tag)
     assert i >= 0
     broken = data[:i] + b"llama  " + data[i + 7:]
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(IMP.bff.ValueException):
         NeuralNet.from_gguf(broken)
 
 

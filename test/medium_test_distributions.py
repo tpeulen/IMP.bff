@@ -59,7 +59,7 @@ def test_normal_log_density_is_symmetric_about_location():
     ],
 )
 def test_normal_log_density_rejects_invalid_inputs(value, loc, scale):
-    with pytest.raises(IMP.ValueException, match="normal_log_density"):
+    with pytest.raises(IMP.bff.ValueException, match="normal_log_density"):
         normal_log_density(value, loc, scale)
 
 

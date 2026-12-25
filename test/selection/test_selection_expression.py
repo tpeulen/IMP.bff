@@ -185,7 +185,7 @@ def test_within_measures_a_distance():
     ("name", "needs a value"),
 ])
 def test_a_bad_expression_says_what_is_wrong(expression, fragment):
-    with pytest.raises((ValueError, IMP.ValueException)) as caught:
+    with pytest.raises((ValueError, IMP.bff.ValueException)) as caught:
         IMP.bff.SelectionExpression(expression)
     assert fragment in str(caught.value)
 

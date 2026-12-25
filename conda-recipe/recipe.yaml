@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "0.15.0"
+  version: "0.15.0a2"
 
 package:
   name: imp.bff

@@ -26,8 +26,12 @@ def files(tmp_path_factory):
     return _write_fixture(d / "icode.pdb"), _write_original(d / "plain.pdb")
 
 
+_MODELS = []
+
+
 def _read(path):
     m = IMP.Model()
+    _MODELS.append(m)      # a hierarchy does not keep its model alive
     return IMP.atom.read_pdb(path, m, IMP.atom.NonWaterPDBSelector())
 
 

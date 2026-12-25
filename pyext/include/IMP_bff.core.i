@@ -49,7 +49,6 @@ static void bff_handle_released_exception() {
  * IMP particles, restraints or decorators take part in the graph.
  */
 %template(VectorString) std::vector<std::string >;
-%template(VectorInt) std::vector<int >;
 /* GraphPort's exact integer store: a Python int is arbitrary precision and a
    C++ `int` is 32 bits, so an integer port has to speak int64 or large
    values fall through to the double overload and come back rounded. */

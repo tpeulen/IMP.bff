@@ -38,7 +38,7 @@ def test_fast_nps_model_indices_reproduce_the_reference_gui_flags():
 
 @pytest.mark.parametrize("index", (-1, 0, 6))
 def test_fast_nps_model_indices_reject_out_of_range_values(index):
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_dye_model(index)
 
 
@@ -147,7 +147,7 @@ def test_nps_direct_transfer_anisotropy_rejects_invalid_public_states(
     dye_name, attribute = target.split(".")
     setattr({"dye1": dye1, "dye2": dye2}[dye_name], attribute, value)
 
-    with pytest.raises(IMP.ValueException,
+    with pytest.raises(bff.ValueException,
                        match="nps_direct_transfer_anisotropy"):
         bff.nps_direct_transfer_anisotropy(dye1, dye2)
 
@@ -214,7 +214,7 @@ def test_nps_direct_fret_efficiency_rejects_overflowed_derived_separation():
     dye1 = _direct_dye(x=-sys.float_info.max)
     dye2 = _direct_dye(x=sys.float_info.max)
 
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_direct_fret_efficiency(dye1, dye2, 50.0)
 
 
@@ -249,7 +249,7 @@ def test_nps_direct_fret_efficiency_rejects_invalid_public_inputs(target, value)
         dye_name, attribute = target.split(".")
         setattr({"dye1": dye1, "dye2": dye2}[dye_name], attribute, value)
 
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_direct_fret_efficiency(dye1, dye2, r_iso)
 
 
@@ -271,7 +271,7 @@ def test_nps_direct_fret_efficiency_rejects_nonfinite_every_dye_field(
     dye_name, attribute = target.split(".")
     setattr({"dye1": dye1, "dye2": dye2}[dye_name], attribute, value)
 
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_direct_fret_efficiency(dye1, dye2, 50.0)
 
 
@@ -279,7 +279,7 @@ def test_nps_direct_fret_efficiency_validates_before_far_distance_cutoff():
     dye1 = _direct_dye()
     dye2 = _direct_dye(z=151.0, phi=math.nan)
 
-    with pytest.raises(IMP.ValueException):
+    with pytest.raises(bff.ValueException):
         bff.nps_direct_fret_efficiency(dye1, dye2, 50.0)
 
 

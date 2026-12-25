@@ -86,6 +86,11 @@
 // one -- `diffusion_propagate` and `wobbling_kappa2_distribution` -- return
 // numpy views and a #IMP::bff::Kappa2Distribution instead.
 %template(VectorLong) std::vector<long>;
+// Before the array typemaps below, not after: instantiating a vector declares
+// std_vector.i's own `in` typemap for it, and the later declaration wins. The
+// build without IMP is the one that instantiates it (with IMP the type is
+// already wrapped), and there a numpy array was refused for `std::vector<int>`.
+%template(VectorInt) std::vector<int>;
 // One entry per dye, for the multi-dye mean field: a list of numpy arrays on
 // the Python side, a vector of flat vectors here.
 %template(VectorVectorDouble) std::vector<std::vector<double> >;

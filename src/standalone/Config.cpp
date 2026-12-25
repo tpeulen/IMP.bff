@@ -16,6 +16,8 @@
 #include <IMP/bff/bff_config.h>
 #include <IMP/bff/util/IMPCompatibility.h>
 
+#include <sys/stat.h>
+
 #include <cstdlib>
 #include <fstream>
 #include <string>
@@ -59,6 +61,11 @@ std::vector<std::string> search_dirs(const char* env, const char* built_in) {
     return dirs;
 }
 
+bool is_directory(const std::string& path) {
+    struct stat info;
+    return stat(path.c_str(), &info) == 0 && (info.st_mode & S_IFMT) == S_IFDIR;
+}
+
 std::string find_under(const char* env, const char* built_in, const std::string& file_name) {
     const std::vector<std::string> dirs = search_dirs(env, built_in);
     for (std::size_t i = 0; i < dirs.size(); ++i) {
@@ -82,7 +89,11 @@ void set_data_fetcher(DataFetcher* fetcher) { data_fetcher = fetcher; }
 
 std::string get_data_path(std::string file_name) {
     try {
-        return find_under("IMP_BFF_DATA", IMPBFF_STANDALONE_DATA_DIR, file_name);
+        const std::string path = find_under("IMP_BFF_DATA", IMPBFF_STANDALONE_DATA_DIR, file_name);
+        // A directory that is there may be there in part: an interrupted fetch, one
+        // still running in another process, or a single file of it fetched before.
+        if (data_fetcher && is_directory(path)) data_fetcher->fetch(file_name);
+        return path;
     } catch (const IOException&) {
         // Not installed: the registry's large data is fetched on first use (a file, or
         // every registry file under a directory), then looked up again.
