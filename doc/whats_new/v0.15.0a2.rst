@@ -112,6 +112,17 @@ caller includes ``IMP/bff/<theme>/<Header>.h``.
 * ``imp_bff`` names a subcommand it does not have, and says when the build
   without IMP is the reason.
 
+**Fixes in every build**
+
+* :class:`PhotophysicsAnisotropySpectrumNode` with ``l1`` or ``l2`` other than
+  zero and ``g`` other than one gave wrong decays (up to 11 % in VH for ``l1``
+  and ``l2`` up to 0.1), and an anisotropy that did not invert. It now computes
+  what its documentation, ChiSurf and tttrlib state:
+  ``VV = f (1 + (2 - 3 l1) r)``, ``VH = f (1 - (1 - 3 l2) r) / g``. The spectrum
+  of a channel has half as many components as before.
+* The grid diffusion no longer moves to the GPU, and to single precision,
+  because ``wgpu`` is installed. See ``enable_gpu`` below.
+
 API changes summary
 -------------------
 
@@ -153,6 +164,11 @@ Changed
   by 0.84. All lengths are in angstrom.
 * The search along the linker is the fast one by default; set
   ``IMP_BFF_AV_LINK_SEARCH=fps`` for the search of the FPS program.
+* At import a GPU is used for neural networks only. ``enable_gpu()`` moves the
+  grid diffusion to it as well (up to ten times faster, about 1e-6 accurate, not
+  for finite-difference gradients); ``enable_gpu(diffusion=False)`` and
+  ``set_compute_backend_propagation(False)`` move it back.
+  ``GridDiffusionSolver.equilibrium`` is always in double precision.
 * ``center_grid_indices`` returns its four index arrays; they were arguments.
 * ``quenched_donor_photons`` and ``brownian_walk_in_volume`` take a
   ``weight_map`` before the last argument.

@@ -207,6 +207,21 @@ IMPBFFEXPORT std::string get_compute_backend_name();
 //! Why the last #load_compute_backend failed; empty when none has.
 IMPBFFEXPORT std::string get_compute_backend_error();
 
+//! Let the grid diffusion use the loaded backend. Off until asked for.
+/*! A backend works in single precision. That is enough for a network and for
+    one decay curve (1e-6), and too little for what is done with the curves:
+    a finite-difference gradient at the usual step is wrong by tens of per
+    cent, and population is conserved to 1e-6 instead of 1e-12. So a loaded
+    backend evaluates networks, and propagates a density only after this was
+    set -- the numbers of a solver do not depend on whether a GPU library
+    happens to be installed. `IMP.bff.enable_gpu()` called by hand sets it;
+    the import does not. GridDiffusionSolver::equilibrium() and the adjoints
+    stay in double precision either way. */
+IMPBFFEXPORT void set_compute_backend_propagation(bool on);
+
+//! Whether the grid diffusion uses the backend; false when none is loaded.
+IMPBFFEXPORT bool get_compute_backend_propagation();
+
 //! The backend in force, or null. For the kernels, not for callers.
 IMPBFFEXPORT const ImpBffComputeBackend* get_compute_backend();
 

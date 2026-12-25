@@ -69,6 +69,8 @@ def _enumeration(item):
                 continue
             if line.startswith("_item_enumeration."):
                 continue
+            if line.startswith("#"):              # a comment, not a value
+                continue
             if line.startswith(("_", "save_", ";", "loop_")):
                 break
             values.append(line.split()[0])

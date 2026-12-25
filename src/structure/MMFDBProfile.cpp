@@ -20,10 +20,10 @@ IMPBFF_BEGIN_NAMESPACE
 const char* const MFDB_PROFILE = "PTO.MFDB";
 const char* const MFDB_PROFILE_VERSION = "1.1";
 const char* const MFDB_PROFILE_READ_VERSION = "1";
-// 1.11 (mmfdb 806d19a) only declares nine export-only `details`/`sample_id`/
-// `method` items; no enumeration this file compiles changed, which the
-// vocabulary containment tests in test/label/test_pto_profile.py re-check.
-const char* const MFDB_DICTIONARY_VERSION = "1.11";
+// 1.12 to 1.18 (mmfdb 64f0146) add categories, analysis features and values;
+// no value this file compiles was renamed or removed, which the containment
+// tests in test/label/test_pto_profile.py re-check.
+const char* const MFDB_DICTIONARY_VERSION = "1.18";
 
 namespace {
 
@@ -37,7 +37,7 @@ std::vector<std::string> pp_list(const char* const* v, std::size_t n) {
 // The controlled vocabularies
 // ---------------------------------------------------------------------------
 //
-// Transcribed from `../mmfdb/src/mmfdb/data/mmfdb_flr_ext.dic`, version 1.10.
+// Transcribed from `../mmfdb/src/mmfdb/data/mmfdb_flr_ext.dic`, version 1.18.
 // Only the values this package can legitimately write are listed: the
 // dictionary's `artifact_kind` carries seventy terms for photon streams,
 // imaging and project archives that nothing here produces, and listing them

@@ -5,6 +5,7 @@
 #include <IMP/bff/internal/NodeConfig.h>
 #include "../internal/SpectrumNodeHelpers.h"
 #include <IMP/bff/spectroscopy/PhotophysicsLifetimeSpectrum.h>
+#include <IMP/bff/spectroscopy/PhotophysicsPolarisation.h>
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -191,44 +192,35 @@ void PhotophysicsAnisotropySpectrumNode::evaluate() {
   const double l1 = l1_port_->get_value();
   const double l2 = l2_port_->get_value();
 
-  //  f_VV = f (1 + 2 r),  f_VH = f (1 - r) / G, as spectra: the unmodified
-  //  spectrum followed by the product scaled by +2 (resp. -1), the whole of
-  //  VH then divided by G.
-  std::vector<double> vv(incoming);
-  interleaved_scale_amplitudes(product, 2.0, &vv);
-
-  std::vector<double> vh_unscaled(incoming);
-  interleaved_scale_amplitudes(product, -1.0, &vh_unscaled);
-  std::vector<double> vh;
-  vh.reserve(vh_unscaled.size());
-  // G divides. Multiplying here instead put the two forward models a factor
-  // G^2 apart in VH, which is a bug this stack has already paid for once.
-  interleaved_scale_amplitudes(vh_unscaled, 1.0 / g, &vh);
-
-  // A mixed channel is the *union* of the scaled VV and VH components, not
-  // their element-wise sum: adding would also add the time constants and so
-  // double the decay times.
+  //  f_VV = f (1 + (2 - 3 l1) r),  f_VH = f (1 - (1 - 3 l2) r) / G, as
+  //  spectra: a channel is the incoming components followed by the product
+  //  scaled by the channel's anisotropy weight. The mixing happens in front of
+  //  the detector and G is the detector's, so G divides the whole of VH after
+  //  the mixing; mixing an already divided VH into VV leaves a stray G in l1
+  //  and l2. The components are appended, never added element-wise: adding
+  //  would also add the time constants.
   spectrum_.clear();
   if (polarization_ == VV || polarization_ == VV_VH) {
-    interleaved_scale_amplitudes(vv, 1.0 - l1, &spectrum_);
-    interleaved_scale_amplitudes(vh, l1, &spectrum_);
+    interleaved_scale_amplitudes(incoming, 1.0, &spectrum_);
+    interleaved_scale_amplitudes(product, anisotropy_weight(POL_VV, l1, l2), &spectrum_);
   }
   if (polarization_ == VH || polarization_ == VV_VH) {
-    interleaved_scale_amplitudes(vv, l2, &spectrum_);
-    interleaved_scale_amplitudes(vh, 1.0 - l2, &spectrum_);
+    // G divides. Multiplying put the two forward models a factor G^2 apart.
+    interleaved_scale_amplitudes(incoming, 1.0 / g, &spectrum_);
+    interleaved_scale_amplitudes(product, anisotropy_weight(POL_VH, l1, l2) / g, &spectrum_);
   }
   spectrum_node_detail::publish(this, spectrum_);
   if (get_output_port("kinds")) {
     // The layout above, kind by kind: a channel is the incoming components
     // followed by the product (rotation-major, so the incoming kinds repeat
     // once per rotation; a rotation does not change t e^{-t/tau} into
-    // anything else); VV and VH have that layout, and the channel is their union.
+    // anything else). VV/VH is the two channels end to end.
     const std::vector<double> k = incoming_kinds(this, incoming.size() / 2);
     std::vector<double> one(k);
     for (int r = 0; r < n_rotations_; ++r) one.insert(one.end(), k.begin(), k.end());
     std::vector<double> kinds;
-    const int unions = polarization_ == VV_VH ? 2 : 1;
-    for (int u = 0; u < 2 * unions; ++u) kinds.insert(kinds.end(), one.begin(), one.end());
+    const int channels = polarization_ == VV_VH ? 2 : 1;
+    for (int c = 0; c < channels; ++c) kinds.insert(kinds.end(), one.begin(), one.end());
     publish_kinds(this, kinds);
   }
   set_valid(true);

@@ -5,10 +5,11 @@
 port. What has to be true of them is narrow and worth stating:
 
 * the polarised spectrum is the one ChiSurf's `calculcate_spectrum` returns,
-  **entry for entry and in the same order** -- a mixed channel is the union
-  of two scaled spectra, so its length and its ordering are observable, and a
-  fit built on a differently-ordered one is not wrong in a way any chi-square
-  would show;
+  **entry for entry and in the same order** -- the length and the ordering
+  are observable, and a fit built on a differently-ordered one is not wrong in
+  a way any chi-square would show;
+* `l1` and `l2` scale the anisotropy term of a channel (Schaffer), and `G`
+  divides the whole of VH after that mixing;
 * `G` divides the perpendicular channel rather than multiplying it, which is
   a factor `G**2` this stack has already got wrong once;
 * magic angle passes the spectrum through untouched, because a VM decay has
@@ -153,27 +154,33 @@ class AnisotropySpectrumTests(unittest.TestCase):
                                       r0=0.4, polarization="vv"))
         np.testing.assert_allclose(a, b, rtol=1e-14)
 
-    def test_a_mixed_channel_is_a_union_and_not_a_sum(self):
-        """l1 mixes VH into VV by *appending* its components, scaled.
-
-        Adding element-wise -- the shape of the bug this guards -- would also
-        add the time constants and so double the decay times, which reads as
-        a slower dye rather than as an error.
-        """
+    def test_l1_scales_the_anisotropy_term_only(self):
+        """`f_VV = f (1 + (2 - 3 l1) r)`: the pass-through stays, and so do
+        the time constants."""
         source = make_source([1.0, 4.0])
         mixed = evaluated(make_anisotropy(source, [1.0], [10.0],
                                           polarization="vv", l1=0.1))
-        # One species and one rotation make each unmixed channel two
-        # components (the pass-through and the product), so the mixed one is
-        # four -- their union, not their sum.
-        self.assertEqual(mixed.size, 8)
-        unmixed_vv = evaluated(make_anisotropy(source, [1.0], [10.0],
-                                               polarization="vv", l1=0.0))[:4]
-        np.testing.assert_allclose(mixed[:4:2], unmixed_vv[0::2] * 0.9,
+        # One species and one rotation: the pass-through and the product.
+        self.assertEqual(mixed.size, 4)
+        unmixed = evaluated(make_anisotropy(source, [1.0], [10.0],
+                                            polarization="vv", l1=0.0))
+        np.testing.assert_allclose(mixed[0::2], unmixed[0::2] * [1.0, 1.7 / 2.0],
                                    rtol=1e-14)
-        # And the time constants are the unmixed ones. A sum would have
-        # doubled them, which reads as a slower dye rather than as an error.
-        np.testing.assert_allclose(mixed[1:4:2], unmixed_vv[1::2], rtol=1e-14)
+        np.testing.assert_allclose(mixed[1::2], unmixed[1::2], rtol=1e-14)
+
+    def test_the_pair_inverts_to_the_anisotropy_for_any_g_l1_l2(self):
+        """r = (VV - G VH) / ((1 - 3 l2) VV + (2 - 3 l1) G VH), the correction
+        ChiSurf and tttrlib apply. Mixing after the division by G failed it."""
+        tau, rho, r0 = 4.0, 10.0, 0.3
+        source = make_source([1.0, tau])
+        t = np.linspace(0.0, 20.0, 50)
+        for g, l1, l2 in ((1.0, 0.0, 0.0), (1.5, 0.1, 0.05), (0.7, 0.03, 0.08)):
+            vv, vh = (np.sum(s[0::2, None] * np.exp(-t / s[1::2, None]), axis=0)
+                      for s in (evaluated(make_anisotropy(
+                          source, [1.0], [rho], r0=r0, g=g, l1=l1, l2=l2,
+                          polarization=p)) for p in ("vv", "vh")))
+            r = (vv - g * vh) / ((1 - 3 * l2) * vv + (2 - 3 * l1) * g * vh)
+            np.testing.assert_allclose(r, r0 * np.exp(-t / rho), rtol=1e-12)
 
     def test_vv_vh_is_the_two_channels_end_to_end(self):
         source = make_source([1.0, 4.0])
@@ -296,18 +303,9 @@ class CompositionTests(unittest.TestCase):
         # The decay used the polarised spectrum, not the source's, and it got
         # there without the caller evaluating anything in between.
         #
-        # Compared against the *contributing* part of what the anisotropy
-        # published, not against all of it: at `l1 = 0` a VV channel still
-        # appends the VH components scaled by zero, and the decay drops
-        # amplitudes that are exactly zero because a species multiplied by
-        # zero costs a full recursion over every channel to add nothing. That
-        # is bit-exact, which is why it is the default.
-        upstream = evaluated(aniso)
-        contributing = upstream.reshape(-1, 2)
-        contributing = contributing[contributing[:, 0] != 0.0].ravel()
         np.testing.assert_allclose(
             np.asarray(decay.get_lifetime_spectrum(), dtype=float),
-            contributing, rtol=1e-14)
+            evaluated(aniso), rtol=1e-14)
         self.assertTrue(np.all(np.isfinite(decay.get_curve())))
 
     def test_moving_a_source_parameter_moves_the_decay(self):

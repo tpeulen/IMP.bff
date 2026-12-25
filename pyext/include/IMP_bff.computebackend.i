@@ -48,10 +48,16 @@ def _gpu_plugin():
     return None
 
 
-def enable_gpu(plugin=None, wgpu_library=None, quiet=False):
+def enable_gpu(plugin=None, wgpu_library=None, quiet=False, diffusion=True):
     """Look for an accelerator and use it if there is one.
 
-    Called once at import. Returns the backend's name -- `cpu` when nothing
+    Called once at import, with `diffusion=False`: neural networks then run on
+    the accelerator and the grid diffusion stays on the CPU, in double
+    precision. Called by hand it moves the diffusion too, which is up to ten
+    times faster and single precision: a decay curve is good to about 1e-6,
+    a finite-difference gradient of one is not good at all.
+
+    Returns the backend's name -- `cpu` when nothing
     was found, which is not a failure and not an error, just the answer.
 
     `IMP_BFF_GPU=off` stops it; `IMP_BFF_GPU_LIBRARY` names the plugin
@@ -84,7 +90,10 @@ def enable_gpu(plugin=None, wgpu_library=None, quiet=False):
             "Set IMP_BFF_GPU=off to stop looking.", RuntimeWarning, stacklevel=2)
         return get_compute_backend_name()
 
-    if not load_compute_backend(plugin, wgpu_library) and not quiet:
+    loaded = load_compute_backend(plugin, wgpu_library)
+    if loaded:
+        set_compute_backend_propagation(bool(diffusion))
+    elif not quiet:
         if not _GPU_TOLD:
             _GPU_TOLD = True
             import warnings
@@ -96,7 +105,7 @@ def enable_gpu(plugin=None, wgpu_library=None, quiet=False):
 
 
 try:
-    enable_gpu()
+    enable_gpu(diffusion=False)
 except Exception:  # a backend must never stop the module from importing
     pass
 %}

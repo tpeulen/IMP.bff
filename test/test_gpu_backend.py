@@ -13,6 +13,9 @@ and `use_f16_for` in the plugin for why one flux form gets f16 and the other
 does not.
 """
 
+import subprocess
+import sys
+
 import numpy as np
 import pytest
 
@@ -21,6 +24,15 @@ import IMP.bff
 pytestmark = pytest.mark.skipif(
     IMP.bff.get_compute_backend_name() == "cpu",
     reason="no GPU backend loaded (%s)" % (IMP.bff.get_compute_backend_error() or "none found"))
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _diffusion_on_the_gpu():
+    """Asked for here, and given back: the import leaves diffusion on the CPU."""
+    IMP.bff.enable_gpu(quiet=True)
+    yield
+    IMP.bff.enable_gpu(quiet=True, diffusion=False)
+
 
 TRACE_TOL = 5e-6
 DENSITY_TOL = 2e-5
@@ -83,6 +95,27 @@ def test_the_cpu_can_be_taken_back_and_returned():
     finally:
         IMP.bff.enable_gpu(quiet=True)
     assert IMP.bff.get_compute_backend_name().startswith("wgpu:")
+
+
+def test_diffusion_goes_to_the_gpu_only_when_asked():
+    """Whether `wgpu` is installed must not change a solver's numbers."""
+    fields, ng = _fields(25), 25
+    (fl_g, _), (fl_c, dn_c) = _both(fields, ng, IMP.bff.FLUX_SMOLUCHOWSKI, 1000, 100)
+    assert IMP.bff.get_compute_backend_propagation()
+    assert (fl_g != fl_c).any()
+    IMP.bff.enable_gpu(quiet=True, diffusion=False)       # what the import does
+    try:
+        assert IMP.bff.get_compute_backend_name() != "cpu"
+        assert not IMP.bff.get_compute_backend_propagation()
+        fl, dn = IMP.bff.diffusion_propagate(*fields, ng, IMP.bff.FLUX_SMOLUCHOWSKI, 1000, 100)
+    finally:
+        IMP.bff.enable_gpu(quiet=True)
+    np.testing.assert_array_equal(np.asarray(fl), fl_c)
+    np.testing.assert_array_equal(np.asarray(dn), dn_c)
+    out = subprocess.run([sys.executable, "-c", "import IMP.bff as b; "
+                          "print(b.get_compute_backend_propagation())"],
+                         capture_output=True, text=True)
+    assert out.stdout.split()[-1:] == ["False"], out.stderr
 
 
 def test_the_density_outside_the_domain_stays_zero():
