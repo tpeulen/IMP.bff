@@ -44,6 +44,18 @@ Coming from 0.15.0a1:
 * **Polarised decays with a g-factor other than 1 change** if you use
   :class:`PhotophysicsAnisotropySpectrumNode` with ``l1`` or ``l2``: the mixing was
   wrong, by up to 11 % in VH. Fit such data again.
+* **The energies of the residue contact potentials change.** The Miyazawa-Jernigan table
+  was stored in another residue order than it was read, so nearly every pair had the
+  energy of another pair: Lys-Lys had -4.66 instead of -0.12 kT, Phe-Phe -1.21 instead of
+  -7.26 kT. In the UNRES table 15 pairs, such as Glu-Glu, attracted each other near 3.5
+  angstrom; they repel now. Repeat scores and simulations made with either table. The
+  hydrogen bond and Ramachandran terms are the same as before.
+* **A distance distribution narrower than the step of its axis** gives the result of the
+  single distance. It gave too little weight, and NaN for a width of zero.
+* **The newest object of a** ``.pto`` **container** is found after space in the file was used
+  again. An older object of the same name could be returned.
+* **An accessible volume without a grid point has no distance**: the mean distance and
+  efficiency are NaN and there are no samples. This was a crash.
 * **Functions that return** ``Ints`` **or** ``Floats`` **give numpy arrays in both
   builds.** These are functions of :class:`EmbeddingIndex`,
   :class:`ProteinLanguageModel`, :class:`SequenceClusters` and
