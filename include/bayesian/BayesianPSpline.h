@@ -110,11 +110,11 @@ inline std::vector<double> bayesian_pspline_basis(std::size_t n_points, std::siz
  * **The Student-t family** replaces the Gaussian on each difference with a
  * t of `nu` degrees of freedom and scale `1/sqrt(lambda)` -- the locally
  * adaptive P-spline with its local variances integrated out
- * (Baladandayuthapani, Mallick & Carroll, *Biometrics* 61:64, 2005). A few
- * large jumps then cost little while the rest stays smooth, which is what a
- * distribution with well separated populations needs: under the Gaussian
- * family the gap between two populations is expensive and the fit would rather
- * remove a population than pay for it.
+ * (Baladandayuthapani, Mallick & Carroll, *J. Comput. Graph. Statist.*
+ * 14:378, 2005). A few large jumps then cost little while the rest stays
+ * smooth, which is what a distribution with well separated populations needs:
+ * under the Gaussian family the gap between two populations is expensive and
+ * the fit would rather remove a population than pay for it.
  *
  * **Templated on the scalar** so the same code evaluates at `double` and at a
  * forward-mode dual number (`tttrlib::Dual<GradVec<N>>`), which makes the

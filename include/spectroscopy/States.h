@@ -118,8 +118,9 @@ IMPBFFEXPORT double average_distance(
 //! FRET-averaged distance \f$\langle R_{DA}\rangle_E\f$.
 /*!
     Averages the *efficiency* over the sampled pairs and converts back, which is
-    not the same as averaging the distance -- \f$1/r^6\f$ weights close pairs far
-    more heavily, so this is always the shorter of the two.
+    not the same as averaging the distance. Where \f$E(r)\f$ is convex (above
+    about \f$0.95 R_0\f$) this is the shorter of the two averages, at short
+    distances it is the longer.
 
     \return 0 when the mean efficiency saturates at 1, infinity when it reaches 0
 */
@@ -518,10 +519,10 @@ public:
     double dRDA(const States& other, int n_samples = 50000) const;
 
     //! \f$R_E\f$ -- the FRET-averaged distance, A.
-    /*! The *efficiency* is averaged and then inverted, not the distance:
-        \f$1/R^6\f$ weights close pairs far more heavily, so this is always the
-        shorter of the two averages and it is the one a measured efficiency
-        corresponds to. */
+    /*! The *efficiency* is averaged and then inverted, not the distance. This
+        is the average a measured efficiency corresponds to. At long distances
+        it is the shorter of the two averages, below about \f$0.95 R_0\f$ the
+        longer. */
     double dRDAE(const States& other, double forster_radius,
                  int n_samples = 50000) const;
 

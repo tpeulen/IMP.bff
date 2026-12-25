@@ -8,7 +8,7 @@
  *         accessibility, residue depth, and an imported conservation grade.
  *
  * These were the parts of the Labelizer package (Gebhardt *et al.*,
- * *Nat. Commun.* **16**, 3305, 2025) that did not run: `ss` shelled out to
+ * *Nat. Commun.* **16**, 4147, 2025) that did not run: `ss` shelled out to
  * DSSP and refused to start on macOS at all
  * (`secondary_structure.py:126`, `RuntimeError("Unknown platform")`), while
  * `se` and `me` shelled out to MSMS, whose bundled binaries are 32-bit
@@ -392,7 +392,7 @@ IMPBFFEXPORT extern const double LABELIZER_DSSP_HBOND_ENERGY;
 enum LabelizerMaxAsa {
     //! Tien *et al.* (2013) theoretical maxima. The reference's `N_SE1`.
     LABELIZER_MAXASA_WILKE = 0,
-    //! Kabsch and Sander (1983). The reference's `N_SE2`.
+    //! Rost and Sander (1994), Proteins 20:216. The reference's `N_SE2`.
     LABELIZER_MAXASA_SANDER = 1,
     //! Miller *et al.* (1987). The reference's `N_SE3`.
     LABELIZER_MAXASA_MILLER = 2

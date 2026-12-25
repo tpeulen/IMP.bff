@@ -27,7 +27,8 @@ class IMPBFFEXPORT MaxEntSolution {
   std::vector<double> amplitudes;
   double chisq = 0.0;
   double entropy = 0.0;
-  //! chisq - nu * entropy at the amplitudes.
+  //! chisq - nu/2 * entropy at the amplitudes; from maxent_invert(), which
+  //! passes 2 nu^2, this is chisq - nu^2 * entropy.
   double objective = 0.0;
   std::vector<double> early_stop_amplitudes;
   double early_stop_chisq = 0.0;
@@ -47,10 +48,10 @@ class IMPBFFEXPORT MaxEntSolution {
 
 //! Maximum entropy under a quadratic chi-square.
 /*!
-    `chi^2(p) = 1/2 p^T H p - g^T p + chisq_constant`, maximised against the
-    entropy relative to `prior` (strictly positive; the entropy peaks at
-    p = prior) with weight `nu`; `nu = 0` is the bound-constrained least
-    squares solution.
+    Minimises `chi^2(p) - nu/2 S(p; prior)` with
+    `chi^2(p) = 1/2 p^T H p - g^T p + chisq_constant` and `S` the entropy
+    relative to `prior` (strictly positive; the entropy peaks at p = prior).
+    `nu = 0` is the bound-constrained least squares solution.
 
     \param[in] hessian n x n, row-major
     \param[in] gradient the linear term g, length n

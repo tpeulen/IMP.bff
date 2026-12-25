@@ -3,7 +3,7 @@ Choosing a labelling site: the Labelizer score, natively
 ========================================================
 
 Which residue of a protein should carry the dye? The Labelizer score
-(Gebhardt *et al.*, *Nat. Commun.* **16**, 3305, 2025) answers it by combining
+(Gebhardt *et al.*, *Nat. Commun.* **16**, 4147, 2025) answers it by combining
 four per-residue quantities into one number: how conserved the position is, how
 exposed it is, what secondary structure it sits in, and how much the residue
 already resembles a cysteine.

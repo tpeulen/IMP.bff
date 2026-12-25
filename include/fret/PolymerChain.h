@@ -145,8 +145,9 @@ IMPBFFEXPORT void ising_chain(
 
 //! Radial distribution of a self-avoiding walk with Flory exponent \p nu.
 /*!
-    The des Cloizeaux form (Zheng et al., JACS 2018), the standard model for
-    disordered and unfolded chains in single-molecule FRET:
+    The des Cloizeaux form (Zheng et al., J. Chem. Phys. 148:123329, 2018,
+    doi 10.1063/1.5006954), the standard model for disordered and unfolded
+    chains in single-molecule FRET:
 
     \f$P(r) \propto r^{2+\theta}\exp[-(r/r_0)^{\delta}]\f$, with
     \f$\theta = (\gamma-1)/\nu\f$ and \f$\delta = 1/(1-\nu)\f$, and the

@@ -562,7 +562,7 @@ separately.
 Scores every residue of a structure for how good a fluorescent-labelling site
 it is, and optionally every pair of good sites for how informative a FRET
 measurement between them would be. A 1:1 native port of the Labelizer model
-(Gebhardt *et al.*, *Nat. Commun.* **16**, 3305, 2025), whose own
+(Gebhardt *et al.*, *Nat. Commun.* **16**, 4147, 2025), whose own
 implementation cannot run on a current machine: its secondary structure shells
 out to DSSP and refuses to start on macOS, and its default solvent-exposure
 term shells out to MSMS binaries that are 32-bit ppc/i386 Mach-O. Both are

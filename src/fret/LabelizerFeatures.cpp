@@ -1229,7 +1229,7 @@ std::map<std::string, double> labelizer_max_asa(LabelizerMaxAsa scale) {
     const char* res[20] = {"ALA", "ARG", "ASN", "ASP", "CYS", "GLN", "GLU",
                            "GLY", "HIS", "ILE", "LEU", "LYS", "MET", "PHE",
                            "PRO", "SER", "THR", "TRP", "TYR", "VAL"};
-    // Tien 2013 theoretical; Kabsch and Sander 1983; Miller 1987.
+    // Tien 2013 theoretical; Rost and Sander 1994; Miller 1987.
     static const double wilke[20] = {129, 274, 195, 193, 167, 225, 223, 104,
                                      224, 197, 201, 236, 224, 240, 159, 155,
                                      172, 285, 263, 174};

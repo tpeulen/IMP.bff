@@ -156,7 +156,7 @@ inline BayesianTierneyKadane bayesian_tierney_kadane(double log_ratio1, double l
  * approximate the posterior at each node of a grid, weight the nodes by their
  * evidence, and report the mixture. That is the integrated-nested-Laplace
  * construction (Rue, Martino & Chopin, *J. R. Statist. Soc. B* 71:319, 2009;
- * Wood, *Biometrika* 98:53, 2011, for smoothing parameters specifically), and
+ * Wood, *J. R. Statist. Soc. B* 73:3, 2011, for smoothing parameters specifically), and
  * it needs no sampler: the weights are evidences and the components are
  * Gaussians.
  *

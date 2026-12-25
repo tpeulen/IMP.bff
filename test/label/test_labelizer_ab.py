@@ -1,6 +1,6 @@
 """The native Labelizer against the reference implementation's own output.
 
-The reference (`labelizer`, Gebhardt *et al.*, Nat. Commun. 16, 3305, 2025)
+The reference (`labelizer`, Gebhardt *et al.*, Nat. Commun. 16, 4147, 2025)
 ships a worked example -- 1DDB model 39, chain A, 195 residues -- together with
 the per-residue parameter scores it produced, at full double precision. Those
 CSVs are the only independent check on this port that exists, and this file is

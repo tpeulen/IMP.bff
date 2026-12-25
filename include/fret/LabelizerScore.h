@@ -8,7 +8,7 @@
  *         combines them.
  *
  * A 1:1 port of the model published as Gebhardt *et al.*, *Nat. Commun.* **16**,
- * 3305 (2025), whose reference implementation is the Python package
+ * 4147 (2025), whose reference implementation is the Python package
  * `labelizer`. The structural inputs are in
  * #IMP::bff::labelizer_read_structure and its neighbours in `LabelizerFeatures.h`;
  * this header is the model on top of them.
@@ -22,10 +22,9 @@
  * `LS_THRESHOLD` of 0.5 the pair layer filters on is a threshold on that
  * unbounded quantity.
  *
- * **The published implementation has defects, and they are reproduced by
- * default.** #LabelizerModel selects; see its documentation for what differs. The
- * default is #LABELIZER_MODEL_PUBLISHED, so a caller who asks for nothing gets the
- * numbers in the paper.
+ * **The published arithmetic is the default.** #LabelizerModel selects; see its
+ * documentation for what differs. The default is #LABELIZER_MODEL_PUBLISHED, so a
+ * caller who asks for nothing gets the numbers in the paper.
  *
  * \authors Thomas-Otavio Peulen
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
@@ -40,28 +39,29 @@ IMPBFF_BEGIN_NAMESPACE
 // Which arithmetic
 // ---------------------------------------------------------------------------
 
-//! Reproduce the published implementation, or its intended arithmetic.
+//! Reproduce the published arithmetic, or a variant with one scale.
 /*!
-    Three defects in the reference change a number, and all three are
-    reproduced under #LABELIZER_MODEL_PUBLISHED because the paper's values were
-    computed with them.
+    Two choices change a number; #LABELIZER_MODEL_PUBLISHED takes both as the
+    paper's values were computed.
 
-    1. The joined label score of a pair takes `prod() ** 0.5` where the
-       geometric mean is `prod() ** (1/N)` (`fret_score.py:220`, with the
-       correct line commented out directly beneath it). For a two-residue,
-       one-conformation pair the two agree; for the four values of a
-       two-conformation pair the published form is the geometric mean
-       *squared*, so the single- and double-conformation scores are not on the
-       same scale.
-    2. A parameter whose weight is zero is still evaluated, and if its value is
-       exactly `0.0` it zeroes the whole labeling score
-       (`labeling_score.py:166`). Weight zero does not mean "ignored".
-    3. The excluded amino acid of the exclusion term is configurable, written
-       to `bad_aa` and read from `self.aa`, so it is always methionine
-       (`labelizer.py:233`). Not selected by the model any more: the
-       excluded residue is #LabelizerOptions::exclusion_residue in both,
-       methionine by default, so the published numbers are unchanged
-       (labelizer.org honours the user's choice; owner, 2026-12-21).
+    1. The joined label score of a pair is the square root of the product of
+       its label scores. That is the published definition (eqs. 5 and 6 of the
+       paper; `fret_score.py:220`). For a two-residue, one-conformation pair it
+       is the geometric mean; for the four values of a two-conformation pair
+       it is the geometric mean *squared*, so the single- and
+       double-conformation scores are not on the same scale.
+       #LABELIZER_MODEL_CORRECTED takes `prod() ** (1/N)` and departs from the
+       paper here.
+    2. A parameter whose weight is zero is still evaluated, and if its value
+       is exactly `0.0` it zeroes the whole labeling score
+       (`labeling_score.py:166`). Weight zero does not mean "ignored". This is
+       a defect of the reference implementation.
+
+    A second defect of the reference is not reproduced: the excluded amino acid
+    of the exclusion term is configurable there, written to `bad_aa` and read
+    from `self.aa`, so it is always methionine (`labelizer.py:233`). Here the
+    excluded residue is #LabelizerOptions::exclusion_residue in both models,
+    methionine by default, so the published numbers are unchanged.
 
     Two further reference defects are not selectable because they make the code
     raise rather than compute, and are ported as fixed: the tryptophan and
@@ -73,7 +73,7 @@ IMPBFF_BEGIN_NAMESPACE
 enum LabelizerModel {
     //! The arithmetic the paper's numbers were computed with. The default.
     LABELIZER_MODEL_PUBLISHED = 0,
-    //! The arithmetic the reference's own documentation describes.
+    //! The geometric mean of a pair's label scores, and weight zero ignored.
     LABELIZER_MODEL_CORRECTED = 1
 };
 

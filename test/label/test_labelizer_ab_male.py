@@ -23,7 +23,7 @@ at `1e-5`, not exact. That is a property of the published file, not a tolerance
 on the port -- `cr` agrees on all 370 residues to the last digit the supplement
 prints.
 
-Source: Gebhardt *et al.*, *Nat. Commun.* **16**, 3305 (2025), Supplementary
+Source: Gebhardt *et al.*, *Nat. Commun.* **16**, 4147 (2025), Supplementary
 Data 1, sheet "MalE - LS". Extracted to CSV in `test/input/labelizer/`.
 """
 

@@ -3,7 +3,7 @@
  *         write one `.mmfdb.pto`.
  *
  *  Port of `bin/imp_bff_labelizer`. A native port of the Labelizer label-site
- *  score (Gebhardt *et al.*, *Nat. Commun.* **16**, 3305, 2025): every residue
+ *  score (Gebhardt *et al.*, *Nat. Commun.* **16**, 4147, 2025): every residue
  *  gets a per-parameter score and a combined label score; optionally every
  *  pair of labelable sites gets a FRET pair score. The kernels are
  *  LabelizerScore.h, LabelizerFRET.h and LabelizerIO.h; this file is the

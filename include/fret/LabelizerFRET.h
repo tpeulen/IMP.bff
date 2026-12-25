@@ -87,11 +87,13 @@ struct IMPBFFEXPORT LabelizerFRETOptions {
         **`RDAMeanE` is the default because it is what the reference reports.**
         Its `effDistance` inverts the mean *efficiency*
         (`label_lib_functions.py:138`), and that is not the distance between
-        the mean positions. The ordering is
-        \f$R_{mp} \le R_E \le \langle R_{DA}\rangle\f$: averaging a distance
-        over two distributions cannot fall below the distance between their
-        means (Jensen), and the \f$1/R^6\f$ weighting of the efficiency
-        average pulls \f$R_E\f$ back towards the near side. Measured on real
+        the mean positions. \f$R_{mp} \le \langle R_{DA}\rangle\f$ always
+        holds: averaging a distance over two distributions cannot fall below
+        the distance between their means (Jensen). \f$R_E\f$ has no fixed
+        place: \f$E(R)\f$ is concave below about \f$0.95 R_0\f$ and convex
+        above it, so \f$R_E\f$ is longer than \f$\langle R_{DA}\rangle\f$ at
+        short distances, close to it near \f$R_0\f$, and shorter -- even
+        shorter than \f$R_{mp}\f$ -- at long ones. Measured on real
         sites here the spread is **2.2 to 3.0 Angstrom**, and since the pair
         score peaks sharply at \f$R = R_0\f$ that is a large error in the
         quantity being ranked.
@@ -220,13 +222,13 @@ IMP_VALUES(LabelizerFRETPairScore, LabelizerFRETPairScores);
 
 //! The combined label score of the sites of a pair.
 /*!
-    Under #LABELIZER_MODEL_PUBLISHED this is `prod(scores) ** 0.5`, which is the
-    reference's arithmetic (`fret_score.py:220`) and is the geometric mean only
-    when there are two scores. With the four scores of a two-conformation pair
-    it is the geometric mean *squared*, so the one- and two-conformation pair
-    scores are not on a common scale. #LABELIZER_MODEL_CORRECTED uses
-    `prod(scores) ** (1/N)`, which is the line the reference has commented out
-    immediately below the one it runs.
+    Under #LABELIZER_MODEL_PUBLISHED this is `prod(scores) ** 0.5`, the published
+    definition (eqs. 5 and 6 of the paper; `fret_score.py:220`). It is the
+    geometric mean only when there are two scores. With the four scores of a
+    two-conformation pair it is the geometric mean *squared*, so the one- and
+    two-conformation pair scores are not on a common scale.
+    #LABELIZER_MODEL_CORRECTED uses `prod(scores) ** (1/N)`, which departs from
+    the paper for two conformations.
 
     \param[in] scores the label scores of the sites, two or four of them
     \param[in] model which arithmetic

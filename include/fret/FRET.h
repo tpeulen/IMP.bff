@@ -84,9 +84,10 @@ IMPBFFEXPORT void fret_pair_matrices(
     \f$k_{FRET}/k_{rad} = \tfrac{3}{2}\kappa^2 (R_0/R)^6\f$.
 
     The degenerate cases are handled explicitly, because they are reachable:
-    coincident states make \f$(R/R_0)^6\f$ zero, and an
-    orthogonal dipole pair makes \f$\kappa^2\f$ zero, so the efficiency can come
-    out `nan` or `+inf`. Both mean complete transfer and both become 1.
+    coincident states make \f$(R/R_0)^6\f$ zero, and with \f$\kappa^2 = 0\f$ as
+    well the quotient is `nan`. That is taken as complete transfer, \f$E = 1\f$.
+    An orthogonal pair (\f$\kappa^2 = 0\f$) at a finite distance transfers
+    nothing: \f$E = 0\f$.
 
     \param[in] r,n_r separations, flat `n1 * n2`
     \param[in] kappa2,n_kappa2 orientation factors, same shape
