@@ -35,6 +35,8 @@ shared index.
 
 * [Overview](overview.md) - What imp.bff is, the sibling-repository stack it
   sits in, and where each kind of knowledge lives.
+* [Known issues at 0.15.0a2](known-issues.md) - Found while the release was
+  checked and not fixed in it, with place and advice.
 * [`.drot` v10](drot-format.md) - The rotamer-library container, byte for
   byte: what each member holds, how the grids are laid out, which versions
   read, and why the default rung is lossless.
