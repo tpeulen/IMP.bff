@@ -1,4 +1,5 @@
 .. _related_projects:
+
 ==========================================================================
 Related Projects
 ==========================================================================
@@ -9,26 +10,25 @@ and related software.
 Interoperability and framework enhancements
 --------------------------------------------------------------------------
 
-These tools adapt tttrlib for use with other technologies or otherwise
-enhance the functionality of tttrlib estimators.
+These tools adapt IMP.bff for use with other technologies or work together
+with it.
 
 **Integrative modeling platform**
 
 - `IMP <https://github.com/salilab/imp>`_
   Integrative modeling platform
 
+**Photon data**
+
+- `tttrlib <https://github.com/fluorescence-tools/tttrlib>`_
+  Reads, writes and processes time-tagged photon data: decays, correlation,
+  bursts and images.
 
 **Fluorescence correlation**
 
-- `katcor <https://github.com/khemmen/katcorr>`_ a collection of scripts and
+- `katcorr <https://github.com/khemmen/katcorr>`_ a collection of scripts and
   correlators that are inspired by the paper Ries...Schwille 2010 Optics
   Express "Automated suppression of sample-related artifacts in FCS".
-
-**Fluorescence lifetime imaging**
-
-- `clsmview <https://github.com/tpeulen/clsmview/>`_ A python program with
-  graphical user interface to vizualize and process confocal laser scanning data
-  with tttrlib.
 
 **Model definition/optimization/sampling**
 
@@ -41,6 +41,6 @@ enhance the functionality of tttrlib estimators.
 
 Other tools and libraries
 -------------------------
-`FRET community <https://www.fret.community/>`_  provides a
-`software <https://www.fret.community/software/>`_ list that can be used to process
+The `FRET community <https://www.fret.community/>`_ provides a
+`list of software <https://www.fret.community/software/>`_ that can be used to process
 TTTR data.

@@ -2,8 +2,7 @@
 Concepts
 ==========================================================================
 
-This part of the manual is outlines general concepts necessary to understand 
-the more detailed aspects.
+This part of the manual outlines the concepts that the other parts use.
 
 .. include:: ../../includes/big_toc_css.rst
 
@@ -11,9 +10,9 @@ the more detailed aspects.
 
 .. toctree::
    :maxdepth: 2
-   :glob:
 
    fret
    fcs
+   ../../glossary
 
 |

@@ -2,9 +2,8 @@
 Intensity-based spectroscopy
 ==========================================================================
 
-These tutorials will explore the analysis of spectroscopic fluorescence 
-data including fluorescence decays, fluorescence intensities, and 
-fluorescence correlation spectroscopy data.
+This part describes photon distribution analysis, the analysis of the number of
+photons counted in each color.
 
 .. include:: ../../includes/big_toc_css.rst
 
@@ -12,7 +11,6 @@ fluorescence correlation spectroscopy data.
 
 .. toctree::
    :maxdepth: 2
-   :glob:
 
    intensity_pda
 

@@ -89,6 +89,6 @@ Documentation
 External resources
 ------------------
 
-* `IMP.bff on GitHub <https://github.com/tpeulen/IMP.bff>`__
-* `tttrlib Documentation <https://fluorescence-tools.github.io/tttrlib>`__
+* `Releases and wheels of IMP.bff <https://github.com/tpeulen/IMP.bff/releases>`__
+* `tttrlib Documentation <https://docs.peulen.xyz/tttrlib>`__
 * `Integrative Modeling Platform (IMP) <https://integrativemodeling.org>`__

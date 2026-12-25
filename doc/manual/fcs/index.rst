@@ -1,5 +1,5 @@
 ==========================================================================
-Fluorescence correlation spectroscopy
+Analysis of correlation curves
 ==========================================================================
 
 .. include:: ../../includes/big_toc_css.rst
@@ -8,9 +8,8 @@ Fluorescence correlation spectroscopy
 
 .. toctree::
    :maxdepth: 2
-   :glob:
 
    fcs_chisurf
-   _fcs_two_state_systems
-   
+   fcs_two_state_systems
+
 |

@@ -18,25 +18,23 @@ User manual
    :maxdepth: 2
    :glob:
 
-   _concepts/index
+   quickstart_core
+   concepts/index
    structure/index
-   _intensity/index
+   intensity/index
    fcs/index
    single-molecule/index
-   _imaging/index
+   imaging/index
+   input_output/index
 
 |
 
-.. note:: **Time-resolved decays are not here.**
+.. note:: **Photon files are read with tttrlib.**
 
-   ``IMP.bff`` emits experiment-neutral quantities -- lifetime spectra, rate
-   constants, :math:`\kappa^2` distributions, distances. Everything that turns
-   one into a measured histogram -- convolution with an IRF, pile-up,
-   linearisation, counting statistics and decay fitting -- lives in
-   ``tttrlib`` (``modules/spectroscopy/decay``: the ``fconv`` family,
-   ``BlindIRF``, ``DecayFit23``--``26``, ``MaxEntTcspc``, ``DecayStatistics``).
-   A forward model built here is handed to ``tttrlib`` to be compared with
-   photons.
+   ``IMP.bff`` works on arrays: a decay, a correlation curve, the arrival times
+   and channels of a burst, a list of localizations. Reading photon files and
+   turning them into such arrays is the task of
+   `tttrlib <https://docs.peulen.xyz/tttrlib>`_; see :doc:`input_output/index`.
 
 |
 
@@ -46,7 +44,7 @@ User manual
    *python-console* format. If you wish to easily execute these examples
    in **IPython**, use::
 
-	%doctest_mode
+    %doctest_mode
 
    in the IPython-console. You can then simply copy and paste the examples
    directly into IPython without having to worry about removing the **>>>**

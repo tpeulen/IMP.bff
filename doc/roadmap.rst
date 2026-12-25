@@ -1,27 +1,16 @@
 .. _roadmap:
 
-.. |ss| raw:: html
-
-   <strike>
-
-.. |se| raw:: html
-
-   </strike>
-
 ==========================================================================
 Roadmap
 ==========================================================================
 
+``IMP.bff`` is a library for Bayesian modeling of fluorescence data. It covers
+models of fluorescent labels, forward models of experimental data, and input and
+output for the data types these need.
 
-Purpose of this document
-------------------------
-This document list general directions that core contributors are interested
-to see developed in IMP.bff. The fact that an item is listed here is in
-no way a promise that it will happen, as resources are limited. Rather, it
-is an indication that help is welcomed on this topic.
+The 0.15 line is in its alpha stage. Interfaces still change between
+pre-releases; the :doc:`release notes <whats_new>` list the changes and the
+known gaps of each version.
 
-Statement of purpose
---------------------
-``IMP.bff`` is a library for Bayesian modeling of fluorescence data. This includes
-modeling fluorescent labels, forward models for experimental data and input output
- routines for different data types.
+There is no fixed plan beyond that. Suggestions and contributions are welcome in
+the `issues on GitHub <https://github.com/fluorescence-tools/imp.bff/issues>`_.

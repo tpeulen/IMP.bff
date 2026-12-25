@@ -1,4 +1,5 @@
 .. _about:
+
 ==========================================================================
 About us
 ==========================================================================
@@ -14,22 +15,25 @@ and maintenance:
 
 Citing
 ------
-If you use ``IMP.bff`` in a scientific publication, we would appreciate
-citations to the following paper(s) (depending on the used functionality.
+If you use ``IMP.bff`` in a scientific publication, please cite:
 
-    Peulen, T.-O. and Sali, A., (2022). `IMP.bff: Bayesian Fluorescence Framework
-    <https://www.cell.com/biophysj/fulltext/XXXXXXX>`_. Biophysical Journal, X(XX), XXX
+    Peulen, T.-O. and Sali, A. (2023). Bayesian Fluorescence Framework for
+    integrative modeling of biomolecules. *bioRxiv*.
+    https://doi.org/10.1101/2023.10.26.564048
 
-  Bibtex entry::
+BibTeX entry::
 
-    @article{imp.bff,
-     title={Bayesian Fluorescence Framework},
-     author={Peulen, T.-O. and Sali, A.},
-     journal={Biophysical Journal},
-     volume={xx},
-     pages={xxx--xxx},
-     year={2022}
+    @article{peulen2023bff,
+     title={Bayesian Fluorescence Framework for integrative modeling of biomolecules},
+     author={Peulen, Thomas-Otavio and Sali, Andrej},
+     journal={bioRxiv},
+     year={2023},
+     doi={10.1101/2023.10.26.564048}
     }
+
+Several parts implement published methods. If you use the labelling-site score,
+the choice of FRET pairs or the accessible volumes, cite those papers as well;
+the pages of this manual name them.
 
 
 License

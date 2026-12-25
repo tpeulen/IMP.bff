@@ -1,19 +1,26 @@
 .. _faq:
+
 ===========================
 Frequently Asked Questions
 ===========================
 
-.. currentmodule:: IMP.bff
+What does the name mean?
+------------------------
+``IMP.bff`` is the Bayesian Fluorescence Framework (BFF) of the Integrative
+Modeling Platform (IMP).
 
-Here we try to give some answers to questions that regularly pop up.
+Do I need IMP?
+--------------
+Not for most of it. The package ``imp-bff`` holds the core and runs without
+IMP; restraints, docking and the dynamics of attached dyes need the build inside
+IMP. ``IMP.bff.get_build()`` says which one is installed. See
+:doc:`install`.
 
-What is the project name (a lot of people get it wrong)?
---------------------------------------------------------
-IMP.bff that stands for the Bayesian Fluorescence
-Framework (BFF) of the Integrative Modeling Platform (IMP).
+A function named in the manual is missing. Why?
+-----------------------------------------------
+It belongs to the part that needs IMP, or its name changed. The
+:doc:`release notes <whats_new>` list renamed functions.
 
 How can I get help?
--------------------------------------------------
-For help either raise a GitHub issue `issue <https://github.com/fluorescence-tools/imp.bff/issues>`_.
-
-
+-------------------
+Open an issue on `GitHub <https://github.com/fluorescence-tools/imp.bff/issues>`_.
