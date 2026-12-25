@@ -29,12 +29,27 @@ IMPBFF_BEGIN_NAMESPACE
  *   f_{VH} = f\,(1 - (1 - 3 l_2)\,r) / G
  * \f]
  *
- * \f$G = S_\parallel / S_\perp\f$ is the sensitivity ratio, so the
- * perpendicular channel records \f$1/G\f$ of what an equally sensitive one
- * would -- it **divides**. `l1` and `l2` enter the amplitudes in the
- * Schaffer/Eggeling parameterisation, *not* as a 2x2 mixing of an ideal
- * pair; the two spellings use the same symbols for different quantities and
- * only this one inverts back to the anisotropy it was built from.
+ * \par Convention. The light passes three stages, in this order:
+ *
+ * 1. the sample emits \f$I_\parallel = f (1 + 2 r)\f$ and
+ *    \f$I_\perp = f (1 - r)\f$, with \f$f\f$ the magic-angle decay, a third of
+ *    the total \f$I_\parallel + 2 I_\perp\f$;
+ * 2. the objective mixes the polarisations: the VV arm receives
+ *    \f$(1 - l_1) I_\parallel + l_1 I_\perp\f$ and the VH arm
+ *    \f$l_2 I_\parallel + (1 - l_2) I_\perp\f$;
+ * 3. the detectors count: \f$G = S_{VV} / S_{VH}\f$ is the ratio of their
+ *    sensitivities, VV has sensitivity one, and the whole mixed VH signal is
+ *    **divided** by \f$G\f$. In the correction \f$G\f$ therefore
+ *    **multiplies** the measured VH: \f$r = (VV - G\,VH) /
+ *    ((1 - 3 l_2) VV + (2 - 3 l_1) G\,VH)\f$.
+ *
+ * Stages 1 to 3 multiplied out are the two formulas above. Dividing by
+ * \f$G\f$ before the mixing is a different model: it leaves a \f$G\f$ in the
+ * \f$l_1\f$ and \f$l_2\f$ terms. \f$l_1\f$, \f$l_2\f$: M. Koshioka, K. Sasaki,
+ * H. Masuhara, Appl. Spectrosc. 49, 224 (1995). With \f$G\f$: J. Schaffer,
+ * A. Volkmer, C. Eggeling, V. Subramaniam, G. Striker, C. A. M. Seidel,
+ * J. Phys. Chem. A 103, 331 (1999), doi:10.1021/jp9833597. The same weights
+ * are anisotropy_weight() in PhotophysicsPolarisation.h.
  *
  * \par The rotational amplitudes are normalised to r0, and that is a model
  * decision this node reproduces rather than invents. The fitted \f$b_i\f$
@@ -51,7 +66,7 @@ IMPBFF_BEGIN_NAMESPACE
  * | `lifetime_spectrum` | the unpolarised interleaved spectrum, from upstream |
  * | `r0` | the fundamental anisotropy, \f$r(0)\f$ |
  * | `g` | \f$S_\parallel / S_\perp\f$ |
- * | `l1`, `l2` | the depolarisation mixing factors |
+ * | `l1`, `l2` | the fraction of the other polarisation in the VV and the VH arm |
  * | `b0`, `rho0`, `b1`, `rho1`, ... | amplitude and correlation time of each rotation |
  */
 class IMPBFFEXPORT PhotophysicsAnisotropySpectrumNode : public GraphNode {
