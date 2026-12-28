@@ -15,17 +15,17 @@
 
 IMPBFF_BEGIN_NAMESPACE
 
-//! #acceptor_density_decay (FRETAcceptorDensity.h) on a sampled time axis.
+//! #acceptor_density_channels (FRETAcceptorDensity.h) as a node.
 /*!
     Input ports: `lifetime_spectrum` (the donor-only interleaved spectrum),
     scalars `c_over_c0` and `tau0`. Settings (#configure): `dimension` (1, 2, 3),
     `n_points`, `dt`, `period` (0 for single excitation), `folded_periods`
-    (default 8). Writes the unconvolved decay to the output keyed by its name;
-    a Convolution node reconvolves it and a TCSPCDecay with `curve_from_port`
-    adds the instrument.
-    What the density implies (the efficiency, the absolute density) is not
-    computed here: it is reporting, not the fit's hot path, and a caller asks
-    for it through FRETAcceptorDensity.h when it wants it.
+    (default 8). Writes the unconvolved decay, per channel, to the output keyed by
+    its name: `n_points` values, or one period of them if that is longer. A
+    Convolution node (`causal`, or `cyclic` with a period) convolves it and a
+    TCSPCDecay with `curve_from_port` adds the instrument.
+    An output port `transfer_efficiency`, where there is one, gets
+    #acceptor_density_efficiency.
 */
 class IMPBFFEXPORT AcceptorDensityDecay : public GraphNode {
  public:

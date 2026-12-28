@@ -26,12 +26,18 @@ void AcceptorDensityDecay::evaluate() {
   if (!spectrum || !density || !tau0) {
     throw std::domain_error(where + " needs lifetime_spectrum, c_over_c0 and tau0");
   }
-  const std::vector<double> decay = acceptor_density_decay(
+  const std::vector<double> decay = acceptor_density_channels(
       spectrum->get_values_ref(), n_points_, dt_, tau0->get_value(),
       std::fabs(density->get_value()), dimension_, period_, folded_periods_);
   const std::shared_ptr<GraphPort> out = get_output_port(get_name());
   if (!out) throw std::domain_error(where + " writes to the output keyed by its own name");
+  // Fit transport: a NaN must reach the misfit rather than be floored.
+  out->set_sanitize(false);
   out->set_value_vector(decay);
+  if (const std::shared_ptr<GraphPort> efficiency = get_output_port("transfer_efficiency")) {
+    efficiency->set_value(acceptor_density_efficiency(
+        spectrum->get_values_ref(), tau0->get_value(), std::fabs(density->get_value()), dimension_));
+  }
   set_valid(true);
 }
 

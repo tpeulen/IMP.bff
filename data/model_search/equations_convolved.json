@@ -127,7 +127,7 @@
    "initial": 0.0,
    "free": false,
    "lower": 0.0,
-   "upper": 1.0
+   "upper": "decay_sum"
   },
   "instrument.background": {
    "name": "background",

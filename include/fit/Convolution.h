@@ -26,8 +26,9 @@ IMPBFF_BEGIN_NAMESPACE
     `curve`, shifts the bound response by the scalar input `timeshift`
     (channels; zero when the port is absent), normalises it to unit sum --
     the same preparation every response-convolving node here uses -- and
-    writes the convolution, as long as the curve, to the output keyed by its
-    own name. How the convolution is cut to that length is the mode:
+    writes the convolution, as long as the response, to the output keyed by its
+    own name. The curve is as long as the response; `causal` and `cyclic` take a
+    longer one. How the convolution is cut to that length is the mode:
 
     - `causal` (default): `out[i] = sum_{j<=i} curve[j] * r[i-j]` -- a
       response that starts at the curve's start, as a single excitation sees
@@ -36,6 +37,12 @@ IMPBFF_BEGIN_NAMESPACE
       excitation, repeated every #set_period samples (fractional periods are
       interpolated) -- a repetitively excited measurement. The curve's own
       periodicity is the curve's to carry.
+    - `cyclic`: the curve is the steady state of a repetitive excitation, one
+      period long or more, and what a response sample after `i` adds is the end
+      of the period: `out[i] = sum_{j<=i} r[j] * curve[i-j] +
+      sum_{j>i} r[j] * curve[i-j+P]`, with P = #set_period in whole samples.
+      `periodic` cannot do that for a window shorter than the period, because
+      its curve ends with the window.
     - `centered`: the response centred on each sample,
       `np.convolve(curve, r, "same")` -- a symmetric kernel smoothing a
       spectrum or an image line, which has no time direction.
@@ -63,12 +70,12 @@ class IMPBFFEXPORT Convolution : public GraphNode {
   void set_normalize_response(bool v);
   bool get_normalize_response() const { return normalize_response_; }
 
-  //! How the convolution is cut to the curve's length: causal, periodic, centered.
+  //! How the convolution is cut to the response's length: causal, periodic, cyclic, centered.
   /*! \throws std::domain_error for any other name. */
   void set_mode(const std::string& mode);
   const std::string& get_mode() const { return mode_; }
 
-  //! The repetition period in samples, used by the periodic mode.
+  //! The repetition period in samples, used by the periodic and the cyclic mode.
   /*! \throws std::domain_error unless positive and finite. */
   void set_period(double samples);
   double get_period() const { return period_; }

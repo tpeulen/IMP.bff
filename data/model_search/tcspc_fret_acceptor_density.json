@@ -125,15 +125,14 @@
    "y": "counts",
    "scale_y": "log"
   },
-  "reports": {
+  "values": {
    "fret_efficiency": {
     "label": "E",
-    "function": "chisurf.core.fluorescence.fret.acceptor_density:transfer_efficiency",
-    "arguments": {
-     "c_over_c0": "#acceptor.c_over_c0",
-     "dimension": "@axis.dim"
-    }
-   },
+    "node": "quenched",
+    "port": "transfer_efficiency"
+   }
+  },
+  "reports": {
    "acceptor_density": {
     "label": "density [Å^-d]",
     "function": "chisurf.core.fluorescence.fret.acceptor_density:absolute_density",
@@ -366,12 +365,21 @@
      "tau0": "#fret.tau0"
     },
     "outputs": {
-     "@name": "float_vector"
+     "@name": "float_vector",
+     "transfer_efficiency": "float"
     }
    },
    "convolved": {
     "type": "Convolution",
     "config_rules": {
+     "mode": {
+      "options": [
+       "causal",
+       "cyclic"
+      ],
+      "index": "periodic_excitation"
+     },
+     "period": "period/dt",
      "response_range": [
       "max(0,floor(response_start/dt))",
       "min(decay_size,floor(response_stop/dt))"
@@ -389,9 +397,6 @@
     },
     "outputs": {
      "@name": "float_vector"
-    },
-    "config": {
-     "mode": "causal"
     }
    },
    "decay": {

@@ -162,6 +162,20 @@ def test_decay_equations_meet_the_response_and_the_instrument_through_the_frame(
 
 
 
+def test_scattered_light_beside_an_equation_is_a_number_of_photons():
+    """An equation gives counts with n0 = 1, so scatter is in photons, up to all of the decay."""
+    x, response = _response()
+    model = _convolved_spec(np.full(N, 50.0), response, x).get_model()
+    model.select_structure("one")
+    node = model.get_structure_curve_node("one", "decay")
+    before = np.array(model.get_structure_output("one", node))
+    scatter = model.get_parameter("instrument.scatter")
+    scatter.value = 2000.0
+    assert scatter.value == 2000.0
+    added = np.array(model.get_structure_output("one", node)) - before
+    np.testing.assert_allclose(added, 2000.0 * response / response.sum(), atol=1e-9)
+
+
 def test_an_autoscaled_scale_is_published_to_the_models_parameter():
     """A fitted scale nobody can read is a fit nobody can report."""
     x, response = _response()
@@ -219,6 +233,34 @@ def test_the_periodic_mode_folds_the_spill_of_earlier_pulses(period):
     causal = _mode_node(response, curve)
     assert np.all(got >= causal - 1e-15)
     assert got.sum() > causal.sum()
+
+
+@pytest.mark.parametrize("length", [N, 200])
+def test_the_cyclic_mode_continues_with_the_end_of_the_period(length):
+    """The curve is one period or more of a steady state; the result is as long as the response."""
+    _, response = _response(center=4.5, width=0.4)
+    period = 90
+    curve = np.tile(np.exp(-np.arange(period) / 30.0), 3)[:length]
+    unit = response / response.sum()
+    expected = np.array([sum(unit[j] * (curve[i - j] if j <= i else curve[i - j + period])
+                             for j in range(N) if i - j < length and i - j + period >= 0) for i in range(N)])
+    got = _mode_node(response, curve, mode="cyclic", period=period + 0.3)    # whole samples
+    np.testing.assert_allclose(got, expected, rtol=1e-12, atol=1e-15)
+
+
+def test_a_cyclic_convolution_needs_one_period_of_the_curve():
+    _, response = _response()
+    with pytest.raises((ValueError, RuntimeError)):
+        _mode_node(response, np.ones(N), mode="cyclic", period=N + 1)
+
+
+def test_a_curve_longer_than_the_response_is_cut_where_the_mode_allows_it():
+    x, response = _response()
+    curve = np.exp(-np.arange(2 * N) * DT / 2.0)
+    np.testing.assert_allclose(_mode_node(response, curve), _mode_node(response, curve[:N]), rtol=0, atol=0)
+    for mode in ("periodic", "centered"):
+        with pytest.raises((ValueError, RuntimeError)):
+            _mode_node(response, curve, mode=mode, period=64.0)
 
 
 def test_a_mode_that_is_not_one_is_refused_and_a_period_is_required():

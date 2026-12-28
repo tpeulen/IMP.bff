@@ -48,12 +48,22 @@ IMPBFFEXPORT std::vector<double> acceptor_quenching_factor(const std::vector<dou
                                                            int dimension);
 
 //! The transfer efficiency a density implies, 1 - int I_DA / int I_D.
-/*! No closed form in one and two dimensions: the decay of a unit donor
-    lifetime is integrated with the trapezoid rule on \p n_points points over
-    `[0, t_max_tau]`. */
+/*! For a donor with the lifetime tau0. No closed form in one and two dimensions:
+    the decay is integrated with the trapezoid rule on \p n_points points in
+    `u = (t/tau0)^(1/6)`, from 0 to `t_max_tau^(1/6)`. In t the slope at 0 is
+    infinite; in u the integrand is smooth and the error of 201 points is
+    below 1e-10. */
 IMPBFFEXPORT double acceptor_transfer_efficiency(double c_over_c0, int dimension,
-                                                 int n_points = 200001,
+                                                 int n_points = 401,
                                                  double t_max_tau = 200.0);
+
+//! The transfer efficiency of a donor with a lifetime spectrum.
+/*! `1 - sum_k a_k tau_k (1 - E_k) / sum_k a_k tau_k` over the pairs (a_k, tau_k) of
+    \p donor_spectrum, where E_k is #acceptor_transfer_efficiency at
+    `C/C0 (tau_k/tau0)^(d/6)`: a donor that lives longer than tau0, the lifetime R0
+    belongs to, meets a larger effective density. */
+IMPBFFEXPORT double acceptor_density_efficiency(const std::vector<double>& donor_spectrum,
+                                                double tau0, double c_over_c0, int dimension);
 
 //! The quenched donor decay on `t_i = i dt`, from its donor-only lifetime spectrum.
 /*! `sum_k a_k exp(-t/tau_k)` times the quenching factor. With \p period > 0 the
@@ -61,6 +71,24 @@ IMPBFFEXPORT double acceptor_transfer_efficiency(double c_over_c0, int dimension
     its own elapsed time -- folding the *decay*, which keeps the stretched term
     exact where folding a spectrum could not. */
 IMPBFFEXPORT std::vector<double> acceptor_density_decay(
+    const std::vector<double>& donor_spectrum, int n_points, double dt, double tau0,
+    double c_over_c0, int dimension, double period = 0.0, int folded_periods = 8);
+
+//! The same decay as the channels of a histogram collect it.
+/*! What a Convolution node convolves with a response of unit sum to get the counts
+    of TCSPCDecay for the same amplitudes. Entry k is the integral of the decay
+    over the lag k between a response channel and a detection channel, in units of
+    amplitude times time (internal/ChannelAverage.h). The values at the channel
+    edges, #acceptor_density_decay, are not enough: the slope of the quenching
+    factor at t = 0 is infinite, and a fit with them gives C/C0 5 to 20 % too low
+    at channels of 50 ps.
+
+    With \p period > 0 the result is the steady state of a periodic excitation
+    over one period, or over \p n_points channels when these are more: the lags of
+    a "cyclic" Convolution. The donor's decay is summed over all earlier pulses,
+    what the acceptors take from it over \p folded_periods of them. At
+    `c_over_c0 = 0` the convolved result is TCSPCDecay's lifetime model. */
+IMPBFFEXPORT std::vector<double> acceptor_density_channels(
     const std::vector<double>& donor_spectrum, int n_points, double dt, double tau0,
     double c_over_c0, int dimension, double period = 0.0, int folded_periods = 8);
 

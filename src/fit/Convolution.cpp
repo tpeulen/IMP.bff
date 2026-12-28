@@ -55,10 +55,10 @@ void Convolution::set_response_from_port(bool v) {
 }
 
 void Convolution::set_mode(const std::string& mode) {
-  if (mode != "causal" && mode != "periodic" && mode != "centered") {
+  if (mode != "causal" && mode != "periodic" && mode != "cyclic" && mode != "centered") {
     throw std::domain_error("Convolution::set_mode: '" + mode +
                             "' is not a mode; the modes are causal, "
-                            "periodic and centered");
+                            "periodic, cyclic and centered");
   }
   mode_ = mode;
   set_valid(false);
@@ -94,7 +94,9 @@ void Convolution::evaluate() {
                             "' has no input '" + curve_port_key() + "'");
   }
   const std::vector<double>& curve = curve_port->get_values_ref();
-  if (curve.size() != response_.size()) {
+  const bool may_be_longer = mode_ == "causal" || mode_ == "cyclic";
+  if (curve.size() < response_.size() ||
+      (curve.size() > response_.size() && !may_be_longer)) {
     std::ostringstream m;
     m << "Convolution '" << get_name() << "' convolves a curve of "
       << curve.size() << " values with a response of " << response_.size();
@@ -124,10 +126,29 @@ void Convolution::evaluate() {
       std::copy(source, source + response_.size(), prepared_.begin());
     }
   }
-  const int n = static_cast<int>(curve.size());
-  out_.resize(curve.size());
+  const int n = static_cast<int>(response_.size());
+  out_.resize(response_.size());
   if (mode_ == "causal") {
     convolve_causal_ad<double>(out_.data(), curve.data(), prepared_.data(), n);
+  } else if (mode_ == "cyclic") {
+    // the same rounding as fconv_per_cs_ad, the convolution of the lifetimes
+    const int period = static_cast<int>(std::ceil(period_ - 0.5));
+    if (period < 1 || curve.size() < static_cast<std::size_t>(period)) {
+      std::ostringstream m;
+      m << "Convolution '" << get_name() << "' is cyclic with a period of " << period
+        << " samples and needs a curve at least that long, not " << curve.size();
+      throw std::domain_error(m.str());
+    }
+    std::fill(out_.begin(), out_.end(), 0.0);
+    for (int j = 0; j < n; ++j) {
+      const double r = prepared_[static_cast<std::size_t>(j)];
+      if (r == 0.0) continue;
+      const double* now = curve.data() - j;
+      const double* before = now + period;
+      double* out = out_.data();
+      for (int i = std::max(0, j - period); i < j; ++i) out[i] += r * before[i];
+      for (int i = j; i < n; ++i) out[i] += r * now[i];
+    }
   } else {
     full_.resize(static_cast<std::size_t>(2 * n - 1));
     convolve_full_ad<double>(full_.data(), curve.data(), n, prepared_.data(), n);

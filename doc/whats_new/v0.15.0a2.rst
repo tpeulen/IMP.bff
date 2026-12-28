@@ -91,6 +91,17 @@ Coming from 0.15.0a1:
   of 52. This includes the wrong sign above. Repeat these fits. The dye
   linkers broaden the distance as a random vector in three dimensions; before, they
   broadened the density per volume.
+* **The acceptor density model gives the density.** ``tcspc_fret_acceptor_density`` lacked
+  the light of the earlier pulses before the rising edge, and took the decay at the
+  start of each channel, although it falls steeply there. For simulated decays with
+  periodic excitation, 1e6 photons and channels of 16 ps, a C/C0 of 1.00 came back as
+  0.51 (one dimension), 0.73 (two) and 0.84 (three), and with noise the wrong
+  dimension could fit best. Now it comes back as 1.00, and the right dimension fits best.
+  Without acceptors the model is the lifetime model, also in what ``n0`` and ``scatter``
+  mean: ``n0`` times the sum of amplitude times lifetime is the number of fluorescence
+  photons, ``n0`` times ``scatter`` that of the scattered ones. The old ``n0`` is ``dt``
+  times the new one. The efficiency E beside the fit is that of the fitted donor lifetimes; it was
+  that of one lifetime ``tau0``. Repeat these fits.
 * **A distance distribution narrower than the step of its axis** gives the result of the
   single distance. It gave too little weight, and NaN for a width of zero.
 * **The newest object of a** ``.pto`` **container** is found after space in the file was used
@@ -264,6 +275,8 @@ caller includes ``IMP/bff/<theme>/<Header>.h``.
   program died while it wrote, or another one opened the file at that moment, objects
   were found without their tags, or not at all. Not covered are a loss of power and the
   data of an object that is written over in its place (ptolib v0.3.2-38).
+* The scatter of ``equations_convolved`` can be as large as the decay. It is a number of
+  photons there, because an equation gives counts, and its upper bound was 1.
 * The pile-up correction in the twelve decay descriptions of
   :class:`ModelSearchSpec` that have one uses the scalar ``t_decay``, in seconds. The
   scalar ``measurement_time`` is gone, see below.
@@ -346,6 +359,11 @@ Changed
 * ``FitMinimizer`` with bounds counts a ``factor`` above 1 as 1: the first step is at most
   as long as the vector of the start values.
 
+* :class:`AcceptorDensityDecay` writes what each channel collects
+  (``acceptor_density_channels``), over one period if that is longer than the window; it
+  wrote the values at the channel edges. :class:`Convolution` has the mode ``cyclic`` for
+  such a curve. ``acceptor_transfer_efficiency`` is accurate to 1e-9 with 401 points; in
+  one dimension it was 1.2e-4 off with 200001.
 * ``worm_like_chain`` always gives the distribution of the distance. Its argument
   ``distance`` is gone; ``False`` gave the density per volume.
 
