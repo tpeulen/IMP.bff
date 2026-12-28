@@ -122,6 +122,14 @@ Coming from 0.15.0a1:
   of 52. This includes the wrong sign above. Repeat these fits. The dye
   linkers broaden the distance as a random vector in three dimensions; before, they
   broadened the density per volume.
+* **Static orientation factors include the smallest ones.** With ``static_orientation`` on
+  and no distribution of kappa squared given, the FRET models left out the 7.6 % of the
+  molecules with a kappa squared below 0.01. These hardly transfer energy, so the model
+  showed too much transfer: with an R0 of 52 angstrom an efficiency of 0.839 instead of
+  0.828 at 30 angstrom, and 0.641 instead of 0.637 at 40. A distance from the efficiency came
+  out too long, by 1.4 angstrom at 25, 0.6 at 30 and 0.1 at 45. The tail of the decay
+  was up to 41 % too low at 30 angstrom. Repeat such fits when there are distances below
+  0.8 R0. Models with one kappa squared, the default, do not change.
 * **The acceptor density model gives the density.** ``tcspc_fret_acceptor_density`` lacked
   the light of the earlier pulses before the rising edge, and took the decay at the
   start of each channel, although it falls steeply there. For simulated decays with

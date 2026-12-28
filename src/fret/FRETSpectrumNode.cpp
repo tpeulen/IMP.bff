@@ -255,13 +255,14 @@ std::vector<double> FRETSpectrumNode::transfer_rates(
   const bool isotropic = orientation_ == "static_isotropic" || !given ||
                          given->get_values_ref().empty();
   if (isotropic) {
-    const std::vector<double> grid = [&] {
-      std::vector<double> g(static_cast<std::size_t>(kappa2_points_));
-      for (int i = 0; i < kappa2_points_; ++i) {
-        g[static_cast<std::size_t>(i)] = 0.01 + (4.0 - 0.01) * i / (kappa2_points_ - 1);
-      }
-      return g;
-    }();
+    // Midpoints of equal steps in |kappa|, where the density is finite. In
+    // kappa^2 it rises as 1 / |kappa| towards 0, and 7.6 % of the molecules lie
+    // below 0.01: equal steps in kappa^2 from there on gave those no weight.
+    std::vector<double> root(static_cast<std::size_t>(kappa2_points_)), grid(root.size());
+    for (std::size_t i = 0; i < root.size(); ++i) {
+      root[i] = 2.0 * (i + 0.5) / kappa2_points_;
+      grid[i] = root[i] * root[i];
+    }
     double* view = nullptr;
     int n_view = 0;
     isotropic_kappa2_density(grid, &view, &n_view);
@@ -270,10 +271,10 @@ std::vector<double> FRETSpectrumNode::transfer_rates(
       throw std::domain_error("FRETSpectrumNode '" + get_name() +
                               "': no isotropic kappa^2 density");
     }
-    // A uniform grid: the density is proportional to each point's mass.
     k2 = grid;
     mass.assign(view, view + n_view);
     std::free(view);
+    for (std::size_t i = 0; i < mass.size(); ++i) mass[i] *= root[i];  // d(kappa^2) = 2 |kappa| d|kappa|
   } else {
     const std::vector<double>& values = given->get_values_ref();
     spectrum_node_detail::check_interleaved(

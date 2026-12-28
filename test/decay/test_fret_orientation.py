@@ -61,6 +61,21 @@ def test_binning_by_apparent_distance_keeps_the_mean_rate():
     assert mean_efficiency(binned) == pytest.approx(mean_efficiency(exact), rel=2e-3)
 
 
+@pytest.mark.parametrize("bins", [0, 128])
+def test_the_isotropic_average_is_that_over_all_dipole_directions(bins):
+    """kappa^2 = c^2 (1 + 3 x^2) with c and x uniform between 0 and 1, for random dipoles that stay put.
+
+    The orientation factors started at 0.01; the 7.6 % of the molecules below it, which
+    hardly transfer, were missing, and this decay was up to 1.1 % too low (41 % for 30 A)."""
+    c, x = np.meshgrid((np.arange(2000) + 0.5) / 2000, (np.arange(200) + 0.5) / 200)
+    kappa2 = (c ** 2 * (1.0 + 3.0 * x ** 2)).ravel()
+    t = np.linspace(0.0, 12.5, 26)
+    rates = [1.5 / 4.0 * (52.0 / r) ** 6 * kappa2 for r in (40.0, 60.0)]
+    expected = [np.exp(-u / 4.0) * sum(p * np.exp(-u * k).mean() for p, k in zip((0.3, 0.7), rates)) for u in t]
+    a, tau = np.asarray(_node("static_isotropic", bins=bins).get_output_port("fret").value).reshape(-1, 2).T
+    np.testing.assert_allclose(np.exp(-t[:, None] / tau) @ a, expected, rtol=2e-3)
+
+
 def test_no_more_pairs_than_bins_stays_exact():
     """Binning only cuts species; with 2 x 128 pairs and 512 bins it would only move rates."""
     exact = _rates(_node("static_isotropic"))

@@ -76,9 +76,10 @@ IMPBFF_BEGIN_NAMESPACE
  * distribution arrives on the port `kappa2_distribution` as interleaved
  * `(w, kappa^2)` -- a histogram or weighted samples, any normalisation, such
  * as one computed from accessible-volume orientations -- or is the isotropic
- * one: the density on `kappa2_points` points over `[0.01, 4]`, 128 as ChiSurf
- * samples it. `"static"` with the port empty (its default) is isotropic, and
- * `"static_isotropic"` is isotropic whatever the port holds. With
+ * one: isotropic_kappa2_density() at the midpoints of `kappa2_points` (128)
+ * equal steps in `|kappa|` from 0 to 2. `"static"` with the port empty (its
+ * default) is isotropic, and `"static_isotropic"` is isotropic whatever the
+ * port holds. With
  * `kappa2_bins` 0 every pair is its own species; otherwise the pairs are
  * histogrammed by apparent distance `r (<kappa^2>/kappa^2)^(1/6)` into that
  * many linear bins, whose rates use `<kappa^2>` -- the same rate for a pair at
