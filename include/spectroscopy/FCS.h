@@ -74,9 +74,12 @@ IMPBFFEXPORT void hermgauss(int n, std::vector<double>& nodes,
 
 //! Effective detection volume of the Enderlein MDF (um^3).
 /*!
-    \f$V_\mathrm{eff} = \pi (\int \kappa\,dz)^2 / \int (\kappa^2/w^2)\,dz\f$
-    by axial trapezoidal integration over `n_grid` points spanning `span`
-    Rayleigh ranges.
+    \f$V_\mathrm{eff} = \pi (\int \kappa\,dz)^2 / \int (\kappa^2/w^2)\,dz\f$.
+    The first integral runs over the whole axis: \f$\kappa\f$ falls only as
+    \f$1/z^2\f$. The second, which falls as \f$1/z^6\f$, is an axial
+    trapezoid over `n_grid` points spanning `span` Rayleigh ranges.
+    (Until 0.15.0a2 both ended at `span`: 5.3 % too small at the default 60,
+    waists of 0.2 um and the default pinhole, more with a wider one.)
 
     \param[in] w0 lateral 1/e^2 excitation waist at focus (um)
     \param[in] r0 emission-beam waist parameter at focus (um)

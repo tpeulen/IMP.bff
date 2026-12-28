@@ -45,6 +45,24 @@ inline double kappa(double z, double r0, double lambda_em, double n,
   return 1.0 - std::exp(-2.0 * a * a / R2);
 }
 
+//! Integral of kappa(z) over the whole axis.
+/*! kappa falls as 1/z^2, so an integral up to `span` Rayleigh ranges misses a
+    part that falls only as 1/span (the volume, its square, was 4 to 5 % too
+    small at 60 with a usual pinhole). With z = z_em tan(t) and A = 2 a^2 / r0^2,
+    and by parts, it is z_em 2 A int sin^2(t) exp(-A cos^2(t)) dt over one period
+    of pi, where the trapezoid rule converges to rounding. */
+inline double kappa_integral(double r0, double lambda_em, double n, double a) {
+  const double A = 2.0 * a * a / (r0 * r0);
+  const int points = 32 + 8 * static_cast<int>(std::ceil(std::sqrt(A)));
+  double sum = 0.0;
+  for (int i = 0; i < points; ++i) {
+    const double t = kPi * i / points;
+    const double c = std::cos(t);
+    sum += (1.0 - c * c) * std::exp(-A * c * c);
+  }
+  return (kPi * r0 * r0 * n / lambda_em) * 2.0 * A * sum * kPi / points;
+}
+
 //! Uniform-grid trapezoid: h * (sum - (f0 + fn)/2).
 inline double trapz_uniform(const std::vector<double>& f, double h) {
   double s = 0.0;
@@ -137,15 +155,15 @@ double fcs_mdf_effective_volume(double w0, double r0,
   double h = 0.0;
   axial_grid(w0, r0, excitation_wavelength, emission_wavelength,
              refractive_index, n_grid, span, z, &h);
-  std::vector<double> k(z.size()), k2w2(z.size());
+  std::vector<double> k2w2(z.size());
   for (std::size_t i = 0; i < z.size(); ++i) {
     const double ki =
         kappa(z[i], r0, emission_wavelength, refractive_index, pinhole_radius);
     const double wi = beam_w(z[i], w0, excitation_wavelength, refractive_index);
-    k[i] = ki;
     k2w2[i] = ki * ki / (wi * wi);
   }
-  const double num = trapz_uniform(k, h);
+  const double num = kappa_integral(r0, emission_wavelength, refractive_index,
+                                    pinhole_radius);
   const double den = trapz_uniform(k2w2, h);
   return kPi * num * num / den;
 }
