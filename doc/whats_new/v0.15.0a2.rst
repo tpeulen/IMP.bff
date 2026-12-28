@@ -66,6 +66,15 @@ Coming from 0.15.0a1:
   did not sum to 1. With the default distance axis a fraction of 0.30 acted as 0.48 and
   0.37, with other axes as other values. Fit such data again. The amplitude ``n0`` changes
   as well.
+* **Worm-like chains are longer: their formula had a wrong sign.** In the formula of Becker,
+  Rosa and Everaers (2010) one coefficient is +23/64; it was -23/64 here, and the factor
+  d was 1 + kappa in place of 1 for kappa below 1/8 (kappa is the persistence length over
+  the contour length). The root mean square distance was 5 to 17 % too short; now it is
+  within 2 % of the exact value for kappa from 0.03 to 2. The formula is printed in Barth
+  et al., Theory of FRET-lines, arXiv:2107.14770, Supplementary Note 6, eqs. 77 and 78, and
+  in Everaers, Becker and Rosa, J. Chem. Phys. 154, 024903 (2021), eq. 89. Fitted
+  persistence lengths change: repeat fits made with ``worm_like_chain``,
+  ``worm_like_chain_linker`` or ``tcspc_fret_worm_like_chain``.
 * **A distance distribution narrower than the step of its axis** gives the result of the
   single distance. It gave too little weight, and NaN for a width of zero.
 * **The newest object of a** ``.pto`` **container** is found after space in the file was used

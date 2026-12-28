@@ -284,11 +284,9 @@ inline std::vector<T> worm_like_chain_t(const std::vector<double>& distances, co
   const double a = 14.054;
   const double b = 0.473;
   const T c = T(1.0) - pow(T(1.0) + pow(T(0.38) * pow(kappa, -0.95), -5.0), -0.2);
-  // The branch is the paper's: below kappa = 0.125 the correction is linear,
-  // above it the fitted form takes over. Written with `exp(0.783*log(x))`
-  // rather than `pow(x, 0.783)`, term for term as the paper writes it.
+  // 1 below kappa = 0.125, the fitted form above; see PolymerChain.h.
   const T d = (ad_value(kappa) < 0.125)
-                  ? kappa + T(1.0)
+                  ? T(1.0)
                   : T(1.0) - T(1.0) / (T(0.177) / (kappa - T(0.111)) +
                                        T(6.4) * exp(T(0.783) * log(kappa - T(0.111))));
 
@@ -316,7 +314,7 @@ inline std::vector<T> worm_like_chain_t(const std::vector<double>& distances, co
     const T r_n4 = r_n2 * r_n2;
     const T r_n6 = r_n4 * r_n2;
     const T g = (T(-0.75) / kappa - T(0.5)) * r_n2 +
-                (T(-0.359375) / kappa + T(1.0625)) * r_n4 +
+                (T(0.359375) / kappa + T(1.0625)) * r_n4 +
                 (T(-0.109375) / kappa - T(0.5625)) * r_n6;
     log_pri += g / (T(1.0) - r_n2);
     // I0, NOT exp: the argument is negative and I0 is even, so I0(-x) GROWS

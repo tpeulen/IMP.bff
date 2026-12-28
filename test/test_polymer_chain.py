@@ -47,6 +47,74 @@ def test_it_is_a_distribution_on_both_sides_of_the_branch(kappa):
     assert pdf.sum() == pytest.approx(1.0)
 
 
+KAPPAS = [0.05, 0.08, 0.12, 0.13, 0.2, 0.3, 0.5, 1.0]
+FINE = (np.arange(4000) + 0.5) / 4000
+
+
+def exact_rms(kappa):
+    """Kratky and Porod (1949): <R^2> = 2 lp L (1 - lp/L (1 - exp(-L/lp))), here for L = 1."""
+    return math.sqrt(2.0 * kappa * (1.0 - kappa * (1.0 - math.exp(-1.0 / kappa))))
+
+
+def rms(r, weight):
+    return math.sqrt(np.sum(weight * r ** 2) / np.sum(weight))
+
+
+def simulated_chains(kappa, count=20000, seed=4):
+    """End-to-end vectors of worm-like chains of contour length 1.
+
+    The tangent turns by von Mises-Fisher steps whose mean cosine is the
+    chain's own, exp(-ds/lp).
+    """
+    rng = np.random.default_rng(seed)
+    steps = int(max(100, 10 / kappa))
+    ds = 1.0 / steps
+    focus = kappa / ds
+    for _ in range(50):  # coth(focus) - 1/focus = exp(-ds/lp)
+        focus = 1.0 / (1.0 / np.tanh(focus) - np.exp(-ds / kappa))
+    tangent = rng.normal(size=(count, 3))
+    tangent /= np.linalg.norm(tangent, axis=1)[:, None]
+    ends = np.zeros((count, 3))
+    for _ in range(steps):
+        ends += 0.5 * ds * tangent
+        u = rng.random(count)
+        cosine = 1.0 + np.log(u + (1.0 - u) * np.exp(-2.0 * focus)) / focus
+        side = rng.normal(size=(count, 3))
+        side -= tangent * np.sum(side * tangent, axis=1)[:, None]
+        side /= np.linalg.norm(side, axis=1)[:, None]
+        tangent = cosine[:, None] * tangent + np.sqrt(np.maximum(1.0 - cosine ** 2, 0.0))[:, None] * side
+        ends += 0.5 * ds * tangent
+    return ends
+
+
+def histogram_distance(samples, r, weight, stop, bins=30):
+    """Half the summed difference of two normalised histograms: 0 equal, 1 disjoint."""
+    a = np.histogram(samples, bins, (0.0, stop))[0] / len(samples)
+    b = np.histogram(r, bins, (0.0, stop), weights=weight)[0]
+    return 0.5 * np.abs(a - b / b.sum()).sum()
+
+
+@pytest.mark.parametrize("kappa", KAPPAS)
+def test_the_mean_square_distance_is_the_exact_one(kappa):
+    """Within 2 %. The formula's r^4 term once had the wrong sign: 9 to 17 % short."""
+    weight = worm_like_chain(FINE, kappa, 1.0, True, True)
+    assert rms(FINE, weight) == pytest.approx(exact_rms(kappa), rel=0.02)
+
+
+@pytest.mark.parametrize("kappa", KAPPAS)
+def test_the_distances_are_those_of_simulated_chains(kappa):
+    distances = np.linalg.norm(simulated_chains(kappa), axis=1)
+    assert rms(distances, np.ones_like(distances)) == pytest.approx(exact_rms(kappa), rel=0.01)
+    weight = worm_like_chain(FINE, kappa, 1.0, True, True)
+    assert histogram_distance(distances, FINE, weight, 1.0) < 0.035
+
+
+def test_the_branch_at_an_eighth_is_nearly_continuous():
+    """d is 1 below and 0.92 above; it was kappa + 1 = 1.125 below."""
+    below, above = (rms(FINE, worm_like_chain(FINE, k, 1.0, True, True)) for k in (0.12499, 0.12501))
+    assert below / above == pytest.approx(1.0, abs=0.006)
+
+
 @pytest.mark.parametrize("kappa", [50.0, 500.0, 5000.0])
 def test_a_stiff_chain_does_not_overflow_and_stretches_out(kappa):
     """I0 of the chain's argument overflows a double long before the density

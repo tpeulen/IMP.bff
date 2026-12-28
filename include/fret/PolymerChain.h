@@ -46,16 +46,33 @@ IMPBFFEXPORT void gaussian_chain(
 
 //! Radial distribution of a worm-like chain.
 /*!
-    The multi-piece analytical solution of Becker, Rosa and Everaers
-    (Eur Phys J E 32:53-69, 2010). \f$\kappa\f$ is the dimensionless
-    persistence-length ratio, and the expression branches at
-    \f$\kappa = 0.125\f$.
+    The interpolation formula of Becker, Rosa and Everaers (Eur Phys J E
+    32:53-69, 2010), as printed in Barth, Opanasyuk, Peulen et al., Theory of
+    FRET-lines (arXiv:2107.14770), Supplementary Note 6, eq. 77; the \f$c_{-1,j}\f$
+    and \f$c_{0,j}\f$ also in Everaers, Becker and Rosa (J Chem Phys 154:024903,
+    2021), eq. 89. With \f$\kappa = l_p/L\f$, the persistence length over the contour
+    length, and \f$r = R/L\f$ the density per volume is
+
+    \f$q(r) \propto \left(\frac{1-cr^2}{1-r^2}\right)^{5/2}
+    \exp\frac{\sum_{i=-1}^{0}\sum_{j=1}^{3}c_{ij}\kappa^i r^{2j}}{1-r^2}
+    \exp\left(-\frac{d\kappa ab(1+b)r^2}{1-b^2r^2}\right)
+    I_0\left(-\frac{d\kappa a(1+b)r}{1-b^2r^2}\right)\f$,
+
+    \f$a = 14.054\f$, \f$b = 0.473\f$,
+    \f$c = 1-(1+(0.38\kappa^{-0.95})^{-5})^{-1/5}\f$,
+    \f$c_{-1,j} = (-3/4, 23/64, -7/64)\f$, \f$c_{0,j} = (-1/2, 17/16, -9/16)\f$,
+    \f$d = 1\f$ for \f$\kappa < 1/8\f$ and
+    \f$d = 1-1/(0.177/(\kappa-0.111)+6.40(\kappa-0.111)^{0.783})\f$ above.
+
+    Its root mean square distance is within 2 % of the exact
+    \f$\langle R^2\rangle = 2l_pL(1-\kappa(1-e^{-1/\kappa}))\f$ of Kratky and
+    Porod for \f$\kappa\f$ from 0.03 to 2.
 
     Values at or beyond the contour length stay zero: the chain cannot be longer
     than itself, and the closed form diverges there.
 
     \param[in] distances the r axis
-    \param[in] kappa dimensionless persistence length
+    \param[in] kappa persistence length over contour length
     \param[in] chain_length contour length; 0 takes the largest r on the axis
     \param[in] normalize divide by the sum
     \param[in] distance multiply by \f$r^2\f$, giving a distance distribution
