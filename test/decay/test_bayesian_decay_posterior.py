@@ -31,6 +31,7 @@ import bayesian_decay_synthetic as syn
 DRIVER = r"""
 #include <IMP/bff/bayesian/BayesianDecayPosterior.h>
 #include <IMP/bff/fit/FitStatistics.h>
+#include <IMP/bff/internal/PortableRandom.h>
 #include <cstdio>
 #include <random>
 using namespace IMP::bff;
@@ -40,7 +41,7 @@ static std::vector<double> simulate(const BayesianDecayExperiment& ex, const std
   const std::vector<double> lam = bayesian_decay_expected_counts(ex, E, bayesian_decay_unpack(ex, th));
   std::mt19937_64 rng(seed);
   std::vector<double> y(lam.size());
-  for (std::size_t i = 0; i < y.size(); ++i) y[i] = double(std::poisson_distribution<long long>(std::max(lam[i], 1e-12))(rng));
+  for (std::size_t i = 0; i < y.size(); ++i) y[i] = double(internal::portable::poisson_distribution<long long>(std::max(lam[i], 1e-12))(rng));
   return y;
 }
 
@@ -75,7 +76,7 @@ int main(int, char** argv) {
   }
 
   // the fit, on data from the model and on data from a model with longer lifetimes
-  std::mt19937_64 rng(11); std::normal_distribution<double> N(0.0, 0.05);
+  std::mt19937_64 rng(11); internal::portable::normal_distribution<double> N(0.0, 0.05);
   std::vector<double> start = truth; for (double& t : start) t += N(rng);
   auto fit_report = [&](const char* name, const std::vector<double>& y) {
     ex.arrays["y"].d = y;
@@ -99,7 +100,7 @@ int main(int, char** argv) {
     std::vector<double> y(lam.size());
     for (std::size_t j = 0; j < y.size(); ++j) {
       const double m = std::max(lam[j], 1e-12) * (1.0 + 0.2 * std::sin(2.0 * 3.14159265358979323846 * double(j % n) / 16.0));
-      y[j] = double(std::poisson_distribution<long long>(m)(rr));
+      y[j] = double(internal::portable::poisson_distribution<long long>(m)(rr));
     }
     fit_report("ripple", y);
   }

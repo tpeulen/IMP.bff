@@ -27,6 +27,7 @@ import bayesian_decay_synthetic as syn
 
 DRIVER = r"""
 #include <IMP/bff/bayesian/BayesianDecayPosterior.h>
+#include <IMP/bff/internal/PortableRandom.h>
 #include <cstdio>
 #include <random>
 using namespace IMP::bff;
@@ -40,10 +41,10 @@ int main(int, char** argv) {
   const BayesianDecayTensors E(ex);
   const std::vector<double> lam = bayesian_decay_expected_counts(ex, E, bayesian_decay_unpack(ex, truth));
   std::mt19937_64 rng(5);
-  for (std::size_t i = 0; i < lam.size(); ++i) ex.arrays["y"].d[i] = double(std::poisson_distribution<long long>(std::max(lam[i], 1e-12))(rng));
-  std::normal_distribution<double> N(0.0, 1.0);
+  for (std::size_t i = 0; i < lam.size(); ++i) ex.arrays["y"].d[i] = double(internal::portable::poisson_distribution<long long>(std::max(lam[i], 1e-12))(rng));
+  internal::portable::normal_distribution<double> N(0.0, 1.0);
   std::vector<double> near = truth, far = truth;
-  for (std::size_t i = 0; i < dim; ++i) { near[i] += 0.05 * N(rng); far[i] += 2.5 * N(rng); }
+  for (std::size_t i = 0; i < dim; ++i) { near[i] += 0.05 * N(rng); far[i] += 800.0; }  // exp(800) is infinite: this start cannot be fitted
   // the failed start first: a selection that compared NaN would keep it
   std::vector<BayesianDecayStart> starts = {{"far", far, 1.0, 0, 0.0}, {"near", near, 1.0, 0, 0.0}, {"near + Adam", near, 1.0, 30, 0.01}};
   const BayesianDecayMultiFit M = bayesian_decay_fit_best_of_starts(ex, E, starts, 400, 3);
@@ -81,7 +82,7 @@ def result():
 
 def test_best_is_the_highest_log_posterior(result):
     assert result["best"] == result["argmax"], result
-    assert result["lp"][0] < max(result["lp"][1], result["lp"][2]), result   # the far start ends lower (here: fails)
+    assert result["lp"][0] == -1e300, result   # the far start has no finite log posterior
     assert result["best"] != 0, result
     assert result["converged"][1] == 1 and result["converged"][2] == 1, result
 

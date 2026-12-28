@@ -26,6 +26,7 @@ import bayesian_decay_synthetic as syn
 
 DRIVER = r"""
 #include <IMP/bff/bayesian/BayesianDecaySampling.h>
+#include <IMP/bff/internal/PortableRandom.h>
 #include <cstdio>
 #include <random>
 using namespace IMP::bff;
@@ -40,7 +41,7 @@ int main(int, char** argv) {
   const BayesianDecayTensors E(ex);
   const std::vector<double> lam = bayesian_decay_expected_counts(ex, E, bayesian_decay_unpack(ex, truth));
   std::mt19937_64 rng(3);
-  for (std::size_t i = 0; i < lam.size(); ++i) ex.arrays["y"].d[i] = double(std::poisson_distribution<long long>(std::max(lam[i], 1e-12))(rng));
+  for (std::size_t i = 0; i < lam.size(); ++i) ex.arrays["y"].d[i] = double(internal::portable::poisson_distribution<long long>(std::max(lam[i], 1e-12))(rng));
   // gradient path
   const BayesianDecayPoint pt = bayesian_decay_evaluate(ex, E, truth);
   std::vector<double> g;
@@ -54,7 +55,7 @@ int main(int, char** argv) {
   NutsOptions nopt; nopt.inverse_metric = Sig;
   auto run = [&](std::uint64_t seed, int warm, int draws) {
     std::vector<std::vector<std::vector<double>>> per_coord(dim, std::vector<std::vector<double>>(4));
-    std::normal_distribution<double> N(0.0, 1.0);
+    internal::portable::normal_distribution<double> N(0.0, 1.0);
     std::mt19937_64 r2(seed);
     std::vector<std::vector<std::vector<double>>> starts;
     for (int c = 0; c < 4; ++c) {

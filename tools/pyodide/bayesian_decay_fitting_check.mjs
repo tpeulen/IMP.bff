@@ -1,5 +1,5 @@
 // The Bayesian decay model as a scored factor graph, fitted in the Pyodide wheel under Node (PRD-155).
-// Written 2026-11-10 by claude-code/Opus 5.5 for tpeulen.
+// Written 2026-11-10.
 //
 //   node tools/pyodide/bayesian_decay_fitting_check.mjs <imp_bff wheel> <experiment dir>
 //

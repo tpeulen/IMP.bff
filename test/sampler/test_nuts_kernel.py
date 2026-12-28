@@ -34,6 +34,7 @@ from bayesian_cxx import run_driver  # noqa: E402
 COMMON = r"""
 #include <IMP/bff/bayesian/NutsKernel.h>
 #include <IMP/bff/bayesian/SamplerDiagnostics.h>
+#include <IMP/bff/internal/PortableRandom.h>
 #include <cmath>
 #include <cstdio>
 #include <random>
@@ -45,7 +46,7 @@ using Vec = std::vector<double>;
 HEADER_ONLY = COMMON + r"""
 static SamplingTarget gaussian20(Vec& C, Vec& mu) {
   const std::size_t n = 20;
-  std::mt19937_64 rng(5); std::normal_distribution<double> N(0.0, 1.0);
+  std::mt19937_64 rng(5); internal::portable::normal_distribution<double> N(0.0, 1.0);
   Vec Q(n * n); for (double& v : Q) v = N(rng);
   for (std::size_t c = 0; c < n; ++c) {
     for (std::size_t p = 0; p < c; ++p) { double d = 0; for (std::size_t r = 0; r < n; ++r) d += Q[r*n+c]*Q[r*n+p]; for (std::size_t r = 0; r < n; ++r) Q[r*n+c] -= d*Q[r*n+p]; }
@@ -61,7 +62,7 @@ static SamplingTarget gaussian20(Vec& C, Vec& mu) {
     return lp; }));
 }
 static std::vector<std::vector<Vec>> starts(std::size_t n, int chains, double spread, std::uint64_t seed) {
-  std::mt19937_64 rng(seed); std::uniform_real_distribution<double> U(-spread, spread);
+  std::mt19937_64 rng(seed); internal::portable::uniform_real_distribution<double> U(-spread, spread);
   std::vector<std::vector<Vec>> s(chains, std::vector<Vec>(1, Vec(n)));
   for (auto& c : s) for (double& v : c[0]) v = U(rng);
   return s;
@@ -205,7 +206,7 @@ int main() {
 
 
 def _library_dir():
-    for c in (os.environ.get("BFF_LIBRARY_DIR"), os.path.join(ROOT, "build", "claude")) + tuple(glob.glob(os.path.join(ROOT, "build", "cp3*"))):
+    for c in (os.environ.get("BFF_LIBRARY_DIR"),) + tuple(sorted(glob.glob(os.path.join(ROOT, "build", "*")))):
         if c and glob.glob(os.path.join(c, "libimp_bff.*")):
             return c
     return None

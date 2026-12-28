@@ -21,6 +21,7 @@ import bayesian_decay_synthetic as syn
 
 DRIVER = r"""
 #include <IMP/bff/bayesian/BayesianDecayPosterior.h>
+#include <IMP/bff/internal/PortableRandom.h>
 #include <cstdio>
 #include <random>
 using namespace IMP::bff;
@@ -35,7 +36,7 @@ int main(int, char** argv) {
   const std::vector<double> lam = bayesian_decay_expected_counts(ex, E, bayesian_decay_unpack(ex, th));
   std::mt19937_64 rng(3);
   // counts NOT from the model at th, so that (y/m - 1) is far from zero and the dropped term shows
-  for (std::size_t i = 0; i < lam.size(); ++i) ex.arrays["y"].d[i] = double(std::poisson_distribution<long long>(1.3 * std::max(lam[i], 1e-12))(rng));
+  for (std::size_t i = 0; i < lam.size(); ++i) ex.arrays["y"].d[i] = double(internal::portable::poisson_distribution<long long>(1.3 * std::max(lam[i], 1e-12))(rng));
   const std::vector<double> H = bayesian_decay_hessian(ex, E, th);
   const BayesianDecayPoint pt = bayesian_decay_evaluate(ex, E, th);
   auto f = [&](const std::vector<double>& t) { return -bayesian_decay_log_posterior(ex, E, t); };

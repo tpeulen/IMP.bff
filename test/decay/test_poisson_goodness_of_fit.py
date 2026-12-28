@@ -21,6 +21,7 @@ from bayesian_cxx import run_driver
 
 DRIVER = r"""
 #include <IMP/bff/fit/FitStatistics.h>
+#include <IMP/bff/internal/PortableRandom.h>
 #include <cstdio>
 #include <iostream>
 using namespace IMP::bff;
@@ -42,7 +43,7 @@ int main(int argc, char** argv) {
   for (std::size_t k = 0; k < nh; ++k) for (std::size_t i = 0; i < n; ++i) m[k * n + i] = 5.0 + 1e4 * std::exp(-double(i) / (60.0 + 20.0 * k));
   std::mt19937_64 rng(42);
   std::vector<double> y(nh * n);
-  for (std::size_t j = 0; j < y.size(); ++j) y[j] = double(std::poisson_distribution<long long>(m[j])(rng));
+  for (std::size_t j = 0; j < y.size(); ++j) y[j] = double(internal::portable::poisson_distribution<long long>(m[j])(rng));
   auto report = [&](const char* name, const std::vector<double>& model) {
     const PoissonGoodnessOfFit G = poisson_goodness_of_fit(y, model, mask, nh, 6.0);
     double zmax = 0.0, pmin = 1.0;

@@ -45,6 +45,7 @@ PRELUDE = r"""
 #include "@ROOT@/src/fit/InferenceFitting.cpp"
 #include "@ROOT@/src/bayesian/BayesianDecayFactorGraph.cpp"
 #include <IMP/bff/fit/FitStatistics.h>
+#include <IMP/bff/internal/PortableRandom.h>
 #include <cstdio>
 #include <fstream>
 #include <random>
@@ -198,7 +199,7 @@ int main(int, char** argv) {
   const std::vector<double> lam = bayesian_decay_expected_counts(ex, E, bayesian_decay_unpack(ex, t));
   std::mt19937_64 rng(3);
   std::vector<double> y(lam.size());
-  for (std::size_t i = 0; i < lam.size(); ++i) y[i] = double(std::poisson_distribution<long long>(std::max(lam[i], 1e-12))(rng));
+  for (std::size_t i = 0; i < lam.size(); ++i) y[i] = double(internal::portable::poisson_distribution<long long>(std::max(lam[i], 1e-12))(rng));
   std::ofstream(std::string(argv[1]) + "/y.bin", std::ios::binary).write(reinterpret_cast<const char*>(y.data()), std::streamsize(y.size() * sizeof(double)));
   std::printf("{\"n\": %zu}\n", y.size());
 }

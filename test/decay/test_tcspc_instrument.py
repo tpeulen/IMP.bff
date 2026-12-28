@@ -25,6 +25,7 @@ from bayesian_cxx import run_driver
 
 DRIVER = r"""
 #include <IMP/bff/internal/TCSPCInstrument.h>
+#include <IMP/bff/internal/PortableRandom.h>
 #include <cstdio>
 #include <random>
 using namespace IMP::bff::internal;
@@ -36,7 +37,7 @@ static double peak(const std::vector<double>& a) { double m = 0; for (double x :
 
 int main() {
   const std::size_t n = 200, K = 9;
-  std::mt19937_64 rng(5); std::uniform_real_distribution<double> U(0.0, 1.0);
+  std::mt19937_64 rng(5); IMP::bff::internal::portable::uniform_real_distribution<double> U(0.0, 1.0);
   // a basis: column 0 the response, K-1 flat, the rest decays; every column of unit sum
   std::vector<double> B(n * K, 0.0), resp(n), flat(n, 1.0 / double(n));
   double rs = 0; for (std::size_t i = 0; i < n; ++i) { resp[i] = std::exp(-0.5 * std::pow((double(i) - 15.0) / 3.0, 2)); rs += resp[i]; }

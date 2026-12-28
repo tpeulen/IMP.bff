@@ -49,6 +49,7 @@ int main() {
 NUTS = r"""
 #include <IMP/bff/bayesian/NutsKernel.h>
 #include <IMP/bff/bayesian/SamplerDiagnostics.h>
+#include <IMP/bff/internal/PortableRandom.h>
 #include <cmath>
 #include <cstdio>
 #include <random>
@@ -56,7 +57,7 @@ using namespace IMP::bff;
 using Vec = std::vector<double>;
 int main() {
   const std::size_t n = 20;
-  std::mt19937_64 rng(5); std::normal_distribution<double> N(0.0, 1.0);
+  std::mt19937_64 rng(5); internal::portable::normal_distribution<double> N(0.0, 1.0);
   Vec Q(n * n); for (double& v : Q) v = N(rng);
   for (std::size_t c = 0; c < n; ++c) {
     for (std::size_t p = 0; p < c; ++p) { double d = 0; for (std::size_t r = 0; r < n; ++r) d += Q[r*n+c]*Q[r*n+p]; for (std::size_t r = 0; r < n; ++r) Q[r*n+c] -= d*Q[r*n+p]; }
@@ -70,7 +71,7 @@ int main() {
     gr.assign(n, 0.0); double lp = 0;
     for (std::size_t i = 0; i < n; ++i) { double s = 0; for (std::size_t j = 0; j < n; ++j) s += P[i*n+j]*(x[j]-mu[j]); gr[i] = -s; lp -= 0.5*(x[i]-mu[i])*s; }
     return lp; }));
-  std::mt19937_64 sr(1); std::uniform_real_distribution<double> U(-2.0, 2.0);
+  std::mt19937_64 sr(1); internal::portable::uniform_real_distribution<double> U(-2.0, 2.0);
   std::vector<std::vector<Vec>> starts(4, std::vector<Vec>(1, Vec(n)));
   for (auto& s : starts) for (double& v : s[0]) v = U(sr);
   SamplerOptions o; o.warmup = 1000; o.draws = 1000; o.seed = 3;
