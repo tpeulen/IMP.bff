@@ -160,7 +160,9 @@ build-verbosity = 1
 # 3.13t/3.14 wait for numpy and SWIG.
 skip = ["pp*", "*-manylinux_i686", "*-musllinux_*", "cp314-*", "cp314t-*", "cp313t-*"]
 test-requires = ["pytest"]
-test-command = "python -c \"import IMP.bff as b; assert b.get_build() == 'core'; [getattr(b, n) for n in ('FitDataset', 'FitChiSquared', 'FitJointChiSquared', 'GraphEvaluation', 'FitMinimizer', 'TCSPCDecay')]; assert b.built_with_gpu_support(); print(b.get_module_version())\""
+# The lookup of a data directory is tested here, on every system: the IMP module
+# build, which runs the whole suite in CI, has IMP's lookup in place of this one.
+test-command = "python -c \"import IMP.bff as b; assert b.get_build() == 'core'; [getattr(b, n) for n in ('FitDataset', 'FitChiSquared', 'FitJointChiSquared', 'GraphEvaluation', 'FitMinimizer', 'TCSPCDecay')]; assert b.built_with_gpu_support(); print(b.get_module_version())\" && python -m pytest -p no:cacheprovider {project}/test/test_data_fetch_directory.py -k installed_directory"
 
 [tool.cibuildwheel.linux]
 manylinux-x86_64-image = "quay.io/pypa/manylinux_2_28_x86_64:latest"
