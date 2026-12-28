@@ -7,7 +7,9 @@ The references below were produced by compiling CmdStan 2.39.0's headers (`stan/
 - the documented differences must hold: below 150 Stan closes no window (its reduced-stage branch does
   not restart its counters) where bff closes one; for 151-199 Stan closes an extra one-iteration window;
 - dual averaging on a fixed stream of acceptance statistics (with one value above 1, which both clamp)
-  must reproduce Stan's step sizes and the final averaged step to 1e-15 relative.
+  must reproduce Stan's step sizes and the final averaged step to 5e-14 relative. That is rounding: a step is
+  exp(x) with x down to -27, so every rounding of x counts 27-fold. Against the same recursion with 50 digits
+  Stan's own numbers are up to 4.9e-15 off, and those of another C library up to 8.6e-15.
 """
 import json
 import os
@@ -58,7 +60,7 @@ def test_windows_and_dual_averaging_match_stan():
     da = out["dual_averaging"]
     assert len(da) == len(STAN_DUAL_AVERAGING)
     for a, b in zip(da, STAN_DUAL_AVERAGING):
-        assert abs(a - b) <= 1e-15 * abs(b), (a, b)
+        assert abs(a - b) <= 5e-14 * abs(b), (a, b)
 
 
 GENERATOR_WINDOWS = r"""#include <stan/mcmc/windowed_adaptation.hpp>
