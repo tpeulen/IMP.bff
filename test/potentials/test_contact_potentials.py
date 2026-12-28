@@ -65,7 +65,7 @@ def _oracle(name):
             sys.modules[spec.name] = mod
             spec.loader.exec_module(mod)
             return mod
-    pytest.skip("the imp-tricks numba oracles are not beside this checkout")
+    pytest.skip("../imp-tricks is not checked out; its numba functions are the reference")
 
 
 @pytest.fixture(scope="module")

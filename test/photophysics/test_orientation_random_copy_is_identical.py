@@ -27,9 +27,9 @@ no single upstream file to hash against.
     cp ../tttrlib/modules/math/include/Random.h \\
        include/internal/Random.h
 
-Skipped, not failed, when the sibling checkout is absent -- a release
-tarball or a CI job that builds only imp.bff cannot run this, and should not
-be reported as broken for it.
+Skipped, not failed, when the sibling checkout is absent: a release tarball
+cannot run this, and should not be reported as broken for it. The CI checks
+tttrlib out beside this repository on Linux.
 """
 
 import hashlib
@@ -57,7 +57,7 @@ class OrientationRandomCopyTests(unittest.TestCase):
         self.assertIn("double normal()", text)
 
     @unittest.skipUnless(UPSTREAM.is_file(),
-                         "sibling tttrlib checkout not present")
+                         "../tttrlib is not checked out; cannot compare")
     def test_the_copy_has_not_drifted_from_tttrlib(self):
         ours, theirs = digest(VENDORED), digest(UPSTREAM)
         self.assertEqual(

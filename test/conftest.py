@@ -1,5 +1,6 @@
 """Shared fixtures."""
 
+import collections
 import importlib.util
 import os
 import re
@@ -67,3 +68,33 @@ def pytest_report_header(config):
     return "IMP.bff lane: IMP build"
 
 
+# --- what was not run --------------------------------------------------------
+def _skip_reasons(reports):
+    """Skipped tests counted by reason, most frequent first: [(reason, tests, whole files)]."""
+    tests, files = collections.Counter(), collections.Counter()
+    for report in reports:
+        where = report.longrepr
+        reason = where[2] if isinstance(where, tuple) else str(where)
+        reason = reason[len("Skipped: "):] if reason.startswith("Skipped: ") else reason
+        # a file skipped while it is read never says how many tests it holds
+        (files if report.when == "collect" else tests)[" ".join(reason.split())] += 1
+    return sorted(((r, tests[r], files[r]) for r in tests.keys() | files.keys()), key=lambda x: (-x[1], -x[2], x[0]))
+
+
+def pytest_terminal_summary(terminalreporter):
+    """Say why tests were skipped and how many, in every run.
+
+    A folder or package that is missing can switch off a large part of the suite,
+    and the run stays green. On GitHub a missing folder is a warning on the page of
+    the run as well.
+    """
+    reasons = _skip_reasons(terminalreporter.stats.get("skipped", []))
+    if not reasons:
+        return
+    terminalreporter.section("not run: tests (and whole files) by reason")
+    for reason, tests, files in reasons:
+        terminalreporter.write_line(f"{tests:5d} {f'(+{files} files)' if files else '':12s} {reason}")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        for reason, tests, files in reasons:
+            if "not checked out" in reason:
+                terminalreporter.write_line(f"::warning title=Tests not run::{tests} tests, {files} whole files: {reason}")

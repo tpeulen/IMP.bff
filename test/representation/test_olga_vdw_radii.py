@@ -132,7 +132,7 @@ def test_the_table_has_olgas_128_entries():
 
 
 @pytest.mark.skipif(not os.path.exists(UPSTREAM),
-                    reason="the Olga checkout is not beside this one")
+                    reason="../olga is not checked out; cannot compare")
 def test_the_vendored_table_still_matches_upstream():
     """The vendoring, checked against its source when the source is here.
 

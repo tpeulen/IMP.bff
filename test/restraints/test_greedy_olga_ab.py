@@ -115,7 +115,7 @@ def _compiler():
 def olga(tmp_path_factory):
     """Olga's selector, compiled. Skips wherever its sources are not checked out."""
     if not os.path.isdir(OLGA_SRC):
-        pytest.skip(f"Olga sources not present at {OLGA_SRC}")
+        pytest.skip(f"Olga is not checked out at {OLGA_SRC}; cannot compare")
     compiler = _compiler()
     if compiler is None:
         pytest.skip("no C++ compiler")
