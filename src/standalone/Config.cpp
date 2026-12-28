@@ -70,8 +70,8 @@ std::string find_under(const char* env, const char* built_in, const std::string&
     const std::vector<std::string> dirs = search_dirs(env, built_in);
     for (std::size_t i = 0; i < dirs.size(); ++i) {
         const std::string path = dirs[i] + "/" + file_name;
-        std::ifstream probe(path.c_str());
-        if (probe) return path;
+        // Windows does not open a directory as a file, Linux and macOS do.
+        if (is_directory(path) || std::ifstream(path.c_str())) return path;
     }
     std::string looked;
     for (std::size_t i = 0; i < dirs.size(); ++i) looked += (i ? ", " : "") + dirs[i];

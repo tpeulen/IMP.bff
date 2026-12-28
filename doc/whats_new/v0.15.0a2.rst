@@ -228,6 +228,9 @@ caller includes ``IMP/bff/<theme>/<Header>.h``.
 * Functions returning ``Ints`` or ``Floats``, such as
   ``EmbeddingIndex.get_nearest`` and ``ProteinLanguageModel.get_embedding``,
   return a numpy array as in the IMP module; they returned a tuple.
+* On Windows a data directory is found: ``get_data_path("rotamer_library")`` and
+  everything that uses the dye rotamer libraries said that the directory is missing,
+  though it was there. ``get_example_path`` had the same fault.
 * A data directory of which only a part was downloaded is completed on the next
   use; it was taken for the whole, and the missing files stayed missing.
 * ``imp_bff`` names a subcommand it does not have, and says when the build

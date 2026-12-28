@@ -61,6 +61,31 @@ class TestDirectoryFetch(unittest.TestCase):
             self.assertEqual(names, str(["fakedir/a.txt", "fakedir/sub/b.txt"]))
             self.assertTrue(os.path.isfile(os.path.join(cache, "fakedir", "sub", "b.txt")))
 
+    def test_an_installed_directory_is_found(self):
+        """Also one that cannot be opened as a file: on Windows that is every directory."""
+        if not hasattr(IMP.bff, "set_data_fetcher"):
+            self.skipTest("the IMP module build resolves data through IMP's own lookup")
+        with tempfile.TemporaryDirectory() as data, tempfile.TemporaryDirectory() as cache:
+            for name in ("library", "closed"):
+                os.makedirs(os.path.join(data, name))
+                with open(os.path.join(data, name, "a.txt"), "w", encoding="utf-8") as fh:
+                    fh.write("x")
+            script = _FAKE_FETCH + textwrap.dedent('''
+                for find in (bff._installed_get_data_path, bff.get_data_path, bff.get_example_path):
+                    for name in ("library", "library/a.txt", "closed"):
+                        print(os.path.relpath(find(name), os.environ["WHERE"]).replace(os.sep, "/"))
+                print(fetched)
+            ''')
+            os.chmod(os.path.join(data, "closed"), 0o300)
+            try:
+                out = subprocess.run([sys.executable, "-c", script], capture_output=True, encoding="utf-8",
+                                     errors="replace", env=dict(os.environ, IMP_BFF_CACHE=cache, WHERE=data,
+                                                                IMP_BFF_DATA=data, IMP_BFF_EXAMPLES=data))
+            finally:
+                os.chmod(os.path.join(data, "closed"), 0o700)
+            self.assertEqual(out.returncode, 0, out.stderr[-2000:])
+            self.assertEqual(out.stdout.split(), ["library", "library/a.txt", "closed"] * 3 + ["[]"])
+
     def test_the_cxx_lookup_asks_the_registry_on_a_miss(self):
         if not hasattr(IMP.bff, "set_data_fetcher"):
             self.skipTest("the IMP module build resolves data through IMP's own lookup")
