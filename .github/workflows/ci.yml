@@ -279,15 +279,27 @@ jobs:
             # and Biopython are test-only dependencies, not IMP run deps.
             # The GIL/director boundary tests compile a small extension against
             # the installed Python; the isolated build prefix's SWIG/compiler
-            # are not available in this separate test environment.
+            # are not available in this separate test environment. The tests
+            # that compile the public headers need cereal and Eigen as well.
             "$conda_exe" create -y -n bff-test --strict-channel-priority \
               -c ./imp-bld -c conda-forge \
               imp pytest ihm scipy nbformat nbclient ipykernel matplotlib biopython \
-              swig cxx-compiler && break
+              swig cxx-compiler cereal eigen && break
             [ "$attempt" -lt 3 ] || exit 1
             echo "retrying test env creation (attempt $attempt failed)"
             sleep 10
           done
+
+      # Some headers here are copies of tttrlib's; the tests compare them with
+      # ../tttrlib. The sources are enough, and one system is enough.
+      - name: Check out tttrlib beside this repository (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          beside="$(dirname "$GITHUB_WORKSPACE")/tttrlib"
+          test -d "$beside" || git clone --depth 1 --branch dev --filter=blob:none --sparse \
+            https://github.com/tpeulen/tttrlib "$beside"
+          git -C "$beside" sparse-checkout set modules ext/python thirdparty/pocketfft
+          git -C "$beside" log -1 --format='tttrlib %h %ad %s'
 
       # Only test_*.py is the maintained fast integration gate. medium_test_*.py
       # records longer validation experiments with separate inputs and pins;
