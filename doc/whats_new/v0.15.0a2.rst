@@ -86,9 +86,9 @@ Coming from 0.15.0a1:
   worm-like chain as a distribution of distances, but got the density per volume: the
   factor R squared was missing (eq. 77 of Barth et al. has it). For a contour length of
   100 and a persistence length of 30 angstrom the root mean square distance was 39.6
-  angstrom; it is 65.3. A chain with a persistence length of 12 angstrom gave, at an R0
-  of 52 angstrom, the FRET efficiency that the old model had at 37 angstrom, and 20
-  angstrom gave that of 52. This includes the wrong sign above. Repeat these fits. The dye
+  angstrom; it is 65.3. With an R0 of 52 angstrom, a persistence length of 12 angstrom
+  gives the FRET efficiency that the old model gave at 37 angstrom, and 20 angstrom that
+  of 52. This includes the wrong sign above. Repeat these fits. The dye
   linkers broaden the distance as a random vector in three dimensions; before, they
   broadened the density per volume.
 * **A distance distribution narrower than the step of its axis** gives the result of the
