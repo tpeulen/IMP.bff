@@ -1,15 +1,15 @@
 ---
 type: reference
 title: "Known issues at 0.15.0a2"
-description: Defects that were found while 0.15.0a2 was checked and are not fixed in it - undefined values in graph ports, the random numbers and the GIL of the photon simulation, placeholder results in two programs. Each with its place and what a fix has to look out for.
+description: Defects that were found while 0.15.0a2 was checked and are not fixed in it - undefined values in graph ports, the random numbers and the GIL of the photon simulation, placeholder results in two programs, the width of the normal label distribution - and the tests that no CI job runs. Each with its place and what a fix has to look out for.
 resource: /Users/tpeulen/dev/imp.bff
 tags: [reference, imp.bff, known-issues, release]
-timestamp: '2026-12-25T00:00:00Z'
+timestamp: '2026-12-28T00:00:00Z'
 ---
 
 # Known issues at 0.15.0a2
 
-None gives a wrong number for a defined input. Strike an entry here when it is fixed.
+Only `ProbeDistributionNormal` gives a wrong number for a defined input. Strike an entry here when it is fixed.
 
 | Place | What happens | For the fix |
 |---|---|---|
@@ -18,3 +18,28 @@ None gives a wrong number for a defined input. Strike an entry here when it is f
 | `simulate_photon_trace` | Holds Python's GIL: a window stands still during a trace (2.3 s for 2 million photons). | Release it as `ModelSearch::run` does. |
 | `src/imp/CommandLineDye.cpp` | A structure without pLDDT goes on with 100 for every residue, after a warning. | Leave the column out instead of scoring it. |
 | `src/imp/FPSExport.cpp`, row of the parent pose | `converged` is always true; the parent is given, not fitted. | Write the state of the search or leave it empty. |
+| `src/probe/ProbeAccessibleVolume.cpp`, `ProbeDistributionNormal` | Draws points from a Gaussian and weights each by the same Gaussian again: the effective width is the given one divided by sqrt(2). The draws come from `std::normal_distribution`, so one seed gives other points on Linux than on macOS. | Decide what `width` means, then uniform weights or a uniform grid, and `internal/PortableRandom.h`. Results change. |
+
+## Tests that no CI job runs
+
+A test that needs something the runner does not have is skipped, and a skip is easy to miss: 28 tests that
+compile a C++ program against the headers were skipped in every job until 2026-12-28, because they looked for
+pocketfft in a tttrlib checkout. `test/conftest.py` now ends each run with a table of the reasons and their
+numbers, and on GitHub a missing checkout is a warning on the run's page.
+
+Reasons in the Linux IMP job, which has the most (run of 2026-12-25, 389 skipped; the numbers change):
+
+| Reason | Tests | What it would take |
+|---|---|---|
+| no pocketfft, no cereal: compiled C++ drivers | 126 | done 2026-12-28: they use IMP.bff's own copy and the environment's cereal, on Linux and macOS |
+| `../tttrlib` not checked out: copies compared with their originals | 9 | done 2026-12-28 in the Linux IMP job. A change of a copied file in tttrlib's dev, a comment too, then fails here |
+| `../mmfdb` not checked out: the compiled dictionary terms against the dictionary | 46 | a sparse checkout of `src/mmfdb/data` (public repository) |
+| Python package gguf | 45 | the package in the test environment |
+| Python packages torch, onnx, mdtraj, mrcfile, statsmodels, scikit-learn, safetensors | about 25 | the packages; torch is large |
+| a rotamer trajectory (`A56_C1R`, bcif) that is not in the repository | 20 | the file in the data registry |
+| IMP.bff built with tttrlib linked | 19 | a job of its own; nothing in the release uses it |
+| no graphics card | 18 | a runner with one; `IMP_BFF_GPU` tests run by hand before a release |
+| reference numbers of other programs or data sets (Olga, FPS on the Zenodo set, imp-tricks, FASPR, Dunbrack library) | about 24 | the reference files; they are large or not ours to publish |
+
+Two failures that these tests had meanwhile were not seen: a Tierney-Kadane width of zero
+([PRD-149](prds/prd-149.md), A2) and a tolerance below the rounding of `pow`.
