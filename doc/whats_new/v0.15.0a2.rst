@@ -60,8 +60,9 @@ Coming from 0.15.0a1:
   On a computer with more than one core, ``score_structures``, screening and
   :class:`ProbeNetworkRestraint` could read the volume for the second and third radius
   before it was computed. In the HIV reverse transcriptase example the distances were up
-  to 0.6 angstrom off and the score was 68.55 instead of 70.37. With one thread, and in
-  docking on mean positions, the numbers were right. Score such plans again.
+  to 0.6 angstrom off and the score was 68.55 instead of 70.37. Positions that write a
+  ``strip_mask`` were right, and so were all positions with one thread and in docking on
+  mean positions. Score the other AV3 plans again.
 * **Volumes with three dye radii (AV3) from a structure file have the weights of the three
   radii.** ``get_av_from_structure`` and ``get_avs_for_structure`` gave each point the
   weight 1, so the volume was that of the smallest radius. With radii of 5, 4.5 and 1.5
