@@ -61,6 +61,11 @@ Coming from 0.15.0a1:
   before ``fit_start``, behind ``fit_stop`` or left out by a mask. Counts there, such as an
   afterpulse, moved the whole model: by 0.1 to 3 %, for ``tcspc_pddem`` by up to 26 %. If you
   fitted such data with a restricted range, fit them again.
+* **The donor-only fraction of the self-avoiding and the Ising chain is the one you set.**
+  ``tcspc_fret_saw_nu`` and ``tcspc_fret_ising_chain`` mixed it with distance weights that
+  did not sum to 1. With the default distance axis a fraction of 0.30 acted as 0.48 and
+  0.37, with other axes as other values. Fit such data again. The amplitude ``n0`` changes
+  as well.
 * **A distance distribution narrower than the step of its axis** gives the result of the
   single distance. It gave too little weight, and NaN for a width of zero.
 * **The newest object of a** ``.pto`` **container** is found after space in the file was used
@@ -283,6 +288,9 @@ Changed
   takes.
 * Functions that name a residue take an optional insertion code as their last
   argument.
+
+* The weights of :class:`PolymerDistances` sum to 1, as those of the other distance nodes
+  do. ``set_normalize_weights(False)`` gives the values of the chain formula itself.
 
 Known gaps in this alpha
 ------------------------

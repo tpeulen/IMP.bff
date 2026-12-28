@@ -37,8 +37,8 @@ IMPBFF_BEGIN_NAMESPACE
  * ports and derives the kernel's dimensionless `kappa = lp / l` itself, the
  * same derivation chisurf's model property makes; `n_residues` is rounded to
  * the nearest integer as chisurf rounds it. The output is interleaved
- * `(p0, r0, p1, r1, ...)`, the layout `FRETSpectrumNode` reads, with the
- * kernel's own normalisation -- the same array the Python property returns.
+ * `(p0, r0, p1, r1, ...)`, the layout `FRETSpectrumNode` reads, with weights
+ * that sum to 1.
  */
 class IMPBFFEXPORT PolymerDistances : public GraphNode {
  public:
@@ -58,10 +58,12 @@ class IMPBFFEXPORT PolymerDistances : public GraphNode {
   void set_n_k(int n_k) { n_k_ = n_k; set_valid(false); }
   int get_n_k() const { return n_k_; }
 
-  //! Normalise the weights to unit sum on the axis (default false).
-  /*! Off, the output keeps each kernel's own normalisation, which is what
-      ChiSurf's models were fitted against; on, the weights sum to 1 on any
-      caller's grid, and #get_weights_jacobian differentiates that. */
+  //! Normalise the weights to unit sum on the axis (default true).
+  /*! Off, the output keeps each kernel's own normalisation, which for
+      `saw_nu` and `ising_chain` is a density: its sum depends on the axis step.
+      FRETSpectrumNode takes its donor-only fraction relative to a sum of 1, as
+      the other distance nodes give it. #get_weights_jacobian differentiates
+      whichever is set. */
   void set_normalize_weights(bool v) { normalize_weights_ = v; set_valid(false); }
   bool get_normalize_weights() const { return normalize_weights_; }
 
@@ -95,7 +97,7 @@ class IMPBFFEXPORT PolymerDistances : public GraphNode {
  private:
   std::vector<double> weights_at(const std::vector<double>& parameters) const;
   std::vector<double> current_parameters() const;
-  bool normalize_weights_ = false;
+  bool normalize_weights_ = true;
   std::string mode_;
   std::vector<double> axis_;
   std::vector<double> spectrum_;

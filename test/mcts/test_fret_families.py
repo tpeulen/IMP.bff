@@ -7,6 +7,7 @@ arithmetic, what a family publishes, and a search that finds the number of
 distances the data were made from.
 """
 
+import json
 import sys
 import pathlib
 
@@ -18,6 +19,7 @@ import IMP.bff as bff
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import _fixtures  # noqa: E402
+import test_measurement_time as decays  # noqa: E402
 
 FAMILIES = ["tcspc_fret_gaussian", "tcspc_fret_discrete", "tcspc_fret_worm_like_chain",
             "tcspc_fret_saw_nu", "tcspc_fret_ising_chain", "tcspc_pddem"]
@@ -33,6 +35,13 @@ def _spec(family, data=None):
     spec.set_scalar("dt", dt)
     spec.set_scalar("period", period)
     return spec
+
+
+#: Every family that mixes a donor-only fraction into a distance distribution.
+#: The maximum-entropy one reads its distances from the data instead.
+WITH_DONOR_ONLY = [name for name, d in decays._documents()
+                   if "fret.x_donly" in json.dumps(d) and "maxent" not in name]
+AXES = [{"rda_linear": linear, "rda_resolution": points} for linear in (0, 1) for points in (96, 400)]
 
 
 def _set(model, canonical, value):
@@ -88,6 +97,34 @@ def test_every_family_builds_and_publishes_its_spectra(family):
     kappa2 = model.get_parameter("fret.kappa2").value
     np.testing.assert_allclose(rates[1::2], 1.5 * kappa2 / tau0 * (r0 / distances[1::2]) ** 6, rtol=1e-12)
     np.testing.assert_allclose(rates[0::2], distances[0::2])
+
+
+def _mean_lifetime(family, x_donly, axis):
+    with decays._model(family, **axis) as model:
+        _set(model, "fret.x_donly", x_donly)
+        amplitude, lifetime = np.asarray(model.get_output("lifetime_spectrum")).reshape(-1, 2).T
+        return amplitude @ lifetime / amplitude.sum()
+
+
+def test_the_families_with_a_donor_only_fraction():
+    assert {"tcspc_fret_gaussian", "tcspc_fret_discrete", "tcspc_fret_tabulated", "tcspc_fret_saw_nu",
+            "tcspc_fret_worm_like_chain", "tcspc_fret_ising_chain"} <= set(WITH_DONOR_ONLY)
+
+
+@pytest.mark.parametrize("family", WITH_DONOR_ONLY)
+def test_the_donor_only_fraction_is_the_one_that_was_set(family):
+    """A fraction x without acceptor leaves E(x) = (1 - x) E(0), on any distance axis.
+
+    The self-avoiding and the Ising chain once gave the FRET node weights that
+    summed to one over the axis step, and 0.30 became anything from 0.12 to 0.48.
+    """
+    has_axis = "rda_linear" in dict(decays._documents())[family]["optional_scalars"]
+    for axis in AXES if has_axis else [{}]:
+        donor = _mean_lifetime(family, 1.0, axis)
+        full = 1.0 - _mean_lifetime(family, 0.0, axis) / donor
+        assert 0.05 < full < 0.95
+        for x in (0.1, 0.3, 0.7):
+            assert 1.0 - _mean_lifetime(family, x, axis) / donor == pytest.approx((1.0 - x) * full, rel=1e-9)
 
 
 def test_the_search_finds_how_many_distances_made_the_data():

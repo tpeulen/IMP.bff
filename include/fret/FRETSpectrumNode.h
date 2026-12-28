@@ -39,17 +39,21 @@ IMPBFF_BEGIN_NAMESPACE
  * A sample never labels perfectly. The fraction `x_donly` that carries no
  * acceptor decays at the *donor's* rates, so it enters as its own set of
  * components appended to the quenched ones, scaled by `x_donly` while the
- * quenched ones are scaled by `1 - x_donly`. They are appended
- * unconditionally, including at `x_donly = 0` where they carry zero
- * amplitude: the length of a spectrum is observable, and a node that
- * sometimes returns a shorter one is a second code path for no gain.
+ * quenched ones are scaled by `1 - x_donly`. It is a fraction only when the
+ * weights of the distances sum to 1, which every distance node sees to; they
+ * are not divided here, because MaxEntSpectrum reads one unit weight per
+ * distance through this node and distributes the amplitude itself. The
+ * donor-only components are appended unconditionally, including at
+ * `x_donly = 0` where they carry zero amplitude: the length of a spectrum is
+ * observable, and a node that sometimes returns a shorter one is a second code
+ * path for no gain.
  *
  * Ports:
  *
  * | port | what it is |
  * |---|---|
  * | `donor_lifetime_spectrum` | interleaved `(a, tau)`, from upstream |
- * | `distance_distribution` | interleaved `(p, r)`, from upstream |
+ * | `distance_distribution` | interleaved `(p, r)`, from upstream; the `p` sum to 1 |
  * | `x_donly` | fraction of the sample carrying no acceptor |
  * | `forster_radius` | $R_0$, in the units of the distances |
  * | `tau0` | the donor lifetime $R_0$ was determined at |
