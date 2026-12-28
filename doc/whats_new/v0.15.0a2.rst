@@ -102,6 +102,32 @@ Coming from 0.15.0a1:
   photons, ``n0`` times ``scatter`` that of the scattered ones. The old ``n0`` is ``dt``
   times the new one. The efficiency E beside the fit is that of the fitted donor lifetimes; it was
   that of one lifetime ``tau0``. Repeat these fits.
+* **A time axis longer than the excitation period gives the right lifetimes.** The light of
+  the earlier pulses was taken at the end of the axis instead of the end of the period, so
+  the channels before the pulse were too low. All models with a periodic lifetime
+  convolution had this. Simulated decays of 4.0 ns, 1e6 photons, period 12.5 ns, fitted
+  over all channels of the first period: 3.95 ns on an axis of 12.8 ns, 3.53 ns on
+  16.4 ns, 3.35 ns on 65.5 ns (time-tagged data are often stored so); without the
+  channels before the pulse 4.00, 3.97 and 3.93 ns. Now all give 4.00 ns. The model
+  repeats after the period, as a detector sees it; channels that the recording leaves
+  empty have to be outside the fit range. The response is one period of the measured
+  one. Repeat fits whose axis is longer than the period.
+* **A decay without a response gives its own lifetimes.** ChiSurf describes a missing
+  response as an impulse in the first channel, and the light of that channel counted
+  twice in the first channel of the decay. Decays of 1.0 and 4.5 ns, 1e6 photons, came
+  back as 0.92 and 4.31 ns with two lifetimes and as 1.85 and 5.28 ns from the lifetime
+  distribution; now as 1.02 and 4.52 ns, and 1.02 and 4.53 ns. A measured response
+  that starts after the first channel gives the same results as before.
+* **Decays from an equation are averaged over the channels** (``equations_convolved``,
+  ChiSurf's Parse model). The equation was computed at the start of each channel. For a
+  law that falls steeply there, that is not what the channel counts: a stretched
+  exponential with an exponent of 0.50 and 1.00 ns came back as 0.53 and 1.17 ns with
+  channels of 16 ps, and as 0.58 and 1.53 ns with 50 ps. Now it comes back as it was.
+  Equations with a term such as ``x*(1 + c/sqrt(x))``, among them transient quenching, had
+  no value at ``x`` = 0 and gave NaN in every channel; they work now. With
+  ``periodic_excitation`` the light of the earlier pulses is that of the equation, too. A
+  single exponential is the lifetime model; its amplitude changes by about half a
+  channel width over the lifetime (1.4 % for 1.5 ns and 50 ps).
 * **A distance distribution narrower than the step of its axis** gives the result of the
   single distance. It gave too little weight, and NaN for a width of zero.
 * **The newest object of a** ``.pto`` **container** is found after space in the file was used
@@ -362,7 +388,9 @@ Changed
 * :class:`AcceptorDensityDecay` writes what each channel collects
   (``acceptor_density_channels``), over one period if that is longer than the window; it
   wrote the values at the channel edges. :class:`Convolution` has the mode ``cyclic`` for
-  such a curve. ``acceptor_transfer_efficiency`` is accurate to 1e-9 with 401 points; in
+  such a curve, and the input ``curve_from_start`` for the light in the first channel of
+  the response. :class:`ChannelTimes` and :class:`ChannelAverage` do the same for any
+  law. ``acceptor_transfer_efficiency`` is accurate to 1e-9 with 401 points; in
   one dimension it was 1.2e-4 off with 200001.
 * ``worm_like_chain`` always gives the distribution of the distance. Its argument
   ``distance`` is gone; ``False`` gave the density per volume.

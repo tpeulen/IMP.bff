@@ -808,7 +808,7 @@ if __name__ == "__main__":
 def test_a_parameter_started_on_its_bound_is_still_fitted():
     """In transformed parameters the Jacobian column of a parameter on its bound
     is exactly zero. A TCSPC fit with its scatter fraction started at 0 stalled
-    at maxfev (chi2 613.8, status 5) where the optimum is 568.4."""
+    at maxfev (chi2 45 above the optimum, status 5)."""
     import pytest
     n, dt, period = 512, 0.032, 12.5
     x = np.arange(n) * dt
@@ -845,14 +845,19 @@ def test_a_parameter_started_on_its_bound_is_still_fitted():
     bounds = [(0.0, 1.0), (0.0, float(y.max())), (0.0003, period), (-0.5 * n, 0.5 * n),
               (0.0, 100 * y.sum())]
     ports = [node.get_input_port(k) for k in names]
-    for port, value in zip(ports, start):
-        port.value = value
-    m = bff.FitMinimizer()
-    m.set_parameter_ports(ports)
-    m.set_objective(chi2)
-    m.bounds = bounds
-    m._graph = (node, chi2, model_in)
 
-    assert m.run() in (1, 2, 3, 4)
-    assert float(np.sum(np.asarray(chi2.get_residuals()) ** 2)) == pytest.approx(568.37, abs=0.05)
+    def fit(values):
+        for port, value in zip(ports, values):
+            port.value = value
+        m = bff.FitMinimizer()
+        m.set_parameter_ports(ports)
+        m.set_objective(chi2)
+        m.bounds = bounds
+        m._graph = (node, chi2, model_in)
+        assert m.run() in (1, 2, 3, 4)
+        return m, float(np.sum(np.asarray(chi2.get_residuals()) ** 2))
+
+    _, optimum = fit([0.02, 2.0, 3.1, 0.01, 60000.0])    # from the true values, inside the bounds
+    m, reached = fit(start)
+    assert reached == pytest.approx(optimum, abs=0.05)
     assert m.x[0] == pytest.approx(0.0197, abs=2e-3)

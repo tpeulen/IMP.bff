@@ -34,6 +34,12 @@ void AcceptorDensityDecay::evaluate() {
   // Fit transport: a NaN must reach the misfit rather than be floored.
   out->set_sanitize(false);
   out->set_value_vector(decay);
+  if (const std::shared_ptr<GraphPort> start = get_output_port("from_start")) {
+    start->set_sanitize(false);
+    start->set_value_vector(acceptor_density_channels(
+        spectrum->get_values_ref(), n_points_, dt_, tau0->get_value(),
+        std::fabs(density->get_value()), dimension_, period_, folded_periods_, true));
+  }
   if (const std::shared_ptr<GraphPort> efficiency = get_output_port("transfer_efficiency")) {
     efficiency->set_value(acceptor_density_efficiency(
         spectrum->get_values_ref(), tau0->get_value(), std::fabs(density->get_value()), dimension_));

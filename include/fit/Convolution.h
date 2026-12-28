@@ -42,10 +42,17 @@ IMPBFF_BEGIN_NAMESPACE
       of the period: `out[i] = sum_{j<=i} r[j] * curve[i-j] +
       sum_{j>i} r[j] * curve[i-j+P]`, with P = #set_period in whole samples.
       `periodic` cannot do that for a window shorter than the period, because
-      its curve ends with the window.
+      its curve ends with the window. In a window longer than the period one
+      period of the response is used and the result repeats.
     - `centered`: the response centred on each sample,
       `np.convolve(curve, r, "same")` -- a symmetric kernel smoothing a
       spectrum or an image line, which has no time direction.
+
+    A curve that is an average over channels (ChannelAverage, AcceptorDensityDecay)
+    assumes light spread over a response channel. Light in the first response
+    channel comes at the start of the window, as an impulse there does, which
+    stands for "no response". The optional vector input `curve_from_start` is the
+    curve for that light, in the modes `causal` and `cyclic`.
 
     Kernels: tttrlib's `convolve_causal_ad`, `convolve_full_ad` and
     `fold_periodic_ad`.
@@ -101,6 +108,8 @@ class IMPBFFEXPORT Convolution : public GraphNode {
   void bind_dataset(const std::string& role, const FitDataset& dataset) override;
 
  private:
+  //! Read response sample 0 with the input `curve_from_start`, over \p n samples.
+  void add_light_at_start(const std::vector<double>& curve, int n);
   std::vector<double> response_;
   std::vector<double> shifted_;
   std::vector<double> prepared_;

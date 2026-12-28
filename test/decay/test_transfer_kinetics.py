@@ -189,7 +189,7 @@ def test_at_a_degeneracy_the_decay_convolves_the_exact_t_exponential():
     decay.update()
     got = np.asarray(decay.get_output_port("decay").value, dtype=float)
 
-    t = np.arange(n) * dt
+    t = np.arange(n) * dt % period    # the window is longer than the period
     want = sum(_reference(4.0, 1.0, 0.75, 0.0, np.array([1.0, 0.0]), np.array([0.0, 1.0]), time=t + j * period)
                for j in range(40))
     np.testing.assert_allclose(got, want, rtol=1e-10, atol=1e-13)

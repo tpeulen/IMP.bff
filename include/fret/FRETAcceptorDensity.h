@@ -78,7 +78,7 @@ IMPBFFEXPORT std::vector<double> acceptor_density_decay(
 /*! What a Convolution node convolves with a response of unit sum to get the counts
     of TCSPCDecay for the same amplitudes. Entry k is the integral of the decay
     over the lag k between a response channel and a detection channel, in units of
-    amplitude times time (internal/ChannelAverage.h). The values at the channel
+    amplitude times time (internal/ChannelQuadrature.h). The values at the channel
     edges, #acceptor_density_decay, are not enough: the slope of the quenching
     factor at t = 0 is infinite, and a fit with them gives C/C0 5 to 20 % too low
     at channels of 50 ps.
@@ -87,10 +87,14 @@ IMPBFFEXPORT std::vector<double> acceptor_density_decay(
     over one period, or over \p n_points channels when these are more: the lags of
     a "cyclic" Convolution. The donor's decay is summed over all earlier pulses,
     what the acceptors take from it over \p folded_periods of them. At
-    `c_over_c0 = 0` the convolved result is TCSPCDecay's lifetime model. */
+    `c_over_c0 = 0` the convolved result is TCSPCDecay's lifetime model.
+
+    With \p from_start the light comes at the start of channel 0 instead of spread
+    over a response channel: the lags of the response's first channel. */
 IMPBFFEXPORT std::vector<double> acceptor_density_channels(
     const std::vector<double>& donor_spectrum, int n_points, double dt, double tau0,
-    double c_over_c0, int dimension, double period = 0.0, int folded_periods = 8);
+    double c_over_c0, int dimension, double period = 0.0, int folded_periods = 8,
+    bool from_start = false);
 
 IMPBFF_END_NAMESPACE
 

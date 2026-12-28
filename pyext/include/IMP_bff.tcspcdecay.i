@@ -17,6 +17,10 @@
 
 /* A sampled curve convolved with a measured response -- generic, and what
    feeds TCSPCDecay's instrument stage when the model is already a decay. */
+%shared_ptr(IMP::bff::ChannelTimes);
+%shared_ptr(IMP::bff::ChannelAverage);
+%include "IMP/bff/fit/ChannelAverage.h"
+
 %shared_ptr(IMP::bff::Convolution);
 %include "IMP/bff/fit/Convolution.h"
 

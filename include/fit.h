@@ -10,6 +10,7 @@
 #ifndef IMPBFF_THEME_FIT_H
 #define IMPBFF_THEME_FIT_H
 
+#include <IMP/bff/fit/ChannelAverage.h>
 #include <IMP/bff/fit/Convolution.h>
 #include <IMP/bff/fit/FitChiSquared.h>
 #include <IMP/bff/fit/FitDataset.h>

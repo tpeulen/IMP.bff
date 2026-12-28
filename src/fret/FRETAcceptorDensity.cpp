@@ -5,7 +5,7 @@
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  */
 #include <IMP/bff/fret/FRETAcceptorDensity.h>
-#include <IMP/bff/internal/ChannelAverage.h>
+#include <IMP/bff/internal/ChannelQuadrature.h>
 
 #include <algorithm>
 #include <cmath>
@@ -128,7 +128,7 @@ std::vector<double> acceptor_density_decay(const std::vector<double>& donor_spec
 std::vector<double> acceptor_density_channels(const std::vector<double>& donor_spectrum,
                                               int n_points, double dt, double tau0,
                                               double c_over_c0, int dimension, double period,
-                                              int folded_periods) {
+                                              int folded_periods, bool from_start) {
   const int d = checked_dimension(dimension);
   if (donor_spectrum.size() % 2) {
     throw std::domain_error("acceptor_density_channels: the donor spectrum is (a, tau) pairs");
@@ -136,11 +136,8 @@ std::vector<double> acceptor_density_channels(const std::vector<double>& donor_s
   if (!(tau0 > 0.0)) throw std::domain_error("acceptor_density_channels: tau0 must be positive");
   if (!(dt > 0.0)) throw std::domain_error("acceptor_density_channels: dt must be positive");
   const double eta = acceptor_reduced_density(c_over_c0, d);
-  // As in TCSPCDecay's convolution the last pulse before the window lies a whole
-  // number of channels back, and each one before it a period further.
-  const int shift = period > 0.0 ? static_cast<int>(std::ceil(period / dt - 0.5)) : 0;
-  const int n = std::max(n_points, shift);
-  if (n <= 0) return std::vector<double>();
+  const internal::ChannelQuadrature channels(n_points, dt, period, folded_periods);
+  const int n = channels.get_number_of_lags(), shift = channels.get_period_channels();
   std::vector<double> out(static_cast<std::size_t>(n), 0.0);
 
   // What the acceptors take away, donor (factor - 1): zero at t = 0, with an
@@ -154,22 +151,13 @@ std::vector<double> acceptor_density_channels(const std::vector<double>& donor_s
     return donor * std::expm1(-2.0 * eta * sixth_power(t / tau0, d));
   };
   if (eta > 0.0) {
-    const internal::ChannelAverage average(n, dt);
-    std::vector<double> values(average.get_times().size());
-    for (std::size_t i = 0; i < values.size(); ++i) values[i] = taken(average.get_times()[i]);
-    average.reduce(values, out.data());
-    if (shift > 0) {
-      // the decays of the earlier pulses: far from t = 0, so point and curvature do
-      std::vector<double> earlier(static_cast<std::size_t>(n) + 2, 0.0);  // lags -1 .. n
-      for (int k = 1; k <= folded_periods; ++k) {
-        for (int i = 0; i < n + 2; ++i) {
-          earlier[static_cast<std::size_t>(i)] += taken((i - 1 + shift) * dt + (k - 1) * period);
-        }
-      }
-      for (int i = 0; i < n; ++i) {
-        const double* e = &earlier[static_cast<std::size_t>(i) + 1];
-        out[static_cast<std::size_t>(i)] += e[0] + (e[-1] - 2.0 * e[0] + e[1]) / 12.0;
-      }
+    std::vector<double> values(channels.get_times().size());
+    for (std::size_t i = 0; i < values.size(); ++i) values[i] = taken(channels.get_times()[i]);
+    if (from_start) {
+      std::vector<double> spread;
+      channels.reduce(values, spread, &out);
+    } else {
+      channels.reduce(values, out);
     }
   }
   // The donor as TCSPCDecay convolves a lifetime, so that a density of zero is
@@ -179,9 +167,10 @@ std::vector<double> acceptor_density_channels(const std::vector<double>& donor_s
     if (!(tau > 0.0)) continue;
     const double tail =
         shift > 0 ? std::exp(-shift * dt / tau) / -std::expm1(-period / tau) : 0.0;
+    const double start = 0.5 * (1.0 + std::exp(-dt / tau));
     for (int i = 0; i < n; ++i) {
-      out[static_cast<std::size_t>(i)] +=
-          donor_spectrum[c] * std::exp(-i * dt / tau) * ((i == 0 ? 0.5 : 1.0) + tail);
+      const double weight = from_start ? start * (1.0 + tail) : (i == 0 ? 0.5 : 1.0) + tail;
+      out[static_cast<std::size_t>(i)] += donor_spectrum[c] * std::exp(-i * dt / tau) * weight;
     }
   }
   for (double& v : out) v *= dt;

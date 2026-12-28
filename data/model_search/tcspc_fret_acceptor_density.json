@@ -366,6 +366,7 @@
     },
     "outputs": {
      "@name": "float_vector",
+     "from_start": "float_vector",
      "transfer_efficiency": "float"
     }
    },
@@ -391,6 +392,7 @@
     },
     "inputs": {
      "curve": "quenched",
+     "curve_from_start": "quenched.from_start",
      "timeshift": "#instrument.timeshift",
      "response_background": "#instrument.response_background",
      "response": "generated_response"

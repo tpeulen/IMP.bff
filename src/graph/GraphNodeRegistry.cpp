@@ -8,6 +8,7 @@
 #include <IMP/bff/graph/GraphNodeRegistry.h>
 #include <IMP/bff/util/Registry.h>
 
+#include <IMP/bff/fit/ChannelAverage.h>
 #include <IMP/bff/fit/Convolution.h>
 #include <IMP/bff/spectroscopy/FCS.h>
 #include <IMP/bff/spectroscopy/AcceptorDensityDecay.h>
@@ -60,6 +61,8 @@ void install_builtin_types(FactoryMap& factories) {
     return std::make_shared<GraphNode>(name);
   };
   factories["GraphExpression"] = plain<GraphExpression>;
+  factories["ChannelAverage"] = plain<ChannelAverage>;
+  factories["ChannelTimes"] = plain<ChannelTimes>;
   factories["Convolution"] = plain<Convolution>;
   factories["GeneralizedNormalCurve"] = plain<GeneralizedNormalCurve>;
   factories["LifetimeSpectrumMixture"] = plain<LifetimeSpectrumMixture>;
@@ -93,6 +96,8 @@ const int registered_graph_nodes = [] {
   const char* const entries[][2] = {
     {"GraphNode", R"JSON({"label": "A plain node", "summary": "The base node: named input and output ports and no computation of its own.", "description": "", "params_schema": {}, "api": ["GraphNode"], "factory": "GraphNodeRegistry.create"})JSON"},
     {"GraphExpression", R"JSON({"label": "Arithmetic expression", "summary": "A vectorised arithmetic expression over input ports, compiled once and evaluated as a node.", "description": "", "params_schema": {}, "api": ["GraphExpression"], "factory": "GraphNodeRegistry.create"})JSON"},
+    {"ChannelAverage", R"JSON({"label": "Decay law per channel", "summary": "A decay law averaged over the channels of a histogram.", "description": "", "params_schema": {}, "api": ["ChannelAverage"], "factory": "GraphNodeRegistry.create"})JSON"},
+    {"ChannelTimes", R"JSON({"label": "Times of a decay law", "summary": "The times at which a decay law is needed for its average per channel.", "description": "", "params_schema": {}, "api": ["ChannelTimes"], "factory": "GraphNodeRegistry.create"})JSON"},
     {"Convolution", R"JSON({"label": "Convolution with a response", "summary": "A sampled curve convolved with a measured instrument response.", "description": "", "params_schema": {}, "api": ["Convolution"], "factory": "GraphNodeRegistry.create"})JSON"},
     {"GeneralizedNormalCurve", R"JSON({"label": "Generalized-normal peak", "summary": "A sampled generalized-normal peak.", "description": "", "params_schema": {}, "api": ["GeneralizedNormalCurve"], "factory": "GraphNodeRegistry.create"})JSON"},
     {"LifetimeSpectrumMixture", R"JSON({"label": "Lifetime spectrum mixture", "summary": "Lifetime spectra of several species, weighted by fractions and joined.", "description": "", "params_schema": {}, "api": ["LifetimeSpectrumMixture"], "factory": "GraphNodeRegistry.create"})JSON"},

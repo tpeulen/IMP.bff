@@ -189,6 +189,9 @@
  "equations": {
   "dataset": "decay",
   "expression_node": "model",
+  "coordinates": {
+   "x": "times"
+  },
   "moves": "all",
   "structure": {
    "nodes": {
@@ -211,11 +214,40 @@
       "@name": "float_vector"
      }
     },
+    "times": {
+     "type": "ChannelTimes",
+     "config_rules": {
+      "n_points": "decay_size",
+      "dt": "decay_dx",
+      "period": "periodic_excitation*period"
+     },
+     "inputs": {
+      "axis": "@decay.x"
+     },
+     "outputs": {
+      "@name": "float_vector"
+     }
+    },
     "model": {
      "type": "GraphExpression",
      "inputs": {},
      "outputs": {
       "@name": "float_vector"
+     }
+    },
+    "channels": {
+     "type": "ChannelAverage",
+     "config_rules": {
+      "n_points": "decay_size",
+      "dt": "decay_dx",
+      "period": "periodic_excitation*period"
+     },
+     "inputs": {
+      "law": "model"
+     },
+     "outputs": {
+      "@name": "float_vector",
+      "from_start": "float_vector"
      }
     },
     "convolved": {
@@ -224,7 +256,7 @@
       "mode": {
        "options": [
         "causal",
-        "periodic"
+        "cyclic"
        ],
        "index": "periodic_excitation"
       },
@@ -239,7 +271,8 @@
       "response": "response"
      },
      "inputs": {
-      "curve": "model",
+      "curve": "channels",
+      "curve_from_start": "channels.from_start",
       "timeshift": "#instrument.timeshift",
       "response_background": "#instrument.response_background",
       "response": "generated_response"

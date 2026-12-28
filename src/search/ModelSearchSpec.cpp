@@ -708,7 +708,11 @@ void expand_equations(SpecJson& document, const SpecJson& equations,
           refuse(where + ": '" + name + "' is a coordinate of '" + slot +
                  "' and cannot also be given a starting value");
         }
-        node["inputs"][name] = "@" + slot + "." + name;
+        // The measurement's own axis, or what the frame puts in its place: a
+        // decay law is not evaluated where the channels start.
+        node["inputs"][name] = frame.contains("coordinates") && frame["coordinates"].contains(name)
+                                   ? frame["coordinates"][name]
+                                   : SpecJson("@" + slot + "." + name);
         has_axis = true;
         continue;
       }

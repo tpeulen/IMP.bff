@@ -9,6 +9,7 @@
 #include <IMP/bff/internal/DecayConvolution.h>
 #include <IMP/bff/internal/NodeConfig.h>
 #include <IMP/bff/internal/ResponseFunction.h>
+#include <IMP/bff/internal/WindowConvolution.h>
 
 #include <algorithm>
 #include <cmath>
@@ -74,6 +75,20 @@ void Convolution::set_period(double samples) {
   set_valid(false);
 }
 
+void Convolution::add_light_at_start(const std::vector<double>& curve, int n) {
+  const std::shared_ptr<GraphPort> port = get_input_port("curve_from_start");
+  const double r = prepared_.empty() ? 0.0 : prepared_[0];
+  if (!port || r == 0.0) return;
+  const std::vector<double>& from_start = port->get_values_ref();
+  if (from_start.size() < static_cast<std::size_t>(n)) {
+    std::ostringstream m;
+    m << "Convolution '" << get_name() << "': 'curve_from_start' has " << from_start.size()
+      << " values and needs " << n;
+    throw std::domain_error(m.str());
+  }
+  for (std::size_t i = 0; i < static_cast<std::size_t>(n); ++i) out_[i] += r * (from_start[i] - curve[i]);
+}
+
 void Convolution::evaluate() {
   if (response_from_port_) {
     const std::shared_ptr<GraphPort> port = get_input_port("response");
@@ -130,25 +145,30 @@ void Convolution::evaluate() {
   out_.resize(response_.size());
   if (mode_ == "causal") {
     convolve_causal_ad<double>(out_.data(), curve.data(), prepared_.data(), n);
+    add_light_at_start(curve, n);
   } else if (mode_ == "cyclic") {
-    // the same rounding as fconv_per_cs_ad, the convolution of the lifetimes
-    const int period = static_cast<int>(std::ceil(period_ - 0.5));
+    const int period = internal::period_channels(period_, 1.0);
     if (period < 1 || curve.size() < static_cast<std::size_t>(period)) {
       std::ostringstream m;
       m << "Convolution '" << get_name() << "' is cyclic with a period of " << period
         << " samples and needs a curve at least that long, not " << curve.size();
       throw std::domain_error(m.str());
     }
+    // a window longer than the period repeats
+    internal::repeat_one_period(prepared_, period_, normalize_response_);
+    const int m = std::min(n, period);
     std::fill(out_.begin(), out_.end(), 0.0);
-    for (int j = 0; j < n; ++j) {
+    double* out = out_.data();
+    for (int j = 0; j < m; ++j) {
       const double r = prepared_[static_cast<std::size_t>(j)];
       if (r == 0.0) continue;
       const double* now = curve.data() - j;
       const double* before = now + period;
-      double* out = out_.data();
-      for (int i = std::max(0, j - period); i < j; ++i) out[i] += r * before[i];
-      for (int i = j; i < n; ++i) out[i] += r * now[i];
+      for (int i = 0; i < j; ++i) out[i] += r * before[i];
+      for (int i = j; i < m; ++i) out[i] += r * now[i];
     }
+    add_light_at_start(curve, m);
+    internal::repeat_first_period(out, m, period_, n);
   } else {
     full_.resize(static_cast<std::size_t>(2 * n - 1));
     convolve_full_ad<double>(full_.data(), curve.data(), n, prepared_.data(), n);

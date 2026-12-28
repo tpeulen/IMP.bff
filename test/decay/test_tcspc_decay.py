@@ -707,7 +707,7 @@ class TExponentialComponentTests(unittest.TestCase):
     def test_unconvolved_t_exponential_is_the_periodic_sum(self):
         tau, a = 2.5, 3.0
         got = curve_of(self._piped([a, tau], [1.0], convolve=False))
-        t = np.arange(N) * DT
+        t = np.arange(N) * DT % PERIOD    # the window is longer than the period
         want = sum(a * (t + n * PERIOD) * np.exp(-(t + n * PERIOD) / tau) for n in range(200))
         np.testing.assert_allclose(got, want, rtol=1e-12, atol=1e-14)
 

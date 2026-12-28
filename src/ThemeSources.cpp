@@ -22,6 +22,7 @@
 #include "optics/ConfocalOptics.cpp"
 #include "structure/Consurf.cpp"
 #include "probe/ContactPotentials.cpp"
+#include "fit/ChannelAverage.cpp"
 #include "fit/Convolution.cpp"
 #include "bayesian/CounterfactualDistanceNetwork.cpp"
 #include "bayesian/CounterfactualMarkovChain.cpp"

@@ -23,6 +23,7 @@
 // `src/standalone/GraphExpression.cpp`). Only the header-only pieces are used;
 // nothing here links tttrlib.
 #include <IMP/bff/internal/DecayConvolution.h>
+#include <IMP/bff/internal/WindowConvolution.h>
 #include <IMP/bff/internal/ResponseFunction.h>
 
 #include <algorithm>
@@ -318,6 +319,7 @@ void TCSPCDecay::set_convolution_mode(const std::string& mode) {
         "TCSPCDecay::set_convolution_mode: the basis is the periodic one");
   }
   periodic_ = mode == "periodic";
+  irf_valid_ = false;
   set_valid(false);
 }
 
@@ -383,6 +385,7 @@ void TCSPCDecay::set_timing(double dt, double period) {
   }
   dt_ = dt;
   period_ = period;
+  irf_valid_ = false;  // one period of the response is used
   set_valid(false);
 }
 
@@ -437,7 +440,7 @@ void add_t_exponential_components(double* curve, const std::vector<double>& x, c
       const double tail = periodic ? period * q / ((1.0 - q) * (1.0 - q)) : 0.0;
       const double head = 1.0 / (1.0 - q);
       for (int i = 0; i < n_points; ++i) {
-        const double t = i * dt;
+        const double t = periodic ? internal::since_last_pulse(i * dt, period) : i * dt;
         curve[i] += a * std::exp(-t / tau) * (t * head + tail);
       }
     }
@@ -450,11 +453,8 @@ void add_t_exponential_components(double* curve, const std::vector<double>& x, c
     seeded[2 * c] = D(x[2 * c]);
     seeded[2 * c + 1] = D(tau, -tau * tau);  // d tau / d k, with k = 1 / tau
   }
-  if (periodic) {
-    fconv_per_cs_ad<D>(fit.data(), seeded.data(), irf, m, stop, n_points, period, convolution_stop, dt);
-  } else {
-    fconv_ad<D>(fit.data(), seeded.data(), irf, m, 0, std::min(convolution_stop + 1, n_points), dt);
-  }
+  internal::convolve_lifetimes<D>(fit.data(), seeded.data(), irf, m, periodic, stop, n_points, period,
+                                  convolution_stop, dt);
   for (int i = 0; i < n_points; ++i) curve[i] -= fit[static_cast<std::size_t>(i)].grad;
 }
 
@@ -660,6 +660,7 @@ void TCSPCDecay::evaluate() {
   if (!irf_is_current) {
   internal::prepare_response(response_, preparation, timeshift, cleaned_,
                              shifted_, irf_);
+  if (periodic_) internal::repeat_one_period(irf_, period_ / dt_);
   irf_preparation_ = preparation;
   irf_epoch_ = response_epoch_;
   irf_timeshift_ = timeshift;
@@ -715,24 +716,21 @@ void TCSPCDecay::evaluate() {
       // No response to convolve with: the ideal decay on the channel axis,
       // ChiSurf's `decay_without_irf`. Under periodic excitation the unrelaxed
       // decay of the earlier pulses adds the geometric tail
-      // 1 / (1 - exp(-period / tau)) -- the factor the periodic kernel applies.
+      // 1 / (1 - exp(-period / tau)) -- the factor the periodic kernel applies --
+      // and a window longer than the period repeats.
       for (int s = 0; s < n_plain; ++s) {
         const double tau = (*plain)[static_cast<std::size_t>(2 * s + 1)];
         double amplitude = (*plain)[static_cast<std::size_t>(2 * s)];
         if (periodic_ && tau > 0.0) amplitude /= (1.0 - std::exp(-period_ / tau));
         for (int i = 0; i < n_points; ++i) {
-          curve_[static_cast<std::size_t>(i)] += amplitude * std::exp(-(i * dt_) / tau);
+          const double t = periodic_ ? internal::since_last_pulse(i * dt_, period_) : i * dt_;
+          curve_[static_cast<std::size_t>(i)] += amplitude * std::exp(-t / tau);
         }
       }
-    } else if (periodic_) {
-      fconv_per_cs_ad<double>(curve_.data(), plain->data(), irf.data(),
-                              n_plain, stop, n_points, period_,
-                              convolution_stop, dt_);
     } else {
-      // A single excitation: tttrlib's non-periodic recursion, whose stop is
-      // one past the last channel.
-      fconv_ad<double>(curve_.data(), plain->data(), irf.data(), n_plain,
-                       0, std::min(convolution_stop + 1, n_points), dt_);
+      internal::convolve_lifetimes<double>(curve_.data(), plain->data(), irf.data(), n_plain,
+                                           periodic_, stop, n_points, period_,
+                                           convolution_stop, dt_);
     }
     if (!kinds_.empty()) {
       add_t_exponential_components(curve_.data(), t_spectrum_, irf.data(), n_points, convolve_,
@@ -770,9 +768,9 @@ void TCSPCDecay::evaluate() {
                                        std::vector<double>(single, single + 2), irf.data(),
                                        n_points, true, true, period_, stop, convolution_stop, dt_);
         } else {
-          fconv_per_cs_ad<double>(basis_columns_.data() + s * n_bins, single,
-                                  irf.data(), 1, stop, n_points, period_,
-                                  convolution_stop, dt_);
+          internal::convolve_lifetimes<double>(basis_columns_.data() + s * n_bins, single,
+                                               irf.data(), 1, true, stop, n_points, period_,
+                                               convolution_stop, dt_);
         }
       }
       // Then one blocked transpose into the contract the port promises. Tiled

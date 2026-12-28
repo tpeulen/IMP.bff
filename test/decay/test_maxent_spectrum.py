@@ -161,7 +161,7 @@ def test_a_prior_pulls_the_distribution_towards_it():
     shares = []
     for prior in ([0.0], np.linspace(1.0, 10.0, 20)):
         problem, key = _problem("tcspc_maxent_lifetime", y, prior=prior, instrument__background=5.0,
-                                maxent__log10_nu=1.0, maxent__grid_bins=20)
+                                maxent__log10_nu=1.5, maxent__grid_bins=20)
         distribution = _port(problem, key, "maxent", "distribution")
         p, tau = distribution[0::2], distribution[1::2]
         shares.append(p[tau > 3.0].sum() / p.sum())

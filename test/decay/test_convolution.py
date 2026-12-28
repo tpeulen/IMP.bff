@@ -110,6 +110,22 @@ def test_a_basis_from_a_curve_is_refused():
         decay.set_emit_basis(True)
 
 
+def _collected(law, n, dt=DT):
+    """What the channels of lag 0 .. n-1 between a response and a detection channel collect of a law.
+
+    With G the second antiderivative of the law, the second difference of G over dt; per channel, not per
+    time. Integrated in u = t^(1/6), where a stretched exponential is smooth.
+    """
+    u = np.linspace(0.0, ((n + 1) * dt) ** (1 / 6), 400001)
+
+    def antiderivative(y):
+        y = y * 6 * u ** 5
+        return np.concatenate([[0.0], np.cumsum(0.5 * (y[1:] + y[:-1]))]) * u[1]
+
+    second = np.interp((np.arange(n + 1) * dt) ** (1 / 6), u, antiderivative(antiderivative(law(u ** 6))))
+    return np.concatenate([[second[1]], second[2:] - 2 * second[1:-1] + second[:-2]]) / dt ** 2
+
+
 def _convolved_spec(y, response, x):
     measured = bff.FitDataset()
     measured.set_values_array(np.ascontiguousarray(y))
@@ -139,8 +155,8 @@ def test_decay_equations_meet_the_response_and_the_instrument_through_the_frame(
     assert "instrument.timeshift" in model.get_structure_parameter_ids("one")
 
     model.select_structure("two")
-    convolved = np.convolve(2000.0 * np.exp(-x / 2.0) + 3000.0 * np.exp(-x / 0.4),
-                            response / response.sum(), "full")[:N]
+    law = _collected(lambda t: 2000.0 * np.exp(-t / 2.0) + 3000.0 * np.exp(-t / 0.4), N)
+    convolved = np.convolve(law, response / response.sum(), "full")[:N]
     # The descriptions take ChiSurf's counts: 3 counts per channel.
     truth = {"a1": 2000.0, "tau1": 2.0, "a2": 3000.0, "tau2": 0.4, "instrument.background": 3.0}
     for name, value in truth.items():
@@ -150,7 +166,7 @@ def test_decay_equations_meet_the_response_and_the_instrument_through_the_frame(
     node = model.get_structure_curve_node("two", "decay")
     clean = np.array(model.get_structure_output("two", node))
     expected = convolved + 3.0
-    np.testing.assert_allclose(clean, expected, rtol=1e-12)
+    np.testing.assert_allclose(clean, expected, rtol=1e-5)
 
     fitted = _convolved_spec(clean, response, x).get_model()
     fitted.select_structure("two")
@@ -160,6 +176,71 @@ def test_decay_equations_meet_the_response_and_the_instrument_through_the_frame(
     taus = sorted(fitted.get_parameter(t).value for t in ("tau1", "tau2"))
     assert taus == pytest.approx([0.4, 2.0], rel=1e-4)
 
+
+
+@pytest.mark.parametrize("beta, tau", [(0.7, 1.5), (0.5, 1.0)])
+def test_a_stretched_exponential_comes_back(beta, tau):
+    """Its slope is infinite at t = 0: sampled at the channels' starts, 0.50 and 1.00 ns gave 0.53 and 1.17 ns."""
+    n, dt = 781, 0.016
+    x = np.arange(n) * dt
+    response = np.exp(-0.5 * ((x - 1.5) / 0.08) ** 2)
+    counts = np.convolve(_collected(lambda t: np.exp(-(t / tau) ** beta), n, dt), response / response.sum())[:n]
+    y = 1e6 * counts / counts.sum()
+    spec = _convolved_spec(y, response, x)
+    spec.set_equations(json.dumps({"one": {"equation": "a*exp(-(x/tau)**b)",
+                                           "initial": {"a": 1.2 * y.max(), "tau": 1.2 * tau, "b": 0.9 * beta}}}))
+    model = spec.get_model()
+    model.select_structure("one")
+    model.get_parameter("instrument.background").value = 0.0
+    model.get_parameter("instrument.background").fixed = True
+    model.fit_active_structure()
+    assert model.get_parameter("b").value == pytest.approx(beta, rel=1e-4)
+    assert model.get_parameter("tau").value == pytest.approx(tau, rel=1e-3)
+
+
+def test_an_equation_without_a_value_at_zero_gives_a_curve():
+    """x (1 + c / sqrt(x)) is 0 times infinity at x = 0; such a decay was NaN in every channel."""
+    x, response = _response()
+    spec = _convolved_spec(np.full(N, 50.0), response, x)
+    spec.set_equations(json.dumps({
+        "singular": {"equation": "a*exp(-x/tau-k*x*(1+c/sqrt(x)))", "initial": {"a": 100, "tau": 3, "k": 0.2, "c": 2}},
+        "same": {"equation": "a*exp(-x/tau-k*x-k*c*sqrt(x))", "initial": {"a": 100, "tau": 3, "k": 0.2, "c": 2}}}))
+    model = spec.get_model()
+    curves = []
+    for key in ("singular", "same"):
+        model.select_structure(key)
+        curves.append(np.array(model.get_structure_output(key, model.get_structure_curve_node(key, "decay"))))
+    assert np.all(np.isfinite(curves[0])) and curves[0].max() > 10.0
+    np.testing.assert_allclose(curves[0], curves[1], rtol=1e-9)
+
+
+@pytest.mark.parametrize("center", [1.0, None])
+@pytest.mark.parametrize("periodic", [0, 1])
+@pytest.mark.parametrize("n, dt", [(781, 0.016), (200, 0.05), (300, 0.05)])
+def test_an_exponential_equation_is_the_lifetime_model(n, dt, periodic, center):
+    """With and without a response (None: an impulse in channel 0), in windows shorter and longer than the period."""
+    x = np.arange(n) * dt
+    response = np.eye(n)[0] if center is None else np.exp(-0.5 * (((x % 12.5) - center) / 0.1) ** 2)
+    spec = _convolved_spec(np.full(n, 50.0), response, x)
+    spec.set_equations(json.dumps({"one": {"equation": "a*exp(-x/tau)", "initial": {"a": 1000.0 * dt, "tau": 4.0}}}))
+    spec.set_scalar("periodic_excitation", float(periodic))
+    model = spec.get_model()
+    model.select_structure("one")
+    model.get_parameter("instrument.background").value = 0.0
+    equation = np.array(model.get_structure_output("one", model.get_structure_curve_node("one", "decay")))
+
+    node = _node("TCSPCDecay", "decay", response, timing=[dt, 12.5], number_of_lifetimes=1,
+                 convolution_mode="periodic" if periodic else "single")
+    for key, value in {"a0": 1.0, "t0": 4.0, "n0": 1000.0}.items():
+        node.get_input_port(key).value = value
+    node.update()
+    lifetime = np.asarray(node.get_output_port("decay").value)
+    # At lag 0 the lifetime kernel's trapezoid rule has dt / 2, the average over the channel dt / 2 (1 - dt / (3 tau)).
+    if center is None:
+        np.testing.assert_allclose(equation, lifetime, rtol=1e-4)
+    else:
+        lag0 = 1000.0 * dt * dt / (6 * 4.0) * response / (response.sum() if not periodic else response[x < 12.5].sum())
+        np.testing.assert_allclose(equation + lag0, lifetime, rtol=0, atol=2e-5 * lifetime.max())
 
 
 def test_scattered_light_beside_an_equation_is_a_number_of_photons():
@@ -179,7 +260,8 @@ def test_scattered_light_beside_an_equation_is_a_number_of_photons():
 def test_an_autoscaled_scale_is_published_to_the_models_parameter():
     """A fitted scale nobody can read is a fit nobody can report."""
     x, response = _response()
-    y = 400.0 * np.convolve(np.exp(-x / 1.5), response / response.sum(), "full")[:N] + 5.0
+    law = _collected(lambda t: np.exp(-t / 1.5), N)
+    y = 400.0 * np.convolve(law, response / response.sum(), "full")[:N] + 5.0
     spec = _convolved_spec(y, response, x)
     spec.set_scalar("autoscale", 1.0)
     model = spec.get_model()
@@ -188,9 +270,9 @@ def test_an_autoscaled_scale_is_published_to_the_models_parameter():
         model.get_parameter(name).value = value
     node = model.get_structure_curve_node("one", "decay")
     curve = np.array(model.get_structure_output("one", node))
-    assert model.get_parameter("instrument.n0").value == pytest.approx(400.0, rel=1e-9)
+    assert model.get_parameter("instrument.n0").value == pytest.approx(400.0, rel=1e-5)
     assert model.get_parameter("instrument.n0").fixed
-    np.testing.assert_allclose(curve, y, rtol=1e-9)
+    np.testing.assert_allclose(curve, y, rtol=1e-5)
 
 
 def _mode_node(response, curve, **config):
@@ -235,17 +317,28 @@ def test_the_periodic_mode_folds_the_spill_of_earlier_pulses(period):
     assert got.sum() > causal.sum()
 
 
-@pytest.mark.parametrize("length", [N, 200])
+@pytest.mark.parametrize("length", [150, 200])
 def test_the_cyclic_mode_continues_with_the_end_of_the_period(length):
     """The curve is one period or more of a steady state; the result is as long as the response."""
     _, response = _response(center=4.5, width=0.4)
-    period = 90
-    curve = np.tile(np.exp(-np.arange(period) / 30.0), 3)[:length]
+    period = 150
+    curve = np.tile(np.exp(-np.arange(period) / 30.0), 2)[:length]
     unit = response / response.sum()
-    expected = np.array([sum(unit[j] * (curve[i - j] if j <= i else curve[i - j + period])
-                             for j in range(N) if i - j < length and i - j + period >= 0) for i in range(N)])
+    expected = [sum(unit[j] * curve[(i - j) % period] for j in range(N)) for i in range(N)]
     got = _mode_node(response, curve, mode="cyclic", period=period + 0.3)    # whole samples
     np.testing.assert_allclose(got, expected, rtol=1e-12, atol=1e-15)
+
+
+def test_in_a_window_longer_than_the_period_the_cyclic_mode_repeats():
+    """The response shows a second pulse then; it is the first one again, not more light."""
+    x, response = _response(center=1.0, width=0.1)
+    period = 90
+    response = response + np.exp(-0.5 * ((x - 1.0 - period * DT) / 0.1) ** 2)
+    curve = np.exp(-np.arange(N) / 30.0)
+    unit = response[:period] / response[:period].sum()
+    one = [sum(unit[j] * curve[(i - j) % period] for j in range(period)) for i in range(period)]
+    got = _mode_node(response, curve, mode="cyclic", period=period)
+    np.testing.assert_allclose(got, np.resize(one, N), rtol=1e-12, atol=1e-15)
 
 
 def test_a_cyclic_convolution_needs_one_period_of_the_curve():
@@ -288,8 +381,12 @@ def test_a_frame_switches_the_convolution_to_periodic_by_a_flag():
     periodic.select_structure("one")
     after = np.array(periodic.get_structure_output("one", node))
     a1, tau1 = periodic.get_parameter("a1").value, periodic.get_parameter("tau1").value
-    full = np.convolve(a1 * np.exp(-x / tau1), response / response.sum(), "full")
-    np.testing.assert_allclose(after, _fold(full, N, 5.0 / DT), rtol=1e-12)
+    # The response is over within the period of 100 channels; the window shows the start of the next one.
+    law = _collected(lambda t: sum(a1 * np.exp(-(t + k * 5.0) / tau1) for k in range(9)), 100)
+    law[0] += 0.5 * a1 * sum(np.exp(-k * 5.0 / tau1) for k in range(1, 9))   # earlier light is there from the start
+    unit = response[:100] / response[:100].sum()
+    one = np.array([sum(unit[j] * law[(i - j) % 100] for j in range(100)) for i in range(100)])
+    np.testing.assert_allclose(after, np.resize(one, N), rtol=2e-3)
     assert after.sum() > before.sum()
 
     spec.set_scalar("periodic_excitation", 2.0)
@@ -407,7 +504,8 @@ def test_without_convolution_the_model_is_the_ideal_decay(mode):
     x, response = _response()
     got = _spectrum_decay(response, number_of_lifetimes=2, convolution_mode=mode, convolve=False)
     tail = (lambda tau: 1.0 / (1.0 - np.exp(-6.0 / tau))) if mode == "periodic" else (lambda tau: 1.0)
-    expected = 0.3 * tail(0.7) * np.exp(-x / 0.7) + 0.7 * tail(3.4) * np.exp(-x / 3.4)
+    t = x % 6.0 if mode == "periodic" else x    # the window is longer than the period
+    expected = 0.3 * tail(0.7) * np.exp(-t / 0.7) + 0.7 * tail(3.4) * np.exp(-t / 3.4)
     np.testing.assert_allclose(got, expected, rtol=1e-12)
 
 

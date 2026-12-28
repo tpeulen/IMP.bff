@@ -24,8 +24,9 @@ IMPBFF_BEGIN_NAMESPACE
     its name: `n_points` values, or one period of them if that is longer. A
     Convolution node (`causal`, or `cyclic` with a period) convolves it and a
     TCSPCDecay with `curve_from_port` adds the instrument.
-    An output port `transfer_efficiency`, where there is one, gets
-    #acceptor_density_efficiency.
+    Output ports that are filled where they exist: `transfer_efficiency`
+    (#acceptor_density_efficiency) and `from_start`, the same decay for light at the
+    start of channel 0, which Convolution takes for the response's first channel.
 */
 class IMPBFFEXPORT AcceptorDensityDecay : public GraphNode {
  public:
