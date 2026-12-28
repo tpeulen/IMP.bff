@@ -82,6 +82,15 @@ Coming from 0.15.0a1:
   in Everaers, Becker and Rosa, J. Chem. Phys. 154, 024903 (2021), eq. 89. Fitted
   persistence lengths change: repeat fits made with ``worm_like_chain``,
   ``worm_like_chain_linker`` or ``tcspc_fret_worm_like_chain``.
+* **Fitted persistence lengths were two to three times too long.** The FRET models read the
+  worm-like chain as a distribution of distances, but got the density per volume: the
+  factor R squared was missing (eq. 77 of Barth et al. has it). For a contour length of
+  100 and a persistence length of 30 angstrom the root mean square distance was 39.6
+  angstrom; it is 65.3. A chain with a persistence length of 12 angstrom gave, at an R0
+  of 52 angstrom, the FRET efficiency that the old model had at 37 angstrom, and 20
+  angstrom gave that of 52. This includes the wrong sign above. Repeat these fits. The dye
+  linkers broaden the distance as a random vector in three dimensions; before, they
+  broadened the density per volume.
 * **A distance distribution narrower than the step of its axis** gives the result of the
   single distance. It gave too little weight, and NaN for a width of zero.
 * **The newest object of a** ``.pto`` **container** is found after space in the file was used
@@ -323,6 +332,9 @@ Changed
   optimum the fit stopped.
 * ``FitMinimizer`` with bounds counts a ``factor`` above 1 as 1: the first step is at most
   as long as the vector of the start values.
+
+* ``worm_like_chain`` always gives the distribution of the distance. Its argument
+  ``distance`` is gone; ``False`` gave the density per volume.
 
 Known gaps in this alpha
 ------------------------

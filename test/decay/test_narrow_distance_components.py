@@ -80,6 +80,6 @@ def test_the_node_follows_the_single_distance():
 
 
 def test_a_linker_without_extent_leaves_the_chain():
-    bare = np.asarray(bff.worm_like_chain(AXIS, 0.4, 0.0, True, False))
+    bare = np.asarray(bff.worm_like_chain(AXIS, 0.4, 0.0))
     np.testing.assert_allclose(bff.worm_like_chain_linker(AXIS, 0.4, 0.0, 0.0), bare, rtol=1e-14)
     np.testing.assert_allclose(bff.worm_like_chain_linker(AXIS, 0.4, 0.0, 1e-3), bare, rtol=1e-9)

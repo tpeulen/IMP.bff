@@ -38,9 +38,9 @@ std::vector<double> gaussian_chain_impl(const std::vector<double>& distances,
     derivative PolymerDistances reports. */
 std::vector<double> worm_like_chain_impl(const std::vector<double>& distances,
                                          double kappa, double chain_length,
-                                         bool normalize, bool distance) {
+                                         bool normalize) {
     return internal::worm_like_chain_t<double>(distances, kappa, chain_length,
-                                               normalize, distance);
+                                               normalize);
 }
 
 double gaussian_chain_ree(double segment_length, int number_of_segments) {
@@ -56,10 +56,10 @@ void gaussian_chain(const std::vector<double>& distances,
 }
 
 void worm_like_chain(const std::vector<double>& distances, double kappa,
-                     double chain_length, bool normalize, bool distance,
+                     double chain_length, bool normalize,
                      double** out_view, int* n_out_view) {
     internal::copy_to_view(
-            worm_like_chain_impl(distances, kappa, chain_length, normalize, distance),
+            worm_like_chain_impl(distances, kappa, chain_length, normalize),
             out_view, n_out_view);
 }
 

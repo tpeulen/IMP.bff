@@ -97,7 +97,7 @@ def histogram_distance(samples, r, weight, stop, bins=30):
 @pytest.mark.parametrize("kappa", KAPPAS)
 def test_the_mean_square_distance_is_the_exact_one(kappa):
     """Within 2 %. The formula's r^4 term once had the wrong sign: 9 to 17 % short."""
-    weight = worm_like_chain(FINE, kappa, 1.0, True, True)
+    weight = worm_like_chain(FINE, kappa, 1.0)
     assert rms(FINE, weight) == pytest.approx(exact_rms(kappa), rel=0.02)
 
 
@@ -105,13 +105,13 @@ def test_the_mean_square_distance_is_the_exact_one(kappa):
 def test_the_distances_are_those_of_simulated_chains(kappa):
     distances = np.linalg.norm(simulated_chains(kappa), axis=1)
     assert rms(distances, np.ones_like(distances)) == pytest.approx(exact_rms(kappa), rel=0.01)
-    weight = worm_like_chain(FINE, kappa, 1.0, True, True)
+    weight = worm_like_chain(FINE, kappa, 1.0)
     assert histogram_distance(distances, FINE, weight, 1.0) < 0.035
 
 
 def test_the_branch_at_an_eighth_is_nearly_continuous():
     """d is 1 below and 0.92 above; it was kappa + 1 = 1.125 below."""
-    below, above = (rms(FINE, worm_like_chain(FINE, k, 1.0, True, True)) for k in (0.12499, 0.12501))
+    below, above = (rms(FINE, worm_like_chain(FINE, k, 1.0)) for k in (0.12499, 0.12501))
     assert below / above == pytest.approx(1.0, abs=0.006)
 
 
@@ -137,35 +137,62 @@ def test_the_linker_convolution_runs_and_broadens():
     assert sd(broad) > sd(bare), "linker broadening must widen the distribution"
 
 
-def test_the_linker_convolution_matches_an_independent_one():
-    """Checked against numpy rather than against the version it replaced.
+LENGTH, WIDTH = 100.0, 6.0
+AXES = {"linear": np.linspace(0.5, 150.0, 300), "log": np.geomspace(1.0, 150.0, 300)}
 
-    The numba original could not run at all by then, so there was nothing to
-    compare with -- an equality gate needs a reference that works.
 
-    **Corrected 2026-09-02, and worth reading as a cautionary note.** This test
-    passed for the whole time `worm_like_chain_linker` was wrong, because its
-    "independent" reference made the same two mistakes as the code: it
-    convolved with a plain Gaussian (`g` below used to be the normal density)
-    where the kernel is the *distance between two Gaussian clouds*, and it fed
-    in a chain distribution carrying the r^2 factor that the convolution must
-    not see. An independent reference is only independent if it is derived from
-    the definition, not written next to the implementation.
+@pytest.mark.parametrize("axis", AXES)
+@pytest.mark.parametrize("kappa", [0.05, 0.12, 0.3, 1.0])
+def test_the_linkers_add_a_random_vector_in_three_dimensions(kappa, axis):
+    """Against simulated chains with a Gaussian vector added to each end-to-end vector.
+
+    Until 2026-12-28 the *density per volume* was broadened, and an earlier
+    version of this test did the same and agreed with it.
     """
-    def two_gaussian_distance(x, separation, sigma):
-        """P(distance) between two points each Gaussian about their centres."""
-        g = (lambda v, loc: np.exp(-((v - loc) ** 2) / (2 * sigma * sigma))
-             / (np.sqrt(2 * np.pi) * sigma))
-        if separation > 0.0:
-            return x / separation * (g(x, separation) - g(x, -separation))
-        return 2.0 * x ** 2 / sigma ** 2 * g(x, 0.0)
+    r = AXES[axis]
+    step = np.gradient(r)
+    ends = LENGTH * simulated_chains(kappa)
+    ends += np.random.default_rng(8).normal(scale=WIDTH, size=ends.shape)
+    distances = np.linalg.norm(ends, axis=1)
 
-    pr = worm_like_chain(R, 0.4, 0.0, True, False)     # bare, not r^2-weighted
-    ref = sum(pr[i] * two_gaussian_distance(R, R[i], 6.0)
-              for i in range(len(R)) if pr[i] != 0.0)
-    ref = ref / ref.sum()
-    np.testing.assert_allclose(worm_like_chain_linker(R, 0.4, sigma=6.0), ref,
-                               rtol=1e-12, atol=0)
+    density = np.asarray(worm_like_chain_linker(r, kappa, LENGTH, WIDTH))
+    assert histogram_distance(distances, r, density * step, 150.0) < 0.05
+    expected = math.sqrt((LENGTH * exact_rms(kappa)) ** 2 + 3.0 * WIDTH ** 2)
+    assert rms(distances, np.ones_like(distances)) == pytest.approx(expected, rel=0.01)
+    assert rms(r, density * step) == pytest.approx(expected, rel=0.02)
+
+
+@pytest.mark.parametrize("axis", AXES)
+def test_the_linker_converges_to_the_bare_chain(axis):
+    r = AXES[axis]
+    bare = np.asarray(worm_like_chain(r, 0.3, LENGTH))
+    difference = [np.abs(np.asarray(worm_like_chain_linker(r, 0.3, LENGTH, width)) - bare).sum()
+                  for width in (3.0, 1.0, 0.1, 1e-3, 0.0)]
+    assert difference == sorted(difference, reverse=True)
+    assert difference[2] < 1e-2 and difference[3] < 1e-9 and difference[4] == 0.0
+
+
+@pytest.mark.parametrize("mode", ["worm_like_chain", "worm_like_chain_linker"])
+@pytest.mark.parametrize("persistence_length", [5.0, 12.0, 30.0, 80.0])
+def test_the_node_gives_the_fret_models_distances(mode, persistence_length):
+    """The FRET models read the weights as weights of distances: their rms is the chain's.
+
+    With 100 A and 30 A the density per volume that the node once gave had an rms
+    of 39.5 A instead of 65.3 A, and a FRET efficiency of 0.77 instead of 0.31 at R0 = 52 A.
+    """
+    node = IMP.bff.PolymerDistances("p")
+    node.set_mode(mode)
+    node.set_axis_array(np.ascontiguousarray(AXES["linear"]))
+    node.add_output_port("p", IMP.bff.GraphPort([0.0], False, True))
+    for name, value in (("chain_length", LENGTH), ("persistence_length", persistence_length), ("sigma_linker", WIDTH)):
+        node.get_input_port(name).value = value
+    node.update()
+    weight, r = np.asarray(node.get_output_port("p").value).reshape(-1, 2).T
+    assert weight.sum() == pytest.approx(1.0)
+    square = (LENGTH * exact_rms(persistence_length / LENGTH)) ** 2
+    if mode == "worm_like_chain_linker":
+        square += 3.0 * WIDTH ** 2
+    assert rms(r, weight) == pytest.approx(math.sqrt(square), rel=0.02)
 
 
 # --- the Ising two-state chain -------------------------------------------
@@ -295,7 +322,7 @@ def test_the_worm_like_chain_extends_as_it_stiffens():
     r = np.linspace(1e-6, 1.0 - 1e-9, 20001)
     moments = []
     for kappa in (0.05, 0.1, 0.25, 0.5, 1.0, 2.0):
-        pdf = worm_like_chain(r, kappa, 1.0, True, True)
+        pdf = worm_like_chain(r, kappa, 1.0)
         moments.append(float(np.sum(pdf * r * r) / np.sum(pdf)))
     assert np.all(np.diff(moments) > 0.0), moments
     # and it must stay in the right neighbourhood of the exact result
@@ -312,7 +339,7 @@ def test_the_contour_cut_is_a_prefix_not_a_mask():
     long one must therefore still be zero.
     """
     axis = np.array([10.0, 20.0, 70.0, 30.0, 40.0])
-    pdf = worm_like_chain(axis, 0.4, 60.0, False, False)
+    pdf = worm_like_chain(axis, 0.4, 60.0, False)
     assert pdf[0] > 0.0 and pdf[1] > 0.0
     assert pdf[2] == 0.0                      # reaches the contour length
     assert pdf[3] == 0.0 and pdf[4] == 0.0    # after it, though both are short

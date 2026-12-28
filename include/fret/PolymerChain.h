@@ -44,16 +44,16 @@ IMPBFFEXPORT void gaussian_chain(
         double** out_view, int* n_out_view
 );
 
-//! Radial distribution of a worm-like chain.
+//! Distribution of the end-to-end distance of a worm-like chain.
 /*!
     The interpolation formula of Becker, Rosa and Everaers (Eur Phys J E
     32:53-69, 2010), as printed in Barth, Opanasyuk, Peulen et al., Theory of
-    FRET-lines (arXiv:2107.14770), Supplementary Note 6, eq. 77; the \f$c_{-1,j}\f$
+    FRET-lines (arXiv:2107.14770), Supplementary Note 6, eqs. 77 and 78; the \f$c_{-1,j}\f$
     and \f$c_{0,j}\f$ also in Everaers, Becker and Rosa (J Chem Phys 154:024903,
     2021), eq. 89. With \f$\kappa = l_p/L\f$, the persistence length over the contour
-    length, and \f$r = R/L\f$ the density per volume is
+    length, and \f$r = R/L\f$ it is
 
-    \f$q(r) \propto \left(\frac{1-cr^2}{1-r^2}\right)^{5/2}
+    \f$p(R) \propto R^2 q(r)\f$, \f$q(r) \propto \left(\frac{1-cr^2}{1-r^2}\right)^{5/2}
     \exp\frac{\sum_{i=-1}^{0}\sum_{j=1}^{3}c_{ij}\kappa^i r^{2j}}{1-r^2}
     \exp\left(-\frac{d\kappa ab(1+b)r^2}{1-b^2r^2}\right)
     I_0\left(-\frac{d\kappa a(1+b)r}{1-b^2r^2}\right)\f$,
@@ -63,6 +63,8 @@ IMPBFFEXPORT void gaussian_chain(
     \f$c_{-1,j} = (-3/4, 23/64, -7/64)\f$, \f$c_{0,j} = (-1/2, 17/16, -9/16)\f$,
     \f$d = 1\f$ for \f$\kappa < 1/8\f$ and
     \f$d = 1-1/(0.177/(\kappa-0.111)+6.40(\kappa-0.111)^{0.783})\f$ above.
+    \f$q\f$ is the density per volume. The factor \f$R^2\f$ makes it a density
+    per distance, as those of the other chains in this file.
 
     Its root mean square distance is within 2 % of the exact
     \f$\langle R^2\rangle = 2l_pL(1-\kappa(1-e^{-1/\kappa}))\f$ of Kratky and
@@ -75,8 +77,6 @@ IMPBFFEXPORT void gaussian_chain(
     \param[in] kappa persistence length over contour length
     \param[in] chain_length contour length; 0 takes the largest r on the axis
     \param[in] normalize divide by the sum
-    \param[in] distance multiply by \f$r^2\f$, giving a distance distribution
-        rather than a density in space
     \param[out] out_view,n_out_view the distribution as a managed view
 */
 IMPBFFEXPORT void worm_like_chain(
@@ -84,21 +84,28 @@ IMPBFFEXPORT void worm_like_chain(
         double kappa,
         double chain_length = 0.0,
         bool normalize = true,
-        bool distance = true,
         double** out_view = 0, int* n_out_view = 0
 );
 
 //! Worm-like chain broadened by the dye linkers at each end.
 /*!
-    Convolves :func:`worm_like_chain` with a Gaussian of width \p sigma, which
-    stands for the finite reach and flexibility of the linkers -- the chain
-    distribution is between the *attachment points*, and what is measured is
-    between the *dyes*.
+    The chain's distribution is between the *attachment points*, and what is
+    measured is between the *dyes*. The linkers add an isotropic Gaussian vector
+    to the end-to-end vector, with standard deviation \p sigma along each axis
+    for both linkers together. For an attachment distance \f$R\f$ the dyes are
+    then at \f$r\f$ with the density
+
+    \f$k(r|R) = \frac{r}{R\sigma\sqrt{2\pi}}
+    (e^{-(r-R)^2/2\sigma^2} - e^{-(r+R)^2/2\sigma^2})\f$
+
+    (distance_between_gaussian()), and the result is
+    \f$\int k(r|R)\,p(R)\,dR\f$. Its mean square is that of the chain plus
+    \f$3\sigma^2\f$.
 
     \param[in] distances the r axis
     \param[in] kappa dimensionless persistence length
     \param[in] chain_length total length; 0 takes the largest r on the axis
-    \param[in] sigma linker broadening in Angstrom; 0 leaves the chain as it is
+    \param[in] sigma linker width in Angstrom; 0 leaves the chain as it is
     \param[in] normalize divide by the sum
     \param[out] out_view,n_out_view the broadened ring as a managed view
 */

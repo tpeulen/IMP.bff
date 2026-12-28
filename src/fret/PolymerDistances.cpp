@@ -100,13 +100,7 @@ std::vector<double> PolymerDistances::weights_at(
     // model fits. Same derivation as chisurf's model property.
     const double kappa = persistence_length / chain_length;
     if (mode_ == "worm_like_chain") {
-      // `distance = false`, always: chisurf's forwarder has never applied
-      // the r^2 factor its signature advertises -- the flag was accepted
-      // and dropped on the floor, every fit in the stack was made against
-      // that behaviour, and preserving the answer is the port's contract
-      // (rdf.py says the same over the same call; owner decision pending
-      // in PRD-105 on the flag itself).
-      worm_like_chain(axis_, kappa, chain_length, true, false, &view, &n_view);
+      worm_like_chain(axis_, kappa, chain_length, true, &view, &n_view);
     } else {
       worm_like_chain_linker(axis_, kappa, chain_length, parameters[2], true,
                              &view, &n_view);
@@ -185,7 +179,7 @@ std::vector<double> PolymerDistances::get_weights_jacobian() const {
     }
     const Dual kappa = persistence_length / chain_length;
     weights = mode_ == "worm_like_chain"
-                  ? internal::worm_like_chain_t(axis_, kappa, chain_length, true, false)
+                  ? internal::worm_like_chain_t(axis_, kappa, chain_length, true)
                   : internal::worm_like_chain_linker_t(axis_, kappa, chain_length,
                                                        Dual::variable(at[2], G::Unit(2)), true);
   } else if (mode_ == "saw_nu") {

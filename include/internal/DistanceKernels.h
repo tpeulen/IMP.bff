@@ -270,7 +270,7 @@ inline std::vector<T> distance_between_gaussian_component_t(const std::vector<do
 //! The worm-like chain of Becker, Rosa and Everaers; see PolymerChain.h.
 template <typename T>
 inline std::vector<T> worm_like_chain_t(const std::vector<double>& distances, const T& kappa,
-                                        T chain_length, bool normalize, bool distance) {
+                                        T chain_length, bool normalize) {
   using std::exp;
   using std::log;
   using std::pow;
@@ -326,29 +326,39 @@ inline std::vector<T> worm_like_chain_t(const std::vector<double>& distances, co
   }
   const double shift = (normalize && std::isfinite(largest)) ? largest : 0.0;
   for (std::size_t i = 0; i < limit; ++i) pr[i] = exp(log_pr[i] - T(shift));
-  if (distance) {
-    for (std::size_t i = 0; i < pr.size(); ++i) pr[i] *= T(distances[i] * distances[i]);
-  }
+  // From the density per volume to the density per distance.
+  for (std::size_t i = 0; i < pr.size(); ++i) pr[i] *= T(distances[i] * distances[i]);
   if (normalize) normalize_sum_t(pr);
   return pr;
 }
 
 //! The worm-like chain broadened by the dye linkers; see PolymerChain.h.
+/*! The integral over the chain's distance is a sum over the axis, whatever its
+    spacing. A linker narrower than the axis steps would be sampled at its peak
+    only, so a kernel whose sum exceeds one is normalised; a sum below one is
+    the part that lies beyond the axis. */
 template <typename T>
 inline std::vector<T> worm_like_chain_linker_t(const std::vector<double>& distances,
                                                const T& kappa, const T& chain_length,
                                                const T& sigma, bool normalize) {
+  const std::vector<T> pr = worm_like_chain_t(distances, kappa, chain_length, normalize);
   // A linker without extent leaves the chain as it is.
-  if (ad_value(sigma) == 0.0) {
-    return worm_like_chain_t(distances, kappa, chain_length, normalize, false);
+  if (ad_value(sigma) == 0.0) return pr;
+  const std::size_t n = distances.size();
+  std::vector<double> step(n, 1.0);
+  for (std::size_t i = 0; n > 1 && i < n; ++i) {
+    const std::size_t lo = i > 0 ? i - 1 : 0, hi = std::min(i + 1, n - 1);
+    step[i] = std::fabs(distances[hi] - distances[lo]) / static_cast<double>(hi - lo);
   }
-  std::vector<T> pn(distances.size(), T(0.0));
-  const std::vector<T> pr =
-      worm_like_chain_t(distances, kappa, chain_length, normalize, false);
-  for (std::size_t i = 0; i < distances.size(); ++i) {
+  std::vector<T> pn(n, T(0.0));
+  for (std::size_t i = 0; i < n; ++i) {
     if (ad_value(pr[i]) == 0.0) continue;
     const std::vector<T> broad = distance_between_gaussian_t(distances, distances[i], sigma);
-    for (std::size_t j = 0; j < pn.size(); ++j) pn[j] += pr[i] * broad[j];
+    T sum(0.0);
+    for (std::size_t j = 0; j < n; ++j) sum += broad[j] * T(step[j]);
+    T weight = pr[i] * T(step[i]);
+    if (ad_value(sum) > 1.0) weight /= sum;
+    for (std::size_t j = 0; j < n; ++j) pn[j] += weight * broad[j];
   }
   if (normalize) normalize_sum_t(pn);
   return pn;
