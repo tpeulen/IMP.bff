@@ -147,8 +147,8 @@ def _synthetic(n_col, n_pt, seed, nu, max_iter, tol=1e-4):
 
 
 def test_running_out_of_iterations_is_success_but_not_convergence():
-    result = _synthetic(129, 900, 2, 1e-6, 300)
-    assert result.iterations == 300
+    result = _synthetic(129, 900, 2, 1e-6, 3)
+    assert result.iterations == 3
     assert result.gradient_angle > 1e-2
     assert not result.converged
     assert result.success
@@ -159,6 +159,30 @@ def test_converged_is_exactly_the_stopping_test():
         result = _synthetic(n_col, n_pt, seed, nu, 300)
         assert result.converged == (result.gradient_angle <= 1e-4)
     assert _synthetic(8, 50, 11, 1e-2, 300).converged
+
+
+@pytest.mark.parametrize("nu", [1e-2, 1e-3, 1e-5])
+def test_empty_bins_do_not_hide_the_convergence(nu):
+    """A small nu empties bins down to the floor, and their gradient stays positive there.
+
+    It was counted in the stopping quantity, which then never fell below 0.2:
+    every solve of this decay used up its iterations and said "not converged"
+    at the solution. The conditions of the optimum are tested here themselves.
+    """
+    time, tau = np.arange(961) * 0.025, np.linspace(0.5, 6.0, 56)
+    design = np.exp(-time[:, None] / tau)
+    x = np.exp(-0.5 * ((tau - 2.5) / 0.5) ** 2)
+    design *= 1.5e6 / (design @ x).sum()
+    y = np.random.default_rng(0).poisson(design @ x + 100.0) - 100.0
+    weights = 1.0 / np.maximum(y + 100.0, 1.0) / len(y)
+    H, g, m = 2.0 * design.T @ (weights[:, None] * design), 2.0 * (weights * y) @ design, np.full(56, 1.0 / 56)
+    r = bff.maxent_solve(H.ravel().tolist(), g.tolist(), m.tolist(), float((weights * y * y).sum()), nu, 300)
+    assert r.converged and r.iterations < 30
+    p = np.asarray(r.get_amplitudes())
+    slope = H @ p - g + 0.5 * nu * np.log(p / m)
+    held = p <= 1e-12
+    assert held.any() and slope[held].min() > 0.0
+    assert np.abs(slope[~held]).max() < 1e-3 * slope[held].max()
 
 
 def test_a_clamped_amplitude_is_released_when_the_objective_wants_it_back():

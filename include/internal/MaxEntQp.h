@@ -75,8 +75,9 @@ struct MaxEntResult {
      *        compared against.
      *
      * Half the norm of the difference between the normalised chi-square and
-     * entropy gradients. At the constrained optimum the two are antiparallel
-     * and this goes to zero. Reported so a caller can see *how far* from
+     * entropy gradients, over the amplitudes that are not held at the
+     * positivity floor. At the constrained optimum the two are parallel and
+     * this goes to zero. Reported so a caller can see *how far* from
      * converged an unconverged solve was, rather than only that it was.
      */
     double dgrad = 0.0;
@@ -295,11 +296,13 @@ double mem_entropy(const std::vector<double>& p,
 
 // The classic Skilling-Bryan "TEST" quantity: 0.5 * the norm of the
 // difference between the chi^2 gradient and the entropy gradient, each
-// normalised, over coordinates not clamped to the floor. Identical arithmetic
-// to what run_mem has always computed inline -- extracted, not rewritten.
+// normalised, over the coordinates that are free. One that the bounded QP holds
+// at the floor is not: its gradient is positive at the optimum and stays so.
+// Counting it kept the quantity near its maximum at the solution, for every nu
+// small enough to empty a bin.
 double mem_dgrad(const std::vector<double>& H, const std::vector<double>& g0,
                  const std::vector<double>& p,
-                 const std::vector<double>& m, int n, double min_prob) {
+                 const std::vector<double>& m, int n, double nu, double min_prob) {
     std::vector<double> grad_chi2(n), grad_S(n);
     for (int i = 0; i < n; ++i) {
         double hrow = 0.0;
@@ -308,9 +311,9 @@ double mem_dgrad(const std::vector<double>& H, const std::vector<double>& g0,
         grad_chi2[i] = hrow - g0[i];
         grad_S[i] = -log_clip(p[i] / m[i]);
     }
-    double mask_lim = -1.1 * min_prob;
     for (int i = 0; i < n; ++i) {
-        if (!(p[i] > mask_lim)) { grad_chi2[i] = 0.0; grad_S[i] = 0.0; }
+        const bool held = p[i] <= min_prob && grad_chi2[i] - 0.5 * nu * grad_S[i] >= 0.0;
+        if (held) { grad_chi2[i] = 0.0; grad_S[i] = 0.0; }
     }
     double nrm_c = 0.0, nrm_s = 0.0;
     for (int i = 0; i < n; ++i) { nrm_c += grad_chi2[i] * grad_chi2[i]; nrm_s += grad_S[i] * grad_S[i]; }
@@ -460,7 +463,7 @@ inline MaxEntResult run_mem(
         S = entropy(p);
         Q = chisq - 0.5 * nu * S;
 
-        dgrad = mem_dgrad(H, g0, p, m, n, min_prob);
+        dgrad = mem_dgrad(H, g0, p, m, n, nu, min_prob);
     }
 
     res.p = p;
@@ -563,7 +566,7 @@ inline MemTargetChisqResult run_mem_target_chisq(
 
         const double chisq = mem_chisq(H, g0, const_chi2, p, n);
         const double S = mem_entropy(p, m, n);
-        const double dgrad = mem_dgrad(H, g0, p, m, n, min_prob);
+        const double dgrad = mem_dgrad(H, g0, p, m, n, nu, min_prob);
         const double err = std::fabs(chisq - target_chisq);
 
         if (err < best.err) {

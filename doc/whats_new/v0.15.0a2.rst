@@ -247,6 +247,11 @@ caller includes ``IMP/bff/<theme>/<Header>.h``.
   smallest difference step. If that does not help either, ``run()`` returns the new
   status 9, with a message. The model search scores such a fit and reports the status
   in ``get_last_fit_status()``.
+* The maximum entropy solvers (``maxent_solve``, ``maxent_invert``,
+  :class:`MaxEntSpectrum`) return ``converged`` at the solution also when amplitudes are
+  empty there, and stop then. With a small ``nu`` they used up their iterations and
+  returned False. Decay with 56 lifetimes: 11 to 15 iterations instead of 300, with the
+  same result.
 * :class:`PhotophysicsAnisotropySpectrumNode` with ``l1`` or ``l2`` other than
   zero and ``g`` other than one gave wrong decays (up to 11 % in VH for ``l1``
   and ``l2`` up to 0.1), and an anisotropy that did not invert. It now computes

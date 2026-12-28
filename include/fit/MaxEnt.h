@@ -38,6 +38,9 @@ class IMPBFFEXPORT MaxEntSolution {
   bool success = false;
   bool converged = false;
   //! The Skilling-Bryan angle between the chi-square and entropy gradients.
+  /*! Over the amplitudes that are not held at the positivity floor. It says
+      nothing for `nu = 0`, where no entropy gradient balances the other: such
+      a solve is never `converged`. */
   double gradient_angle = 0.0;
 
   std::vector<double> get_amplitudes() const { return amplitudes; }
