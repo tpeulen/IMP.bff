@@ -114,10 +114,14 @@ Functions</h2></td></tr>
 <tr class="memdesc:aed5eaea76079dbbc1f72b35878d547a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">eta_d = Gamma(1 - d/6) / 2 * C/C0.  <br /></td></tr>
 <tr class="memitem:ac52a0586aea90bd6d9929712e6b3cb64" id="r_ac52a0586aea90bd6d9929712e6b3cb64"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac52a0586aea90bd6d9929712e6b3cb64">acceptor_quenching_factor</a> (const std::vector&lt; double &gt; &amp;time, double <a class="el" href="_photophysics_quenching_8h.html#aab203d22f49bddb68aa12b76344dc73e">tau0</a>, double c_over_c0, int dimension)</td></tr>
 <tr class="memdesc:ac52a0586aea90bd6d9929712e6b3cb64"><td class="mdescLeft">&#160;</td><td class="mdescRight">exp[-2 eta_d (t/tau0)^{d/6}] on <code class="param">time</code> (non-negative).  <br /></td></tr>
-<tr class="memitem:a00bdc446e605ff43ee57897ca9fb8b41" id="r_a00bdc446e605ff43ee57897ca9fb8b41"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a00bdc446e605ff43ee57897ca9fb8b41">acceptor_transfer_efficiency</a> (double c_over_c0, int dimension, int n_points=200001, double t_max_tau=200.0)</td></tr>
-<tr class="memdesc:a00bdc446e605ff43ee57897ca9fb8b41"><td class="mdescLeft">&#160;</td><td class="mdescRight">The transfer efficiency a density implies, 1 - int I_DA / int I_D.  <br /></td></tr>
+<tr class="memitem:a8aa5b8b2da15588aeb211c11000d23b4" id="r_a8aa5b8b2da15588aeb211c11000d23b4"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8aa5b8b2da15588aeb211c11000d23b4">acceptor_transfer_efficiency</a> (double c_over_c0, int dimension, int n_points=401, double t_max_tau=200.0)</td></tr>
+<tr class="memdesc:a8aa5b8b2da15588aeb211c11000d23b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The transfer efficiency a density implies, 1 - int I_DA / int I_D.  <br /></td></tr>
+<tr class="memitem:a841557802a57f7514856883c99d67744" id="r_a841557802a57f7514856883c99d67744"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a841557802a57f7514856883c99d67744">acceptor_density_efficiency</a> (const std::vector&lt; double &gt; &amp;donor_spectrum, double <a class="el" href="_photophysics_quenching_8h.html#aab203d22f49bddb68aa12b76344dc73e">tau0</a>, double c_over_c0, int dimension)</td></tr>
+<tr class="memdesc:a841557802a57f7514856883c99d67744"><td class="mdescLeft">&#160;</td><td class="mdescRight">The transfer efficiency of a donor with a lifetime spectrum.  <br /></td></tr>
 <tr class="memitem:ae0b3bf7a74a370fdf84ae6219258384f" id="r_ae0b3bf7a74a370fdf84ae6219258384f"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0b3bf7a74a370fdf84ae6219258384f">acceptor_density_decay</a> (const std::vector&lt; double &gt; &amp;donor_spectrum, int n_points, double dt, double <a class="el" href="_photophysics_quenching_8h.html#aab203d22f49bddb68aa12b76344dc73e">tau0</a>, double c_over_c0, int dimension, double period=0.0, int folded_periods=8)</td></tr>
 <tr class="memdesc:ae0b3bf7a74a370fdf84ae6219258384f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The quenched donor decay on <span class="tt">t_i = i dt</span>, from its donor-only lifetime spectrum.  <br /></td></tr>
+<tr class="memitem:ae86d402b3deab1d802d3af0060bb3afd" id="r_ae86d402b3deab1d802d3af0060bb3afd"><td class="memItemLeft" align="right" valign="top">IMPBFFEXPORT std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae86d402b3deab1d802d3af0060bb3afd">acceptor_density_channels</a> (const std::vector&lt; double &gt; &amp;donor_spectrum, int n_points, double dt, double <a class="el" href="_photophysics_quenching_8h.html#aab203d22f49bddb68aa12b76344dc73e">tau0</a>, double c_over_c0, int dimension, double period=0.0, int folded_periods=8)</td></tr>
+<tr class="memdesc:ae86d402b3deab1d802d3af0060bb3afd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same decay as the channels of a histogram collect it.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="af42815c016f02c1b733770b9ddcdb475" name="af42815c016f02c1b733770b9ddcdb475"></a>
@@ -146,6 +150,61 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="ae86d402b3deab1d802d3af0060bb3afd" name="ae86d402b3deab1d802d3af0060bb3afd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae86d402b3deab1d802d3af0060bb3afd">&#9670;&#160;</a></span>acceptor_density_channels()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT std::vector&lt; double &gt; acceptor_density_channels </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>donor_spectrum</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_points</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>tau0</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>c_over_c0</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>dimension</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>period</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>folded_periods</em></span><span class="paramdefsep"> = </span><span class="paramdefval">8</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The same decay as the channels of a histogram collect it. </p>
+<p>What a <a class="el" href="class_convolution.html" title="Convolve whatever curve arrives with a measured response.">Convolution</a> node convolves with a response of unit sum to get the counts of <a class="el" href="class_t_c_s_p_c_decay.html">TCSPCDecay</a> for the same amplitudes. Entry k is the integral of the decay over the lag k between a response channel and a detection channel, in units of amplitude times time (internal/ChannelAverage.h). The values at the channel edges, <a class="el" href="#ae0b3bf7a74a370fdf84ae6219258384f" title="The quenched donor decay on t_i = i dt, from its donor-only lifetime spectrum.">acceptor_density_decay</a>, are not enough: the slope of the quenching factor at t = 0 is infinite, and a fit with them gives C/C0 5 to 20 % too low at channels of 50 ps.</p>
+<p>With <code class="param">period</code> &gt; 0 the result is the steady state of a periodic excitation over one period, or over <code class="param">n_points</code> channels when these are more: the lags of a "cyclic" <a class="el" href="class_convolution.html" title="Convolve whatever curve arrives with a measured response.">Convolution</a>. The donor's decay is summed over all earlier pulses, what the acceptors take from it over <code class="param">folded_periods</code> of them. At <span class="tt">c_over_c0 = 0</span> the convolved result is <a class="el" href="class_t_c_s_p_c_decay.html">TCSPCDecay</a>'s lifetime model. </p>
 
 </div>
 </div>
@@ -200,6 +259,40 @@ Functions</h2></td></tr>
 
 <p>The quenched donor decay on <span class="tt">t_i = i dt</span>, from its donor-only lifetime spectrum. </p>
 <p><span class="tt">sum_k a_k exp(-t/tau_k)</span> times the quenching factor. With <code class="param">period</code> &gt; 0 the decays of the <code class="param">folded_periods</code> preceding pulses are added, each quenched at its own elapsed time &ndash; folding the <em>decay</em>, which keeps the stretched term exact where folding a spectrum could not. </p>
+
+</div>
+</div>
+<a id="a841557802a57f7514856883c99d67744" name="a841557802a57f7514856883c99d67744"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a841557802a57f7514856883c99d67744">&#9670;&#160;</a></span>acceptor_density_efficiency()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IMPBFFEXPORT double acceptor_density_efficiency </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>donor_spectrum</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>tau0</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>c_over_c0</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>dimension</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The transfer efficiency of a donor with a lifetime spectrum. </p>
+<p><span class="tt">1 - sum_k a_k tau_k (1 - E_k) / sum_k a_k tau_k</span> over the pairs (a_k, tau_k) of <code class="param">donor_spectrum</code>, where E_k is <a class="el" href="#a8aa5b8b2da15588aeb211c11000d23b4" title="The transfer efficiency a density implies, 1 - int I_DA / int I_D.">acceptor_transfer_efficiency</a> at <span class="tt">C/C0 (tau_k/tau0)^(d/6)</span>: a donor that lives longer than tau0, the lifetime R0 belongs to, meets a larger effective density. </p>
 
 </div>
 </div>
@@ -259,8 +352,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a00bdc446e605ff43ee57897ca9fb8b41" name="a00bdc446e605ff43ee57897ca9fb8b41"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a00bdc446e605ff43ee57897ca9fb8b41">&#9670;&#160;</a></span>acceptor_transfer_efficiency()</h2>
+<a id="a8aa5b8b2da15588aeb211c11000d23b4" name="a8aa5b8b2da15588aeb211c11000d23b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8aa5b8b2da15588aeb211c11000d23b4">&#9670;&#160;</a></span>acceptor_transfer_efficiency()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -278,7 +371,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_points</em></span><span class="paramdefsep"> = </span><span class="paramdefval">200001</span>, </td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n_points</em></span><span class="paramdefsep"> = </span><span class="paramdefval">401</span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -289,7 +382,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The transfer efficiency a density implies, 1 - int I_DA / int I_D. </p>
-<p>No closed form in one and two dimensions: the decay of a unit donor lifetime is integrated with the trapezoid rule on <code class="param">n_points</code> points over <span class="tt">[0, t_max_tau]</span>. </p>
+<p>For a donor with the lifetime tau0. No closed form in one and two dimensions: the decay is integrated with the trapezoid rule on <code class="param">n_points</code> points in <span class="tt">u = (t/tau0)^(1/6)</span>, from 0 to <span class="tt">t_max_tau^(1/6)</span>. In t the slope at 0 is infinite; in u the integrand is smooth and the error of 201 points is below 1e-10. </p>
 
 </div>
 </div>

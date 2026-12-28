@@ -1,5 +1,5 @@
 <map id="AcceptorDensityDecay" name="AcceptorDensityDecay">
-<area shape="rect" id="Node000001" title="acceptor_density_decay (FRETAcceptorDensity.h) on a sampled time axis." alt="" coords="67,693,252,832"/>
+<area shape="rect" id="Node000001" title="acceptor_density_channels (FRETAcceptorDensity.h) as a node." alt="" coords="67,693,252,832"/>
 <area shape="rect" id="Node000002" href="$class_graph_node.html" title="A function over named ports, evaluated lazily when its inputs settle." alt="" coords="81,327,237,645"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="160,657,162,694,157,692,158,662"/>
 <area shape="rect" id="Node000003" href="$class_graph_object.html" title="The identity half of chinet&#39;s GraphObject: a name and a uid." alt="" coords="5,5,134,279"/>

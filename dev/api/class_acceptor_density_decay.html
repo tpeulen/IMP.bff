@@ -78,7 +78,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p><a class="el" href="_f_r_e_t_acceptor_density_8h.html#ae0b3bf7a74a370fdf84ae6219258384f" title="The quenched donor decay on t_i = i dt, from its donor-only lifetime spectrum.">acceptor_density_decay</a> (<a class="el" href="_f_r_e_t_acceptor_density_8h.html">FRETAcceptorDensity.h</a>) on a sampled time axis.  
+<p><a class="el" href="_f_r_e_t_acceptor_density_8h.html#ae86d402b3deab1d802d3af0060bb3afd" title="The same decay as the channels of a histogram collect it.">acceptor_density_channels</a> (<a class="el" href="_f_r_e_t_acceptor_density_8h.html">FRETAcceptorDensity.h</a>) as a node.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="_acceptor_density_decay_8h_source.html">AcceptorDensityDecay.h</a>&gt;</code></p>
@@ -87,7 +87,7 @@ Inheritance diagram for AcceptorDensityDecay:</div>
 <div class="dyncontent">
 <div class="center"><img src="class_acceptor_density_decay__inherit__graph.png" border="0" usemap="#a_acceptor_density_decay_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="a_acceptor_density_decay_inherit__map" id="a_acceptor_density_decay_inherit__map">
-<area shape="rect" title="acceptor_density_decay (FRETAcceptorDensity.h) on a sampled time axis." alt="" coords="67,693,252,832"/>
+<area shape="rect" title="acceptor_density_channels (FRETAcceptorDensity.h) as a node." alt="" coords="67,693,252,832"/>
 <area shape="rect" href="class_graph_node.html" title="A function over named ports, evaluated lazily when its inputs settle." alt="" coords="81,327,237,645"/>
 <area shape="poly" title=" " alt="" coords="160,657,162,694,157,692,158,662"/>
 <area shape="rect" href="class_graph_object.html" title="The identity half of chinet&#39;s GraphObject: a name and a uid." alt="" coords="5,5,134,279"/>
@@ -101,7 +101,7 @@ Collaboration diagram for AcceptorDensityDecay:</div>
 <div class="dyncontent">
 <div class="center"><img src="class_acceptor_density_decay__coll__graph.png" border="0" usemap="#a_acceptor_density_decay_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_acceptor_density_decay_coll__map" id="a_acceptor_density_decay_coll__map">
-<area shape="rect" title="acceptor_density_decay (FRETAcceptorDensity.h) on a sampled time axis." alt="" coords="67,693,252,832"/>
+<area shape="rect" title="acceptor_density_channels (FRETAcceptorDensity.h) as a node." alt="" coords="67,693,252,832"/>
 <area shape="rect" href="class_graph_node.html" title="A function over named ports, evaluated lazily when its inputs settle." alt="" coords="81,327,237,645"/>
 <area shape="poly" title=" " alt="" coords="160,657,162,694,157,692,158,662"/>
 <area shape="rect" href="class_graph_object.html" title="The identity half of chinet&#39;s GraphObject: a name and a uid." alt="" coords="5,5,134,279"/>
@@ -213,8 +213,8 @@ Additional Inherited Members</h2></td></tr>
 <tr class="memdesc:a8becc47aa8563853b6eaefd2fff4eb93 inherit pub_static_methods_class_graph_node"><td class="mdescLeft">&#160;</td><td class="mdescRight">A node with ports (chinet's <a class="el" href="class_graph_node.html" title="A function over named ports, evaluated lazily when its inputs settle.">GraphNode</a>(ports=...)): port names follow keys.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p><a class="el" href="_f_r_e_t_acceptor_density_8h.html#ae0b3bf7a74a370fdf84ae6219258384f" title="The quenched donor decay on t_i = i dt, from its donor-only lifetime spectrum.">acceptor_density_decay</a> (<a class="el" href="_f_r_e_t_acceptor_density_8h.html">FRETAcceptorDensity.h</a>) on a sampled time axis. </p>
-<p>Input ports: <span class="tt">lifetime_spectrum</span> (the donor-only interleaved spectrum), scalars <span class="tt">c_over_c0</span> and <span class="tt"><a class="el" href="_photophysics_quenching_8h.html#aab203d22f49bddb68aa12b76344dc73e">tau0</a></span>. Settings (<a class="el" href="#a53bf4e273f8583d71bc0f3514dfce870" title="Apply the settings a description carries for this node.">configure</a>): <span class="tt">dimension</span> (1, 2, 3), <span class="tt">n_points</span>, <span class="tt">dt</span>, <span class="tt">period</span> (0 for single excitation), <span class="tt">folded_periods</span> (default 8). Writes the unconvolved decay to the output keyed by its name; a <a class="el" href="class_convolution.html" title="Convolve whatever curve arrives with a measured response.">Convolution</a> node reconvolves it and a <a class="el" href="class_t_c_s_p_c_decay.html">TCSPCDecay</a> with <span class="tt">curve_from_port</span> adds the instrument. What the density implies (the efficiency, the absolute density) is not computed here: it is reporting, not the fit's hot path, and a caller asks for it through <a class="el" href="_f_r_e_t_acceptor_density_8h.html">FRETAcceptorDensity.h</a> when it wants it. </p>
+<div class="textblock"><p><a class="el" href="_f_r_e_t_acceptor_density_8h.html#ae86d402b3deab1d802d3af0060bb3afd" title="The same decay as the channels of a histogram collect it.">acceptor_density_channels</a> (<a class="el" href="_f_r_e_t_acceptor_density_8h.html">FRETAcceptorDensity.h</a>) as a node. </p>
+<p>Input ports: <span class="tt">lifetime_spectrum</span> (the donor-only interleaved spectrum), scalars <span class="tt">c_over_c0</span> and <span class="tt"><a class="el" href="_photophysics_quenching_8h.html#aab203d22f49bddb68aa12b76344dc73e">tau0</a></span>. Settings (<a class="el" href="#a53bf4e273f8583d71bc0f3514dfce870" title="Apply the settings a description carries for this node.">configure</a>): <span class="tt">dimension</span> (1, 2, 3), <span class="tt">n_points</span>, <span class="tt">dt</span>, <span class="tt">period</span> (0 for single excitation), <span class="tt">folded_periods</span> (default 8). Writes the unconvolved decay, per channel, to the output keyed by its name: <span class="tt">n_points</span> values, or one period of them if that is longer. A <a class="el" href="class_convolution.html" title="Convolve whatever curve arrives with a measured response.">Convolution</a> node (<span class="tt">causal</span>, or <span class="tt">cyclic</span> with a period) convolves it and a <a class="el" href="class_t_c_s_p_c_decay.html">TCSPCDecay</a> with <span class="tt">curve_from_port</span> adds the instrument. An output port <span class="tt">transfer_efficiency</span>, where there is one, gets <a class="el" href="_f_r_e_t_acceptor_density_8h.html#a841557802a57f7514856883c99d67744" title="The transfer efficiency of a donor with a lifetime spectrum.">acceptor_density_efficiency</a>. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a0f5aa36cae230ac1d52e6ea04498fbad" name="a0f5aa36cae230ac1d52e6ea04498fbad"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0f5aa36cae230ac1d52e6ea04498fbad">&#9670;&#160;</a></span>AcceptorDensityDecay()</h2>

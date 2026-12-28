@@ -6,7 +6,7 @@
 <area shape="poly" id="edge26_Node000001_Node000027" title=" " alt="" coords="2550,292,2551,350,2546,348,2547,296"/>
 <area shape="rect" id="Node000028" href="$class_graph_session.html" title="A saved&#45;and&#45;loadable graph of nodes and free ports, chinet&#39;s GraphSession." alt="" coords="2635,327,2816,667"/>
 <area shape="poly" id="edge27_Node000001_Node000028" title=" " alt="" coords="2621,282,2643,328,2638,326,2619,287"/>
-<area shape="rect" id="Node000003" href="$class_acceptor_density_decay.html" title="acceptor_density_decay (FRETAcceptorDensity.h) on a sampled time axis." alt="" coords="5,866,190,1005"/>
+<area shape="rect" id="Node000003" href="$class_acceptor_density_decay.html" title="acceptor_density_channels (FRETAcceptorDensity.h) as a node." alt="" coords="5,866,190,1005"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="2289,503,1824,528,1504,548,1165,572,837,601,548,636,427,654,327,674,252,695,205,717,172,748,146,786,127,827,114,867,109,866,122,825,142,784,168,745,202,713,250,690,326,669,426,649,547,630,836,596,1165,567,1504,542,1824,523,2294,501"/>
 <area shape="rect" id="Node000004" href="$class_convolution.html" title="Convolve whatever curve arrives with a measured response." alt="" coords="214,746,410,1126"/>
 <area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="2289,504,1867,533,1278,579,986,609,729,642,622,660,534,678,467,698,425,717,391,748,387,745,422,713,465,693,532,673,621,655,729,637,985,603,1277,574,1866,527,2294,502"/>

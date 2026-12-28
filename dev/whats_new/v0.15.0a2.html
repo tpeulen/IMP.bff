@@ -36,9 +36,9 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+  
+  <link href="../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
@@ -49,11 +49,11 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+  
+  <script defer src="../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
     <script src="../_static/documentation_options.js?v=7f41d439"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
@@ -65,7 +65,7 @@
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'whats_new/v0.15.0a2';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.26.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://tpeulen.github.io/IMP.bff/switcher.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -104,7 +104,8 @@
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../search.html"
@@ -119,7 +120,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -288,10 +289,10 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -304,15 +305,15 @@
     data-bs-toggle="dropdown"
     aria-haspopup="listbox"
     aria-controls="pst-version-switcher-list-2"
-    aria-label="Version switcher list"
+    aria-label="Documentation version: Choose version"
   >
-    Choose version  <!-- this text may get changed later by javascript -->
+    Choose version  <!-- this text may get changed later by JavaScript -->
     <span class="caret"></span>
   </button>
   <div id="pst-version-switcher-list-2"
     class="version-switcher__menu dropdown-menu list-group-flush py-0"
     role="listbox" aria-labelledby="pst-version-switcher-button-2">
-    <!-- dropdown will be populated by javascript on page load -->
+    <!-- dropdown will be populated by JavaScript on page load -->
   </div>
 </div></div>
       
@@ -353,10 +354,10 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
@@ -507,15 +508,15 @@
     data-bs-toggle="dropdown"
     aria-haspopup="listbox"
     aria-controls="pst-version-switcher-list-3"
-    aria-label="Version switcher list"
+    aria-label="Documentation version: Choose version"
   >
-    Choose version  <!-- this text may get changed later by javascript -->
+    Choose version  <!-- this text may get changed later by JavaScript -->
     <span class="caret"></span>
   </button>
   <div id="pst-version-switcher-list-3"
     class="version-switcher__menu dropdown-menu list-group-flush py-0"
     role="listbox" aria-labelledby="pst-version-switcher-button-3">
-    <!-- dropdown will be populated by javascript on page load -->
+    <!-- dropdown will be populated by JavaScript on page load -->
   </div>
 </div></div>
         
@@ -568,7 +569,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form></div>
         <div class="sidebar-primary-item">
 
@@ -727,6 +728,17 @@ gives the FRET efficiency that the old model gave at 37 angstrom, and 20 angstro
 of 52. This includes the wrong sign above. Repeat these fits. The dye
 linkers broaden the distance as a random vector in three dimensions; before, they
 broadened the density per volume.</p></li>
+<li><p><strong>The acceptor density model gives the density.</strong> <code class="docutils literal notranslate"><span class="pre">tcspc_fret_acceptor_density</span></code> lacked
+the light of the earlier pulses before the rising edge, and took the decay at the
+start of each channel, although it falls steeply there. For simulated decays with
+periodic excitation, 1e6 photons and channels of 16 ps, a C/C0 of 1.00 came back as
+0.51 (one dimension), 0.73 (two) and 0.84 (three), and with noise the wrong
+dimension could fit best. Now it comes back as 1.00, and the right dimension fits best.
+Without acceptors the model is the lifetime model, also in what <code class="docutils literal notranslate"><span class="pre">n0</span></code> and <code class="docutils literal notranslate"><span class="pre">scatter</span></code>
+mean: <code class="docutils literal notranslate"><span class="pre">n0</span></code> times the sum of amplitude times lifetime is the number of fluorescence
+photons, <code class="docutils literal notranslate"><span class="pre">n0</span></code> times <code class="docutils literal notranslate"><span class="pre">scatter</span></code> that of the scattered ones. The old <code class="docutils literal notranslate"><span class="pre">n0</span></code> is <code class="docutils literal notranslate"><span class="pre">dt</span></code>
+times the new one. The efficiency E beside the fit is that of the fitted donor lifetimes; it was
+that of one lifetime <code class="docutils literal notranslate"><span class="pre">tau0</span></code>. Repeat these fits.</p></li>
 <li><p><strong>A distance distribution narrower than the step of its axis</strong> gives the result of the
 single distance. It gave too little weight, and NaN for a width of zero.</p></li>
 <li><p><strong>The newest object of a</strong> <code class="docutils literal notranslate"><span class="pre">.pto</span></code> <strong>container</strong> is found after space in the file was used
@@ -884,6 +896,8 @@ because <code class="docutils literal notranslate"><span class="pre">wgpu</span>
 program died while it wrote, or another one opened the file at that moment, objects
 were found without their tags, or not at all. Not covered are a loss of power and the
 data of an object that is written over in its place (ptolib v0.3.2-38).</p></li>
+<li><p>The scatter of <code class="docutils literal notranslate"><span class="pre">equations_convolved</span></code> can be as large as the decay. It is a number of
+photons there, because an equation gives counts, and its upper bound was 1.</p></li>
 <li><p>The pile-up correction in the twelve decay descriptions of
 <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelSearchSpec</span></code> that have one uses the scalar <code class="docutils literal notranslate"><span class="pre">t_decay</span></code>, in seconds. The
 scalar <code class="docutils literal notranslate"><span class="pre">measurement_time</span></code> is gone, see below.</p></li>
@@ -966,6 +980,11 @@ tell which parameters are on a bound, <code class="docutils literal notranslate"
 optimum the fit stopped.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">FitMinimizer</span></code> with bounds counts a <code class="docutils literal notranslate"><span class="pre">factor</span></code> above 1 as 1: the first step is at most
 as long as the vector of the start values.</p></li>
+<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">AcceptorDensityDecay</span></code> writes what each channel collects
+(<code class="docutils literal notranslate"><span class="pre">acceptor_density_channels</span></code>), over one period if that is longer than the window; it
+wrote the values at the channel edges. <code class="xref py py-class docutils literal notranslate"><span class="pre">Convolution</span></code> has the mode <code class="docutils literal notranslate"><span class="pre">cyclic</span></code> for
+such a curve. <code class="docutils literal notranslate"><span class="pre">acceptor_transfer_efficiency</span></code> is accurate to 1e-9 with 401 points; in
+one dimension it was 1.2e-4 off with 200001.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">worm_like_chain</span></code> always gives the distribution of the distance. Its argument
 <code class="docutils literal notranslate"><span class="pre">distance</span></code> is gone; <code class="docutils literal notranslate"><span class="pre">False</span></code> gave the density per volume.</p></li>
 </ul>
@@ -1060,9 +1079,9 @@ either. A build inside IMP links it when it finds it.</p></li>
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+  
+  <script defer src="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1095,7 +1114,7 @@ either. A build inside IMP links it when it finds it.</p></li>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>

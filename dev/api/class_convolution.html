@@ -123,10 +123,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a60dbee8468031afe739f0dd03dd199c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the response is scaled to unit sum before convolving (default true).  <br /></td></tr>
 <tr class="memitem:a0a5f757b1a2cf572ba415621bf67304c" id="r_a0a5f757b1a2cf572ba415621bf67304c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a5f757b1a2cf572ba415621bf67304c">get_normalize_response</a> () const</td></tr>
 <tr class="memitem:a7d6822f110b026d089d3d85884686ed0" id="r_a7d6822f110b026d089d3d85884686ed0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d6822f110b026d089d3d85884686ed0">set_mode</a> (const std::string &amp;mode)</td></tr>
-<tr class="memdesc:a7d6822f110b026d089d3d85884686ed0"><td class="mdescLeft">&#160;</td><td class="mdescRight">How the convolution is cut to the curve's length: causal, periodic, centered.  <br /></td></tr>
+<tr class="memdesc:a7d6822f110b026d089d3d85884686ed0"><td class="mdescLeft">&#160;</td><td class="mdescRight">How the convolution is cut to the response's length: causal, periodic, cyclic, centered.  <br /></td></tr>
 <tr class="memitem:acf4f11c84c7331ea8276cfb00513032a" id="r_acf4f11c84c7331ea8276cfb00513032a"><td class="memItemLeft" align="right" valign="top">const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf4f11c84c7331ea8276cfb00513032a">get_mode</a> () const</td></tr>
 <tr class="memitem:a8e367a6454b45b77e22247da5530a308" id="r_a8e367a6454b45b77e22247da5530a308"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e367a6454b45b77e22247da5530a308">set_period</a> (double samples)</td></tr>
-<tr class="memdesc:a8e367a6454b45b77e22247da5530a308"><td class="mdescLeft">&#160;</td><td class="mdescRight">The repetition period in samples, used by the periodic mode.  <br /></td></tr>
+<tr class="memdesc:a8e367a6454b45b77e22247da5530a308"><td class="mdescLeft">&#160;</td><td class="mdescRight">The repetition period in samples, used by the periodic and the cyclic mode.  <br /></td></tr>
 <tr class="memitem:a5f498b9b6717fd3fabf0331586bdc57a" id="r_a5f498b9b6717fd3fabf0331586bdc57a"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f498b9b6717fd3fabf0331586bdc57a">get_period</a> () const</td></tr>
 <tr class="memitem:acdc382acdc1555afe4fec1cd35069058" id="r_acdc382acdc1555afe4fec1cd35069058"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acdc382acdc1555afe4fec1cd35069058">set_response_range</a> (int start, int stop)</td></tr>
 <tr class="memdesc:acdc382acdc1555afe4fec1cd35069058"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clean the response before use: zero it outside <span class="tt">[start, stop)</span> samples.  <br /></td></tr>
@@ -241,10 +241,12 @@ Additional Inherited Members</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Convolve whatever curve arrives with a measured response. </p>
-<p>The node knows nothing about the curve: an equation of time, a simulated trace, any sampled model. It reads the vector input port <span class="tt">curve</span>, shifts the bound response by the scalar input <span class="tt">timeshift</span> (channels; zero when the port is absent), normalises it to unit sum &ndash; the same preparation every response-convolving node here uses &ndash; and writes the convolution, as long as the curve, to the output keyed by its own name. How the convolution is cut to that length is the mode:</p>
+<p>The node knows nothing about the curve: an equation of time, a simulated trace, any sampled model. It reads the vector input port <span class="tt">curve</span>, shifts the bound response by the scalar input <span class="tt">timeshift</span> (channels; zero when the port is absent), normalises it to unit sum &ndash; the same preparation every response-convolving node here uses &ndash; and writes the convolution, as long as the response, to the output keyed by its own name. The curve is as long as the response; <span class="tt">causal</span> and <span class="tt">cyclic</span> take a longer one. How the convolution is cut to that length is the mode:</p>
 <ul>
 <li><span class="tt">causal</span> (default): <span class="tt">out[i] = sum_{j&lt;=i} curve[j] * r[i-j]</span> &ndash; a response that starts at the curve's start, as a single excitation sees it; what the response carries past the last sample is dropped.</li>
-<li><span class="tt">periodic</span>: the same, plus what spilled past the end of every earlier excitation, repeated every <a class="el" href="#a8e367a6454b45b77e22247da5530a308" title="The repetition period in samples, used by the periodic mode.">set_period</a> samples (fractional periods are interpolated) &ndash; a repetitively excited measurement. The curve's own periodicity is the curve's to carry.</li>
+<li><span class="tt">periodic</span>: the same, plus what spilled past the end of every earlier excitation, repeated every <a class="el" href="#a8e367a6454b45b77e22247da5530a308" title="The repetition period in samples, used by the periodic and the cyclic mode.">set_period</a> samples (fractional periods are interpolated) &ndash; a repetitively excited measurement. The curve's own periodicity is the curve's to carry.</li>
+<li><span class="tt">cyclic</span>: the curve is the steady state of a repetitive excitation, one period long or more, and what a response sample after <span class="tt">i</span> adds is the end of the period: <span class="tt">out[i] = sum_{j&lt;=i} r[j] * curve[i-j] +
+  sum_{j&gt;i} r[j] * curve[i-j+P]</span>, with P = <a class="el" href="#a8e367a6454b45b77e22247da5530a308" title="The repetition period in samples, used by the periodic and the cyclic mode.">set_period</a> in whole samples. <span class="tt">periodic</span> cannot do that for a window shorter than the period, because its curve ends with the window.</li>
 <li><span class="tt">centered</span>: the response centred on each sample, <span class="tt">np.convolve(curve, r, "same")</span> &ndash; a symmetric kernel smoothing a spectrum or an image line, which has no time direction.</li>
 </ul>
 <p>Kernels: tttrlib's <span class="tt">convolve_causal_ad</span>, <span class="tt">convolve_full_ad</span> and <span class="tt">fold_periodic_ad</span>.</p>
@@ -584,7 +586,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>How the convolution is cut to the curve's length: causal, periodic, centered. </p>
+<p>How the convolution is cut to the response's length: causal, periodic, cyclic, centered. </p>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
     <tr><td class="paramname">std::domain_error</td><td>for any other name. </td></tr>
@@ -628,7 +630,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>The repetition period in samples, used by the periodic mode. </p>
+<p>The repetition period in samples, used by the periodic and the cyclic mode. </p>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
     <tr><td class="paramname">std::domain_error</td><td>unless positive and finite. </td></tr>

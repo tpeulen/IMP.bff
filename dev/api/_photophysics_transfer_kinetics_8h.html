@@ -495,7 +495,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Initial populations <span class="tt">(pi_A, pi_B, pi_AB)</span> from pure fractions, as ChiSurf's PDDEM. </p>
-<p><span class="tt">pi_A = pA (1 - pB) / (1 - pA pB)</span>, <span class="tt">pi_B</span> likewise, <span class="tt">pi_AB = 1 - pi_A - pi_B</span>. </p>
+<p><code class="param">pure_a</code> is the probability that a molecule's site B is empty, so that A has no partner, and <code class="param">pure_b</code> that site A is empty; the two sites are labelled independently. Of the molecules with at least one dye, <span class="tt">pi_A = pA (1 - pB) / (1 - pA pB)</span> carry A alone, <span class="tt">pi_B</span> likewise, and <span class="tt">pi_AB = 1 - pi_A - pi_B</span> both. pi_A is therefore not pA: with pA = pB = 0.2, a sixth of the visible molecules carries A alone. </p>
 
 </div>
 </div>
