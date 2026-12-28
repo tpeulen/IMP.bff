@@ -539,6 +539,15 @@ class FitSearchCancelObserver : public FitMinimizerObserver {
   std::atomic<bool>* cancelled_;
 };
 
+//! Whether a fit that ended with \p status is scored.
+/*! 1 to 4 are the converged ones. 9 is a fit that stopped and is not at an
+    optimum, at a kink of the model for instance. MINPACK calls that converged,
+    too; its chi-square is a true one of the structure, only not the lowest.
+    Dropping it would drop the structure. The status stays with the caller. */
+bool is_scorable_fit(int status) {
+  return (status >= 1 && status <= 4) || status == 9;
+}
+
 struct FitSearchSnapshot {
   std::vector<double> values;
   std::vector<int> fixed;
@@ -1527,6 +1536,7 @@ ModelSearchState FittingModelSearchProblem::get_initial_state() {
     double best_reward = 0.0;
     bool best_acceptable = false;
     FitSearchSnapshot best_snapshot;
+    int best_status = 0;
     double best_reduced_chi2 = 0.0;
     double best_p_value = 0.0;
     for (std::size_t attempt = 0; attempt < starts.size(); ++attempt) {
@@ -1544,7 +1554,7 @@ ModelSearchState FittingModelSearchProblem::get_initial_state() {
         impl_->configure(minimizer, settings, free_ports.size());
         minimizer.set_objective(selected.objective);
         impl_->last_status = minimizer.run();
-        if (impl_->last_status < 1 || impl_->last_status > 4) {
+        if (!is_scorable_fit(impl_->last_status)) {
           if (attempt + 1 < starts.size()) continue;
           if (!have_best) {
             throw ModelSearchConfigurationError(
@@ -1562,6 +1572,7 @@ ModelSearchState FittingModelSearchProblem::get_initial_state() {
         have_best = true;
         best_reward = attempt_score.first;
         best_acceptable = attempt_score.second;
+        best_status = impl_->last_status;
         best_reduced_chi2 = impl_->last_reduced_chi2;
         best_p_value = impl_->last_chi2_p_value;
         best_snapshot = impl_->capture();
@@ -1569,6 +1580,7 @@ ModelSearchState FittingModelSearchProblem::get_initial_state() {
     }
     impl_->restore_values(best_snapshot);
     impl_->active_structure = impl_->initial_structure;
+    impl_->last_status = best_status;
     impl_->last_reduced_chi2 = best_reduced_chi2;
     impl_->last_chi2_p_value = best_p_value;
     selected.objective->update();
@@ -1711,7 +1723,7 @@ ModelSearchState FittingModelSearchProblem::evaluate(
           impl_->rollback(parent_snapshot->second, parent.get_structure_key());
           return parent;
         }
-        if (status < 1 || status > 4) {
+        if (!is_scorable_fit(status)) {
           std::ostringstream message;
           message << "minimizer did not converge (status " << status << ")";
           last_failure = message.str();

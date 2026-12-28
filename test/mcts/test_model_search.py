@@ -619,6 +619,39 @@ def test_multi_structure_failed_fit_rolls_back_registry_and_active_graph():
     assert not slope.fixed and intercept.fixed
 
 
+def test_a_fit_that_stops_at_a_kink_is_scored_and_keeps_its_status():
+    """Status 9 of the minimiser: stopped, but not at an optimum.
+
+    A model in steps: the difference quotient along the lifetime has the wrong
+    sign, so the fit stops a third off. The initial structure raised "did not
+    converge" for such a fit, and a candidate was dropped without being scored.
+    """
+    x = np.linspace(0.0, 20.0, 200)
+    y = 1000.0 * np.exp(-x / 3.0)
+    ports = [bff.GraphPort(900.0), bff.GraphPort(2.0)]
+    problem = bff.FittingModelSearchProblem()
+    problem.add_parameter("a", ports[0])
+    problem.add_parameter("t", ports[1])
+    objectives = [
+        _expression_objective(name, "a*exp(-x/(t-2*(t-floor(t*1000)/1000)))", x, y, dict(zip("at", ports)))
+        for name in ("root", "again")
+    ]
+    for name, objective in zip(("root", "again"), objectives):
+        problem.add_structure(name, objective, ["a", "t"], ports, [900.0, 2.0], [0, 0])
+        problem.set_structure_selection(name, bff.MODEL_SELECTION_BIC, len(x), 2.0)
+    problem.set_initial_structure("root")
+    problem.add_action("root", "again", "again", 1.0)
+    problem._keepalive = (objectives, ports)
+
+    root = problem.get_initial_state()
+    assert problem.get_last_fit_status() == 9
+    assert np.isfinite(root.get_reward())
+    child = problem.evaluate(root, problem.get_actions(root)[0])
+    assert problem.get_last_fit_status() == 9, problem.get_last_failure()
+    assert child.get_structure_key() == "again"
+    assert child.get_reward() == pytest.approx(root.get_reward(), rel=0.5)
+
+
 def test_multi_structure_problem_accepts_a_joint_target_objective():
     x = np.linspace(0.1, 8.0, 48)
     lifetime = bff.GraphPort(1.0, True)

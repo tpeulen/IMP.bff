@@ -667,6 +667,10 @@ class IMPBFFEXPORT FittingModelSearchProblem
   /*! Read through the residual output the topology declared, so a caller
       never has to know that port's name. \throws ModelSearchConfigurationError */
   std::vector<double> get_active_residual();
+  //! The status FitMinimizer::run() gave for the fit whose score was kept.
+  /*! 1 to 4 converged. 9: stopped, but not at an optimum; it is scored, and a
+      later fit may find a lower chi-square. 0: no fit could be scored, see
+      get_last_failure(). -1: cancelled. */
   int get_last_fit_status() const;
   const std::string& get_last_failure() const;
 
