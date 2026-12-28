@@ -140,13 +140,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ac531f7278527d7f432e8c6f01ed6c7ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-variable scale factors; empty means MINPACK's internal scaling.  <br /></td></tr>
 <tr class="memitem:a0034a98968be6d49adeaae1a291750d4" id="r_a0034a98968be6d49adeaae1a291750d4"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0034a98968be6d49adeaae1a291750d4">get_diag</a> () const</td></tr>
 <tr class="memitem:a9599606df50e41480a008b5bf8978be7" id="r_a9599606df50e41480a008b5bf8978be7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9599606df50e41480a008b5bf8978be7">run</a> ()</td></tr>
-<tr class="memdesc:a9599606df50e41480a008b5bf8978be7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Minimise, and return MINPACK's <span class="tt">info</span>.  <br /></td></tr>
+<tr class="memdesc:a9599606df50e41480a008b5bf8978be7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Minimise, and return the status.  <br /></td></tr>
 <tr class="memitem:adcc19ef5bae9eef61a05f9ae58da329b" id="r_adcc19ef5bae9eef61a05f9ae58da329b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adcc19ef5bae9eef61a05f9ae58da329b">reset</a> ()</td></tr>
 <tr class="memdesc:adcc19ef5bae9eef61a05f9ae58da329b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reset the results, keeping the configuration.  <br /></td></tr>
 <tr class="memitem:ae6f465f183e8ef60e0f0fbc1ef8f7524" id="r_ae6f465f183e8ef60e0f0fbc1ef8f7524"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6f465f183e8ef60e0f0fbc1ef8f7524">compute_objective_batch</a> (double *in_candidates, int n_rows, int n_cols, double **<a class="el" href="_photophysics_quenching_8h.html#a48b709c818f8b23e9a7ca5bf816686b6">out_view</a>, int *<a class="el" href="_photophysics_quenching_8h.html#a8c70226197fa748ac6275f331b55571e">n_out_view</a>)</td></tr>
 <tr class="memdesc:ae6f465f183e8ef60e0f0fbc1ef8f7524"><td class="mdescLeft">&#160;</td><td class="mdescRight">Score many candidate parameter vectors in one crossing of the boundary.  <br /></td></tr>
 <tr class="memitem:ac43377f6286ac66c33edfbdd8ef76760" id="r_ac43377f6286ac66c33edfbdd8ef76760"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac43377f6286ac66c33edfbdd8ef76760">get_x</a> () const</td></tr>
-<tr class="memdesc:ac43377f6286ac66c33edfbdd8ef76760"><td class="mdescLeft">&#160;</td><td class="mdescRight">The solution, in external (bounded) coordinates.  <br /></td></tr>
+<tr class="memdesc:ac43377f6286ac66c33edfbdd8ef76760"><td class="mdescLeft">&#160;</td><td class="mdescRight">The solution.  <br /></td></tr>
 <tr class="memitem:a49abc060e3c2f5c0653b20a63cb0278e" id="r_a49abc060e3c2f5c0653b20a63cb0278e"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49abc060e3c2f5c0653b20a63cb0278e">get_residuals</a> () const</td></tr>
 <tr class="memdesc:a49abc060e3c2f5c0653b20a63cb0278e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Residuals at the solution.  <br /></td></tr>
 <tr class="memitem:a5b746f64e2d30b2b78cc4ddbba0cb4f4" id="r_a5b746f64e2d30b2b78cc4ddbba0cb4f4"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b746f64e2d30b2b78cc4ddbba0cb4f4">get_chi2</a> () const</td></tr>
@@ -156,11 +156,17 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a48f058e6770faf304af3d96d36613e7e" id="r_a48f058e6770faf304af3d96d36613e7e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48f058e6770faf304af3d96d36613e7e">get_number_of_evaluations</a> () const</td></tr>
 <tr class="memdesc:a48f058e6770faf304af3d96d36613e7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Residual evaluations used.  <br /></td></tr>
 <tr class="memitem:a7e4ac80c96998a841556b790235e4d58" id="r_a7e4ac80c96998a841556b790235e4d58"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7e4ac80c96998a841556b790235e4d58">get_status</a> () const</td></tr>
-<tr class="memdesc:a7e4ac80c96998a841556b790235e4d58"><td class="mdescLeft">&#160;</td><td class="mdescRight">MINPACK's <span class="tt">info</span> from the last run; -1 if the observer cancelled.  <br /></td></tr>
+<tr class="memdesc:a7e4ac80c96998a841556b790235e4d58"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the last <a class="el" href="#a9599606df50e41480a008b5bf8978be7" title="Minimise, and return the status.">run()</a> returned.  <br /></td></tr>
+<tr class="memitem:a48a7a4f821fa0845f430670907c64790" id="r_a48a7a4f821fa0845f430670907c64790"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48a7a4f821fa0845f430670907c64790">get_active_bounds</a> () const</td></tr>
+<tr class="memdesc:a48a7a4f821fa0845f430670907c64790"><td class="mdescLeft">&#160;</td><td class="mdescRight">Which parameters ended on a bound: -1 lower, 1 upper, 0 neither.  <br /></td></tr>
+<tr class="memitem:abbdc39fb71cbc41bca3fa0b77933c0f4" id="r_abbdc39fb71cbc41bca3fa0b77933c0f4"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abbdc39fb71cbc41bca3fa0b77933c0f4">describe_active_bounds</a> () const</td></tr>
+<tr class="memdesc:abbdc39fb71cbc41bca3fa0b77933c0f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for a reader: "r0 at its upper bound 0.4, ...", or empty.  <br /></td></tr>
+<tr class="memitem:a306b3b924eba14dd2aa005cf04562dd2" id="r_a306b3b924eba14dd2aa005cf04562dd2"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a306b3b924eba14dd2aa005cf04562dd2">get_relative_offset</a> () const</td></tr>
+<tr class="memdesc:a306b3b924eba14dd2aa005cf04562dd2"><td class="mdescLeft">&#160;</td><td class="mdescRight">How far from an optimum the last run stopped, in units of the uncertainty.  <br /></td></tr>
 <tr class="memitem:a76d0006548a07f78c5612842c61f65c1" id="r_a76d0006548a07f78c5612842c61f65c1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76d0006548a07f78c5612842c61f65c1">get_cancelled</a> () const</td></tr>
 <tr class="memdesc:a76d0006548a07f78c5612842c61f65c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the last run stopped because the observer said to.  <br /></td></tr>
 <tr class="memitem:a1cb1b85f467382b36fe250ff20df3fd8" id="r_a1cb1b85f467382b36fe250ff20df3fd8"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1cb1b85f467382b36fe250ff20df3fd8">get_message</a> () const</td></tr>
-<tr class="memdesc:a1cb1b85f467382b36fe250ff20df3fd8"><td class="mdescLeft">&#160;</td><td class="mdescRight">MINPACK's message for the last <span class="tt">info</span>.  <br /></td></tr>
+<tr class="memdesc:a1cb1b85f467382b36fe250ff20df3fd8"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the last status means, in words.  <br /></td></tr>
 <tr class="memitem:a529acb86324f687304d17923b6f2ee70" id="r_a529acb86324f687304d17923b6f2ee70"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a529acb86324f687304d17923b6f2ee70">get_covariance</a> () const</td></tr>
 <tr class="memdesc:a529acb86324f687304d17923b6f2ee70"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parameter covariance at the solution, <span class="tt">n x n</span> row-major.  <br /></td></tr>
 <tr class="memitem:a4fbeec9aa5917036f324c5a8041480f7" id="r_a4fbeec9aa5917036f324c5a8041480f7"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fbeec9aa5917036f324c5a8041480f7">get_errors</a> () const</td></tr>
@@ -174,9 +180,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab5ac0c7e040e829c4108e300b1bf665a" id="r_ab5ac0c7e040e829c4108e300b1bf665a"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5ac0c7e040e829c4108e300b1bf665a">get_covariance_parameters</a> () const</td></tr>
 <tr class="memdesc:ab5ac0c7e040e829c4108e300b1bf665a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Which parameters the last <a class="el" href="#acaae3d8aad5ddab59ba95a9dd4e52997" title="The covariance differenced afresh at the solution, over the graph.">compute_covariance()</a> kept, in order.  <br /></td></tr>
 <tr class="memitem:aed1965c374cb74588e67220ede4f80e7" id="r_aed1965c374cb74588e67220ede4f80e7"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed1965c374cb74588e67220ede4f80e7">describe</a> () const</td></tr>
-<tr class="memdesc:aed1965c374cb74588e67220ede4f80e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">A one-line summary: algorithm, parameters, status, chi-square.  <br /></td></tr>
+<tr class="memdesc:aed1965c374cb74588e67220ede4f80e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">A summary: algorithm, parameters, status, chi-square, bounds reached.  <br /></td></tr>
 <tr class="memitem:adcf0ba4a3d4b08475e3dd9925beb130e" id="r_adcf0ba4a3d4b08475e3dd9925beb130e"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adcf0ba4a3d4b08475e3dd9925beb130e">evaluate_external</a> (const std::vector&lt; double &gt; &amp;xe)</td></tr>
-<tr class="memdesc:adcf0ba4a3d4b08475e3dd9925beb130e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate the objective at an external (bounded) parameter vector.  <br /></td></tr>
+<tr class="memdesc:adcf0ba4a3d4b08475e3dd9925beb130e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate the objective at a parameter vector.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>ChiSurf's bounded Levenberg-Marquardt over free-parameter ports and a node-graph objective. </p>
@@ -207,7 +213,7 @@ Public Member Functions</h2></td></tr>
 <p>Configure the algorithm; everything else is set later. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">algorithm</td><td>"leastsq" &ndash; MINPACK's <span class="tt">lmdif</span> with chisurf's bounds transform. The only algorithm today; the name is taken now so that adding one later is not an API change. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">algorithm</td><td>"leastsq" &ndash; MINPACK's <span class="tt">lmdif</span> with bounds. The only algorithm today; the name is taken now so that adding one later is not an API change. </td></tr>
   </table>
   </dd>
 </dl>
@@ -273,7 +279,8 @@ Public Member Functions</h2></td></tr>
 <p><span class="tt"><a class="el" href="#a529acb86324f687304d17923b6f2ee70" title="Parameter covariance at the solution, n x n row-major.">get_covariance()</a></span> is free but not always usable: <span class="tt">lmdif</span> differences at a step <b>relative to the parameter</b> (<span class="tt">h_j = sqrt(epsfcn)|x_j|</span>), so a parameter that converged near zero is differenced at a step near zero, its Jacobian column is round-off, and <span class="tt">covar</span> reports an enormous variance for it. That is what a relative step means and it is not a defect &ndash; scipy's <span class="tt">leastsqbound</span> reports the same thing for the same fit &ndash; but it makes the matrix unusable for every real TCSPC model, whose free vector runs from a scatter fraction of 1e-5 to a lifetime of 3.15.</p>
 <p>chisurf's answer was to rebuild the Jacobian in numpy, which costs <span class="tt">p + 1</span> trips through <span class="tt">Model.update_model()</span> and was <b>32% of a TCSPC fit</b> &ndash; the largest thing still pulling a fit that optimises entirely in C++ back across the boundary. This does the same arithmetic here, where the graph and the data already are.</p>
 <p>The step rule is chisurf's <span class="tt">approx_grad</span>, deliberately, and not <span class="tt">lmdif</span>'s.** <span class="tt">h_j = epsilon * max(|x_j|, floor)</span>, rounded to an exactly representable difference (<span class="tt">(x + h) - x</span>) so the divisor is the step the model actually saw. The floor is what makes it resolve: a parameter at 1e-5 is differenced at <span class="tt">epsilon</span>, not at <span class="tt">epsilon * 1e-5</span>. The optimiser's <span class="tt">epsfcn</span> is <em>not</em> reused and must not be &ndash; it is tuned for convergence (chisurf's 1e-6 is worth 23 more converged fits in 88) and this is tuned for resolution. Two different jobs, two different steps.</p>
-<p>Columns whose partial derivative is identically zero are <b>dropped</b> rather than inverted, which <span class="tt"><a class="el" href="#ab5ac0c7e040e829c4108e300b1bf665a" title="Which parameters the last compute_covariance() kept, in order.">get_covariance_parameters()</a></span> then reports. A zero column is legitimate: chisurf's <span class="tt">E_FRET</span> is a free parameter whose value comes from a callable, so nothing the optimiser writes moves it and the graph gives it a deliberately dangling port. Inverting a singular <span class="tt">alpha</span> instead would hand every FRET fit garbage error bars.</p>
+<p>Columns whose partial derivative is identically zero are <b>dropped</b> rather than inverted, which <span class="tt"><a class="el" href="#ab5ac0c7e040e829c4108e300b1bf665a" title="Which parameters the last compute_covariance() kept, in order.">get_covariance_parameters()</a></span> then reports. A zero column is legitimate: chisurf's <span class="tt">E_FRET</span> is a free parameter whose value comes from a callable, so nothing the optimiser writes moves it and the graph gives it a deliberately dangling port. Inverting a singular <span class="tt">alpha</span> instead would hand every FRET fit garbage error bars. A parameter that ended on a bound is left out as well, for the reason given at <a class="el" href="#a529acb86324f687304d17923b6f2ee70" title="Parameter covariance at the solution, n x n row-major.">get_covariance()</a>.</p>
+<p>At an upper bound the difference is taken inwards.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">epsilon</td><td>relative step; 0 means <span class="tt">sqrt(machine eps)</span>, which is chisurf's <span class="tt">FINITE_DIFFERENCE_STEP</span> </td></tr>
@@ -281,7 +288,7 @@ Public Member Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>the covariance of the kept parameters, <span class="tt">k x k</span> row-major, in external** coordinates. Empty before <span class="tt"><a class="el" href="#a9599606df50e41480a008b5bf8978be7" title="Minimise, and return MINPACK&#39;s info.">run()</a></span>, or when no parameter moves the objective.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>the covariance of the kept parameters, <span class="tt">k x k</span> row-major. Empty before <span class="tt"><a class="el" href="#a9599606df50e41480a008b5bf8978be7" title="Minimise, and return the status.">run()</a></span>, or when no parameter moves the objective.</dd></dl>
 <p>Costs <span class="tt">p + 1</span> evaluations of the objective: one per parameter, plus one that puts the ports back where the solution left them. </p>
 
 </div>
@@ -312,6 +319,7 @@ Public Member Functions</h2></td></tr>
 
 <p>The same covariance, at a parameter vector of the caller's choosing. </p>
 <p><a class="el" href="#acaae3d8aad5ddab59ba95a9dd4e52997" title="The covariance differenced afresh at the solution, over the graph.">compute_covariance()</a> reads the solution and reuses the residuals the optimiser left behind; this one takes the point and evaluates <span class="tt">f0</span> itself, so it works without a fit having been run. That is what chisurf's <span class="tt">covariance_matrix(fit, model=...)</span> is &ndash; the curvature at wherever the model currently sits, asked for by a posterior view, an error-propagation onto a derived quantity, or a sampler looking for a preconditioner.</p>
+<p>A parameter on a bound stays in: at a point that is no fitted optimum the bound says nothing about it.</p>
 <p>Costs <span class="tt">p + 2</span> evaluations rather than <span class="tt">p + 1</span>: <span class="tt">f0</span> cannot be assumed. </p>
 
 </div>
@@ -392,7 +400,7 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <p>The objective is the sum of the squared residuals &ndash; the same number <span class="tt"><a class="el" href="#a5b746f64e2d30b2b78cc4ddbba0cb4f4" title="Sum of squared residuals at the solution.">get_chi2()</a></span> reports &ndash; and a NaN becomes <span class="tt">+inf</span>, so a sampler rejects the candidate rather than propagating the NaN into a posterior. That is <span class="tt"><a class="el" href="class_fit_chi_squared.html" title="The chi-square of a model curve against measured data.">FitChiSquared</a></span>'s convention and <span class="tt"><a class="el" href="class_fit_joint_chi_squared.html" title="The misfit of several datasets at once: their residuals, end to end.">FitJointChiSquared</a></span>'s.</p>
-<p>Why this exists.** A chi-square surface, a support-plane interval, a population sampler and a random restart all ask the same question of a few hundred to a few million points, and asked one at a time each point pays a boundary crossing for arithmetic that is often shorter than the crossing. This walks the candidates in C++ and hands back one array. The graph is evaluated exactly as <span class="tt"><a class="el" href="#a9599606df50e41480a008b5bf8978be7" title="Minimise, and return MINPACK&#39;s info.">run()</a></span> evaluates it, so the numbers are the optimiser's own, not a second implementation of them.</p>
+<p>Why this exists.** A chi-square surface, a support-plane interval, a population sampler and a random restart all ask the same question of a few hundred to a few million points, and asked one at a time each point pays a boundary crossing for arithmetic that is often shorter than the crossing. This walks the candidates in C++ and hands back one array. The graph is evaluated exactly as <span class="tt"><a class="el" href="#a9599606df50e41480a008b5bf8978be7" title="Minimise, and return the status.">run()</a></span> evaluates it, so the numbers are the optimiser's own, not a second implementation of them.</p>
 <p>Not parallel, and it cannot be.** The candidates are independent but the graph is not: they are scored by writing the shared parameter ports, so two threads would race over one set of ports. Parallelism here needs a graph per thread, which is a different feature (a <span class="tt"><a class="el" href="class_graph_node.html" title="A function over named ports, evaluated lazily when its inputs settle.">GraphNode</a></span> deep copy) and not this one.</p>
 <p>The parameter ports are restored to what they held on entry, and the graph is left evaluated at those values &ndash; scoring a surface must not quietly move the fit somebody is holding. </p>
 
@@ -413,7 +421,26 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>A one-line summary: algorithm, parameters, status, chi-square. </p>
+<p>A summary: algorithm, parameters, status, chi-square, bounds reached. </p>
+
+</div>
+</div>
+<a id="abbdc39fb71cbc41bca3fa0b77933c0f4" name="abbdc39fb71cbc41bca3fa0b77933c0f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abbdc39fb71cbc41bca3fa0b77933c0f4">&#9670;&#160;</a></span>describe_active_bounds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string FitMinimizer::describe_active_bounds </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The same for a reader: "r0 at its upper bound 0.4, ...", or empty. </p>
 
 </div>
 </div>
@@ -432,9 +459,29 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Evaluate the objective at an external (bounded) parameter vector. </p>
+<p>Evaluate the objective at a parameter vector. </p>
 <p>Writes the parameter ports, updates the graph and returns the residual port &ndash; one crossing, whatever the graph behind it costs. Public because the covariance is <em>not</em> the optimiser's business: a routine that differences the objective at its own step rule is written on top of this without touching <span class="tt">lmdif</span> or <span class="tt">epsfcn</span>, which is what <a class="el" href="#acaae3d8aad5ddab59ba95a9dd4e52997" title="The covariance differenced afresh at the solution, over the graph.">compute_covariance()</a> is. It is also the honest way for a test to ask "what does the graph say here?" without going through a fit.</p>
-<p>Unlike the loop inside <a class="el" href="#a9599606df50e41480a008b5bf8978be7" title="Minimise, and return MINPACK&#39;s info.">run()</a>, this does not count the evaluation and does not report it to the observer &ndash; a progress bar measures the minimisation, not everything that ever touched the objective. </p>
+<p>Unlike the loop inside <a class="el" href="#a9599606df50e41480a008b5bf8978be7" title="Minimise, and return the status.">run()</a>, this does not count the evaluation and does not report it to the observer &ndash; a progress bar measures the minimisation, not everything that ever touched the objective. </p>
+
+</div>
+</div>
+<a id="a48a7a4f821fa0845f430670907c64790" name="a48a7a4f821fa0845f430670907c64790"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a48a7a4f821fa0845f430670907c64790">&#9670;&#160;</a></span>get_active_bounds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; int &gt; FitMinimizer::get_active_bounds </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Which parameters ended on a bound: -1 lower, 1 upper, 0 neither. </p>
+<p>One entry per parameter, scipy's <span class="tt">active_mask</span>. The value of such a parameter is the bound itself, so the comparison is exact. A fit whose optimum is on a bound says that the data or the model want a value the bounds do not allow. </p>
 
 </div>
 </div>
@@ -528,7 +575,8 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Parameter covariance at the solution, <span class="tt">n x n</span> row-major. </p>
-<p><span class="tt">(J^T J)^-1</span> in <b>external</b> coordinates, built by MINPACK's <span class="tt">covar</span> from the <span class="tt">R</span> the optimiser already computed &ndash; no second Jacobian.</p>
+<p><span class="tt">(J^T J)^-1</span>, built by MINPACK's <span class="tt">covar</span> from the <span class="tt">R</span> the optimiser already computed &ndash; no second Jacobian.</p>
+<p>It is over the parameters inside their bounds. A parameter that ended on a bound** has NaN in its row and column: chi-square has no minimum in it, so its curvature there is no uncertainty, and zero would claim that it is known exactly. The others are conditional on it, as if it were fixed at the bound. See <a class="el" href="#a48a7a4f821fa0845f430670907c64790" title="Which parameters ended on a bound: -1 lower, 1 upper, 0 neither.">get_active_bounds()</a>. A parameter the residuals do not respond to, such as the lifetime of a species without amplitude, has NaN as well.</p>
 <p>This is the covariance of a <em>weighted</em> least-squares problem, so it is the parameter covariance only when the weights are real standard deviations. It must be scaled by the residual variance when they are not &ndash; the defect okf/log.md 2026-09-01 (7) records, where unweighted data reported error bars 22x too large.</p>
 <p>Empty when the run did not converge, or when <span class="tt">R</span> is singular. </p>
 
@@ -550,7 +598,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Which parameters the last <a class="el" href="#acaae3d8aad5ddab59ba95a9dd4e52997" title="The covariance differenced afresh at the solution, over the graph.">compute_covariance()</a> kept, in order. </p>
-<p>Indices into the parameter list. Shorter than it when a parameter does not move the objective; see <a class="el" href="#acaae3d8aad5ddab59ba95a9dd4e52997" title="The covariance differenced afresh at the solution, over the graph.">compute_covariance()</a>. </p>
+<p>Indices into the parameter list. Shorter than it when a parameter does not move the objective or ended on a bound; see <a class="el" href="#acaae3d8aad5ddab59ba95a9dd4e52997" title="The covariance differenced afresh at the solution, over the graph.">compute_covariance()</a>. </p>
 
 </div>
 </div>
@@ -604,7 +652,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Parameter standard errors: the square roots of the covariance diagonal. </p>
-<p>Empty when there is no covariance. </p>
+<p>NaN where <a class="el" href="#a529acb86324f687304d17923b6f2ee70" title="Parameter covariance at the solution, n x n row-major.">get_covariance()</a> has NaN; empty when there is no covariance. </p>
 
 </div>
 </div>
@@ -725,7 +773,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>MINPACK's message for the last <span class="tt">info</span>. </p>
+<p>What the last status means, in words. </p>
 
 </div>
 </div>
@@ -816,6 +864,27 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a306b3b924eba14dd2aa005cf04562dd2" name="a306b3b924eba14dd2aa005cf04562dd2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a306b3b924eba14dd2aa005cf04562dd2">&#9670;&#160;</a></span>get_relative_offset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double FitMinimizer::get_relative_offset </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>How far from an optimum the last run stopped, in units of the uncertainty. </p>
+<p>The relative offset of Bates and Watts (1981), Technometrics 23, 179-183: </p><pre class="fragment">sqrt( (gain / n) / ((chi2 - gain) / (m - n)) )
+</pre><p>with <span class="tt">gain</span> the reduction of chi-square that the linear model at the last Jacobian still promises within the bounds, <span class="tt">m</span> residuals and <span class="tt">n</span> parameters not held on a bound. At 1 the answer is about one joint standard deviation of the parameters from the optimum. The step it looks at is at most a tenth of the scaled size of the parameters. 0 when there is nothing left to gain, for status 4, and when the step would change the residuals by less than a millionth of the model: data without noise are fitted down to the rounding. </p>
+
+</div>
+</div>
 <a id="a46450fff6882d8f5f6daa516f1e1c84d" name="a46450fff6882d8f5f6daa516f1e1c84d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a46450fff6882d8f5f6daa516f1e1c84d">&#9670;&#160;</a></span>get_residual_function()</h2>
 
@@ -867,7 +936,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>MINPACK's <span class="tt">info</span> from the last run; -1 if the observer cancelled. </p>
+<p>What the last <a class="el" href="#a9599606df50e41480a008b5bf8978be7" title="Minimise, and return the status.">run()</a> returned. </p>
 
 </div>
 </div>
@@ -903,7 +972,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>The solution, in external (bounded) coordinates. </p>
+<p>The solution. </p>
 
 </div>
 </div>
@@ -977,8 +1046,25 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Minimise, and return MINPACK's <span class="tt">info</span>. </p>
-<p>1, 2, 3 and 4 are convergence (ftol, xtol, both, gtol); 5 is <span class="tt">maxfev</span> reached; 6, 7 and 8 say a tolerance is too small to make further progress; 0 is improper input. -1 means the observer cancelled.</p>
+<p>Minimise, and return the status. </p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">status  </th><th class="markdownTableHeadNone">meaning  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">1, 2, 3, 4  </td><td class="markdownTableBodyNone">converged (<span class="tt">ftol</span>, <span class="tt">xtol</span>, both, <span class="tt">gtol</span>)  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">5  </td><td class="markdownTableBodyNone"><span class="tt">maxfev</span> reached; the fit was still under way  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">6, 7, 8  </td><td class="markdownTableBodyNone">a tolerance is too small to make further progress  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">9  </td><td class="markdownTableBodyNone">stopped, but not at an optimum  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">0  </td><td class="markdownTableBodyNone">improper input  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">-1  </td><td class="markdownTableBodyNone">the observer cancelled  </td></tr>
+</table>
+<p>All but 9 and -1 are MINPACK's <span class="tt">info</span>. MINPACK calls a fit converged when its last step was small. That is also the case when the trust region has collapsed on the way. When <a class="el" href="#a306b3b924eba14dd2aa005cf04562dd2" title="How far from an optimum the last run stopped, in units of the uncertainty.">get_relative_offset()</a> is then above 0.1, the fit goes on once from there with the smallest difference step, whatever <span class="tt">epsfcn</span> is. A difference step across a kink of the model gives the slope of the wrong side; a kink is, for instance, the shift of a sampled instrument response at a whole channel. 9 stands in place of 1, 2 and 3 when the offset is above 0.1 after that. <a class="el" href="#a1cb1b85f467382b36fe250ff20df3fd8" title="What the last status means, in words.">get_message()</a> says it in words.</p>
+<p>A start outside the bounds is moved onto them.</p>
 <p>The parameter ports are left holding the solution, and the objective graph is left evaluated there &ndash; so a caller reads the fitted model curve off the graph without evaluating anything again. </p>
 
 </div>
@@ -1078,6 +1164,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Initial step bound, <span class="tt">factor * ||diag * x||</span>. In (0.1, 100]; chisurf: 100. </p>
+<p>With bounds a value above 1 counts as 1. </p>
 
 </div>
 </div>

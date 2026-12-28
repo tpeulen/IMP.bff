@@ -107,13 +107,13 @@ Collaboration diagram for FitResidualFunction:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a1c260b26b199aed279ae26d0c0f0d675" id="r_a1c260b26b199aed279ae26d0c0f0d675"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c260b26b199aed279ae26d0c0f0d675">FitResidualFunction</a> (std::string name=&quot;FitResidualFunction%1%&quot;)</td></tr>
 <tr class="memitem:ae38ebb386e0a9d5404560932fb26a4ce" id="r_ae38ebb386e0a9d5404560932fb26a4ce"><td class="memItemLeft" align="right" valign="top">virtual std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae38ebb386e0a9d5404560932fb26a4ce">evaluate</a> (const std::vector&lt; double &gt; &amp;x)</td></tr>
-<tr class="memdesc:ae38ebb386e0a9d5404560932fb26a4ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">The residuals at <span class="tt">x</span> (external, bounded coordinates).  <br /></td></tr>
+<tr class="memdesc:ae38ebb386e0a9d5404560932fb26a4ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">The residuals at <span class="tt">x</span>.  <br /></td></tr>
 <tr class="memitem:a35f9c7361f60694c90e870770c486b0c" id="r_a35f9c7361f60694c90e870770c486b0c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35f9c7361f60694c90e870770c486b0c">IMP_OBJECT_METHODS</a> (<a class="el" href="class_fit_residual_function.html">FitResidualFunction</a>)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A residual vector as a function of the parameter vector. </p>
 <p>The other way to give a <a class="el" href="class_fit_minimizer.html">FitMinimizer</a> something to minimise: instead of free-parameter ports and a node-graph objective, a function <span class="tt">x -&gt; r(x)</span>. This is the shape of <span class="tt">scipy.optimize.least_squares(fun, x0)</span>, and it is what lets a caller with an arbitrary model &ndash; a Python closure, most of the time &ndash; use bff's bounded Levenberg-Marquardt without building a graph for it.</p>
-<p>A SWIG director: a Python subclass overrides <span class="tt"><a class="el" href="#ae38ebb386e0a9d5404560932fb26a4ce" title="The residuals at x (external, bounded coordinates).">evaluate()</a></span>. Owned through an IMP::Pointer for the same reason the observer is &ndash; the minimiser holds it across the whole run. The residual length must not depend on <span class="tt">x</span>. </p>
+<p>A SWIG director: a Python subclass overrides <span class="tt"><a class="el" href="#ae38ebb386e0a9d5404560932fb26a4ce" title="The residuals at x.">evaluate()</a></span>. Owned through an IMP::Pointer for the same reason the observer is &ndash; the minimiser holds it across the whole run. The residual length must not depend on <span class="tt">x</span>. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a1c260b26b199aed279ae26d0c0f0d675" name="a1c260b26b199aed279ae26d0c0f0d675"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1c260b26b199aed279ae26d0c0f0d675">&#9670;&#160;</a></span>FitResidualFunction()</h2>
@@ -164,7 +164,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>The residuals at <span class="tt">x</span> (external, bounded coordinates). </p>
+<p>The residuals at <span class="tt">x</span>. </p>
 
 </div>
 </div>

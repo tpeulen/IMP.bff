@@ -237,7 +237,7 @@ Additional Inherited Members</h2></td></tr>
 </ul>
 <p>and returns the lifetime spectrum of the mixture, ready for the instrument node.</p>
 <dl class="section user"><dt>The arithmetic, and why it is a spectrum transform</dt><dd>A distance becomes a transfer rate, $k_{FRET} = rac{3}{2}\kappa^2 au_0^{-1} (R_0/r)^6$, and a quenched species decays at the <em>sum</em> of its own rate and the transfer rate. Rates add, so the quenched spectrum is the Cartesian product of the donor's rates and the transfer rates with the amplitudes multiplied &ndash; which is exactly why this can be done on spectra rather than on curves.</dd></dl>
-<dl class="section user"><dt>Donor-only is a mixture, not a term</dt><dd>A sample never labels perfectly. The fraction <span class="tt">x_donly</span> that carries no acceptor decays at the <em>donor's</em> rates, so it enters as its own set of components appended to the quenched ones, scaled by <span class="tt">x_donly</span> while the quenched ones are scaled by <span class="tt">1 - x_donly</span>. They are appended unconditionally, including at <span class="tt">x_donly = 0</span> where they carry zero amplitude: the length of a spectrum is observable, and a node that sometimes returns a shorter one is a second code path for no gain.</dd></dl>
+<dl class="section user"><dt>Donor-only is a mixture, not a term</dt><dd>A sample never labels perfectly. The fraction <span class="tt">x_donly</span> that carries no acceptor decays at the <em>donor's</em> rates, so it enters as its own set of components appended to the quenched ones, scaled by <span class="tt">x_donly</span> while the quenched ones are scaled by <span class="tt">1 - x_donly</span>. It is a fraction only when the weights of the distances sum to 1, which every distance node sees to; they are not divided here, because <a class="el" href="class_max_ent_spectrum.html" title="A distribution recovered by maximum entropy from a measured decay.">MaxEntSpectrum</a> reads one unit weight per distance through this node and distributes the amplitude itself. The donor-only components are appended unconditionally, including at <span class="tt">x_donly = 0</span> where they carry zero amplitude: the length of a spectrum is observable, and a node that sometimes returns a shorter one is a second code path for no gain.</dd></dl>
 <p>Ports:</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -245,7 +245,7 @@ Additional Inherited Members</h2></td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">donor_lifetime_spectrum</span>  </td><td class="markdownTableBodyNone">interleaved <span class="tt">(a, tau)</span>, from upstream  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">distance_distribution</span>  </td><td class="markdownTableBodyNone">interleaved <span class="tt">(p, r)</span>, from upstream  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">distance_distribution</span>  </td><td class="markdownTableBodyNone">interleaved <span class="tt">(p, r)</span>, from upstream; the <span class="tt">p</span> sum to 1  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">x_donly</span>  </td><td class="markdownTableBodyNone">fraction of the sample carrying no acceptor  </td></tr>
 <tr class="markdownTableRowEven">

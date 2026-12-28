@@ -9,7 +9,7 @@ var searchData=
   ['kappa2_5fdistance_5fratio_5ftransform_6',['kappa2_distance_ratio_transform',['../_f_r_e_t_orientation_factor_8h.html#a43757c0e7e6df7b7ca88ff1334458fae',1,'FRETOrientationFactor.h']]],
   ['kappa2_5fisotropic_7',['kappa2_isotropic',['../_f_r_e_t_orientation_factor_8h.html#a6d33a5a7490a945b4027159fe09f502d',1,'FRETOrientationFactor.h']]],
   ['kappa2_5frot_8',['kappa2_rot',['../struct_a_v_rotamer_pair.html#a46a8d938ec7a57f012a7e6ae7496b427',1,'AVRotamerPair']]],
-  ['kappa2_5fscale_9',['kappa2_scale',['../fret_2fret_8h.html#a79d7f19fa2f2052923a277952597073c',1,'FRET.h']]],
+  ['kappa2_5fscale_9',['kappa2_scale',['../fret_2_f_r_e_t_8h.html#a79d7f19fa2f2052923a277952597073c',1,'FRET.h']]],
   ['kappa2decaysettings_10',['Kappa2DecaySettings',['../struct_kappa2_decay_settings.html',1,'Kappa2DecaySettings'],['../struct_kappa2_decay_settings.html#a4e0b452d1f26e6b3fb3d27bb049ca0f9',1,'Kappa2DecaySettings::Kappa2DecaySettings()']]],
   ['kappa2distribution_11',['Kappa2Distribution',['../struct_kappa2_distribution.html',1,'Kappa2Distribution'],['../struct_kappa2_distribution.html#a186239f240543a2728fd3361af4c6ed9',1,'Kappa2Distribution::Kappa2Distribution()']]],
   ['kappa2motion_12',['Kappa2Motion',['../struct_kappa2_motion.html',1,'Kappa2Motion'],['../struct_kappa2_motion.html#a46fbd2989138293f4718477620df3ac6',1,'Kappa2Motion::Kappa2Motion()']]],

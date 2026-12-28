@@ -413,10 +413,10 @@ timestep_fs, n_steps, write_every, minimize_steps}</span>). Missing keys take th
 </div><div class="memdoc">
 
 <p>R0 in <b>Angstrom</b> from any two measured curves. </p>
-<p><picture><source srcset="form_448_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0 = 0.2108\,(\kappa^2\, \Phi_D\, n^{-4}\, J)^{1/6}$" src="form_448.png"/></picture> Angstrom, J from <a class="el" href="#a90763a86529d1cebd110538430e95d6c" title="The overlap integral J of any two measured curves, in M^-1 cm^-1 nm^4.">spectral_overlap_from_curves</a>. No overlap (J &lt;= 0) gives 0. Every other Forster radius in this package is this one, on a library dye's curves.</p>
+<p><picture><source srcset="form_466_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$R_0 = 0.2108\,(\kappa^2\, \Phi_D\, n^{-4}\, J)^{1/6}$" src="form_466.png"/></picture> Angstrom, J from <a class="el" href="#a90763a86529d1cebd110538430e95d6c" title="The overlap integral J of any two measured curves, in M^-1 cm^-1 nm^4.">spectral_overlap_from_curves</a>. No overlap (J &lt;= 0) gives 0. Every other Forster radius in this package is this one, on a library dye's curves.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">donor_quantum_yield</td><td><picture><source srcset="form_449_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\Phi_D$" src="form_449.png"/></picture> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">donor_quantum_yield</td><td><picture><source srcset="form_467_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$\Phi_D$" src="form_467.png"/></picture> </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">k2</td><td>orientation factor; the isotropic 2/3 by default </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">refractive_index</td><td>of the medium between the dyes </td></tr>
   </table>
@@ -1247,8 +1247,8 @@ timestep_fs, n_steps, write_every, minimize_steps}</span>). Missing keys take th
 <p>The overlap integral J of any two measured curves, in M^-1 cm^-1 nm^4. </p>
 <p>The general form: a donor's emission and an acceptor's excitation (absorption) as measured, each on its own wavelength grid &ndash; a datasheet, a spectrometer file, a dye that is in no library.</p>
 <p class="formulaDsp">
-<picture><source srcset="form_447_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaDsp" alt="\&zwj;[ J = \frac{\int F_D(\lambda)\, \varepsilon_A\, E_A(\lambda)\, \lambda^4\, d\lambda}
-             {\int F_D(\lambda)\, d\lambda} \&zwj;]" src="form_447.png"/></picture>
+<picture><source srcset="form_465_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaDsp" alt="\&zwj;[ J = \frac{\int F_D(\lambda)\, \varepsilon_A\, E_A(\lambda)\, \lambda^4\, d\lambda}
+             {\int F_D(\lambda)\, d\lambda} \&zwj;]" src="form_465.png"/></picture>
 </p>
 <p>Trapezoidal. The emission integral is taken on the donor's own grid, so the donor's scale cancels. The numerator is taken where both curves are measured: on the union of the two grids' points inside the overlap of their ranges, each curve linear between its points. On one shared grid this is the plain trapezoid on that grid. Outside its range a curve is zero; no curve is extrapolated.</p>
 <dl class="params"><dt>Parameters</dt><dd>
