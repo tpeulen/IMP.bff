@@ -132,6 +132,13 @@ struct BayesianTierneyKadane {
  * three of its standard deviations. So `H_tilted` is built as the mode's own matrix plus the
  * exact Hessian of the tilt at the tilted mode, never as a second independent estimate of
  * the whole curvature.
+ *
+ * **Where the approximation gives no width.** The variance is the small difference of two
+ * large numbers: with a relative width `c = sd / mean`, an error of `c^2` nats in
+ * `log_ratio_2 - 2 log_ratio_1` is as large as the variance itself. On a posterior far enough
+ * from a Gaussian the difference is negative. Then `ok` is false and `sd` is not a number, so
+ * that a caller keeps its other estimate; `mean` is still set. A difference within rounding
+ * of zero is a summary that does not vary, `sd` 0.
  */
 inline BayesianTierneyKadane bayesian_tierney_kadane(double log_ratio1, double log_ratio2, double eps) {
   BayesianTierneyKadane r;
@@ -140,6 +147,7 @@ inline BayesianTierneyKadane bayesian_tierney_kadane(double log_ratio1, double l
   const double var = m2 - m1 * m1;
   if (!std::isfinite(m1) || !std::isfinite(m2)) return r;
   r.mean = m1 - eps;
+  if (var < -1e-12 * m2) return r;
   r.sd = std::sqrt(var > 0.0 ? var : 0.0);
   r.ok = true;
   return r;

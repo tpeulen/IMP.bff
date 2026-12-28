@@ -86,7 +86,7 @@ IMPBFFEXPORT InferenceFit inference_polish(const InferenceFactorGraph& graph, co
 //! Tierney-Kadane moments of a positive functional of theta, with what the two tilted fits did.
 struct IMPBFFEXPORT InferenceTierneyKadane {
   double mean = 0.0, sd = 0.0;
-  bool ok = false;
+  bool ok = false;                     //!< false also where the two moments give no positive variance; `sd` is NaN then
   int iterations = 0;                  //!< both tilted fits together
   //! per power (1, 2): the tilted mode's distance from the mode in the mode's metric (1 = one sd)
   std::vector<double> shift;

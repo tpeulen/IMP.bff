@@ -587,7 +587,7 @@ inline BayesianDecayFit bayesian_decay_fit_node_tilted(const BayesianDecayExperi
 //! Tierney-Kadane moments of mean R/R0 at one node, with what the two tilted fits did.
 struct BayesianDecayTkSummary {
     double mean = std::nan(""), sd = std::nan("");
-    bool ok = false;
+    bool ok = false;               //!< false also where the two moments give no positive variance; `sd` is NaN then
     int iterations = 0;            //!< both tilted fits together
     double seconds = 0.0;
     //! per power (1, 2): how far the tilted mode moved from the node's, in the node's own metric
@@ -631,9 +631,12 @@ struct BayesianDecayTkSummary {
  * second independent estimate of the whole curvature.
  *
  * Where the summary is nearly linear over the posterior's width this returns the delta method's
- * answer; where it is not -- a distribution's mean near the edge of its support, a node whose
- * p(R/R0) is sharply peaked -- it is the one with the smaller error (`O(n^-2)` against
- * `O(n^-1)`), which is why the prototype applies it to the nodes carrying real weight.
+ * answer; where it is not, its error is of higher order (`O(n^-2)` against `O(n^-1)`, Tierney &
+ * Kadane 1986). That is a statement about many photons and says nothing about one data set.
+ * Measured on 17 simulated data sets against converged sampling: the standard deviation is off by
+ * 18 % in the median and by up to 52 % (the delta method: 45 and 61 %, always too wide),
+ * two sets gave none (`ok` false), and one mean was off by 2.6 standard deviations. Check a number
+ * that matters against sampling.
  */
 inline BayesianDecayTkSummary bayesian_decay_tk_mean_rel(const BayesianDecayExperiment& f, const BayesianDecayTensors& env,
                                                          const BayesianDecayFit& node, double eps = 1e-6, int max_iter = 100,
@@ -863,8 +866,8 @@ struct BayesianDecayLambdaOptions {
     int tk_max_iter = 100;
     //! the curvature both tilted integrals share: Fisher's matrix (false, the prototype's rule and the
     //! default, because the exact Hessian is indefinite at some CBM56 nodes -- A4.9) or the exact Hessian.
-    //! Measured on the simulated fixture against a converged NUTS reference: the exact base
-    //! gives the sd to 0.6 % and the mean to 0.25 posterior sd, Fisher's 2.5 % and 0.39.
+    //! On 17 simulated data sets with converged sampling the exact base gave a width for 12 only, off by
+    //! 11 % in the median; Fisher's gave one for 15, off by 18 %.
     bool tk_exact_curvature = false;
 };
 

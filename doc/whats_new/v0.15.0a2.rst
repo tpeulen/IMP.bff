@@ -152,8 +152,8 @@ histogram as a graph node.
 
 **Bayesian decay analysis on the factor graph.** The decay model is a set of
 factors on one graph, fitted by the generic ``inference_fitting``: linked and
-fixed variables, covariance, evidence, Tierney-Kadane moments, and a reason for
-every stop. Graphs are saved and loaded with their data. Magic-angle data
+fixed variables, covariance, evidence, Tierney-Kadane moments (which say so where
+they give no width), and a reason for every stop. Graphs are saved and loaded with their data. Magic-angle data
 (``POL_MAGIC``) need no anisotropy and no g-factor;
 ``bayesian_polarized_basis`` gives the VV/VH design matrix.
 
