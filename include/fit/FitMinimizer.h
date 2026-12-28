@@ -35,22 +35,38 @@
  *  `gtol = 0`, `factor = 100`, `maxfev = 200 * (n + 1)` for the
  *  forward-difference Jacobian.
  *
- *  **Bounds are chisurf's transform, not a projection.** `leastsqbound` maps
- *  each bounded parameter to an unconstrained internal coordinate --
- *  `lower + (upper - lower)/2 * (sin(xi) + 1)` for a two-sided bound,
- *  `lower - 1 + sqrt(xi^2 + 1)` for a lower bound alone, the mirror of it for
- *  an upper -- optimises there, and maps back. A bound that is `None`,
- *  infinite or NaN means "no constraint" (chisurf's `_is_unbounded`, which
- *  fixed a real defect: a parameter declared `(-inf, inf)` used to take the
- *  two-sided branch and poison the internal vector with NaN).
+ *  **Bounds: the step is stopped, the parameter is not transformed.** The fit
+ *  runs in the parameters themselves. Without bounds it is MINPACK's, evaluation
+ *  by evaluation, up to MINPACK's stop. With bounds,
  *
- *  **The covariance comes out in external coordinates.** `covar()` is run on
- *  the final `R` after its columns are divided by the transform's gradient,
- *  which is exactly what `leastsqbound`'s `full_output` branch does with
- *  `_internal2external_grad`. Reporting the internal covariance would be a
- *  silently wrong error bar, and the whole reason chisurf recomputes a
- *  Jacobian after every fit; here the Jacobian the optimiser already built is
- *  reused, correctly.
+ *  - a parameter on a bound that the gradient pushes outwards is held: its
+ *    column leaves the problem. This is asked again in every iteration, and it
+ *    is released when its gradient points inwards (scipy's `dogbox` and MPFIT
+ *    hold parameters by the same rule);
+ *  - a step that would cross a bound ends on it, and the other parameters are
+ *    solved again for that. A parameter far from the bound goes nine tenths of
+ *    the way first;
+ *  - the forward difference is taken inwards at an upper bound, and once more
+ *    with a larger step when the first is lost in the rounding of the residuals
+ *    (a parameter close to zero);
+ *  - the step scale MINPACK never lowers may halve per iteration for a
+ *    parameter with a bound;
+ *  - the first step is at most as long as the start vector, `factor` 1 where a
+ *    larger one is set: a longer one mostly ends in a corner of the box. Where
+ *    the start vector is near zero, a tenth of the parameters' sizes counts.
+ *
+ *  Before, a bounded parameter was mapped to an unconstrained one,
+ *  `lower + (upper - lower)/2 * (sin(xi) + 1)`, as MINUIT, leastsqbound and
+ *  lmfit do. At an optimum on a bound the derivative of that map is zero and the
+ *  curvature of chi-square in `xi` comes from its second derivative alone, which
+ *  Gauss-Newton leaves out. The step it computes grows without limit as the
+ *  right one goes to zero, so the trust region, which all parameters share,
+ *  shrank until the fit crawled or stopped short of the optimum.
+ *
+ *  A bound that is infinite or NaN means "no constraint".
+ *
+ *  **What a stop means.** `run()` returns MINPACK's `info` and one value of its
+ *  own, 9: the fit stopped, but not at an optimum. See run().
  *
  *  \see MCMCSampler, FitChiSquared, GraphExpression, GraphNode
  *
@@ -149,7 +165,7 @@ class IMPBFFEXPORT FitResidualFunction : public IMP::Object {
   explicit FitResidualFunction(std::string name = "FitResidualFunction%1%")
       : IMP::Object(name) {}
 
-  //! The residuals at `x` (external, bounded coordinates).
+  //! The residuals at `x`.
   virtual std::vector<double> evaluate(const std::vector<double>& x) {
     return std::vector<double>();
   }
@@ -183,9 +199,9 @@ class IMPBFFEXPORT FitMinimizer {
  public:
   //! Configure the algorithm; everything else is set later.
   /*!
-      \param[in] algorithm "leastsq" -- MINPACK's `lmdif` with chisurf's
-                 bounds transform. The only algorithm today; the name is
-                 taken now so that adding one later is not an API change.
+      \param[in] algorithm "leastsq" -- MINPACK's `lmdif` with bounds. The only
+                 algorithm today; the name is taken now so that adding one
+                 later is not an API change.
   */
   explicit FitMinimizer(const std::string& algorithm = "leastsq");
   ~FitMinimizer();
@@ -273,6 +289,7 @@ class IMPBFFEXPORT FitMinimizer {
   void set_epsfcn(double v);
   double get_epsfcn() const;
   //! Initial step bound, `factor * ||diag * x||`. In (0.1, 100]; chisurf: 100.
+  /*! With bounds a value above 1 counts as 1. */
   void set_factor(double v);
   double get_factor() const;
   //! Per-variable scale factors; empty means MINPACK's internal scaling.
@@ -281,12 +298,27 @@ class IMPBFFEXPORT FitMinimizer {
 
   // ------------------------------------------------------------------- run
 
-  //! Minimise, and return MINPACK's `info`.
+  //! Minimise, and return the status.
   /*!
-      1, 2, 3 and 4 are convergence (ftol, xtol, both, gtol); 5 is
-      `maxfev` reached; 6, 7 and 8 say a tolerance is too small to make
-      further progress; 0 is improper input. -1 means the observer
-      cancelled.
+      | status | meaning |
+      |---|---|
+      | 1, 2, 3, 4 | converged (`ftol`, `xtol`, both, `gtol`) |
+      | 5 | `maxfev` reached; the fit was still under way |
+      | 6, 7, 8 | a tolerance is too small to make further progress |
+      | 9 | stopped, but not at an optimum |
+      | 0 | improper input |
+      | -1 | the observer cancelled |
+
+      All but 9 and -1 are MINPACK's `info`. MINPACK calls a fit converged when
+      its last step was small. That is also the case when the trust region has
+      collapsed on the way. When get_relative_offset() is then above 0.1, the
+      fit goes on once from there with the smallest difference step, whatever
+      `epsfcn` is. A difference step across a kink of the model gives the slope
+      of the wrong side; a kink is, for instance, the shift of a sampled
+      instrument response at a whole channel. 9 stands in place of 1, 2 and 3
+      when the offset is above 0.1 after that. get_message() says it in words.
+
+      A start outside the bounds is moved onto them.
 
       The parameter ports are left holding the solution, and the objective
       graph is left evaluated there -- so a caller reads the fitted model
@@ -333,7 +365,7 @@ class IMPBFFEXPORT FitMinimizer {
 
   // --------------------------------------------------------------- results
 
-  //! The solution, in external (bounded) coordinates.
+  //! The solution.
   std::vector<double> get_x() const;
   //! Residuals at the solution.
   std::vector<double> get_residuals() const;
@@ -343,17 +375,49 @@ class IMPBFFEXPORT FitMinimizer {
   double get_chi2r() const;
   //! Residual evaluations used.
   int get_number_of_evaluations() const;
-  //! MINPACK's `info` from the last run; -1 if the observer cancelled.
+  //! What the last run() returned.
   int get_status() const;
+  //! Which parameters ended on a bound: -1 lower, 1 upper, 0 neither.
+  /*! One entry per parameter, scipy's `active_mask`. The value of such a
+      parameter is the bound itself, so the comparison is exact. A fit whose
+      optimum is on a bound says that the data or the model want a value the
+      bounds do not allow. */
+  std::vector<int> get_active_bounds() const;
+  //! The same for a reader: "r0 at its upper bound 0.4, ...", or empty.
+  std::string describe_active_bounds() const;
+  //! How far from an optimum the last run stopped, in units of the uncertainty.
+  /*!
+      The relative offset of Bates and Watts (1981), Technometrics 23, 179-183:
+
+          sqrt( (gain / n) / ((chi2 - gain) / (m - n)) )
+
+      with `gain` the reduction of chi-square that the linear model at the last
+      Jacobian still promises within the bounds, `m` residuals and `n`
+      parameters not held on a bound. At 1 the answer is about one joint
+      standard deviation of the parameters from the optimum. The step it looks
+      at is at most a tenth of the scaled size of the parameters. 0 when there
+      is nothing left to gain, for status 4, and when the step would change the
+      residuals by less than a millionth of the model: data without noise are
+      fitted down to the rounding.
+  */
+  double get_relative_offset() const;
   //! Whether the last run stopped because the observer said to.
   bool get_cancelled() const;
-  //! MINPACK's message for the last `info`.
+  //! What the last status means, in words.
   std::string get_message() const;
 
   //! Parameter covariance at the solution, `n x n` row-major.
   /*!
-      `(J^T J)^-1` in **external** coordinates, built by MINPACK's `covar`
-      from the `R` the optimiser already computed -- no second Jacobian.
+      `(J^T J)^-1`, built by MINPACK's `covar` from the `R` the optimiser
+      already computed -- no second Jacobian.
+
+      It is over the parameters inside their bounds. A parameter that ended
+      **on a bound** has NaN in its row and column: chi-square has no minimum in
+      it, so its curvature there is no uncertainty, and zero would claim that it
+      is known exactly. The others are conditional on it, as if it were fixed at
+      the bound. See get_active_bounds(). A parameter the residuals do not
+      respond to, such as the lifetime of a species without amplitude, has NaN
+      as well.
 
       This is the covariance of a *weighted* least-squares problem, so it is
       the parameter covariance only when the weights are real standard
@@ -366,7 +430,7 @@ class IMPBFFEXPORT FitMinimizer {
   std::vector<double> get_covariance() const;
 
   //! Parameter standard errors: the square roots of the covariance diagonal.
-  /*! Empty when there is no covariance. */
+  /*! NaN where get_covariance() has NaN; empty when there is no covariance. */
   std::vector<double> get_errors() const;
 
   //! The covariance differenced afresh at the solution, over the graph.
@@ -402,15 +466,17 @@ class IMPBFFEXPORT FitMinimizer {
       whose value comes from a callable, so nothing the optimiser writes
       moves it and the graph gives it a deliberately dangling port. Inverting
       a singular `alpha` instead would hand every FRET fit garbage error
-      bars.
+      bars. A parameter that ended on a bound is left out as well, for the
+      reason given at get_covariance().
+
+      At an upper bound the difference is taken inwards.
 
       \param[in] epsilon relative step; 0 means `sqrt(machine eps)`, which is
                  chisurf's `FINITE_DIFFERENCE_STEP`
       \param[in] floor absolute floor on the step scale; 0 means 1.0, which
                  is `approx_grad`'s `max(|x|, 1)`
-      \return the covariance of the kept parameters, `k x k` row-major, in
-              **external** coordinates. Empty before `run()`, or when no
-              parameter moves the objective.
+      \return the covariance of the kept parameters, `k x k` row-major. Empty
+              before `run()`, or when no parameter moves the objective.
 
       Costs `p + 1` evaluations of the objective: one per parameter, plus one
       that puts the ports back where the solution left them.
@@ -427,6 +493,9 @@ class IMPBFFEXPORT FitMinimizer {
       wherever the model currently sits, asked for by a posterior view, an
       error-propagation onto a derived quantity, or a sampler looking for a
       preconditioner.
+
+      A parameter on a bound stays in: at a point that is no fitted optimum
+      the bound says nothing about it.
 
       Costs `p + 2` evaluations rather than `p + 1`: `f0` cannot be assumed.
   */
@@ -450,13 +519,13 @@ class IMPBFFEXPORT FitMinimizer {
 
   //! Which parameters the last compute_covariance() kept, in order.
   /*! Indices into the parameter list. Shorter than it when a parameter does
-      not move the objective; see compute_covariance(). */
+      not move the objective or ended on a bound; see compute_covariance(). */
   std::vector<int> get_covariance_parameters() const;
 
-  //! A one-line summary: algorithm, parameters, status, chi-square.
+  //! A summary: algorithm, parameters, status, chi-square, bounds reached.
   std::string describe() const;
 
-  //! Evaluate the objective at an external (bounded) parameter vector.
+  //! Evaluate the objective at a parameter vector.
   /*!
       Writes the parameter ports, updates the graph and returns the residual
       port -- one crossing, whatever the graph behind it costs. Public
@@ -480,28 +549,20 @@ class IMPBFFEXPORT FitMinimizer {
                                     const std::vector<double>& f0,
                                     double epsilon, double floor);
   //! `pinvh(J J')` over the rows that are not identically zero.
-  /*! Sets covariance_parameters_ to the rows it kept. */
+  /*! Leaves out the parameters with an entry in `at_bound`, too, and sets
+      covariance_parameters_ to the rows it kept. */
   std::vector<double> covariance_from_jacobian(const std::vector<double>& jac,
-                                               std::size_t m);
-  //! Evaluate at an internal vector, counting it and reporting it.
-  bool evaluate_internal(const std::vector<double>& xi,
-                         std::vector<double>* fvec);
+                                               std::size_t m,
+                                               const std::vector<int>& at_bound);
+  //! Evaluate at a trial vector, counting it and reporting it.
+  bool evaluate_counted(const std::vector<double>& x,
+                        std::vector<double>* fvec);
   void validate() const;
   void configure_from_ports();
 
-  //! chisurf's `_internal2external_lambda`, one coordinate.
-  double to_external(double xi, unsigned int i) const;
-  //! chisurf's `_external2internal_lambda`, one coordinate.
-  double to_internal(double xe, unsigned int i) const;
-  //! Move a start that sits exactly on a bound a hair into the box.
-  double off_bound_start(double xe, unsigned int i) const;
-  //! chisurf's `_internal2external_grad`, one coordinate.
-  double external_gradient(double xi, unsigned int i) const;
-  //! The forward-difference step in *internal* coordinates for parameter
-  //! `i`, given MINPACK's relative-step fraction `eps`.
-  double fdjac2_step(double xi, unsigned int i, double eps) const;
-
-  int lmdif(std::vector<double>* x, std::vector<double>* fvec);
+  int lmdif(const std::vector<double>& lower, const std::vector<double>& upper,
+            double epsfcn, std::vector<double>* x, std::vector<double>* fvec);
+  std::vector<double> covariance_from_r() const;
 
   std::string algorithm_ = "leastsq";
 
@@ -528,10 +589,13 @@ class IMPBFFEXPORT FitMinimizer {
 
   std::vector<double> x_;
   std::vector<double> fvec_;
-  //! The final `R`, `n x n` row-major, already in external coordinates.
+  //! The final `R` over the parameters in `free_`, column-major.
   std::vector<double> r_;
+  //! The parameters the last Jacobian was factorised over: those not held.
+  std::vector<int> free_;
   //! `covar`'s column permutation, 0-based (MINPACK's `ipvt` less one).
   std::vector<int> ipvt_;
+  double relative_offset_ = 0.0;
   std::vector<double> covariance_;
   //! Which parameters the last compute_covariance() kept.
   std::vector<int> covariance_parameters_;

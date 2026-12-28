@@ -6,8 +6,9 @@
  *  (More, Garbow & Hillstrom, ANL-80-74; public domain), transcribed rather
  *  than re-derived so that a fit which converged under
  *  `scipy.optimize.leastsq` converges here to the same answer from the same
- *  start. The bounds transform, the tolerances and the progress arithmetic
- *  around it are chisurf's `leastsqbound`.
+ *  start. What is added is the treatment of bounds, see the header; without a
+ *  bound every branch of it is skipped. The tolerances and the progress
+ *  arithmetic are chisurf's `leastsqbound`.
  *
  *  Matrices follow MINPACK's column-major convention -- element (i, j) of an
  *  `m x n` matrix with leading dimension `lda` is `a[j * lda + i]` -- because
@@ -48,9 +49,6 @@ const double MACHINE_EPS = std::numeric_limits<double>::epsilon();
 const double DWARF = std::numeric_limits<double>::min();
 
 //! chisurf's `_is_unbounded`: `None`, infinite and NaN all mean "no bound".
-/*! Only `None` used to be recognised, so a parameter declared `(-inf, inf)`
-    fell through to the two-sided branch and was mapped with
-    `arcsin(inf/inf - 1)` -> NaN, silently poisoning the internal vector. */
 bool is_unbounded(double v) { return !std::isfinite(v); }
 
 //! Eigen-decomposition of a symmetric matrix by cyclic Jacobi rotations.
@@ -447,6 +445,212 @@ int covar(int n, double* r, int ldr, const int* ipvt, double tol, double* wa) {
   return l;
 }
 
+//! `run()`'s status for a stop that is not at an optimum.
+const int STOPPED_SHORT = 9;
+
+//! The relative offset above which a stop is not called converged.
+/*! Below it the answer is within a tenth of a joint standard deviation of the
+    optimum of the linear model. Of 4995 stops of bounded fits (exponentials,
+    anisotropy, exact and Poisson data, poor starts) none was above 0.004. */
+const double MAX_RELATIVE_OFFSET = 0.1;
+
+//! `Q^T b` in place, with the reflections `qrfac` left below the diagonal.
+void apply_qt(int m, int n, const double* a, int lda, double* b) {
+  for (int j = 0; j < n; ++j) {
+    const double* col = &a[static_cast<std::size_t>(j) * lda];
+    if (col[j] == 0.0) continue;
+    double sum = 0.0;
+    for (int i = j; i < m; ++i) sum += col[i] * b[i];
+    const double temp = -sum / col[j];
+    for (int i = j; i < m; ++i) b[i] += col[i] * temp;
+  }
+}
+
+//! How far a parameter may be expected to go: its value, but at least 1 when it
+//! has a bound, and at most the width of its box.
+double parameter_size(double x, double lower, double upper) {
+  if (std::isinf(lower) && std::isinf(upper)) return std::fabs(x);
+  return std::min(upper - lower, std::max(1.0, std::fabs(x)));
+}
+
+//! The linear model of the residuals in the parameters that may move.
+/*! `r`, `ipvt` and `qtf` are MINPACK's factorisation of the Jacobian's columns
+    `free`; `x`, `lower` and `upper` have one entry per parameter. */
+struct FreeModel {
+  std::vector<int> free;       //!< the parameters that may move
+  const double* r;             //!< upper triangle, column-major
+  int ldr;
+  const int* ipvt;
+  const double* qtf;
+  const double* diag;          //!< step scale, one per entry of `free`
+  const double* x;
+  const double* lower;
+  const double* upper;
+};
+
+//! Put a step that leaves the box onto the bounds, and solve the rest again.
+/*!
+    The components that would cross a bound end on it, and the others are
+    solved again for that, within what is left of the trust region. Shortening
+    the whole step to the first bound instead (MPFIT) stops every parameter
+    because of one, and was seen to end fits on `ftol` far from the optimum.
+
+    A parameter that is more than a hundredth of its size away from the bound
+    goes nine tenths of the way: a poor linear model sends parameters to bounds
+    they do not belong on, and from there they come back slowly.
+
+    \param[in,out] p the step, one entry per entry of `model.free`
+    \param[out] target the bound a component ends on exactly, NaN elsewhere
+    \return whether anything was changed */
+bool stop_at_bounds(const FreeModel& model, double delta, double par,
+                    bool cautious, double* p, double* target) {
+  const int n = static_cast<int>(model.free.size());
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  std::vector<char> stopped(n, 0);
+  for (int k = 0; k < n; ++k) target[k] = nan;
+  bool changed = false;
+  for (;;) {
+    bool crossed = false;
+    for (int k = 0; k < n; ++k) {
+      if (stopped[k]) continue;
+      const int j = model.free[k];
+      const double to = model.x[j] + p[k];
+      const double bound = to > model.upper[j]   ? model.upper[j]
+                           : to < model.lower[j] ? model.lower[j]
+                                                 : nan;
+      if (std::isnan(bound)) continue;
+      p[k] = bound - model.x[j];
+      target[k] = bound;
+      stopped[k] = 1;
+      crossed = true;
+    }
+    if (!crossed) break;
+    changed = true;
+
+    std::vector<int> rest;
+    double left = delta * delta;
+    for (int k = 0; k < n; ++k) {
+      if (stopped[k]) {
+        left -= model.diag[k] * p[k] * (model.diag[k] * p[k]);
+      } else {
+        rest.push_back(k);
+        p[k] = 0.0;
+      }
+    }
+    if (rest.empty() || !(left > 0.0)) break;
+
+    // min || R_rest p_rest + Q^T f + R_stopped p_stopped ||
+    const int nr = static_cast<int>(rest.size());
+    std::vector<double> a(static_cast<std::size_t>(n) * nr, 0.0);
+    std::vector<double> b(model.qtf, model.qtf + n);
+    std::vector<int> column(n);
+    for (int c = 0; c < n; ++c) column[model.ipvt[c]] = c;
+    for (int k = 0; k < n; ++k) {
+      if (!stopped[k] || p[k] == 0.0) continue;
+      const int c = column[k];
+      for (int i = 0; i <= c; ++i) b[i] += model.r[c * model.ldr + i] * p[k];
+    }
+    std::vector<double> scale(nr);
+    for (int q = 0; q < nr; ++q) {
+      const int c = column[rest[q]];
+      for (int i = 0; i <= c; ++i) a[q * n + i] = model.r[c * model.ldr + i];
+      scale[q] = model.diag[rest[q]];
+    }
+    std::vector<int> pivot(nr);
+    std::vector<double> rdiag(nr), norms(nr), w1(nr), w2(nr), step(nr);
+    qrfac(n, nr, &a[0], n, &pivot[0], &rdiag[0], &norms[0], &w1[0]);
+    apply_qt(n, nr, &a[0], n, &b[0]);
+    for (int q = 0; q < nr; ++q) a[q * n + q] = rdiag[q];
+    double par_rest = par;
+    lmpar(nr, &a[0], n, &pivot[0], &scale[0], &b[0], std::sqrt(left),
+          &par_rest, &step[0], &norms[0], &w1[0], &w2[0]);
+    for (int q = 0; q < nr; ++q) p[rest[q]] = -step[q];
+  }
+  if (changed && cautious) {
+    for (int k = 0; k < n; ++k) {
+      if (!stopped[k]) continue;
+      const int j = model.free[k];
+      const double size =
+          parameter_size(model.x[j], model.lower[j], model.upper[j]);
+      if (std::fabs(p[k]) > 1.0e-2 * size) {
+        p[k] *= 0.9;
+        target[k] = nan;
+      }
+    }
+  }
+  return changed;
+}
+
+//! `|| J p ||` for a step in the free parameters, from the factorisation.
+double linear_change(const FreeModel& model, const double* p) {
+  const int n = static_cast<int>(model.free.size());
+  std::vector<double> w(n, 0.0);
+  for (int c = 0; c < n; ++c)
+    for (int i = 0; i <= c; ++i)
+      w[i] += model.r[c * model.ldr + i] * p[model.ipvt[c]];
+  return n ? enorm(n, &w[0]) : 0.0;
+}
+
+//! The scaled length of the parameter vector, \p xnorm in a fit without bounds.
+/*! In a box a start near zero in every parameter is not a short way from the
+    optimum; the length is then a tenth of that of the parameters' sizes. */
+double parameter_length(const double* x, const std::vector<double>& diag,
+                        const std::vector<double>& lower,
+                        const std::vector<double>& upper, bool bounded,
+                        double xnorm) {
+  if (!bounded) return xnorm;
+  std::vector<double> scaled(diag.size());
+  for (std::size_t j = 0; j < diag.size(); ++j)
+    scaled[j] = diag[j] * parameter_size(x[j], lower[j], upper[j]);
+  return std::max(xnorm,
+                  0.1 * enorm(static_cast<int>(diag.size()), &scaled[0]));
+}
+
+//! How far the linear model puts the optimum, in units of the uncertainty.
+/*!
+    Bates and Watts (1981), Technometrics 23, 179-183: the part of the residual
+    vector the parameters can still remove against the part they cannot, each
+    per degree of freedom. 1 means that the parameters are about one joint
+    standard deviation from where the linear model puts the optimum.
+
+    Only steps inside the bounds count, and only up to a tenth of \p length, that
+    of the parameter vector: along a direction the data do not determine, the
+    linear model promises gains no step can fetch.
+
+    Data without noise are fitted down to the rounding of the model, and any
+    share of that rounding may look removable. A gain that changes the residuals
+    by less than a millionth of the model itself is therefore none. */
+double relative_offset(const FreeModel& model,
+                       const std::vector<double>& gradient, double fnorm,
+                       int m, double length) {
+  const int n = static_cast<int>(model.free.size());
+  if (n == 0 || m <= n || !(fnorm > 0.0) || !(length > 0.0)) return 0.0;
+  const double region = 0.1 * length;
+  std::vector<double> r(static_cast<std::size_t>(n) * n, 0.0);
+  for (int c = 0; c < n; ++c)
+    for (int i = 0; i <= c; ++i) r[c * n + i] = model.r[c * model.ldr + i];
+  std::vector<double> p(n), sdiag(n), wa1(n), wa2(n), target(n);
+  double par = 0.0;
+  lmpar(n, &r[0], n, model.ipvt, model.diag, model.qtf, region, &par, &p[0],
+        &sdiag[0], &wa1[0], &wa2[0]);
+  for (int k = 0; k < n; ++k) p[k] = -p[k];
+  stop_at_bounds(model, region, par, false, &p[0], &target[0]);
+
+  double slope = 0.0;
+  for (int k = 0; k < n; ++k)
+    slope += gradient[model.free[k]] / fnorm * (p[k] / fnorm);
+  const double change = linear_change(model, &p[0]) / fnorm;
+  const double gain = -(2.0 * slope + change * change);
+  // The size of the model: what every parameter contributes at its value.
+  for (int c = 0; c < n; ++c)
+    wa1[c] = enorm(c + 1, &model.r[static_cast<std::size_t>(c) * model.ldr]) *
+             model.x[model.free[model.ipvt[c]]];
+  if (!(gain > 0.0) || std::sqrt(gain) * fnorm <= 1.0e-6 * enorm(n, &wa1[0]))
+    return 0.0;
+  if (gain >= 1.0) return std::numeric_limits<double>::infinity();
+  return std::sqrt(gain / (1.0 - gain) * (m - n) / n);
+}
+
 }  // namespace
 
 // ------------------------------------------------------------ progress bar
@@ -480,7 +684,7 @@ void FitMinimizer::set_algorithm(const std::string& algorithm) {
   if (algorithm != "leastsq") {
     throw FitMinimizerConfigurationError(
         "FitMinimizer: unknown algorithm '" + algorithm + "'; the only one is "
-        "'leastsq' (MINPACK's lmdif with chisurf's bounds transform)");
+        "'leastsq' (MINPACK's lmdif, with bounds)");
   }
   algorithm_ = algorithm;
 }
@@ -623,153 +827,6 @@ void FitMinimizer::set_diag(const std::vector<double>& diag) {
 }
 std::vector<double> FitMinimizer::get_diag() const { return diag_; }
 
-// ------------------------------------------------------- bounds transform
-
-double FitMinimizer::to_external(double xi, unsigned int i) const {
-  const bool lo_free = is_unbounded(lower_[i]);
-  const bool up_free = is_unbounded(upper_[i]);
-  if (lo_free && up_free) return xi;
-  if (up_free) return lower_[i] - 1.0 + std::sqrt(xi * xi + 1.0);
-  if (lo_free) return upper_[i] + 1.0 - std::sqrt(xi * xi + 1.0);
-  return lower_[i] + ((upper_[i] - lower_[i]) / 2.0) * (std::sin(xi) + 1.0);
-}
-
-double FitMinimizer::to_internal(double xe, unsigned int i) const {
-  const bool lo_free = is_unbounded(lower_[i]);
-  const bool up_free = is_unbounded(upper_[i]);
-  if (lo_free && up_free) return xe;
-  if (up_free) {
-    // A start below its own lower bound would take the square root of a
-    // negative number; the port would have clipped it, so clip it here too
-    // rather than hand the optimiser a NaN it cannot recover from.
-    const double v = std::max(xe, lower_[i]) - lower_[i] + 1.0;
-    return std::sqrt(v * v - 1.0);
-  }
-  if (lo_free) {
-    const double v = upper_[i] - std::min(xe, upper_[i]) + 1.0;
-    return std::sqrt(v * v - 1.0);
-  }
-  double t = 2.0 * (xe - lower_[i]) / (upper_[i] - lower_[i]) - 1.0;
-  t = std::min(1.0, std::max(-1.0, t));
-  // The box's midpoint maps to t ~ +-2e-16 (rounding in the line above), not
-  // 0. That residue is noise, but LM reads it as scale: the first trust
-  // region is `factor * |diag * x|`, so a fit whose parameters all start at
-  // their midpoints got a ~1e-14 radius and stopped on ftol at the start.
-  // At an exact 0, MINPACK's own fallbacks (step `eps`, radius `factor`)
-  // apply. Snapping moves the external start by <= ~1e-15 of the box.
-  if (std::fabs(t) <= 4.0 * std::numeric_limits<double>::epsilon()) return 0.0;
-  return std::asin(t);
-}
-
-double FitMinimizer::external_gradient(double xi, unsigned int i) const {
-  const bool lo_free = is_unbounded(lower_[i]);
-  const bool up_free = is_unbounded(upper_[i]);
-  // chisurf's `_internal2external_grad` tests `is None` here while its
-  // transform lambdas test `_is_unbounded`, so a parameter declared
-  // `(-inf, inf)` takes the two-sided branch there and its gradient comes
-  // out `(inf - -inf) * cos(v) / 2` = inf -- an infinite column scaling on
-  // a covariance the caller then reads. The two tests agree here.
-  if (lo_free && up_free) return 1.0;
-  if (up_free) return xi / std::sqrt(xi * xi + 1.0);
-  if (lo_free) return -xi / std::sqrt(xi * xi + 1.0);
-  return (upper_[i] - lower_[i]) * std::cos(xi) / 2.0;
-}
-
-//! PRD-120: the two-sided transform's derivative is `(upper-lower)/2 *
-//! cos(xi)`, which for a decade-spanning interval (`ub` defensively left at
-//! `1e9`) is on the order of the *half-width* almost everywhere -- huge --
-//! except right at the two edges, where it collapses to zero. `fdjac2`'s
-//! usual step, `eps * |xi|` in the transformed coordinate, ignores that: for
-//! a parameter sitting well inside a wide box (deep in the interior, but
-//! close to one edge of `[-pi/2, pi/2]` simply because the box dwarfs the
-//! parameter's own scale -- the ICS `A0` case, bound `(0, 1e9)`, value
-//! `0.4`) its probe lands kilometres away in physical units, the
-//! finite-difference column is dominated by the transform's own curvature
-//! rather than the objective's, and the linear model LM builds from it
-//! stops predicting anything -- the fit stalls at a wrong, plausible-looking
-//! point (measured: chi2r ~608 against ~1.0 unbounded on the ICS 2D-Gaussian
-//! recovery, see okf/prds/prd-120.md).
-//!
-//! The fix asks the question `fdjac2` actually needs -- "how far do I step
-//! the *physical* parameter" -- first, in external units, exactly as an
-//! unbounded parameter would (`eps * |xe|`), then inverts that through the
-//! transform to find the internal step that produces it.
-//!
-//! That externally-relative step is not uniformly better, though: right at
-//! a genuine edge (a parameter whose *true* optimum sits near its bound --
-//! a scatter fraction pinned near 0) the *original* `eps * |xi|` step is
-//! already the safer one, because the transform's own derivative is
-//! shrinking to zero there and the plain internal step shrinks with it; an
-//! externally-relative probe instead falls back to a fixed absolute `eps`
-//! once `|xe|` is tiny, overshooting into the transform's curvature from the
-//! other side. Measured while closing this out: on a TCSPC lifetime fit
-//! whose scatter fraction converges near its `(0, 100)` lower bound, always
-//! preferring the external step moved chi2r from 3.10 (scipy `trf`
-//! agrees to 3.09) to 3.25 -- a regression this PRD's own "answers must not
-//! move" gate is designed to catch.
-//!
-//! So take whichever of the two candidates is the *smaller* step: the
-//! conservative choice either way, since a smaller forward-difference probe
-//! is never a worse local linear approximation than a larger one for a
-//! curve this smooth. Deep in an oversized box (ICS) the internal step is
-//! the one that overshoots and the external one wins; right at an edge
-//! (TCSPC) the external step is the one that overshoots and the internal
-//! one -- already correctly shrunk by the transform -- wins.
-//!
-//! Deliberately scoped to the two-sided branch only: one-sided
-//! (`lo_free` xor `up_free`) and unbounded parameters keep the original
-//! `eps * |xi|` step verbatim, since the decade-spanning failure is a
-//! two-sided (`sin`) phenomenon -- the one-sided (`sqrt`) transform's
-//! derivative does not collapse the same way -- and every already-pinned
-//! fit with a one-sided or absent bound must not move.
-double FitMinimizer::fdjac2_step(double xi, unsigned int i, double eps) const {
-  const bool lo_free = is_unbounded(lower_[i]);
-  const bool up_free = is_unbounded(upper_[i]);
-  double h = eps * std::fabs(xi);
-  // MINPACK falls back to `eps` only for an exactly-zero step. Through the
-  // two-sided transform the midpoint of a box is `xi ~ 1e-17` (asin's
-  // rounding), not 0, so `eps * |xi|` is ~1e-25: nonzero, but it moves the
-  // external parameter by nothing, the column is zero, and the gtol test
-  // ends the fit at its start. A log-midpoint start (tau0 = sqrt(lo * hi))
-  // lands there exactly. A step that does not move the parameter it probes
-  // is the zero step MINPACK meant.
-  if (h == 0.0 || to_external(xi + h, i) == to_external(xi, i)) h = eps;
-  if (lo_free || up_free) return h;  // unchanged: one-sided or unbounded.
-
-  const double xe = to_external(xi, i);
-  double h_ext = eps * std::fabs(xe);
-  if (h_ext == 0.0) h_ext = eps;
-  const double xi_perturbed = to_internal(xe + h_ext, i);
-  const double h_candidate = xi_perturbed - xi;
-  if (h_candidate == 0.0) return h;
-  return (std::fabs(h_candidate) < std::fabs(h)) ? h_candidate : h;
-}
-
-//! A start exactly on a bound sits where the transform is stationary --
-//! `sin` at +/-pi/2, `sqrt(xi^2 + 1)` at 0 -- so that parameter's Jacobian
-//! column is identically zero and Levenberg-Marquardt can move it only through
-//! rounding. Which optimiser escapes is then luck: on one TCSPC fit with the
-//! scatter fraction started at its lower bound 0, this minimiser stalled at
-//! maxfev (chi2 613.8) while the frozen reference converged (568.4), and with
-//! the time-shift box narrowed the two swapped places. Such a start is moved
-//! `1e-6 * max(1, |bound|)` into the box (at most 1e-6 of a two-sided box):
-//! the column gets a slope, the start moves by nothing a fit could see, and an
-//! optimum that truly lies on the bound stays reachable. Only a start *on* a
-//! bound is moved; one merely near it already has a slope.
-double FitMinimizer::off_bound_start(double xe, unsigned int i) const {
-  const bool lo_free = is_unbounded(lower_[i]);
-  const bool up_free = is_unbounded(upper_[i]);
-  const double width = (lo_free || up_free) ? std::numeric_limits<double>::infinity()
-                                            : upper_[i] - lower_[i];
-  if (!lo_free && xe <= lower_[i]) {
-    return lower_[i] + std::min(1e-6 * std::max(1.0, std::fabs(lower_[i])), 1e-6 * width);
-  }
-  if (!up_free && xe >= upper_[i]) {
-    return upper_[i] - std::min(1e-6 * std::max(1.0, std::fabs(upper_[i])), 1e-6 * width);
-  }
-  return xe;
-}
-
 // ------------------------------------------------------------- evaluation
 
 void FitMinimizer::set_residual_function(FitResidualFunction* function) {
@@ -792,11 +849,9 @@ std::vector<double> FitMinimizer::evaluate_external(
   return objective_->get_residuals();
 }
 
-bool FitMinimizer::evaluate_internal(const std::vector<double>& xi,
-                                  std::vector<double>* fvec) {
-  std::vector<double> xe(ndim_);
-  for (unsigned int i = 0; i < ndim_; ++i) xe[i] = to_external(xi[i], i);
-  std::vector<double> res = evaluate_external(xe);
+bool FitMinimizer::evaluate_counted(const std::vector<double>& x,
+                                    std::vector<double>* fvec) {
+  std::vector<double> res = evaluate_external(x);
   if (!fvec->empty() && res.size() != fvec->size()) {
     std::ostringstream m;
     m << "FitMinimizer: the objective returned " << res.size()
@@ -879,9 +934,8 @@ void FitMinimizer::compute_objective_batch(double* in_candidates, int n_rows,
   for (int r = 0; r < rows; ++r) {
     const double* row = in_candidates + static_cast<std::size_t>(r) * ndim_;
     for (unsigned int i = 0; i < ndim_; ++i) xe[i] = row[i];
-    // evaluate_external, not evaluate_internal: the bounds transform belongs
-    // to the optimiser's internal coordinates, and a caller scanning a
-    // surface gave the values it means, in the parameters' own units.
+    // evaluate_external, not evaluate_counted: a surface scan is not part of
+    // the minimisation the observer watches.
     const std::vector<double>& res = evaluate_external(xe);
     double chi2 = 0.0;
     for (double v : res) chi2 += v * v;
@@ -901,9 +955,11 @@ void FitMinimizer::reset() {
   fvec_.clear();
   r_.clear();
   ipvt_.clear();
+  free_.clear();
   covariance_.clear();
   covariance_parameters_.clear();
   chi2_ = 0.0;
+  relative_offset_ = 0.0;
   n_evaluations_ = 0;
   status_ = 0;
   cancelled_ = false;
@@ -915,15 +971,27 @@ int FitMinimizer::run() {
   const int n = static_cast<int>(ndim_);
   expected_evaluations_ = minimizer_expected_evaluations(n, maxfev_);
 
-  std::vector<double> xi(ndim_);
-  for (unsigned int i = 0; i < ndim_; ++i)
-    xi[i] = to_internal(off_bound_start(initial_values_[i], i), i);
+  // No bound, or a start outside its own box: the port would clip the latter.
+  const double inf = std::numeric_limits<double>::infinity();
+  std::vector<double> lower(ndim_), upper(ndim_), x(initial_values_);
+  for (int j = 0; j < n; ++j) {
+    lower[j] = is_unbounded(lower_[j]) ? -inf : lower_[j];
+    upper[j] = is_unbounded(upper_[j]) ? inf : upper_[j];
+    if (x[j] < lower[j]) x[j] = lower[j];
+    if (x[j] > upper[j]) x[j] = upper[j];
+  }
 
   std::vector<double> fvec;
-  status_ = lmdif(&xi, &fvec);
+  status_ = lmdif(lower, upper, epsfcn_, &x, &fvec);
+  // A difference step across a kink of the model -- the shift of a sampled
+  // instrument response at a whole channel -- gives the slope of the wrong side,
+  // and one too long for many photons a slope too inexact to end on. Both look
+  // like a stop short of the optimum: on from there with the smallest step.
+  // (Central differences reached the optimum as often in 1600 random decays.)
+  if (status_ == STOPPED_SHORT)
+    status_ = lmdif(lower, upper, MACHINE_EPS, &x, &fvec);
 
-  x_.assign(ndim_, 0.0);
-  for (unsigned int i = 0; i < ndim_; ++i) x_[i] = to_external(xi[i], i);
+  x_ = x;
   fvec_ = fvec;
   chi2_ = 0.0;
   for (std::size_t i = 0; i < fvec_.size(); ++i) chi2_ += fvec_[i] * fvec_[i];
@@ -936,36 +1004,9 @@ int FitMinimizer::run() {
     objective_->update();
   }
 
-  // The covariance, from the R the optimiser already has, with the columns
-  // taken back to external coordinates. `leastsqbound` only builds this for a
-  // converged fit, and so does this: an R from a run that stopped on maxfev
-  // describes a point the optimiser was passing through.
-  covariance_.clear();
-  if (!r_.empty() && (status_ >= 1 && status_ <= 4)) {
-    std::vector<double> r = r_;
-    for (int j = 0; j < n; ++j) {
-      const double g = external_gradient(xi[ipvt_[j]], ipvt_[j]);
-      if (!(std::fabs(g) > 0.0)) {
-        // A two-sided parameter sitting exactly on a bound has cos(xi) = 0,
-        // so its internal derivative vanishes and the external covariance is
-        // unbounded. Say so with a non-finite column rather than dividing by
-        // zero silently.
-        for (int i = 0; i <= j && i < n; ++i)
-          r[j * n + i] = std::numeric_limits<double>::infinity();
-      } else {
-        for (int i = 0; i <= j && i < n; ++i) r[j * n + i] /= g;
-      }
-    }
-    std::vector<double> wa(ndim_, 0.0);
-    const int rank = covar(n, &r[0], n, &ipvt_[0], MACHINE_EPS, &wa[0]);
-    if (rank > 0) {
-      // Row-major on the way out; the matrix is symmetric, so the transpose
-      // of MINPACK's column-major answer is the answer.
-      covariance_.assign(static_cast<std::size_t>(n) * n, 0.0);
-      for (int j = 0; j < n; ++j)
-        for (int i = 0; i < n; ++i) covariance_[i * n + j] = r[j * n + i];
-    }
-  }
+  // Only for a converged fit: an R from a run that stopped on maxfev describes
+  // a point the optimiser was passing through.
+  if (status_ >= 1 && status_ <= 4) covariance_ = covariance_from_r();
 
   if (observer_ && !cancelled_) {
     // A converged fit fills its own bar; `leastsqbound` reports (nfev, nfev).
@@ -974,18 +1015,75 @@ int FitMinimizer::run() {
   return status_;
 }
 
-//! MINPACK's `lmdif`, over the internal (unconstrained) coordinates.
-int FitMinimizer::lmdif(std::vector<double>* xv, std::vector<double>* fvecv) {
+//! `(J^T J)^-1` over the parameters inside their bounds, NaN for the others.
+/*! NaN also for a parameter the residuals do not respond to, for which
+    MINPACK's `covar` leaves zeros. */
+std::vector<double> FitMinimizer::covariance_from_r() const {
+  const std::size_t n = ndim_;
+  const std::vector<int> bounds = get_active_bounds();
+  const int nf = static_cast<int>(free_.size());
+  std::vector<int> column(nf), inside;  // positions in `free_`
+  for (int c = 0; c < nf; ++c) column[ipvt_[c]] = c;
+  for (int k = 0; k < nf; ++k)
+    if (bounds[free_[k]] == 0) inside.push_back(k);
+  const int ni = static_cast<int>(inside.size());
+
+  std::vector<double> result(n * n, std::numeric_limits<double>::quiet_NaN());
+  if (ni == 0) return result;
+
+  std::vector<double> r, wa(ni);
+  std::vector<int> pivot(ni);
+  if (ni == nf) {
+    r = r_;
+    pivot = ipvt_;
+  } else {
+    // A parameter reached its bound in the last step: R without its column.
+    std::vector<double> a(static_cast<std::size_t>(nf) * ni, 0.0);
+    std::vector<double> rdiag(ni), norms(ni);
+    for (int q = 0; q < ni; ++q)
+      for (int i = 0; i < nf; ++i)
+        a[q * nf + i] = r_[static_cast<std::size_t>(column[inside[q]]) * nf + i];
+    qrfac(nf, ni, &a[0], nf, &pivot[0], &rdiag[0], &norms[0], &wa[0]);
+    r.assign(static_cast<std::size_t>(ni) * ni, 0.0);
+    for (int q = 0; q < ni; ++q)
+      for (int i = 0; i <= q; ++i)
+        r[q * ni + i] = i == q ? rdiag[q] : a[q * nf + i];
+  }
+  const int rank = covar(ni, &r[0], ni, &pivot[0], MACHINE_EPS, &wa[0]);
+  if (rank == 0) return std::vector<double>();
+  std::vector<char> determined(ni, 0);
+  for (int q = 0; q < rank; ++q) determined[pivot[q]] = 1;
+  // Symmetric, so MINPACK's column-major answer is the row-major one.
+  for (int a = 0; a < ni; ++a)
+    for (int b = 0; b < ni; ++b)
+      if (determined[a] && determined[b])
+        result[free_[inside[a]] * n + free_[inside[b]]] = r[a * ni + b];
+  return result;
+}
+
+//! MINPACK's `lmdif`, with the parameters kept inside their bounds.
+int FitMinimizer::lmdif(const std::vector<double>& lower,
+                        const std::vector<double>& upper, double epsfcn,
+                        std::vector<double>* xv, std::vector<double>* fvecv) {
   const double p1 = 0.1, p5 = 0.5, p25 = 0.25, p75 = 0.75, p0001 = 1.0e-4;
   const int n = static_cast<int>(ndim_);
   double* x = &(*xv)[0];
+
+  // Which parameters have a bound at all. Without one, every branch below that
+  // asks for it is skipped and the run is MINPACK's, evaluation by evaluation.
+  std::vector<char> has_bound(n);
+  bool bounded = false;
+  for (int j = 0; j < n; ++j) {
+    has_bound[j] = std::isfinite(lower[j]) || std::isfinite(upper[j]);
+    bounded = bounded || has_bound[j];
+  }
 
   int maxfev = maxfev_;
   if (maxfev <= 0) maxfev = 200 * (n + 1);
 
   // Evaluate at the starting point; its length is what `m` is.
   std::vector<double> fvec;
-  if (!evaluate_internal(*xv, &fvec)) {
+  if (!evaluate_counted(*xv, &fvec)) {
     *fvecv = fvec;
     return -1;
   }
@@ -1003,71 +1101,143 @@ int FitMinimizer::lmdif(std::vector<double>* xv, std::vector<double>* fvecv) {
   std::vector<double> diag = internal_scaling ? std::vector<double>(n, 1.0)
                                               : diag_;
   std::vector<double> fjac(static_cast<std::size_t>(ldfjac) * n, 0.0);
-  std::vector<double> qtf(n, 0.0);
-  std::vector<double> wa1(n), wa2(n), wa3(n), wa4(m);
-  std::vector<double> trial(n);
-  ipvt_.assign(n, 0);
+  std::vector<double> qtf(n, 0.0), gradient(n, 0.0), norms(n, 0.0);
+  std::vector<double> wa1(n), wa2(n), wa3(n), wa4(m), sdiag(n);
+  std::vector<double> p(n), scaled(n), trial(n), target(n), free_diag(n);
 
   double fnorm = enorm(m, &fvec[0]);
   double par = 0.0, delta = 0.0, xnorm = 0.0;
   int iter = 1;
   int info = 0;
+  int nf = n;  // how many parameters may move
+  std::vector<double> at_jacobian(n);  // where the linear model was made
+  FreeModel model;
 
   for (;;) {  // outer loop
     // The Jacobian, by forward differences (MINPACK's `fdjac2`).
     {
-      const double eps = std::sqrt(std::max(epsfcn_, MACHINE_EPS));
+      const double eps = std::sqrt(std::max(epsfcn, MACHINE_EPS));
       for (int j = 0; j < n; ++j) {
         const double temp = x[j];
-        // PRD-120: chosen so the probe is a sane relative step in the
-        // *physical* parameter, not the transformed coordinate -- see
-        // fdjac2_step's docstring.
-        const double h = fdjac2_step(temp, static_cast<unsigned int>(j), eps);
+        const std::size_t col = static_cast<std::size_t>(j) * ldfjac;
+        double h = eps * std::fabs(temp);
+        if (h == 0.0) h = eps;
+        if (has_bound[j]) {
+          // Never outside the box, where the model may not exist: at an upper
+          // bound the difference is taken inwards.
+          if (temp == 0.0) h = eps * std::min(1.0, upper[j] - lower[j]);
+          if (temp + h > upper[j]) h = -h;
+          if (temp + h < lower[j])
+            h = upper[j] - temp > temp - lower[j] ? upper[j] - temp
+                                                  : lower[j] - temp;
+          h = (temp + h) - temp;  // the step the model sees
+        }
+        if (h == 0.0) {  // a box without width
+          std::fill(fjac.begin() + col, fjac.begin() + col + m, 0.0);
+          continue;
+        }
         x[j] = temp + h;
         std::vector<double> f = fvec;
-        if (!evaluate_internal(*xv, &f)) {
+        if (!evaluate_counted(*xv, &f)) {
           x[j] = temp;
           *fvecv = fvec;
           return -1;
         }
+        // The step is relative to the parameter, so that of one near zero can
+        // be lost in the rounding of the residuals: its column is then zero or
+        // noise and the fit stops where it is. Once more with the step of a
+        // parameter of size one.
+        const double wide = eps * std::min(1.0, upper[j] - lower[j]);
+        if (has_bound[j] && std::fabs(h) < wide) {
+          double change = 0.0;
+          for (int i = 0; i < m; ++i)
+            change += (f[i] - fvec[i]) * (f[i] - fvec[i]);
+          if (std::sqrt(change) <= 10.0 * MACHINE_EPS * fnorm) {
+            x[j] = temp + wide > upper[j] ? temp - wide : temp + wide;
+            h = x[j] - temp;
+            if (!evaluate_counted(*xv, &f)) {
+              x[j] = temp;
+              *fvecv = fvec;
+              return -1;
+            }
+          }
+        }
         x[j] = temp;
-        for (int i = 0; i < m; ++i)
-          fjac[static_cast<std::size_t>(j) * ldfjac + i] =
-              (f[i] - fvec[i]) / h;
+        for (int i = 0; i < m; ++i) fjac[col + i] = (f[i] - fvec[i]) / h;
       }
     }
 
-    qrfac(m, n, &fjac[0], ldfjac, &ipvt_[0], &wa1[0], &wa2[0], &wa3[0]);
+    // A parameter on a bound that the gradient pushes outwards is held there:
+    // its column leaves the problem. It is asked again in every iteration, and
+    // moves as soon as its gradient points inwards.
+    free_.clear();
+    for (int j = 0; j < n; ++j) {
+      const double* col = &fjac[static_cast<std::size_t>(j) * ldfjac];
+      gradient[j] = 0.0;
+      for (int i = 0; i < m; ++i) gradient[j] += col[i] * fvec[i];
+      if (bounded) {
+        norms[j] = enorm(m, col);
+        if ((x[j] <= lower[j] && gradient[j] > 0.0) ||
+            (x[j] >= upper[j] && gradient[j] < 0.0))
+          continue;
+      }
+      if (static_cast<int>(free_.size()) != j)
+        std::copy(col, col + m,
+                  &fjac[static_cast<std::size_t>(free_.size()) * ldfjac]);
+      free_.push_back(j);
+    }
+    nf = static_cast<int>(free_.size());
+    ipvt_.assign(nf, 0);
+    if (nf == 0) {  // every parameter is held: nothing is left to improve
+      info = 4;
+      break;
+    }
+
+    qrfac(m, nf, &fjac[0], ldfjac, &ipvt_[0], &wa1[0], &wa2[0], &wa3[0]);
+    if (!bounded)
+      for (int j = 0; j < n; ++j) norms[j] = wa2[j];
 
     if (iter == 1) {
       if (internal_scaling) {
         for (int j = 0; j < n; ++j)
-          diag[j] = (wa2[j] == 0.0) ? 1.0 : wa2[j];
+          diag[j] = (norms[j] == 0.0) ? 1.0 : norms[j];
       }
       for (int j = 0; j < n; ++j) wa3[j] = diag[j] * x[j];
       xnorm = enorm(n, &wa3[0]);
-      delta = factor_ * xnorm;
+      // MINPACK's 100 lets the first step go a hundred times the length of the
+      // start. In a box such a step ends on several bounds at once, the linear
+      // model of the start decides on which, and the fit goes on from that
+      // corner: a decay of two lifetimes started with its amplitude 20 % off
+      // then shifted the instrument response instead of finding its scatter.
+      const double length =
+          parameter_length(x, diag, lower, upper, bounded, xnorm);
+      delta = (bounded ? std::min(factor_, 1.0) : factor_) * length;
       if (delta == 0.0) delta = factor_;
+      if (bounded && internal_scaling) {
+        // A parameter the start hardly depends on -- the lifetime of a species
+        // of amplitude zero -- has a column near zero and would be free to go
+        // anywhere in the first step. It may go ten times its size.
+        for (int j = 0; j < n; ++j) {
+          if (!has_bound[j]) continue;
+          const double size = parameter_size(x[j], lower[j], upper[j]);
+          if (size > 0.0)
+            diag[j] = std::max(diag[j], p1 * length / size);
+        }
+      }
     }
 
     // Q^T fvec, its first n components into qtf.
     for (int i = 0; i < m; ++i) wa4[i] = fvec[i];
-    for (int j = 0; j < n; ++j) {
-      const std::size_t col = static_cast<std::size_t>(j) * ldfjac;
-      if (fjac[col + j] != 0.0) {
-        double sum = 0.0;
-        for (int i = j; i < m; ++i) sum += fjac[col + i] * wa4[i];
-        const double temp = -sum / fjac[col + j];
-        for (int i = j; i < m; ++i) wa4[i] += fjac[col + i] * temp;
-      }
-      fjac[col + j] = wa1[j];
+    apply_qt(m, nf, &fjac[0], ldfjac, &wa4[0]);
+    for (int j = 0; j < nf; ++j) {
+      fjac[static_cast<std::size_t>(j) * ldfjac + j] = wa1[j];
       qtf[j] = wa4[j];
     }
 
     // The norm of the scaled gradient.
     double gnorm = 0.0;
     if (fnorm != 0.0) {
-      for (int j = 0; j < n; ++j) {
+      for (int j = 0; j < nf; ++j) {
         const int l = ipvt_[j];
         if (wa2[l] == 0.0) continue;
         double sum = 0.0;
@@ -1080,25 +1250,56 @@ int FitMinimizer::lmdif(std::vector<double>* xv, std::vector<double>* fvecv) {
     if (gnorm <= gtol_) info = 4;
     if (info != 0) break;
 
-    if (internal_scaling)
-      for (int j = 0; j < n; ++j) diag[j] = std::max(diag[j], wa2[j]);
+    if (internal_scaling) {
+      // MINPACK keeps the largest column seen. The scale of a parameter with a
+      // bound may halve in every iteration: at a bound a column can be orders
+      // of magnitude larger than anywhere else (the counts of a Poisson decay
+      // near amplitude zero), and that scale would hold the parameter back for
+      // the rest of the fit.
+      for (int j = 0; j < n; ++j) {
+        if (has_bound[j] && norms[j] > 0.0) diag[j] *= p5;
+        diag[j] = std::max(diag[j], norms[j]);
+      }
+      if (bounded) {
+        for (int j = 0; j < n; ++j) wa3[j] = diag[j] * x[j];
+        xnorm = enorm(n, &wa3[0]);
+      }
+    }
+
+    for (int k = 0; k < nf; ++k) free_diag[k] = diag[free_[k]];
+    model.free = free_;
+    model.r = &fjac[0];
+    model.ldr = ldfjac;
+    model.ipvt = &ipvt_[0];
+    model.qtf = &qtf[0];
+    model.diag = &free_diag[0];
+    model.lower = &lower[0];
+    model.upper = &upper[0];
+
+    at_jacobian = *xv;
+    model.x = &at_jacobian[0];
+    const double fnorm_jacobian = fnorm;
 
     double actred = 0.0, prered = 0.0, ratio = 0.0;
     for (;;) {  // inner loop
-      lmpar(n, &fjac[0], ldfjac, &ipvt_[0], &diag[0], &qtf[0], delta, &par,
-            &wa1[0], &wa2[0], &wa3[0], &wa4[0]);
+      lmpar(nf, &fjac[0], ldfjac, &ipvt_[0], &free_diag[0], &qtf[0], delta,
+            &par, &wa1[0], &sdiag[0], &wa3[0], &wa4[0]);
       // The direction p, the trial point x + p, and the norm of p.
-      for (int j = 0; j < n; ++j) {
-        wa1[j] = -wa1[j];
-        wa2[j] = x[j] + wa1[j];
-        wa3[j] = diag[j] * wa1[j];
+      for (int k = 0; k < nf; ++k) p[k] = -wa1[k];
+      const bool stopped =
+          bounded && stop_at_bounds(model, delta, par, true, &p[0], &target[0]);
+      for (int j = 0; j < n; ++j) trial[j] = x[j];
+      for (int k = 0; k < nf; ++k) {
+        const int j = free_[k];
+        trial[j] = x[j] + p[k];
+        if (stopped && !std::isnan(target[k])) trial[j] = target[k];
+        scaled[k] = free_diag[k] * p[k];
       }
-      const double pnorm = enorm(n, &wa3[0]);
+      const double pnorm = enorm(nf, &scaled[0]);
       if (iter == 1) delta = std::min(delta, pnorm);
 
-      for (int j = 0; j < n; ++j) trial[j] = wa2[j];
       std::vector<double> ftrial = fvec;
-      if (!evaluate_internal(trial, &ftrial)) {
+      if (!evaluate_counted(trial, &ftrial)) {
         *fvecv = fvec;
         return -1;
       }
@@ -1109,24 +1310,31 @@ int FitMinimizer::lmdif(std::vector<double>* xv, std::vector<double>* fvecv) {
         const double t = fnorm1 / fnorm;
         actred = 1.0 - t * t;
       }
-      // The scaled predicted reduction and directional derivative.
-      for (int j = 0; j < n; ++j) wa3[j] = 0.0;
-      for (int j = 0; j < n; ++j) {
-        const double temp = wa1[ipvt_[j]];
-        for (int i = 0; i <= j; ++i)
-          wa3[i] += fjac[static_cast<std::size_t>(j) * ldfjac + i] * temp;
+      // The scaled predicted reduction and directional derivative. MINPACK's
+      // short form holds for the step `lmpar` solved for, not for one that was
+      // stopped at a bound.
+      const double temp1 = linear_change(model, &p[0]) / fnorm;
+      double dirder;
+      if (stopped) {
+        dirder = 0.0;
+        for (int k = 0; k < nf; ++k)
+          dirder += gradient[free_[k]] / fnorm * (p[k] / fnorm);
+        prered = -(2.0 * dirder + temp1 * temp1);
+        ratio = (prered > 0.0) ? actred / prered : 0.0;
+      } else {
+        const double temp2 = (std::sqrt(par) * pnorm) / fnorm;
+        prered = temp1 * temp1 + temp2 * temp2 / p5;
+        dirder = -(temp1 * temp1 + temp2 * temp2);
+        ratio = (prered != 0.0) ? actred / prered : 0.0;
       }
-      const double temp1 = enorm(n, &wa3[0]) / fnorm;
-      const double temp2 = (std::sqrt(par) * pnorm) / fnorm;
-      prered = temp1 * temp1 + temp2 * temp2 / p5;
-      const double dirder = -(temp1 * temp1 + temp2 * temp2);
-      ratio = (prered != 0.0) ? actred / prered : 0.0;
 
       // Update the step bound.
       if (ratio <= p25) {
         double temp;
         if (actred >= 0.0) {
           temp = p5;
+        } else if (stopped && dirder >= 0.0) {
+          temp = p1;  // not a descent direction any more
         } else {
           temp = p5 * dirder / (dirder + p5 * actred);
         }
@@ -1140,11 +1348,11 @@ int FitMinimizer::lmdif(std::vector<double>* xv, std::vector<double>* fvecv) {
 
       if (ratio >= p0001) {  // successful iteration
         for (int j = 0; j < n; ++j) {
-          x[j] = wa2[j];
-          wa2[j] = diag[j] * x[j];
+          x[j] = trial[j];
+          wa3[j] = diag[j] * x[j];
         }
         fvec = ftrial;
-        xnorm = enorm(n, &wa2[0]);
+        xnorm = enorm(n, &wa3[0]);
         fnorm = fnorm1;
         ++iter;
       }
@@ -1167,15 +1375,23 @@ int FitMinimizer::lmdif(std::vector<double>* xv, std::vector<double>* fvecv) {
       if (info != 0) break;
       if (ratio >= p0001) break;  // repeat the outer loop
     }
-    if (info != 0) break;
+    if (info != 0) {
+      // MINPACK's tests ask whether the last step was small, not why. A step is
+      // also small when the trust region has collapsed far from the optimum.
+      relative_offset_ =
+          relative_offset(model, gradient, fnorm_jacobian, m,
+                          parameter_length(x, diag, lower, upper, bounded, xnorm));
+      if (info >= 1 && info <= 3 && relative_offset_ > MAX_RELATIVE_OFFSET)
+        info = STOPPED_SHORT;
+      break;
+    }
   }
 
-  // R, in external-free form: the upper n x n triangle of fjac, which is
-  // what `covar` consumes.
-  r_.assign(static_cast<std::size_t>(n) * n, 0.0);
-  for (int j = 0; j < n; ++j)
-    for (int i = 0; i <= j && i < n; ++i)
-      r_[static_cast<std::size_t>(j) * n + i] =
+  // The upper nf x nf triangle of fjac, which is what `covar` consumes.
+  r_.assign(static_cast<std::size_t>(nf) * nf, 0.0);
+  for (int j = 0; j < nf; ++j)
+    for (int i = 0; i <= j; ++i)
+      r_[static_cast<std::size_t>(j) * nf + i] =
           fjac[static_cast<std::size_t>(j) * ldfjac + i];
 
   *fvecv = fvec;
@@ -1242,10 +1458,44 @@ std::string FitMinimizer::get_message() const {
         << " is too small, the residuals are orthogonal to the columns of the "
            "Jacobian to machine precision.";
       return m.str();
+    case STOPPED_SHORT:
+      m << "Stopped, but not at an optimum: the steps became too small while "
+           "the linear model still promises an improvement (relative offset "
+        << relative_offset_ << ", at most " << MAX_RELATIVE_OFFSET
+        << " at an optimum). Start again from here.";
+      return m.str();
     default:
       return "Unknown error.";
   }
 }
+
+std::vector<int> FitMinimizer::get_active_bounds() const {
+  std::vector<int> active(x_.size(), 0);
+  for (std::size_t j = 0; j < x_.size(); ++j) {
+    if (!is_unbounded(lower_[j]) && x_[j] <= lower_[j]) active[j] = -1;
+    else if (!is_unbounded(upper_[j]) && x_[j] >= upper_[j]) active[j] = 1;
+  }
+  return active;
+}
+
+std::string FitMinimizer::describe_active_bounds() const {
+  const std::vector<int> active = get_active_bounds();
+  const std::vector<std::string> names = get_parameter_names();
+  std::ostringstream out;
+  const char* separator = "";
+  for (std::size_t j = 0; j < active.size(); ++j) {
+    if (active[j] == 0) continue;
+    out << separator;
+    if (j < names.size() && !names[j].empty()) out << names[j];
+    else out << "parameter " << j;
+    out << (active[j] < 0 ? " at its lower bound " : " at its upper bound ")
+        << x_[j];
+    separator = ", ";
+  }
+  return out.str();
+}
+
+double FitMinimizer::get_relative_offset() const { return relative_offset_; }
 
 std::vector<double> FitMinimizer::get_covariance() const { return covariance_; }
 
@@ -1271,6 +1521,10 @@ std::vector<double> FitMinimizer::jacobian_impl(const std::vector<double>& x,
   std::vector<double> xp = x;
   for (int k = 0; k < n; ++k) {
     double step = epsilon * std::max(std::fabs(x[k]), floor);
+    // Inwards at an upper bound; the model may not exist beyond it.
+    if (!is_unbounded(upper_[k]) && x[k] + step > upper_[k] &&
+        (is_unbounded(lower_[k]) || x[k] - step >= lower_[k]))
+      step = -step;
     // Round the step to an exactly representable difference, so the divisor
     // below is the step the objective actually saw. `approx_grad` does the
     // same, and without it the gradient is wrong in the last digits for
@@ -1320,11 +1574,13 @@ std::vector<double> FitMinimizer::compute_jacobian(const std::vector<double>& x,
 }
 
 std::vector<double> FitMinimizer::covariance_from_jacobian(
-    const std::vector<double>& jac, std::size_t m) {
+    const std::vector<double>& jac, std::size_t m,
+    const std::vector<int>& at_bound) {
   const int n = static_cast<int>(ndim_);
   covariance_parameters_.clear();
   std::vector<int> kept;
   for (int k = 0; k < n; ++k) {
+    if (at_bound[k] != 0) continue;
     double ss = 0.0;
     for (std::size_t i = 0; i < m; ++i) {
       const double v = jac[k * m + i];
@@ -1363,7 +1619,7 @@ std::vector<double> FitMinimizer::compute_covariance_at(
   const std::vector<double> f0 = evaluate_external(x);
   if (f0.empty()) return std::vector<double>();
   return covariance_from_jacobian(jacobian_impl(x, f0, epsilon, floor),
-                                  f0.size());
+                                  f0.size(), std::vector<int>(ndim_, 0));
 }
 
 std::vector<double> FitMinimizer::compute_covariance(double epsilon,
@@ -1382,7 +1638,7 @@ std::vector<double> FitMinimizer::compute_covariance(double epsilon,
   if (f0.empty()) f0 = evaluate_external(x_);
   if (f0.empty()) return std::vector<double>();
   return covariance_from_jacobian(jacobian_impl(x_, f0, epsilon, floor),
-                                  f0.size());
+                                  f0.size(), get_active_bounds());
 }
 
 std::vector<int> FitMinimizer::get_covariance_parameters() const {
@@ -1397,6 +1653,8 @@ std::string FitMinimizer::describe() const {
       << "evaluations    : " << n_evaluations_ << "\n"
       << "status         : " << status_ << " (" << get_message() << ")\n"
       << "chi2           : " << chi2_ << "\n";
+  const std::string bounds = describe_active_bounds();
+  if (!bounds.empty()) out << "at a bound     : " << bounds << "\n";
   return out.str();
 }
 

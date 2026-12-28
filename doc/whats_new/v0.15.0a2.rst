@@ -36,6 +36,13 @@ What changes for you
 
 Coming from 0.15.0a1:
 
+* **A fit reaches an optimum on a bound.** When the best value of a parameter was at one
+  of its bounds, :class:`FitMinimizer` needed very many steps, or stopped before the
+  optimum and reported that it had converged; a start that differed in the last digit
+  could end at another chi-square. Fits in which a parameter came near a bound, such as an
+  r0 at 0.4 or a scatter fraction at 0, can now give a smaller chi-square and other
+  parameters. Repeat them. Fits without bounds take the same steps as before. As with
+  every local minimizer, a fit can still end in another minimum: try several starts.
 * **Accessible volumes, and every distance computed from them, change.** The
   defaults, the obstacle radii and the search along the linker are new (see
   `Changed`_). For the pair of dyes on hGBP1 in the first notebook of the workshop
@@ -219,6 +226,14 @@ caller includes ``IMP/bff/<theme>/<Header>.h``.
 
 **Fixes in every build**
 
+* :class:`FitMinimizer` reaches an optimum on a bound. It fitted in transformed
+  parameters (a sine), which have no slope at a bound. Now it fits in the parameters
+  themselves and holds one on its bound as long as chi-square falls only beyond it. A
+  start on a bound does not stay there.
+* :class:`FitMinimizer` no longer says that it converged when it did not. If the steps
+  become too small while chi-square could still fall, the fit goes on once with the
+  smallest difference step. If that does not help either, ``run()`` returns the new
+  status 9, with a message.
 * :class:`PhotophysicsAnisotropySpectrumNode` with ``l1`` or ``l2`` other than
   zero and ``g`` other than one gave wrong decays (up to 11 % in VH for ``l1``
   and ``l2`` up to 0.1), and an anisotropy that did not invert. It now computes
@@ -300,6 +315,14 @@ Changed
 
 * The weights of :class:`PolymerDistances` sum to 1, as those of the other distance nodes
   do. ``set_normalize_weights(False)`` gives the values of the chain formula itself.
+* ``FitMinimizer``: a parameter that ends on its bound has the error NaN, and NaN in its
+  row and column of the covariance. The errors of the others are those with this
+  parameter fixed. A parameter without any effect on the model has the error NaN, too; it
+  had 0. The status 9 is new. ``get_active_bounds()`` and ``describe_active_bounds()``
+  tell which parameters are on a bound, ``get_relative_offset()`` how far from the
+  optimum the fit stopped.
+* ``FitMinimizer`` with bounds counts a ``factor`` above 1 as 1: the first step is at most
+  as long as the vector of the start values.
 
 Known gaps in this alpha
 ------------------------

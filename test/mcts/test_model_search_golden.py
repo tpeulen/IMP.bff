@@ -12,6 +12,7 @@ intended, and read the diff before committing it.
 
 from __future__ import annotations
 
+import itertools
 import json
 import pathlib
 import sys
@@ -84,16 +85,24 @@ def test_the_ranking_is_the_contract(name):
     but their *order* is ordinal and has to hold outright: a port, a rebuild
     or another platform may move a reward by parts in ten thousand and must
     never move the answer.
+
+    Two topologies can tie. The FCS curves carry no noise, so a second species
+    and a relaxation, each two parameters more than needed, both fit them
+    exactly and have the same score. Rounding decides which of them is first.
     """
     golden = _golden(name)
     record = _characterize.characterize(_fixtures.FIXTURES[name]())
 
-    def ranking(source):
-        scores = {source["root"]["structure"]: source["root"]["reward"]}
-        scores.update({k: v["reward"] for k, v in source["structures"].items()})
-        return sorted(scores, key=scores.get, reverse=True)
+    def scores(source):
+        found = {source["root"]["structure"]: source["root"]["reward"]}
+        found.update({k: v["reward"] for k, v in source["structures"].items()})
+        return found
 
-    assert ranking(record) == ranking(golden)
+    expected, found = scores(golden), scores(record)
+    assert set(found) == set(expected)
+    for better, worse in itertools.permutations(expected, 2):
+        if expected[better] - expected[worse] > 1e-6:
+            assert found[better] > found[worse], (better, worse)
 
 
 @pytest.mark.parametrize("name", sorted(_fixtures.FIXTURES))

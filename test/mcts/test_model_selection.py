@@ -96,13 +96,13 @@ def test_the_criterion_must_be_one_that_exists():
 def test_goodness_of_fit_is_a_separate_question_from_the_comparison():
     """A model can win its family and still describe the data badly.
 
-    Reduced chi-square answers that one, and near one is the expectation.
+    Reduced chi-square answers that one. Near one is the expectation for data
+    with noise; these are the curve of the model itself, so it is zero.
     """
     problem = _fixtures.fcs_analytical()
     problem.get_initial_state()
     reduced = problem.get_last_reduced_chi2()
-    assert np.isfinite(reduced)
-    assert 0.0 < reduced < 10.0
+    assert 0.0 <= reduced < 1e-6
 
 
 def test_the_penalty_is_what_the_criterion_says_it_is():

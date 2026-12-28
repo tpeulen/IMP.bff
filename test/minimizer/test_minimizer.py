@@ -129,17 +129,12 @@ class LeastsqboundParityTests(unittest.TestCase):
     """The same answer as the optimiser being replaced, not merely a good one.
 
     **How exact the bar can be depends on the bounds, and this is measured,
-    not assumed.** With no bounds the transform is the identity, both sides
-    run the same arithmetic on the same numbers, and the *whole trajectory*
-    is reproduced -- every evaluation point, and the same evaluation count.
-    With bounds it cannot be: `leastsqbound` maps coordinates with numpy's
-    `sin`/`arcsin` and this maps them with libm's, the two disagree in the
-    last bit (`i2e(e2i(x))` round-trips to a difference of 2.2e-16 here), and
-    twenty-odd Levenberg-Marquardt iterations amplify one ulp to about 1e-7
-    in the answer -- which is inside `xtol = 1.49e-8` *relative*, i.e. inside
-    the optimiser's own idea of converged. scipy's answer moves by the same
-    amount when the bounds are merely respelled. So the bounded bar is
-    agreement to the convergence tolerance, and the unbounded bar is exact.
+    not assumed.** With no bounds both sides run the same arithmetic on the
+    same numbers, and the *whole trajectory* is reproduced -- every evaluation
+    point, and the same evaluation count. With bounds the way is another one:
+    `leastsqbound` fits in transformed parameters, this in the parameters
+    themselves. So the bounded bar is agreement to the convergence tolerance,
+    and the unbounded bar is exact.
     """
 
     #: Off the model's permutation-symmetry ridge. A sum of exponentials
@@ -811,10 +806,9 @@ if __name__ == "__main__":
 # ------------------------------------------------------ a start on a bound
 
 def test_a_parameter_started_on_its_bound_is_still_fitted():
-    """The bound transform is stationary on a bound, so the Jacobian column of a
-    parameter started there is exactly zero. A TCSPC fit with its scatter
-    fraction started at 0 stalled at maxfev (chi2 613.8, status 5) where the
-    optimum is 568.4; such a start is now moved a hair into the box."""
+    """In transformed parameters the Jacobian column of a parameter on its bound
+    is exactly zero. A TCSPC fit with its scatter fraction started at 0 stalled
+    at maxfev (chi2 613.8, status 5) where the optimum is 568.4."""
     import pytest
     n, dt, period = 512, 0.032, 12.5
     x = np.arange(n) * dt

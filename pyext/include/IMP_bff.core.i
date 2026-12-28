@@ -1207,6 +1207,9 @@ IMP_SWIG_VALUE(IMP::bff, ModelSearchPolicyTraining, ModelSearchPolicyTrainings);
         status = property(lambda self: self.get_status())
         cancelled = property(lambda self: self.get_cancelled())
         message = property(lambda self: self.get_message())
+        active_bounds = property(
+            lambda self: [int(v) for v in self.get_active_bounds()])
+        relative_offset = property(lambda self: self.get_relative_offset())
         n_evaluations = property(
             lambda self: self.get_number_of_evaluations())
         errors = property(lambda self: np.asarray(self.get_errors()))
@@ -1227,7 +1230,8 @@ IMP_SWIG_VALUE(IMP::bff, ModelSearchPolicyTraining, ModelSearchPolicyTrainings);
             the ``k`` parameters it is over. ``k`` is short of the parameter
             count when a parameter does not move the objective, which is
             chisurf's ``important_parameters`` and is why the two come back
-            together rather than the matrix alone.
+            together rather than the matrix alone. A parameter that ended on a
+            bound is left out as well, see ``active_bounds``.
 
             ``epsilon = 0`` means ``sqrt(machine eps)`` and ``floor = 0``
             means 1.0, i.e. chisurf's ``approx_grad`` step. See
