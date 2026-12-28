@@ -32,7 +32,7 @@ Reasons in the Linux IMP job, which has the most (run of 2026-12-25, 389 skipped
 | Reason | Tests | What it would take |
 |---|---|---|
 | no pocketfft, no cereal: compiled C++ drivers | 126 | done 2026-12-28: they use IMP.bff's own copy and the environment's cereal, on Linux and macOS |
-| `../tttrlib` not checked out: copies compared with their originals | 9 | done 2026-12-28 in the Linux IMP job. A change of a copied file in tttrlib's dev, a comment too, then fails here |
+| `../tttrlib` not checked out: copies compared with their originals | 9 | done 2026-12-28 in the Linux IMP job, at the commit the copies come from (`TTTRLIB_COMMIT` in the workflow). What tttrlib's dev changed since is a note on the run's page |
 | `../mmfdb` not checked out: the compiled dictionary terms against the dictionary | 46 | a sparse checkout of `src/mmfdb/data` (public repository) |
 | Python package gguf | 45 | the package in the test environment |
 | Python packages torch, onnx, mdtraj, mrcfile, statsmodels, scikit-learn, safetensors | about 25 | the packages; torch is large |

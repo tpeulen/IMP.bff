@@ -23,6 +23,7 @@ The direction is one-way; tttrlib is the source. Never edit the copies.
 import hashlib
 import json
 import os
+import re
 import unittest
 
 import IMP
@@ -39,6 +40,8 @@ class Tests(IMP.test.TestCase):
     # hardcoded directory because the copies do not all come from `math`:
     # DecayConvolution.h is the spectroscopy module's, and while it said in
     # its own header that it was "kept in step", nothing checked that it was.
+    # The commit they were copied from is TTTRLIB_COMMIT in the CI workflow,
+    # which checks tttrlib out at it.
     VENDORED = {
         "Dual.h": ("math",),
         "GradVec.h": ("math",),
@@ -97,6 +100,15 @@ class Tests(IMP.test.TestCase):
         if not os.path.exists(theirs):
             self.skipTest("../tttrlib is not checked out; cannot compare")
         self.assertEqual(_sha(ours), _sha(theirs), f"{ours} differs from tttrlib's; refresh with `cp {theirs} {ours}`")
+
+    def test_one_commit_is_named_for_the_copies(self):
+        """The CI workflow compares with one tttrlib commit; the note beside pocketfft names the same."""
+        repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(repo, ".github", "workflows", "ci.yml"), encoding="utf-8") as fh:
+            commits = re.findall(r"^  TTTRLIB_COMMIT: ([0-9a-f]{40})$", fh.read(), re.M)
+        self.assertEqual(len(commits), 1)
+        with open(os.path.join(repo, "thirdparty", "pocketfft", "VENDORING.md"), encoding="utf-8") as fh:
+            self.assertIn(commits[0], fh.read())
 
     def test_registry_accessors_match_tttrlib_when_the_checkout_is_present(self):
         """IMP.bff.registry()/describe()/resolve() are tttrlib's registry_access.py (PRD-147 A2)."""

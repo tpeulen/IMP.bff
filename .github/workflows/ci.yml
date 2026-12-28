@@ -26,6 +26,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # The tttrlib commit the copied files come from (test/test_vendored_headers.py
+  # lists them, thirdparty/pocketfft/VENDORING.md names the same commit). Change
+  # it together with a copy.
+  TTTRLIB_COMMIT: 7bf36931341cb02a9070c2a2bf0a926977a1aba6
+
 # One run per branch/PR. Without this every push queues a fresh copy of the
 # whole matrix behind the last one, and a fix waits on results nobody wants
 # any more. main and tags are exempt: a release build has to finish even if
@@ -284,21 +290,24 @@ jobs:
             "$conda_exe" create -y -n bff-test --strict-channel-priority \
               -c ./imp-bld -c conda-forge \
               imp pytest ihm scipy nbformat nbclient ipykernel matplotlib biopython \
-              swig cxx-compiler cereal eigen && break
+              swig cxx-compiler cereal eigen pytest-xdist && break
             [ "$attempt" -lt 3 ] || exit 1
             echo "retrying test env creation (attempt $attempt failed)"
             sleep 10
           done
 
-      # Some headers here are copies of tttrlib's; the tests compare them with
-      # ../tttrlib. The sources are enough, and one system is enough.
+      # Some files here are copies of tttrlib's; the tests compare them with
+      # ../tttrlib, checked out at the commit they were copied from. The sources
+      # are enough, and one system is enough.
       - name: Check out tttrlib beside this repository (Linux)
         if: runner.os == 'Linux'
         run: |
           beside="$(dirname "$GITHUB_WORKSPACE")/tttrlib"
-          test -d "$beside" || git clone --depth 1 --branch dev --filter=blob:none --sparse \
-            https://github.com/tpeulen/tttrlib "$beside"
+          git init -q "$beside"
+          git -C "$beside" config remote.origin.url https://github.com/tpeulen/tttrlib
           git -C "$beside" sparse-checkout set modules ext/python thirdparty/pocketfft
+          git -C "$beside" fetch -q --depth 1 --filter=blob:none origin "$TTTRLIB_COMMIT"
+          git -C "$beside" checkout -q FETCH_HEAD
           git -C "$beside" log -1 --format='tttrlib %h %ad %s'
 
       # Only test_*.py is the maintained fast integration gate. medium_test_*.py
@@ -339,10 +348,14 @@ jobs:
           os.environ["IMP_EXAMPLE_DATA"] = str(fixture_root)
 
           # One pytest process per directory: a crash in compiled code ends
-          # that process, and the other directories still report.
+          # that process, and the other directories still report. The tests
+          # that compile a C++ program first take minutes each and share
+          # nothing, so they run side by side, one file per core.
+          compiled = "tests that compile a program"
           groups = {}
           for p in sorted(Path("test").rglob("test_*.py")):
-              groups.setdefault(p.parent.as_posix(), []).append(str(p))
+              own = "run_driver(" in p.read_text(encoding="utf-8")
+              groups.setdefault(compiled if own else p.parent.as_posix(), []).append(str(p))
           if not groups:
               print("No matching fast tests found under test/")
               sys.exit(1)
@@ -351,7 +364,9 @@ jobs:
           failed = []
           for name, tests in groups.items():
               print(f"::group::{name}", flush=True)
-              code = subprocess.call([sys.executable, "-m", "pytest", *tests, "-v"])
+              side_by_side = ["-n", str(os.cpu_count()), "--dist", "loadfile", "--durations=15"]
+              code = subprocess.call([sys.executable, "-m", "pytest", *tests, "-v",
+                                      *(side_by_side if name == compiled else [])])
               print("::endgroup::", flush=True)
               # 5: every file of the directory was skipped as a whole
               if code not in (0, 5):
@@ -360,6 +375,22 @@ jobs:
           print("failed: " + (", ".join(failed) or "none"))
           sys.exit(1 if failed else 0)
           PY
+
+      # A note, never a failure: whether tttrlib has changed a copied file since.
+      - name: Compare the copies with tttrlib's newest dev (note only)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          beside="$(dirname "$GITHUB_WORKSPACE")/tttrlib"
+          git -C "$beside" fetch -q --depth 1 --filter=blob:none origin dev
+          git -C "$beside" checkout -q FETCH_HEAD
+          git -C "$beside" log -1 --format='tttrlib dev %h %ad %s'
+          "$CONDA/bin/conda" run -n bff-test --no-capture-output python -m pytest -q \
+            -k "tttrlib and (match or drifted)" test/test_vendored_headers.py \
+            test/decay/test_decay_convolution_copy_is_identical.py \
+            test/photophysics/test_orientation_random_copy_is_identical.py \
+            || echo "::notice title=tttrlib has changed a copied file::see the log of this step; copy the file again and set TTTRLIB_COMMIT"
 
       - uses: actions/upload-artifact@v4
         with:

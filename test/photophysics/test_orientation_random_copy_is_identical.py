@@ -29,7 +29,7 @@ no single upstream file to hash against.
 
 Skipped, not failed, when the sibling checkout is absent: a release tarball
 cannot run this, and should not be reported as broken for it. The CI checks
-tttrlib out beside this repository on Linux.
+tttrlib out beside this repository on Linux, at the commit of the copies.
 """
 
 import hashlib

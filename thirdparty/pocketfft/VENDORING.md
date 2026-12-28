@@ -18,5 +18,6 @@ no installed public header needs it.
 
 The tests in `test/decay` compile their programs with this copy.
 
-Update: copy the header from tttrlib again and record the tttrlib commit here;
-`test/test_vendored_headers.py` compares the two.
+Update: copy the header from tttrlib again and record the tttrlib commit here
+and as `TTTRLIB_COMMIT` in `.github/workflows/ci.yml`; `test/test_vendored_headers.py`
+compares the two files, in CI with that commit of tttrlib.
