@@ -254,6 +254,10 @@ caller includes ``IMP/bff/<theme>/<Header>.h``.
   of a channel has half as many components as before.
 * The grid diffusion no longer moves to the GPU, and to single precision,
   because ``wgpu`` is installed. See ``enable_gpu`` below.
+* A ``.pto`` container keeps its last saved state until the next one is complete. If a
+  program died while it wrote, or another one opened the file at that moment, objects
+  were found without their tags, or not at all. Not covered are a loss of power and the
+  data of an object that is written over in its place (ptolib v0.3.2-37).
 * The pile-up correction in the twelve decay descriptions of
   :class:`ModelSearchSpec` that have one uses the scalar ``t_decay``, in seconds. The
   scalar ``measurement_time`` is gone, see below.
