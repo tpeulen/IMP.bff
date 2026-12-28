@@ -234,7 +234,12 @@ IMPBFFEXPORT std::vector<double> transfer_kinetics_spectrum_kinds(
 #endif  // SWIG
 
 //! Initial populations `(pi_A, pi_B, pi_AB)` from pure fractions, as ChiSurf's PDDEM.
-/*! `pi_A = pA (1 - pB) / (1 - pA pB)`, `pi_B` likewise, `pi_AB = 1 - pi_A - pi_B`. */
+/*! \p pure_a is the probability that a molecule's site B is empty, so that A has
+    no partner, and \p pure_b that site A is empty; the two sites are labelled
+    independently. Of the molecules with at least one dye,
+    `pi_A = pA (1 - pB) / (1 - pA pB)` carry A alone, `pi_B` likewise, and
+    `pi_AB = 1 - pi_A - pi_B` both. pi_A is therefore not pA: with pA = pB = 0.2,
+    a sixth of the visible molecules carries A alone. */
 IMPBFFEXPORT std::vector<double> transfer_populations_from_pure_fractions(double pure_a,
                                                                           double pure_b);
 

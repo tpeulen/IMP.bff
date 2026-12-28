@@ -187,7 +187,7 @@
   },
   "reports": {
    "alpha_a": {
-    "label": "αA→B",
+    "label": "share of A in the emission",
     "function": "chisurf.core.fluorescence.fret.pddem:emission_share",
     "arguments": {
      "own": "#pddem.emission_a",
@@ -195,7 +195,7 @@
     }
    },
    "alpha_b": {
-    "label": "αB→A",
+    "label": "share of B in the emission",
     "function": "chisurf.core.fluorescence.fret.pddem:emission_share",
     "arguments": {
      "own": "#pddem.emission_b",
@@ -566,6 +566,7 @@
    "free": false
   },
   "pddem.pure_a": {
+   "_comment": "The probability that site B is empty, so that chromophore A has no partner. Not the share of such molecules among the visible ones, which is p_a (1 - p_b) / (1 - p_a p_b).",
    "name": "pureA",
    "initial": 0.0,
    "lower": 0.0,
@@ -574,6 +575,7 @@
    "free": false
   },
   "pddem.pure_b": {
+   "_comment": "The probability that site A is empty, so that chromophore B has no partner. Not the share of such molecules among the visible ones, which is p_b (1 - p_a) / (1 - p_a p_b).",
    "name": "pureB",
    "initial": 0.0,
    "lower": 0.0,
