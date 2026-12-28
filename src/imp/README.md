@@ -18,7 +18,7 @@ it wraps unless it is built against IMP.
 
 | header | source | is |
 |---|---|---|
-| `ProbeAccessibleVolumeDecorator.h` | `ProbeAccessibleVolumeDecorator.cpp` | the accessible-volume **decorator** on a labelled particle, the sampler over `IMP::Model`, and the doors that read a PDB with `IMP::atom` (`resample_av`, `get_av_from_structure`, `get_avs_for_structure`); the array door `get_av` is core |
+| `ProbeAccessibleVolumeDecorator.h` | `ProbeAccessibleVolumeDecorator.cpp` | the accessible-volume **decorator** on a labelled particle, and the sampler over `IMP::Model` (`resample_av`); the array door `get_av` and the doors that take a structure file (`get_av_from_structure`, `get_avs_for_structure`) are core |
 | `ProbeAccessibleVolumeOccupancyMap.h` | `ProbeAccessibleVolumeOccupancyMap.cpp` | the particle view of the core's `OccupancyGrid` raster, and the registry that shares one raster between volumes over the same particles |
 | `ProbeNetworkRestraint.h` | `ProbeNetworkRestraint.cpp` | an `IMP::Restraint` over a network of AVs |
 | `ProbeAccessibleVolumeMeanDistanceRestraint.h` | `ProbeAccessibleVolumeMeanDistanceRestraint.cpp` | an `IMP::Restraint` on the mean AV distance |

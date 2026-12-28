@@ -439,7 +439,8 @@ public:
      * @param[in] position2_name The name of the second dye position.
      * @param[in] forster_radius The Förster radius.
      * @param[in] distance_type The type of distance calculation.
-     * @return The model distance (or FRET efficiency) between the two dyes.
+     * @return The model distance (or FRET efficiency) between the two dyes;
+     *         NaN when one of the volumes is empty.
      */
     double get_model_distance(
             std::string position1_name,

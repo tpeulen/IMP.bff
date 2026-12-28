@@ -423,6 +423,9 @@ void run_screen(const ScreenArgs& a) {
                         num(e.ref_rmsd, 3).c_str(), e.path.c_str())
               << "\n";
   }
+  for (std::size_t i = 0; i < ranked.size(); ++i) {
+    if (!ranked[i].error.empty()) std::cerr << ranked[i].path << ": " << ranked[i].error << "\n";
+  }
   if (!a.pairs_csv.empty()) write_screening_pairs_csv(a.pairs_csv, ranked);
   if (!a.output_csv.empty()) {
     std::cout << "\n";

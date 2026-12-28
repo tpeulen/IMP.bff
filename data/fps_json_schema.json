@@ -438,7 +438,7 @@
         },
         "strip_mask": {
           "default": "",
-          "description": "Atoms removed as obstacles before this position's volume is computed, as a selection expression: 'chain A and resid 132 and not name CA+CB+C+N+O', or the same in the other spelling, 'chain A and resid 132 and not name CA CB C N O'. The document's own strip_mask, if it has one, is removed as well -- the two are a union, not an override. Empty means the default strip: the attachment residue's side chain minus the attachment atom.",
+          "description": "Atoms removed as obstacles before this position's volume is computed, as a selection expression: 'chain A and resid 132 and not name CA+CB+C+N+O', or the same in the other spelling, 'chain A and resid 132 and not name CA CB C N O'. The document's own strip_mask, if it has one, is removed as well -- the two are a union, not an override. Empty means the default strip: the attachment residue's side chain minus the attachment atom. 'none' removes nothing.",
           "type": "string",
           "x-dialects": [
             "flat"
@@ -1196,7 +1196,7 @@
           },
           "strip_mask": {
             "default": "",
-            "description": "Atoms removed as obstacles before this position's volume is computed, as a selection expression: 'chain A and resid 132 and not name CA+CB+C+N+O', or the same in the other spelling, 'chain A and resid 132 and not name CA CB C N O'. The document's own strip_mask, if it has one, is removed as well -- the two are a union, not an override. Empty means the default strip: the attachment residue's side chain minus the attachment atom.",
+            "description": "Atoms removed as obstacles before this position's volume is computed, as a selection expression: 'chain A and resid 132 and not name CA+CB+C+N+O', or the same in the other spelling, 'chain A and resid 132 and not name CA CB C N O'. The document's own strip_mask, if it has one, is removed as well -- the two are a union, not an override. Empty means the default strip: the attachment residue's side chain minus the attachment atom. 'none' removes nothing.",
             "type": "string",
             "x-dialects": [
               "flat"

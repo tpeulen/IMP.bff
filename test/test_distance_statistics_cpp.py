@@ -50,10 +50,11 @@ def test_matches_an_independent_numpy_reduction(n):
     np.testing.assert_allclose(got, _reference(d, w), rtol=1e-12, atol=1e-9)
 
 
-def test_zero_total_weight_gives_zeros_not_nan():
-    """A weightless sample has no statistics; it must not return NaN silently."""
-    got = IMP.bff.distance_sample_statistics(np.array([1.0, 2.0]), np.zeros(2), 52.0)
-    assert list(got) == [0.0, 0.0, 0.0, 0.0]
+def test_zero_total_weight_gives_no_number():
+    """A weightless sample, that of an empty volume, has no statistics. It gave zeros
+    until 2026-12-28, and a distance of 0 A is one that a score takes for real."""
+    for weights in (np.zeros(2), np.zeros(0)):
+        assert np.isnan(IMP.bff.distance_sample_statistics(np.array([1.0, 2.0]), weights, 52.0)).all()
 
 
 def test_delta_sample_has_zero_width_and_R_E_equals_the_distance():

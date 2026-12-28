@@ -1494,6 +1494,44 @@ inline void drop_source_obstruction(T *counts, const IMP::algebra::Vector3D &ori
     }
 }
 
+//! Take one stripped atom out of a window read from a shared raster.
+/*! As the attachment atom, every volume of a plan strips other atoms (its own
+    residue's side chain), so the shared raster has them all and each volume
+    subtracts its own. The test is the one `OccupancyGrid::add_sphere` counted
+    with, on the same lattice coordinates: what goes out is what went in.
+
+    \param[in,out] counts the window: cell `i` is lattice point `(k0 + i) * stride`
+    \param[in] k0,n the window's origin and edges, in cells
+    \param[in] stride 1, or every how many lattice points the window has a cell
+    \param[in] spacing the lattice spacing, A
+    \param[in] c,radius the atom, its radius with the raster's extra radius, A */
+template <typename T>
+inline void subtract_atom(T *counts, const int k0[3], const int n[3], int stride,
+                          double spacing, const IMP::algebra::Vector3D &c, double radius) {
+    if (radius <= 0.0) return;
+    const double r2 = radius * radius, cell = spacing * stride;
+    int a[3], b[3];
+    for (int d = 0; d < 3; ++d) {
+        a[d] = std::max(0, (int) std::ceil((c[d] - radius) / cell) - k0[d] - 1);
+        b[d] = std::min(n[d] - 1, (int) std::floor((c[d] + radius) / cell) - k0[d] + 1);
+        if (b[d] < a[d]) return;
+    }
+    for (int iz = a[2]; iz <= b[2]; ++iz) {
+        const double dz = (k0[2] + iz) * stride * spacing - c[2];
+        const double dz2 = dz * dz;
+        for (int iy = a[1]; iy <= b[1]; ++iy) {
+            const double dy = (k0[1] + iy) * stride * spacing - c[1];
+            const double dyz2 = dz2 + dy * dy;
+            if (r2 - dyz2 <= 0) continue;
+            T *row = counts + ((long) iz * n[1] + iy) * n[0];
+            for (int ix = a[0]; ix <= b[0]; ++ix) {
+                const double dx = (k0[0] + ix) * stride * spacing - c[0];
+                if (dyz2 + dx * dx < r2 && row[ix] > 0) row[ix] -= 1;
+            }
+        }
+    }
+}
+
 IMPBFF_END_NAMESPACE
 
 

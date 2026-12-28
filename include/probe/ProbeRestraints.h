@@ -106,6 +106,7 @@ public:
     }
 
     //! Weighted sum of the per-measurement chi-squared contributions.
+    /*! Infinity when a measured pair has an empty volume. */
     double evaluate() const;
 
     //! Model distance per measurement, keyed `"<av1>_<av2>"`.

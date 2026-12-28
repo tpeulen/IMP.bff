@@ -10,6 +10,7 @@
 #include <IMP/bff/probe/ProbeAccessibleVolumeBuilder.h>
 
 #include <IMP/bff/probe/DensityGrid.h>
+#include <IMP/bff/probe/FPS.h>
 #include <IMP/bff/probe/PathMap.h>
 #include <IMP/bff/probe/OccupancyGrid.h>
 #include <IMP/bff/fit/StripMask.h>
@@ -37,8 +38,10 @@
 #include <cstring>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <fstream>
 #include <map>
+#include <set>
 #include <tuple>
 #include <sstream>
 #include <string>
@@ -123,12 +126,37 @@ bool stat_key(const std::string& path, CacheKey* key) {
     return true;
 }
 
-std::map<CacheKey, std::vector<PDBAtomRecord> >& record_cache() {
-    static std::map<CacheKey, std::vector<PDBAtomRecord> > cache;
-    return cache;
-}
+//! What was read from the last few files, so that a file is read once for all
+//! of its positions and a trajectory's frames do not pile up.
+template <typename T>
+class RecentFiles {
+    typedef std::pair<CacheKey, std::shared_ptr<const T> > Entry;
+    std::vector<Entry> kept_;   // the most recent last
+    std::mutex mutex_;
 
-std::vector<PDBAtomRecord> parse_pdb_stream(std::istream& in, const std::string& path) {
+public:
+    //! What `read(path)` gives, or gave for this path, time and size.
+    template <typename Read>
+    std::shared_ptr<const T> get(const std::string& path, const Read& read) {
+        const std::size_t most = 8;
+        CacheKey key;
+        if (!stat_key(path, &key)) return std::make_shared<const T>(read(path));
+        std::lock_guard<std::mutex> lock(mutex_);
+        for (std::size_t i = 0; i < kept_.size(); ++i) {
+            if (kept_[i].first < key || key < kept_[i].first) continue;
+            std::rotate(kept_.begin() + static_cast<std::ptrdiff_t>(i),
+                        kept_.begin() + static_cast<std::ptrdiff_t>(i) + 1, kept_.end());
+            return kept_.back().second;
+        }
+        const std::shared_ptr<const T> value = std::make_shared<const T>(read(path));
+        if (kept_.size() >= most) kept_.erase(kept_.begin());
+        kept_.push_back(Entry(key, value));
+        return value;
+    }
+};
+
+std::vector<PDBAtomRecord> parse_pdb_stream(std::istream& in, const std::string& path,
+                                            bool first_model_only) {
     const std::map<int, double> radii = vdw_radii();
     const std::map<std::string, int>& numbers = element_numbers();
 
@@ -136,7 +164,13 @@ std::vector<PDBAtomRecord> parse_pdb_stream(std::istream& in, const std::string&
     std::string line;
     int model_records = 0;
     while (std::getline(in, line)) {
-        if (line.compare(0, 6, "MODEL ") == 0) {
+        const bool begins = line.compare(0, 6, "MODEL ") == 0;
+        // The end of the first model, also where a file leaves ENDMDL out.
+        if (first_model_only && !rows.empty() &&
+            (line.compare(0, 6, "ENDMDL") == 0 || (begins && model_records > 0))) {
+            break;
+        }
+        if (begins) {
             ++model_records;
             continue;
         }
@@ -202,10 +236,11 @@ std::vector<PDBAtomRecord> parse_pdb_stream(std::istream& in, const std::string&
     return rows;
 }
 
+template <bool first_model_only>
 std::vector<PDBAtomRecord> parse_pdb(const std::string& path) {
     std::ifstream in(path.c_str());
     if (!in) IMP_THROW("cannot open " << path, IOException);
-    return parse_pdb_stream(in, path);
+    return parse_pdb_stream(in, path, first_model_only);
 }
 
 }  // namespace avb
@@ -267,19 +302,11 @@ std::string element_symbol_from_pdb_line(const std::string& line) {
     return one;
 }
 
-std::vector<PDBAtomRecord> read_pdb_records(const std::string& pdb_path) {
-    avb::CacheKey key;
-    if (avb::stat_key(pdb_path, &key)) {
-        std::map<avb::CacheKey, std::vector<PDBAtomRecord> >& cache =
-                avb::record_cache();
-        std::map<avb::CacheKey, std::vector<PDBAtomRecord> >::const_iterator hit =
-                cache.find(key);
-        if (hit != cache.end()) return hit->second;
-        const std::vector<PDBAtomRecord> rows = avb::parse_pdb(pdb_path);
-        cache[key] = rows;
-        return rows;
-    }
-    return avb::parse_pdb(pdb_path);
+std::vector<PDBAtomRecord> read_pdb_records(const std::string& pdb_path,
+                                            bool first_model_only) {
+    static avb::RecentFiles<std::vector<PDBAtomRecord> > first, all;
+    return first_model_only ? *first.get(pdb_path, avb::parse_pdb<true>)
+                            : *all.get(pdb_path, avb::parse_pdb<false>);
 }
 
 namespace {
@@ -439,7 +466,7 @@ IMP::Pointer<PathMap> run_lattice_search(
         double r1, double r2, double r3, double h,
         double allowed_sphere_radius, int search_stencil,
         double contact_volume_thickness,
-        double contact_volume_trapped_fraction) {
+        double contact_volume_trapped_fraction, bool chain_weighting = false) {
     // 0 names no search: the process default (IMP_BFF_AV_LINK_SEARCH, else "fast")
     if (search_stencil == 0) search_stencil = av_default_search_stencil();
     // the effective parameters, as ProbeAccessibleVolumeDecorator::get_effective_* derive them
@@ -487,6 +514,9 @@ IMP::Pointer<PathMap> run_lattice_search(
     }
     IMP::Pointer<PathMap> map = sc.map;
     map->set_origin_fast(grid_origin);
+    // set for every volume: the map is the last volume's
+    map->set_linker_weighting(chain_weighting ? linker_weighting(linker_length)
+                                              : LinkerWeighting());
 
     // 1. the two occupancy rasters: half the linker width, and the dye radius.
     // Grid-aligned: the counts on the absolute lattice do not depend on the
@@ -640,10 +670,11 @@ ProbeAccessibleVolume get_av_lattice(
         double r1, double r2, double r3, double h,
         double allowed_sphere_radius, int search_stencil,
         double contact_volume_thickness,
-        double contact_volume_trapped_fraction) {
+        double contact_volume_trapped_fraction, bool chain_weighting) {
     IMP::Pointer<PathMap> map = run_lattice_search(spheres, source, source_radius, linker_length, linker_width,
                               r1, r2, r3, h, allowed_sphere_radius, search_stencil,
-                              contact_volume_thickness, contact_volume_trapped_fraction);
+                              contact_volume_thickness, contact_volume_trapped_fraction,
+                              chain_weighting);
     // the read-out: the density cube in (x, y, z) order, the cloud, the frame
     // -- straight from the search's arrays into what ProbeAccessibleVolume
     // keeps, and handed over without a copy (2026-12-01: the float cube, its
@@ -871,52 +902,120 @@ IMP::algebra::Vector3D av_position_radii(const std::string& position_json) {
             j.value("radius3", av3 ? AV_DEFAULT_AV3_RADIUS3 : 0.0));
 }
 
-//! The structure door's volume from records already read and stripped: the
-//! obstacles at IMP's radii times the scale, the attachment atom found (by
-//! chain, number, insertion code and name), the lattice search. Shared by
-//! #get_av_from_structure and #screen_fps_network.
-ProbeAccessibleVolume av_from_structure_records(
-        const std::vector<PDBAtomRecord>& rows, const std::string& chain, int resseq,
-        const std::string& insertion_code, const std::string& atom_name, double linker_length, double linker_width,
-        double r1, double r2, double r3, double disc_step, double allowed_sphere_radius,
-        double contact_volume_thickness, double contact_volume_trapped_fraction,
-        double radius_scale, int search_stencil) {
+//! A structure's atoms as the structure doors read them.
+/*! One reading serves every position of a plan: the records, the same atoms as
+    a strip mask reads them, and IMP's radius of each. */
+struct StructureAtoms {
+    std::vector<PDBAtomRecord> rows;
+    std::vector<SelectionAtom> atoms;
+    std::vector<double> radius;
+
+    explicit StructureAtoms(const std::vector<PDBAtomRecord>& records) : rows(records) {
+        atoms.reserve(rows.size());
+        radius.reserve(rows.size());
+        for (std::size_t i = 0; i < rows.size(); ++i) {
+            const PDBAtomRecord& row = rows[i];
+            SelectionAtom a;
+            a.index = static_cast<int>(i) + 1;
+            a.id = row.serial;
+            a.hetatm = row.hetatm;
+            a.name = internal::upper(row.atom_name);
+            a.resn = internal::upper(row.res_name);
+            a.chain = row.chain;
+            a.alt = row.alt_loc;
+            a.elem = internal::upper(row.element);
+            a.resi = row.resseq;
+            if (!row.insertion_code.empty())
+                a.resi_text = std::to_string(row.resseq) + row.insertion_code;
+            a.x = row.x; a.y = row.y; a.z = row.z;
+            atoms.push_back(a);
+            radius.push_back(imp_atom_radius(row.res_name, row.atom_name));
+        }
+    }
+};
+
+//! The atoms of a PDB file.
+std::shared_ptr<const StructureAtoms> structure_atoms(const std::string& pdb_path) {
+    static avb::RecentFiles<StructureAtoms> files;
+    return files.get(pdb_path, [](const std::string& path) {
+        return StructureAtoms(avb::parse_pdb<true>(path));
+    });
+}
+
+//! An fps.json position's AV fields, read the way the dictionary states them.
+struct AVPositionFields {
+    std::string chain, insertion_code, atom, strip_mask;
+    int resseq = 0, stencil = 0;
+    double linker_length = 0, linker_width = 0, r1 = 0, r2 = 0, r3 = 0, step = 0;
+    double allowed = 0, cv_thickness = 0, cv_fraction = -1, radius_scale = 1;
+    bool olga_radii = false, chain_weighting = false;
+};
+
+//! The atom a position's linker is tied to, as `IMP::atom::Selection` finds it.
+bool is_attachment_atom(const PDBAtomRecord& row, const AVPositionFields& p) {
+    return row.resseq == p.resseq && row.insertion_code == p.insertion_code &&
+           (p.chain.empty() || row.chain == p.chain) && read_like_imp_non_water(row) &&
+           names_the_atom(row, p.atom);
+}
+
+//! The structure door's volume: the obstacles at IMP's radii times the scale
+//! (or at Olga's), less what the strip mask names, the attachment atom found
+//! (by chain, number, insertion code and name), the lattice search.
+ProbeAccessibleVolume av_from_structure_atoms(const StructureAtoms& s,
+                                              const AVPositionFields& p) {
+    if (!(p.radius_scale > 0.0)) {
+        IMP_THROW("get_av_from_structure: radius_scale must be positive, got "
+                          << p.radius_scale, ValueException);
+    }
+    const std::string mask = internal::trimmed(p.strip_mask);
+    const std::vector<int> stripped =
+            parse_strip_mask(mask.empty() ? default_strip_mask(p.chain, p.resseq, p.atom,
+                                                               p.insertion_code)
+                                          : mask)
+                    .evaluate(s.atoms);
+    const std::string site_name = internal::upper(internal::trimmed(p.atom));
 
     // The obstacles in file order, each at IMP's radius times the one scale
     // (#imp_atom_radius is read_pdb's radius); the attachment atom is the first
     // one the selection names, and it stays an obstacle the raster subtracts.
     std::vector<IMP::algebra::Vector4D> spheres;
-    spheres.reserve(rows.size());
+    spheres.reserve(s.rows.size());
     bool found = false;
     IMP::algebra::Vector3D source(0.0, 0.0, 0.0);
     double source_radius = 0.0;
-    for (std::size_t i = 0; i < rows.size(); ++i) {
-        const PDBAtomRecord& row = rows[i];
+    for (std::size_t i = 0; i < s.rows.size(); ++i) {
+        const PDBAtomRecord& row = s.rows[i];
+        const bool at_site = row.resseq == p.resseq &&
+                             row.insertion_code == p.insertion_code &&
+                             (p.chain.empty() || row.chain == p.chain);
+        // the attachment atom stays, whatever the mask names
+        if (stripped[i] && !(at_site && !site_name.empty() && s.atoms[i].name == site_name))
+            continue;
         if (!read_like_imp_non_water(row)) continue;
-        const double radius = imp_atom_radius(row.res_name, row.atom_name) * radius_scale;
+        const double radius =
+                p.olga_radii ? olga_vdw_radius(row.hetatm ? "HET:" + row.atom_name : row.atom_name)
+                             : s.radius[i] * p.radius_scale;
         // read_pdb keeps a coordinate as a float (IMP's atom_xcoord); the same
         // rounding here, or a coordinate on a voxel boundary lands differently.
         const double x = static_cast<float>(row.x), y = static_cast<float>(row.y),
                      z = static_cast<float>(row.z);
         spheres.push_back(IMP::algebra::Vector4D(x, y, z, radius));
-        if (!found && row.resseq == resseq && row.insertion_code == insertion_code &&
-            (chain.empty() || row.chain == chain) && names_the_atom(row, atom_name)) {
+        if (!found && is_attachment_atom(row, p)) {
             found = true;
             source = IMP::algebra::Vector3D(x, y, z);
             source_radius = radius;
         }
     }
     if (!found) {
-        IMP_THROW("Attachment site " << chain << ":" << resseq << insertion_code << ":"
-                                     << atom_name << " not found",
+        IMP_THROW("Attachment site " << p.chain << ":" << p.resseq << p.insertion_code << ":"
+                                     << p.atom << " not found",
                   ValueException);
     }
 
     ProbeAccessibleVolume av = get_av_lattice(
-            spheres, source, source_radius, linker_length, linker_width, r1, r2, r3,
-            disc_step, allowed_sphere_radius,
-            search_stencil ? search_stencil : av_default_search_stencil(),
-            contact_volume_thickness, contact_volume_trapped_fraction);
+            spheres, source, source_radius, p.linker_length, p.linker_width, p.r1, p.r2, p.r3,
+            p.step, p.allowed, p.stencil ? p.stencil : av_default_search_stencil(),
+            p.cv_thickness, p.cv_fraction, p.chain_weighting);
     std::vector<double> attachment(3);
     attachment[0] = source[0];
     attachment[1] = source[1];
@@ -926,10 +1025,12 @@ ProbeAccessibleVolume av_from_structure_records(
     // This door's convention: the point weights are forced to one -- except when
     // the weights are the answer. An accessible *contact* volume is nothing but a
     // weighting (its cloud is the plain one, voxel for voxel), so flattening it
-    // would hand back a volume that had silently ignored the thickness.
-    const bool weighted = contact_volume_thickness > 0.0 &&
-                          contact_volume_trapped_fraction >= 0.0 &&
-                          contact_volume_trapped_fraction < 1.0;
+    // would hand back a volume that had silently ignored the thickness; the
+    // linker's chain statistics are a weighting too, and so is the share of
+    // the dye's three radii that fit at a point (AV3): with weights of one it
+    // would be the volume of the smallest radius.
+    const bool weighted = p.chain_weighting || p.r2 > 0.0 || p.r3 > 0.0 ||
+                          (p.cv_thickness > 0.0 && p.cv_fraction >= 0.0 && p.cv_fraction < 1.0);
     if (!weighted) {
         double* points = NULL;
         int n_points = 0;
@@ -951,30 +1052,33 @@ ProbeAccessibleVolume get_av_from_structure(
         double contact_volume_thickness,
         double contact_volume_trapped_fraction, double radius_scale,
         int search_stencil, const std::string& insertion_code) {
-    if (!(radius_scale > 0.0)) {
-        IMP_THROW("get_av_from_structure: radius_scale must be positive, got "
-                          << radius_scale, ValueException);
-    }
-    const std::string stripped = stripped_pdb_for(pdb_path, chain, resseq, atom_name,
-                                                  strip_mask, insertion_code);
-    return av_from_structure_records(
-            read_pdb_records(stripped), chain, resseq, insertion_code, atom_name, linker_length,
-            linker_width, r1, r2, r3, disc_step, allowed_sphere_radius,
-            contact_volume_thickness, contact_volume_trapped_fraction, radius_scale,
-            search_stencil);
+    AVPositionFields p;
+    p.chain = chain; p.resseq = resseq; p.insertion_code = insertion_code; p.atom = atom_name;
+    p.linker_length = linker_length; p.linker_width = linker_width;
+    p.r1 = r1; p.r2 = r2; p.r3 = r3; p.step = disc_step;
+    p.strip_mask = strip_mask;
+    p.allowed = allowed_sphere_radius;
+    p.cv_thickness = contact_volume_thickness;
+    p.cv_fraction = contact_volume_trapped_fraction;
+    p.radius_scale = radius_scale;
+    p.stencil = search_stencil;
+    return av_from_structure_atoms(*structure_atoms(pdb_path), p);
 }
 
-//! An fps.json position's AV fields, read the way the dictionary states them.
-struct AVPositionFields {
-    std::string chain, insertion_code, atom, strip_mask;
-    int resseq = 0, stencil = 0;
-    double linker_length = 0, linker_width = 0, r1 = 0, r2 = 0, r3 = 0, step = 0;
-    double allowed = 0, cv_thickness = 0, cv_fraction = -1, radius_scale = 1;
-};
+//! Whether a position describes a volume at all: a fixed point (XYZ), an atom
+//! (ATOM) and a rotamer ensemble (R1) do not.
+bool has_accessible_volume(const nlohmann::json& position) {
+    const std::string type = position.value("simulation_type", std::string("AV1"));
+    return type == "AV1" || type == "AV3";
+}
 
 AVPositionFields av_position_fields(const std::string& position_json, double disc_step) {
     const nlohmann::json position = nlohmann::json::parse(position_json);
     AVPositionFields f;
+    if (!has_accessible_volume(position)) {
+        IMP_THROW("simulation_type " << position.at("simulation_type") << " has no "
+                  "accessible volume (AV1 and AV3 have one)", ValueException);
+    }
     f.chain = position.value("chain_identifier", "");
     f.resseq = position.value("residue_seq_number", 0);
     // StructureTable's name; absent or empty: a residue without one
@@ -1002,17 +1106,17 @@ AVPositionFields av_position_fields(const std::string& position_json, double dis
                              "built at the default disc_step",
                   ValueException);
     }
-    if (position.value("radii_source", std::string("imp")) == "olga") {
-        IMP_THROW("radii_source \"olga\" is not read by this door: it builds the "
-                  "obstacles from IMP's radii (radius_scale)", ValueException);
-    }
-    f.strip_mask = position.value("strip_mask", "");
+    f.olga_radii = av_radii_source_from_string(position.value(
+                           "radii_source", av_radii_source_to_string(AV_RADII_IMP))) ==
+                   AV_RADII_OLGA;
+    f.strip_mask = position_strip_mask(position_json);
     // absent: FPS's allowed sphere for this position's own width
     f.allowed = position.contains("allowed_sphere_radius")
                         ? position.at("allowed_sphere_radius").get<double>()
                         : av_derived_allowed_sphere_radius(f.linker_width);
     f.cv_thickness = position.value("contact_volume_thickness", 0.0);
     f.cv_fraction = position.value("contact_volume_trapped_fraction", -1.0);
+    f.chain_weighting = position.value("chain_weighting", false);
     f.radius_scale = position.value("radius_scale", AV_DEFAULT_RADIUS_SCALE);
     // the position's link search, else the process default
     f.stencil = av_link_search_stencil(
@@ -1023,11 +1127,111 @@ AVPositionFields av_position_fields(const std::string& position_json, double dis
 ProbeAccessibleVolume get_av_from_structure(
         const std::string& pdb_path, const std::string& position_json,
         double disc_step) {
-    const AVPositionFields f = av_position_fields(position_json, disc_step);
-    return get_av_from_structure(
-            pdb_path, f.chain, f.resseq, f.atom, f.linker_length, f.linker_width, f.r1,
-            f.r2, f.r3, f.step, f.strip_mask, f.allowed, f.cv_thickness, f.cv_fraction,
-            f.radius_scale, f.stencil, f.insertion_code);
+    return av_from_structure_atoms(*structure_atoms(pdb_path),
+                                   av_position_fields(position_json, disc_step));
+}
+
+std::vector<std::string> get_av_position_unused_fields(const std::string& position_json) {
+    const nlohmann::json p = nlohmann::json::parse(position_json);
+    std::vector<std::string> out;
+    if (!p.is_object()) return out;
+    // what av_position_fields reads
+    static const std::set<std::string> read = {
+            "chain_identifier", "residue_seq_number", "insertion_code", "atom_name",
+            "linker_length", "linker_width", "radius1", "radius2", "radius3",
+            "simulation_grid_resolution", "allowed_sphere_radius",
+            "contact_volume_thickness", "contact_volume_trapped_fraction", "strip_mask",
+            "chain_weighting", "radii_source", "radius_scale", "link_search",
+            // read by get_avs_for_structure
+            "body_id",
+            // names, which say nothing about the volume
+            "residue_name", "dye_name"};
+    std::map<std::string, nlohmann::json> defaults;
+    for (const FPSField& f : fps_position_fields())
+        defaults[f.name] = f.default_json.empty() ? nlohmann::json()
+                                                  : nlohmann::json::parse(f.default_json);
+    for (auto it = p.begin(); it != p.end(); ++it) {
+        if (read.count(it.key())) continue;
+        if (it.key() == "simulation_type" && has_accessible_volume(p)) continue;
+        const auto known = defaults.find(it.key());
+        // a known field at its default asks for nothing
+        if (known != defaults.end() && (it.value().is_null() || it.value() == known->second))
+            continue;
+        out.push_back(it.key());
+    }
+    return out;
+}
+
+std::map<std::string, ProbeAccessibleVolume> get_avs_for_structure(
+        const std::string& positions_json, const std::string& pdb_path_or_json,
+        double disc_step) {
+    nlohmann::json positions = nlohmann::json::parse(positions_json);
+    if (!positions.is_object()) {
+        IMP_THROW("positions must be a JSON object keyed by name", ValueException);
+    }
+    if (positions.contains("Positions") && positions["Positions"].is_object()) {
+        // the whole document: its own mask counts for every position
+        const std::string mask = positions.contains("strip_mask") && positions["strip_mask"].is_string()
+                                         ? positions["strip_mask"].get<std::string>()
+                                         : std::string();
+        nlohmann::json section = positions["Positions"];
+        if (!mask.empty()) {
+            for (auto it = section.begin(); it != section.end(); ++it)
+                it.value()["strip_mask"] = position_strip_mask(it.value().dump(), mask);
+        }
+        positions = section;
+    }
+    std::vector<std::string> paths;
+    if (!pdb_path_or_json.empty() && pdb_path_or_json[0] == '[') {
+        const nlohmann::json arr = nlohmann::json::parse(pdb_path_or_json);
+        for (const auto& p : arr) paths.push_back(p.get<std::string>());
+    } else {
+        // One path, or a comma-separated list (the historical spelling).
+        std::istringstream list(pdb_path_or_json);
+        for (std::string one; std::getline(list, one, ',');)
+            if (!one.empty()) paths.push_back(one);
+    }
+    if (paths.empty()) IMP_THROW("no structure to place the positions on", ValueException);
+
+    std::map<std::string, ProbeAccessibleVolume> out;
+    for (auto it = positions.begin(); it != positions.end(); ++it) {
+        const std::string& name = it.key();
+        const nlohmann::json& p = it.value();
+        try {
+            const int body = p.value("body_id", 0);
+            const std::string& path =
+                    paths[body >= 0 && static_cast<std::size_t>(body) < paths.size() ? body : 0];
+            const double step =
+                    disc_step > 0.0 ? disc_step
+                                    : p.value("simulation_grid_resolution",
+                                              AV_DEFAULT_SIMULATION_GRID_RESOLUTION);
+            const std::shared_ptr<const StructureAtoms> atoms = structure_atoms(path);
+            bool there = false;
+            AVPositionFields f;
+            if (has_accessible_volume(p)) {
+                f = av_position_fields(p.dump(), step);
+                for (const PDBAtomRecord& row : atoms->rows)
+                    there = there || is_attachment_atom(row, f);
+            }
+            if (!there) {
+                out[name] = ProbeAccessibleVolume(std::vector<double>(), std::vector<double>(),
+                                                  std::vector<double>(), step, name);
+                continue;
+            }
+            ProbeAccessibleVolume av = av_from_structure_atoms(*atoms, f);
+            av.set_position_name(name);
+            std::map<std::string, std::string> params;
+            for (auto field = p.begin(); field != p.end(); ++field)
+                params[field.key()] = field.value().dump();
+            av.set_params(params);
+            out[name] = av;
+        } catch (const IOException&) {
+            throw;   // the structure, not the position
+        } catch (const std::exception& e) {
+            IMP_THROW("position '" << name << "': " << e.what(), ValueException);
+        }
+    }
+    return out;
 }
 
 // -- the anchor-centred mode (PRD-158): one grid centred on the anchor, one
@@ -1305,31 +1509,24 @@ FPSFrames fps_frames(const std::vector<std::string>& structure_paths,
     return frames;
 }
 
+//! The atoms of one frame.
+StructureAtoms fps_frame_atoms(const FPSFrames::value_type& frame) {
+    std::string text;
+    for (const std::string& l : frame.second) text += l;
+    std::istringstream in(text);
+    return StructureAtoms(avb::parse_pdb_stream(in, frame.first, true));
+}
+
 //! A position's volume in one frame, from its fps.json fields; null when the
 //! position has no volume there (no attachment atom, or no point left).
-std::unique_ptr<ProbeAccessibleVolume> fps_frame_av(
-        const std::vector<std::string>& lines, const std::string& frame_name,
-        const nlohmann::json& pos) {
+std::unique_ptr<ProbeAccessibleVolume> fps_frame_av(const StructureAtoms& frame,
+                                                    const nlohmann::json& pos) {
     std::unique_ptr<ProbeAccessibleVolume> av;
     try {
         const double step = pos.value("simulation_grid_resolution",
                                       AV_DEFAULT_SIMULATION_GRID_RESOLUTION);
-        const AVPositionFields p = av_position_fields(pos.dump(), step);
-        // stripped as stripped_pdb_for strips, in memory
-        const std::string mask = p.strip_mask.empty()
-                ? default_strip_mask(p.chain, p.resseq, p.atom, p.insertion_code)
-                : p.strip_mask;
-        const std::vector<std::string> kept =
-                strip_pdb_lines(lines, mask, p.chain, p.resseq, p.atom, p.insertion_code);
-        std::string text;
-        for (const std::string& l : kept) text += l;
-        std::istringstream in(text);
-        av.reset(new ProbeAccessibleVolume(av_from_structure_records(
-                avb::parse_pdb_stream(in, frame_name), p.chain, p.resseq,
-                p.insertion_code, p.atom,
-                p.linker_length, p.linker_width, p.r1, p.r2, p.r3, p.step,
-                p.allowed, p.cv_thickness, p.cv_fraction, p.radius_scale,
-                p.stencil)));
+        av.reset(new ProbeAccessibleVolume(
+                av_from_structure_atoms(frame, av_position_fields(pos.dump(), step))));
         if (av->get_n_points() == 0) av.reset();
     } catch (const IMP::ValueException&) {
         av.reset();
@@ -1446,13 +1643,14 @@ FPSScreening screen_fps_network(const std::string& fps_json,
     const double nan = std::numeric_limits<double>::quiet_NaN();
     for (const auto& fr : frames) {
         out.frame_names.push_back(fr.first);
+        const StructureAtoms frame_atoms = fps_frame_atoms(fr);
         std::map<std::string, std::unique_ptr<ProbeAccessibleVolume> > avs;
         std::string failed;
         auto av_of = [&](const std::string& name) -> const ProbeAccessibleVolume* {
             auto it = avs.find(name);
             if (it != avs.end()) return it->second.get();
             std::unique_ptr<ProbeAccessibleVolume> av;
-            if (positions.contains(name)) av = fps_frame_av(fr.second, fr.first, positions.at(name));
+            if (positions.contains(name)) av = fps_frame_av(frame_atoms, positions.at(name));
             if (!av) failed += (failed.empty() ? "" : ";") + name;
             return (avs[name] = std::move(av)).get();
         };
@@ -1657,12 +1855,12 @@ ProbeNetworkDesign design_probe_network(const std::string& fps_json,
     std::vector<double> state_distance((std::size_t) nf * nc, nan);   // for the kinetics term
     for (int f = 0; f < nf; ++f) {
         out.frame_names.push_back(frames[f].first);
+        const StructureAtoms frame_atoms = fps_frame_atoms(frames[f]);
         std::map<int, std::unique_ptr<ProbeAccessibleVolume> > avs;
         auto av_of = [&](int site) -> const ProbeAccessibleVolume* {
             auto it = avs.find(site);
             if (it != avs.end()) return it->second.get();
-            return (avs[site] = fps_frame_av(frames[f].second, frames[f].first,
-                                             positions.at(out.position_names[site]))).get();
+            return (avs[site] = fps_frame_av(frame_atoms, positions.at(out.position_names[site]))).get();
         };
         for (int c = 0; c < nc; ++c) {
             const ProbeAccessibleVolume* a = av_of(cands[c].a);

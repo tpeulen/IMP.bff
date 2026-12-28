@@ -16,6 +16,8 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <limits>
+#include <string>
 #include <thread>
 #include <vector>
 #include <memory>
@@ -348,7 +350,7 @@ std::shared_ptr<internal::AVEvalJob> ProbeNetworkRestraint::begin_evaluation() c
     // reads the pending classification)
     job->all.reserve(avs_.size());
     for(auto &av: avs_){
-        av.second->set_registry_driven_externally(job->pipelined && registry_);
+        av.second->set_registry_driven_externally(registry_ != nullptr);
         av.second->resample_prepare();
         job->all.push_back(av.second.get());
     }
@@ -462,7 +464,11 @@ void ProbeNetworkRestraint::run_evaluation(internal::AVEvalJob &job) const {
 double ProbeNetworkRestraint::finish_evaluation(internal::AVEvalJob &job) const {
     typedef std::chrono::steady_clock clk;
     for(auto &mp : job.maps) mp->end_update();
-    for(auto *av : job.all) av->resample_finish();
+    for(auto *av : job.all){
+        av->resample_finish();
+        // a volume resampled by itself after this updates the raster again
+        av->set_registry_driven_externally(false);
+    }
     double score = 0.0;
     for(size_t i = 0; i < job.pairs.size(); i++){
         score += job.pairs[i]->score_model(job.model[i]);
@@ -547,6 +553,14 @@ double ProbeNetworkRestraint::get_model_distance(
         // (FilterEngine.cs:305-307). Nothing at that end has a distribution, so
         // <R_DA> and <R_DA>_E have nothing to average and collapse onto the
         // separation itself -- exactly, not approximately.
+        // An empty volume at the other end is no such case: its label has no
+        // place in this structure, and its attachment atom is not one either.
+        for(const std::string &name : {position1_name, position2_name}){
+            if(!get_position_is_point(name) &&
+               !get_av(name)->get_has_volume()){
+                return std::numeric_limits<double>::quiet_NaN();
+            }
+        }
         const double d = (get_position_coordinates(position1_name) -
                           get_position_coordinates(position2_name))
                                  .get_magnitude();

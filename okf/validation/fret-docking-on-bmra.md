@@ -4,7 +4,11 @@ Written while building `doc/workshop/05_docking.ipynb` (2026-09-17). Two of
 these are library behaviour that will cost the next person a day, and one is a
 result about the system rather than about the code.
 
-## 1. The fps.json route and `get_av_from_pdb` do not agree on defaults
+## 1. The fps.json route and `get_av_from_pdb` did not agree on defaults
+
+**Repaired 2026-12-28**: a position without a `strip_mask` strips the side chain of its
+residue in the restraint, too, as the dictionary states (`position_strip_mask`, one
+function for all doors); `"none"` strips nothing. The table is what was measured before.
 
 The same site gives a volume through one path and nothing through the other.
 
@@ -22,9 +26,8 @@ position["strip_mask"] = IMP.bff.default_strip_mask(residue_seq_number)
 position["allowed_sphere_radius"] = 7.0
 ```
 
-Anyone building an fps.json by hand hits this. The defaults should be made to
-agree, or the fps.json writer should fill both fields; until then, an empty
-volume in a docking run is more likely to be this than a buried site.
+In a docking run of an older version an empty volume is more likely to be this
+than a buried site.
 
 ## 2. The `imp` clash radii make FRET docking unusable on a tight interface
 

@@ -108,6 +108,7 @@ IMPBFFEXPORT void random_distances(
 );
 
 //! Weighted mean inter-point distance \f$\langle R_{DA}\rangle\f$.
+/*! \return NaN when a cloud is empty or has no weight */
 IMPBFFEXPORT double average_distance(
         const std::vector<double>& p1,
         const std::vector<double>& p2,
@@ -122,7 +123,8 @@ IMPBFFEXPORT double average_distance(
     about \f$0.95 R_0\f$) this is the shorter of the two averages, at short
     distances it is the longer.
 
-    \return 0 when the mean efficiency saturates at 1, infinity when it reaches 0
+    \return 0 when the mean efficiency saturates at 1, infinity when it reaches 0,
+            NaN when a cloud is empty or has no weight
 */
 IMPBFFEXPORT double mean_fret_distance(
         const std::vector<double>& p1,
@@ -151,7 +153,7 @@ IMPBFFEXPORT double mean_fret_distance(
     \param[in] forster_radius \f$R_0\f$
     \return four values: mean distance, \f$R_E\f$, mean efficiency, standard
             deviation. \f$R_E\f$ is 0 when the mean efficiency saturates at 1
-            and infinity when it reaches 0; all four are 0 for zero total weight.
+            and infinity when it reaches 0; all four are NaN for zero total weight.
 */
 IMPBFFEXPORT std::vector<double> distance_sample_statistics(
         const std::vector<double>& distances,
@@ -206,6 +208,7 @@ IMPBFFEXPORT double cloud_overlap(const std::vector<double>& points,
     \param[in] forster_radius \f$R_0\f$, for the two FRET conventions
     \param[in] n_samples,seed for the sampled conventions; `Rmp` and `Rmin` are
                exact and ignore both
+    \return NaN when a cloud is empty or has no weight; infinity for `Rmin`
 */
 IMPBFFEXPORT double cloud_model_distance(
         const std::vector<double>& p1, const std::vector<double>& p2,
@@ -265,8 +268,8 @@ IMPBFFEXPORT std::vector<double> cloud_distance_distribution(
     \param[in] forster_radius \f$R_0\f$
     \param[in] accuracy stop when the model distance is this close, A
     \param[in] n_samples,seed the fixed pair sample
-    \return the \f$R_{mp}\f$ that reproduces \p target_distance; 0 when either
-            cloud is empty
+    \return the \f$R_{mp}\f$ that reproduces \p target_distance; NaN when either
+            cloud is empty or has no weight
     \throw ValueException when \p target_distance is unreachable by any
            separation -- a mean distance shorter than the volumes allow, or an
            efficiency outside (0, 1)
@@ -489,7 +492,7 @@ public:
     //! Weight-averaged position, three values.
     /*! Falls back to the attachment point when the cloud is empty or its
         weights sum to zero, because that is the one position a label always
-        has. With no attachment point either, the origin. */
+        has. With no attachment point either, three NaN. */
     void get_mean_position(double** out_view, int* n_out_view) const;
 
     //! The cloud itself, for a C++ caller. Python gets the numpy view above.
@@ -512,7 +515,8 @@ public:
     //! Distance between the two mean positions, A.
     /*! The cheapest of the three and the least meaningful: it is the distance
         between two *averages*, which is not the average of the distance and can
-        sit several Angstrom from either of the others. */
+        sit several Angstrom from either of the others. NaN, as the other two,
+        when a cloud is empty or has no weight. */
     double dRmp(const States& other) const;
 
     //! \f$\langle R_{DA}\rangle\f$ -- the mean over sampled point pairs, A.
@@ -594,9 +598,10 @@ IMPBFFEXPORT double standard_deviation_of_distances(const States& s1,
                                                     int n_samples = 50000);
 
 //! \f$(R_{mp}, \langle R_{DA}\rangle, R_E, \sigma_R)\f$ in one pass.
-/*! An empty cloud on either side gives \f$R_{mp}\f$ for all three distances and
-    zero width -- the mean position is the one thing a label without a volume
-    still has. */
+/*! Four NaN when a cloud is empty or has no weight: there is no distance to a
+    volume that does not exist. The attachment point of an empty volume is no
+    replacement; with it, or with the origin where it is not known, the numbers
+    look like distances. The functions above return NaN then, too. */
 IMPBFFEXPORT std::vector<double> av_pair_statistics(
         const States& s1, const States& s2, double forster_radius = 52.0,
         int n_samples = 50000);

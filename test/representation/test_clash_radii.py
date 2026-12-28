@@ -228,7 +228,9 @@ def test_the_scoring_door_is_unmoved_by_the_defaults():
     # 2026-10-11, later: FPS's AV defaults -- clearance = FPS's seed W/2, first step = FPS's 3-voxel hops from every seed voxel (PathMap::set_source_first_step); was 60.5172.
     # 2026-10-12: FPS's link search is the default (the 3-voxel cube hop from every node, stencil 342; PathMap::set_cube_stencil) and the docking restraint scores each position's own link search instead of forcing stencil 26; was 67.3153.
     # 2026-10-12: the AV obstacles are IMP's radii x AV_DEFAULT_RADIUS_SCALE (0.84, fitted to FPS's Bondi radii; okf/validation/fps_screening_ab.md); was 70.6416 at x1.0.
-    assert a.score == pytest.approx(68.5459, abs=5e-3)
+    # 2026-12-28: the three dye radii of the DNA's positions count on several threads, too: their second and third raster was read before it was filled; was 68.545929, and 70.369176 on one thread or with a raster of its own.
+    # 2026-12-28, later: a position that names no mask gets the default strip, the labelled side chain; was 70.369176, still the score with "none" (test_docking_values.py).
+    assert a.score == pytest.approx(70.9980, abs=5e-3)
 
 
 def test_olga_radii_take_the_clash_out_of_the_score():

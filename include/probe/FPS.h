@@ -173,6 +173,21 @@ IMPBFFEXPORT FPSValidation validate_project(const std::string& project_json,
 IMPBFFEXPORT std::string combined_strip_mask(const std::string& document_mask,
                                              const std::string& position_mask);
 
+//! What a position of an fps.json removes from the obstacles of its volume.
+/*! Its own `strip_mask`, or the default strip where it has none: the side
+    chain of the labelled residue without the attachment atom
+    (#default_strip_mask), as the dictionary states. The document's mask comes
+    on top. `"none"` as the position's own mask removes nothing. Every door
+    that computes a plan's volumes asks this function: the structure doors,
+    the screening and the restraint of a docking run.
+
+    \param[in] position_json one `Positions` entry, as JSON text
+    \param[in] document_mask the file's top-level `strip_mask`, or empty
+    \return the expression; for an entry without a residue (a fixed point) the
+            document's mask alone */
+IMPBFFEXPORT std::string position_strip_mask(const std::string& position_json,
+                                             const std::string& document_mask = "");
+
 //! The JSON-Schema document for the network-dialect fps.json, as JSON text.
 /*! `data/fps_json_schema.json` is this function's output. */
 IMPBFFEXPORT std::string fps_json_schema();

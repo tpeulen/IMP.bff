@@ -23,6 +23,7 @@
 #include <IMP/bff/internal/json.h>
 #include <IMP/bff/spectroscopy/States.h>  // chi2_score
 #include <IMP/bff/probe/ProbeAccessibleVolumeDefaults.h>
+#include <IMP/bff/fit/StripMask.h>
 #include <cmath>
 #include <limits>
 
@@ -406,7 +407,7 @@ std::vector<FPSField> fps_position_fields() {
                       "it has one, is removed as well -- the two are a union, "
                       "not an override. Empty means the default strip: the "
                       "attachment residue's side chain minus the attachment "
-                      "atom.",
+                      "atom. 'none' removes nothing.",
                       FLAT));
     f.push_back(field("chain_weighting", FPS_BOOLEAN, "false", "",
                       "Weight AV grid points by linker-chain statistics instead "
@@ -528,6 +529,21 @@ std::string combined_strip_mask(const std::string& document_mask,
     // Parenthesised, because either half may be an `or`-chain of its own and
     // `x or y and z` does not mean `(x or y) and z`.
     return "(" + a + ") or (" + b + ")";
+}
+
+std::string position_strip_mask(const std::string& position_json,
+                                const std::string& document_mask) {
+    const nlohmann::json p = nlohmann::json::parse(position_json);
+    std::string own;
+    if (p.contains("strip_mask") && p["strip_mask"].is_string())
+        own = internal::trimmed(p["strip_mask"].get<std::string>());
+    if (own.empty() && p.contains("residue_seq_number")) {
+        own = default_strip_mask(p.value("chain_identifier", std::string()),
+                                 p.value("residue_seq_number", 0),
+                                 p.value("atom_name", std::string("CA")),
+                                 p.value("insertion_code", std::string()));
+    }
+    return combined_strip_mask(document_mask, own);
 }
 
 std::vector<FPSField> fps_document_fields() {
@@ -1504,13 +1520,8 @@ FPSDocument read_fps_json(const std::string& path,
         nlohmann::json positions = payload["Positions"];
         if (!document_mask.empty()) {
             for (auto it = positions.begin(); it != positions.end(); ++it) {
-                const std::string own =
-                        it.value().contains("strip_mask") &&
-                                        it.value()["strip_mask"].is_string()
-                                ? it.value()["strip_mask"].get<std::string>()
-                                : std::string();
                 it.value()["strip_mask"] =
-                        combined_strip_mask(document_mask, own);
+                        position_strip_mask(it.value().dump(), document_mask);
             }
         }
         out.positions = positions.dump();

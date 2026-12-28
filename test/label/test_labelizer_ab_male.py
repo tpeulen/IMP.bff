@@ -361,8 +361,8 @@ def test_the_accessible_volume_pair_distance_is_not_the_distance_of_the_means():
         # Jensen: averaging the distance between two distributions cannot be
         # less than the distance between their means. Equality is possible and
         # is not a failure -- a site so buried that its cloud collapses to a
-        # point has no spread to average over, and `av_pair_statistics`
-        # documents that an empty cloud yields Rmp for all three types.
+        # point has no spread to average over. (An empty cloud is never
+        # placed, so it has no pair here.)
         assert rda >= rmp - 1e-9, key
         # The 1/R^6 weighting of the efficiency average pulls R_E back below
         # <RDA>, towards the near side of the distribution.

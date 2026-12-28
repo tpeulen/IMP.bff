@@ -180,6 +180,14 @@ IMP::algebra::Vector3D ProbeAccessibleVolumeDecorator::get_mean_position(bool in
     return r /= sum;
 }
 
+bool ProbeAccessibleVolumeDecorator::get_has_volume() const{
+    refresh_cloud_soa();
+    for(const float w : state_->cloud_w){
+        if(w > 0.0f) return true;
+    }
+    return false;
+}
+
 IMP::Particle* ProbeAccessibleVolumeDecorator::get_source() const{
     return get_model()->get_particle(get_particle_index(0));
 }
@@ -446,12 +454,10 @@ void ProbeAccessibleVolumeDecorator::set_occupancy_registry(ProbeAccessibleVolum
                   IMP::ValueException);
     }
     auto &st = get_state();
-    // A shared occupancy grid *is* one obstacle set, rasterised once for every
-    // volume in it. A `strip_mask` gives this volume an obstacle set of its
-    // own -- its labelling site's side chain is absent for it and present for
-    // its neighbours -- so it cannot be in that grid, and takes a private map
-    // instead. Sharing stays for the volumes that strip nothing.
-    if(registry && !get_strip_mask().empty()) registry = nullptr;
+    // A shared occupancy grid is one obstacle set, rasterised once for every
+    // volume in it. What this volume strips -- its labelling site's side
+    // chain, present for its neighbours -- is subtracted from the window it
+    // reads (subtract_atom), as the attachment atom is.
     st.registry = registry;
     st.have_result = false;
     st.private1 = nullptr;
@@ -476,16 +482,37 @@ unsigned long ProbeAccessibleVolumeDecorator::get_result_generation() const{
     return state_ ? state_->result_generation : 0;
 }
 
+namespace {
+
+//! Hand this volume's radii set over to the shared rasters it reads.
+/*! The set is a property of the raster, not of the volume, and has to be there
+    before the raster is made. It is the set without the strip mask: the mask is
+    the volume's alone, and its atoms are subtracted from the window it reads.
+    O(1) after the first volume: the registry compares the source, not the radii. */
+void adopt_radii(const ProbeAccessibleVolumeDecorator &av, internal::AVLatticeState &st){
+    const AVRadiiSource src = av_radii_source_from_string(av.get_radii_source());
+    // the scale is IMP's radii's alone: Olga's table is not scaled
+    st.registry->adopt_obstacle_radii(src, src == AV_RADII_IMP ? av.get_radius_scale() : 1.0,
+                                      st.shared_radii);
+}
+
+}  // namespace
+
 void ProbeAccessibleVolumeDecorator::prepare_lattice_window(){
     if(!get_space_fixed() || !state_ || !state_->registry) return;
+    if(av_map_ == nullptr) init_path_map();   // the radii are known from here on
+    adopt_radii(*this, get_state());
     const double h = get_simulation_grid_resolution();
     int k0[3]; int n;
     lattice_window(get_source_coordinates(), get_effective_linker_length(), h, k0, n);
     auto &st = get_state();
     st.registry->get_map(h, get_linker_width() * 0.5)
         ->request_window(k0[0], k0[1], k0[2], n, n, n);
-    st.registry->get_map(h, get_radius1())
-        ->request_window(k0[0], k0[1], k0[2], n, n, n);
+    // one raster per dye radius: a map that prepare() were the first to ask
+    // for would miss the update of this evaluation
+    for(double radius : get_active_radii()){
+        st.registry->get_map(h, radius)->request_window(k0[0], k0[1], k0[2], n, n, n);
+    }
 }
 
 namespace {
@@ -620,6 +647,18 @@ void ProbeAccessibleVolumeDecorator::init_path_map(){
             obstacle_radii(root, parent, leaves, get_strip_mask(),
                            radii_source, radius_scale);
     av_map_->set_obstacle_radii(orad);
+    if(get_strip_mask().empty()){
+        get_state().shared_radii = orad;
+        get_state().stripped.clear();
+    } else {
+        get_state().shared_radii = obstacle_radii(root, parent, leaves, std::string(),
+                                                  radii_source, radius_scale);
+        get_state().stripped.clear();
+        for(std::size_t i = 0; i < leaves.size(); ++i){
+            // the mask's atoms have no size; the source keeps its own
+            if(orad[i] == 0.0 && leaves[i] != parent) get_state().stripped.push_back(i);
+        }
+    }
     if(get_chain_weighting()){
         av_map_->set_linker_weighting(linker_weighting(get_linker_length()));
     }
@@ -862,21 +901,15 @@ void ProbeAccessibleVolumeDecorator::resample_lattice_prepare(bool shift_xyz, bo
     st.pending_extra_dye = dye_radii;
     ProbeAccessibleVolumeOccupancyMap *occ1; ProbeAccessibleVolumeOccupancyMap *occ2;
     st.pending_occ_dye.clear();
+    st.pending_stripped.clear();
     if(st.registry){
-        /* The radii set is a property of the shared raster, not of this
-           volume: hand it over before the first map is created, so the maps
-           are built with it rather than re-rastered afterwards. O(1) after the
-           first volume -- the registry compares the *source*, not the vector.
-           A strip mask never reaches here (set_occupancy_registry drops a
-           masked volume to a private raster), so this vector is the pure
-           radii-set answer. */
-        {
-            const AVRadiiSource src =
-                    av_radii_source_from_string(get_radii_source());
-            // the scale is IMP's radii's alone: Olga's table is not scaled
-            st.registry->adopt_obstacle_radii(
-                    src, src == AV_RADII_IMP ? get_radius_scale() : 1.0,
-                    map->get_obstacle_radii());
+        adopt_radii(*this, st);
+        for(std::size_t i : st.stripped){
+            const IMP::core::XYZR atom(st.particles[i]);
+            const IMP::algebra::Vector3D &c = atom.get_coordinates();
+            st.pending_stripped.push_back(IMP::algebra::Vector4D(
+                    c[0], c[1], c[2],
+                    st.shared_radii.empty() ? atom.get_radius() : st.shared_radii[i]));
         }
         // (a registry requires space_fixed, so no legacy override here)
         occ1 = st.registry->get_map(h, extra1);
@@ -928,6 +961,8 @@ void ProbeAccessibleVolumeDecorator::resample_lattice_prepare(bool shift_xyz, bo
         }
     }
     if(!(st.registry && st.registry_driven_externally)){
+        // a volume resampled by itself: nobody else has read the atoms' places
+        if(st.registry) st.registry->refresh_snapshot();
         occ1->update(force_full);
         for(size_t i = 0; i < st.pending_occ_dye.size(); i++){
             st.pending_occ_dye[i]->update(force_full);
@@ -943,10 +978,18 @@ void ProbeAccessibleVolumeDecorator::resample_lattice_prepare(bool shift_xyz, bo
         same_vec(st.last_source, source) &&
         !occ1->get_changed_since(st.generation1, k0[0], k0[1], k0[2], n, n, n) &&
         !occ2->get_changed_since(st.generation2, k0[0], k0[1], k0[2], n, n, n);
+    // the rasters of the second and third dye radius
+    std::vector<unsigned long> generation_dye;
+    for(size_t i = 1; i < st.pending_occ_dye.size(); i++){
+        can_skip = can_skip && i <= st.generation_dye.size() &&
+            !st.pending_occ_dye[i]->get_changed_since(st.generation_dye[i - 1], k0[0], k0[1], k0[2], n, n, n);
+        generation_dye.push_back(st.pending_occ_dye[i]->get_generation_after_pending());
+    }
     if(can_skip){
         st.n_skip++;
         st.generation1 = occ1->get_generation_after_pending();
         st.generation2 = occ2->get_generation_after_pending();
+        st.generation_dye = generation_dye;
         if(shift_xyz) set_coordinates(st.last_mean);
         return;
     }
@@ -1030,8 +1073,24 @@ void ProbeAccessibleVolumeDecorator::resample_lattice_prepare(bool shift_xyz, bo
     if(st.pending_occ_dye.empty()) st.pending_occ_dye.push_back(occ2);
     st.pending_gen1 = occ1->get_generation_after_pending();
     st.pending_gen2 = occ2->get_generation_after_pending();
+    st.pending_gen_dye = generation_dye;
     st.last_parameter = parameter;
 }
+
+namespace {
+
+//! Take the atoms this volume strips out of a window of a shared raster.
+template <typename T>
+void subtract_stripped(const internal::AVLatticeState &st, T *counts, const int k0[3],
+                       const int n[3], int stride, double spacing, double extra){
+    for(const IMP::algebra::Vector4D &a : st.pending_stripped){
+        // an atom without a size was not counted
+        if(a[3] > 0.0) subtract_atom(counts, k0, n, stride, spacing,
+                                     IMP::algebra::Vector3D(a[0], a[1], a[2]), a[3] + extra);
+    }
+}
+
+}  // namespace
 
 // Touches only this AV's map and lattice state: safe to run concurrently
 // with other AVs' compute phases (their occupancy sources are read-only now).
@@ -1056,14 +1115,17 @@ void ProbeAccessibleVolumeDecorator::resample_lattice_compute(bool split_stages)
     if(st.window_counts.size() != (size_t) nvox) st.window_counts.resize(nvox);
     int32_t *counts = st.window_counts.data();
     st.pending_occ1->read_window_counts(k0[0], k0[1], k0[2], n, n, n, counts);
-    // The attachment atom does not obstruct the linker tied to it.
+    // The attachment atom does not obstruct the linker tied to it, nor do the
+    // atoms this position strips.
     {
+        const int edges[3] = {n, n, n};
         const double h_ = map->get_path_map_header()
                                   .get_simulation_grid_resolution();
         drop_source_obstruction(
                 counts,
                 IMP::algebra::Vector3D(k0[0] * h_, k0[1] * h_, k0[2] * h_), n,
                 h_, source, st.pending_source_radius, st.pending_extra1);
+        subtract_stripped(st, counts, k0, edges, 1, h_, st.pending_extra1);
     }
 
     // 4./5./6. Block voxels further away from the source than the linker
@@ -1095,6 +1157,9 @@ void ProbeAccessibleVolumeDecorator::resample_lattice_compute(bool split_stages)
         double *cdata = cm->get_data();
         st.pending_occ1->read_window_strided(c0[0] * f, c0[1] * f, c0[2] * f,
                                              cn[0], cn[1], cn[2], f, cdata);
+        subtract_stripped(st, cdata, c0, cn, f,
+                          map->get_path_map_header().get_simulation_grid_resolution(),
+                          st.pending_extra1);
         cm->fill_sphere(source, st.pending_ll, TILE_PENALTY_THRESHOLD, true);
         cm->fill_sphere(source, st.pending_allowed, 0, false);
         long csrc = cm->get_voxel_by_location(source);
@@ -1176,11 +1241,13 @@ void ProbeAccessibleVolumeDecorator::resample_lattice_compute_carve(){
     st.pending_occ2->read_window_counts(k0[0], k0[1], k0[2], n, n, n, counts);
     const double spacing =
             map->get_path_map_header().get_simulation_grid_resolution();
-    // ...nor does it obstruct the dye, for the same reason.
+    const int edges[3] = {n, n, n};
+    // ...nor do they obstruct the dye, for the same reason.
     const IMP::algebra::Vector3D win_origin(k0[0] * spacing, k0[1] * spacing,
                                             k0[2] * spacing);
     drop_source_obstruction(counts, win_origin, n, spacing, source,
                             st.pending_source_radius, st.pending_extra2);
+    subtract_stripped(st, counts, k0, edges, 1, spacing, st.pending_extra2);
     const size_t n_dye = st.pending_occ_dye.empty() ? 1 : st.pending_occ_dye.size();
     if(n_dye <= 1){
         map->carve_lattice(counts);
@@ -1199,6 +1266,7 @@ void ProbeAccessibleVolumeDecorator::resample_lattice_compute_carve(){
             drop_source_obstruction(c, win_origin, n, spacing, source,
                                     st.pending_source_radius,
                                     st.pending_extra_dye[i]);
+            subtract_stripped(st, c, k0, edges, 1, spacing, st.pending_extra_dye[i]);
             src[i] = c;
         }
         map->carve_lattice_fractional(src.data(), (int) n_dye);
@@ -1222,6 +1290,7 @@ void ProbeAccessibleVolumeDecorator::resample_lattice_compute_carve(){
     st.last_source = source;
     st.generation1 = st.pending_gen1;
     st.generation2 = st.pending_gen2;
+    st.generation_dye = st.pending_gen_dye;
     st.result_generation++;
     st.quad_valid = false;
 
@@ -1304,8 +1373,10 @@ void ProbeAccessibleVolumeDecorator::set_av_parameter(const std::string &json_te
                                            AV_DEFAULT_SIMULATION_GRID_RESOLUTION));
     // The position's parameters are calibrated against a structure whose
     // labelling site has been stripped, so the mask is part of the position,
-    // not a convenience of whoever wrote the file.
-    set_strip_mask(j.value("strip_mask", std::string()));
+    // not a convenience of whoever wrote the file. Absent or empty is the
+    // dictionary's default strip, the residue's side chain, as at every other
+    // door ("none" strips nothing).
+    set_strip_mask(position_strip_mask(json_text));
     // Off unless the file asks for it: turning it on changes every number the
     // volume reports, so it is opt-in and not a default.
     set_chain_weighting(j.value("chain_weighting", false));
@@ -1674,12 +1745,18 @@ IMP::ParticleIndex search_labeling_site(
                   << " residues match", ValueException);
     }
     auto p = p_residue[0];
-    if(p_atom.empty() && !IMP::core::XYZ::get_is_setup(p)){
+    const IMP::atom::Hierarchy residue(p);
+    const bool has_atoms = residue.get_number_of_children() > 0 &&
+                           IMP::atom::Atom::get_is_setup(residue.get_child(0));
+    if(p_atom.empty() && (has_atoms || !IMP::core::XYZ::get_is_setup(p))){
         /* An atomic residue without the atom (a glycine has no CB): its
            residue particle has no coordinates to attach at, and attaching
            there put the anchor outside every window (2026-12-01: an abort
-           from a worker thread). Reported like a missing residue, so
-           screen_structures records a NaN for the structure. */
+           from a worker thread). Under a rigid body it does have some, the
+           centre of the residue, which is no attachment atom either.
+           Reported like a missing residue, so screen_structures records a NaN
+           for the structure. A bead of a coarse model has no atoms, and its
+           centre is the place to attach at. */
         IMP_THROW("labelling site " << (chain_id.empty() ? "*" : chain_id) << ":"
                   << residue_seq_number << " has no atom " << atom_name
                   << " (a glycine has no CB)", ValueException);
@@ -1730,7 +1807,9 @@ std::vector<double> sample_distances(
 ){
     auto p1 = sample_points(av1, n_samples);
     auto p2 = sample_points(av2, n_samples);
-    std::vector<double> data; data.reserve(n_samples);
+    std::vector<double> data;
+    if (p1.empty() || p2.empty()) return data;   // an empty volume: no pair to sample
+    data.reserve(n_samples);
     for (int s = 0; s < n_samples; s++) {
         auto dx = p1[s * 4 + 0] - p2[s * 4 + 0];
         auto dy = p1[s * 4 + 1] - p2[s * 4 + 1];
@@ -1920,10 +1999,10 @@ std::vector<double> av_distance_distribution(
 
 
 // -------- the doors over an IMP::Model (formerly ProbeAccessibleVolumeBuilder.cpp) --------
-// resample_av decorates a fresh particle and reads the map; the two
-// get_av_from_structure overloads and get_avs_for_structure read a PDB with
-// IMP::atom::read_pdb and go through it. The array door, get_av, is core
-// (ProbeAccessibleVolumeBuilder.cpp) and builds no Model.
+// resample_av decorates a fresh particle and reads the map. The array door,
+// get_av, and the structure doors, get_av_from_structure and
+// get_avs_for_structure, are core (ProbeAccessibleVolumeBuilder.cpp) and build
+// no Model.
 
 ProbeAccessibleVolume resample_av(IMP::Model* model, IMP::Particle* source_particle,
                              double linker_length, double linker_width,
@@ -1997,74 +2076,6 @@ ProbeAccessibleVolume resample_av(IMP::Model* model, IMP::Particle* source_parti
 
     return ProbeAccessibleVolume(points, density, origin, header->get_spacing(), "",
                             attachment);
-}
-
-// get_av_from_structure lives in core (probe/ProbeAccessibleVolumeBuilder.cpp).
-
-std::map<std::string, ProbeAccessibleVolume> get_avs_for_structure(
-        const std::string& positions_json, const std::string& pdb_path_or_json,
-        double disc_step) {
-    const nlohmann::json positions = nlohmann::json::parse(positions_json);
-    std::vector<std::string> paths;
-    if (!pdb_path_or_json.empty() && pdb_path_or_json[0] == '[') {
-        const nlohmann::json arr = nlohmann::json::parse(pdb_path_or_json);
-        for (const auto& p : arr) paths.push_back(p.get<std::string>());
-    } else {
-        // One path, or a comma-separated list (the historical spelling).
-        std::string cur;
-        for (std::size_t i = 0; i <= pdb_path_or_json.size(); ++i) {
-            const char c = i < pdb_path_or_json.size() ? pdb_path_or_json[i] : ',';
-            if (c == ',') {
-                if (!cur.empty()) paths.push_back(cur);
-                cur.clear();
-            } else {
-                cur += c;
-            }
-        }
-    }
-
-    std::map<std::string, ProbeAccessibleVolume> out;
-    if (!positions.is_object()) {
-        IMP_THROW("positions must be a JSON object keyed by name",
-                  ValueException);
-    }
-    for (auto it = positions.begin(); it != positions.end(); ++it) {
-        const std::string& name = it.key();
-        const nlohmann::json& p = it.value();
-        const int body = p.value("body_id", 0);
-        const std::string path =
-                paths.empty() ? "" : paths[static_cast<std::size_t>(body) <
-                                                   paths.size()
-                                           ? body
-                                           : 0];
-        const double step = disc_step > 0.0
-                ? disc_step
-                : p.contains("simulation_grid_resolution")
-                          ? p.at("simulation_grid_resolution").get<double>()
-                          : AV_DEFAULT_SIMULATION_GRID_RESOLUTION;
-        double* found = NULL;
-        int n_found = 0;
-        get_attachment_point(path, p.value("chain_identifier", ""),
-                              static_cast<int>(p.value("residue_seq_number", 0)),
-                              p.value("atom_name", "CA"), &found, &n_found,
-                              internal::trimmed(p.value("insertion_code", std::string())));
-        if (found == NULL || n_found == 0) {
-            out[name] = ProbeAccessibleVolume(std::vector<double>(),
-                                         std::vector<double>(),
-                                         std::vector<double>(), step, name);
-        } else {
-            std::free(found);
-            ProbeAccessibleVolume av = get_av_from_structure(path, p.dump(), step);
-            av.set_position_name(name);
-            std::map<std::string, std::string> params;
-            for (auto it2 = p.begin(); it2 != p.end(); ++it2) {
-                params[it2.key()] = it2.value().dump();
-            }
-            av.set_params(params);
-            out[name] = av;
-        }
-    }
-    return out;
 }
 
 IMPBFF_END_NAMESPACE

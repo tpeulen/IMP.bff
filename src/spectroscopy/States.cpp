@@ -79,6 +79,13 @@ std::vector<double> points_weighted_mean(const std::vector<double>& points) {
 }
 
 namespace {
+//! True when a cloud has a point that counts. Without one it has no place and no distances.
+bool has_weight(const std::vector<double>& points) {
+    double sum = 0.0;
+    for (std::size_t i = 3; i < points.size(); i += 4) sum += points[i];
+    return sum > 0.0;
+}
+
 //! Draw `n_samples` (distance, weight-product) pairs into `out`.
 /*! Shared by the public kernel, which publishes a numpy view, and by the two
     reductions below, which consume the samples and never hand them back --
@@ -135,7 +142,8 @@ double average_distance(const std::vector<double>& p1,
         w_sum += d[2 * i + 1];
         rda += d[2 * i + 0] * d[2 * i + 1];
     }
-    return w_sum > 0.0 ? rda / w_sum : 0.0;
+    // nothing drawn, or no weight: there is no distance to nothing
+    return w_sum > 0.0 ? rda / w_sum : std::numeric_limits<double>::quiet_NaN();
 }
 
 double mean_fret_distance(const std::vector<double>& p1,
@@ -153,7 +161,8 @@ double mean_fret_distance(const std::vector<double>& p1,
         w_sum += w;
         mean_e += e * w;
     }
-    if (w_sum > 0.0) mean_e /= w_sum;
+    if (!(w_sum > 0.0)) return std::numeric_limits<double>::quiet_NaN();
+    mean_e /= w_sum;
     // Both limits are degenerate, and they are not the same degeneracy:
     // E = 1 is zero separation (0), E = 0 is no transfer at all (infinity).
     if (mean_e >= 1.0) return 0.0;
@@ -164,7 +173,7 @@ double mean_fret_distance(const std::vector<double>& p1,
 std::vector<double> distance_sample_statistics(
         const std::vector<double>& distances, const std::vector<double>& weights,
         double forster_radius) {
-    std::vector<double> out(4, 0.0);
+    std::vector<double> out(4, std::numeric_limits<double>::quiet_NaN());
     const std::size_t n = std::min(distances.size(), weights.size());
     double w_sum = 0.0, sum_r = 0.0, sum_r2 = 0.0, sum_e = 0.0;
     for (std::size_t i = 0; i < n; ++i) {
@@ -174,7 +183,7 @@ std::vector<double> distance_sample_statistics(
         sum_r2 += r * r * w;
         sum_e += w / (1.0 + std::pow(r / forster_radius, 6.0));
     }
-    if (w_sum <= 0.0) return out;
+    if (!(w_sum > 0.0)) return out;   // nothing counted: no mean, and 0 A would be one
     const double mean_r = sum_r / w_sum;
     const double mean_e = sum_e / w_sum;
     out[0] = mean_r;
@@ -389,7 +398,7 @@ double reduce_shifted(const std::vector<double>& dvec,
             }
         }
     }
-    if (w_sum <= 0.0) return 0.0;
+    if (!(w_sum > 0.0)) return std::numeric_limits<double>::quiet_NaN();
     if (distance_type == PROBE_PAIR_DISTANCE_MEAN) return acc / w_sum;
     const double e = acc / w_sum;
     if (distance_type == PROBE_PAIR_EFFICIENCY) return e;
@@ -435,6 +444,7 @@ double cloud_model_distance(const std::vector<double>& p1,
     }
     if (distance_type == PROBE_PAIR_DISTANCE_MP ||
         distance_type == PROBE_PAIR_XYZ_DISTANCE) {
+        if (!has_weight(p1) || !has_weight(p2)) return std::numeric_limits<double>::quiet_NaN();
         const std::vector<double> m1 = points_weighted_mean(p1);
         const std::vector<double> m2 = points_weighted_mean(p2);
         const double dx = m1[0] - m2[0], dy = m1[1] - m2[1], dz = m1[2] - m2[2];
@@ -486,7 +496,7 @@ double rmp_from_model_distance(const std::vector<double>& p1,
                                double target_distance, int distance_type,
                                double forster_radius, double accuracy,
                                int n_samples, int seed) {
-    if (p1.empty() || p2.empty()) return 0.0;
+    if (!has_weight(p1) || !has_weight(p2)) return std::numeric_limits<double>::quiet_NaN();
     if (distance_type == PROBE_PAIR_DISTANCE_MP ||
         distance_type == PROBE_PAIR_XYZ_DISTANCE) {
         return target_distance;   // already the quantity asked for
@@ -513,7 +523,7 @@ double rmp_from_model_distance(const std::vector<double>& p1,
 
     std::vector<double> dvec, weight;
     sample_separation_vectors(p1, p2, n_samples, seed, dvec, weight);
-    if (weight.empty()) return 0.0;
+    if (weight.empty()) return std::numeric_limits<double>::quiet_NaN();
 
     // Separations are p1 - p2, so moving the second cloud to r_mp along u
     // subtracts (r_mp - r_mp0) * u from every one of them.
@@ -676,11 +686,12 @@ void States::get_mean_position(double** out_view, int* n_out_view) const {
     // cloud. A label that has an attachment point has a better answer than the
     // origin, and every caller of this wants that one -- a buried site whose
     // volume came back empty is *at its attachment atom*, not at (0, 0, 0).
-    double total_weight = 0.0;
-    for (std::size_t i = 3; i < points_.size(); i += 4) total_weight += points_[i];
-    if ((points_.empty() || total_weight == 0.0) &&
-        attachment_point_.size() == 3) {
-        internal::copy_to_view(attachment_point_, out_view, n_out_view);
+    // Without one nothing is known, and the origin would read as a position.
+    if (!has_weight(points_)) {
+        internal::copy_to_view(attachment_point_.size() == 3
+                                       ? attachment_point_
+                                       : std::vector<double>(3, std::numeric_limits<double>::quiet_NaN()),
+                               out_view, n_out_view);
         return;
     }
     internal::copy_to_view(points_weighted_mean(points_), out_view, n_out_view);
@@ -716,6 +727,8 @@ void States::set_attachment_point(const std::vector<double>& xyz) {
 }
 
 double States::dRmp(const States& other) const {
+    // the attachment point stands for a position, not for a volume
+    if (!has_weight(points_) || !has_weight(other.points_)) return std::numeric_limits<double>::quiet_NaN();
     double *a = nullptr, *b = nullptr;
     int na = 0, nb = 0;
     get_mean_position(&a, &na);
@@ -832,6 +845,11 @@ std::vector<double> sample(const States& s1, const States& s2, int n_samples) {
     return pairs;
 }
 
+//! True when both clouds have a point that counts.
+bool have_weight(const States& s1, const States& s2) {
+    return has_weight(s1.get_points_vector()) && has_weight(s2.get_points_vector());
+}
+
 void split(const std::vector<double>& pairs, std::vector<double>* d,
            std::vector<double>* w) {
     d->reserve(pairs.size() / 2);
@@ -846,6 +864,7 @@ void split(const std::vector<double>& pairs, std::vector<double>* d,
 
 double states_average_distance(const States& s1, const States& s2,
                                int n_samples) {
+    if (!sd::have_weight(s1, s2)) return std::numeric_limits<double>::quiet_NaN();
     std::vector<double> d, w;
     sd::split(sd::sample(s1, s2, n_samples), &d, &w);
     double num = 0.0, den = 0.0;
@@ -853,17 +872,19 @@ double states_average_distance(const States& s1, const States& s2,
         num += d[i] * w[i];
         den += w[i];
     }
-    return den > 0.0 ? num / den : 0.0;
+    return den > 0.0 ? num / den : std::numeric_limits<double>::quiet_NaN();
 }
 
 double states_mean_fret_distance(const States& s1, const States& s2,
                                  double forster_radius, int n_samples) {
+    if (!sd::have_weight(s1, s2)) return std::numeric_limits<double>::quiet_NaN();
     std::vector<double> d, w;
     sd::split(sd::sample(s1, s2, n_samples), &d, &w);
     return distance_sample_statistics(d, w, forster_radius)[1];
 }
 
 double distance_between_mean_positions(const States& s1, const States& s2) {
+    if (!sd::have_weight(s1, s2)) return std::numeric_limits<double>::quiet_NaN();
     const std::vector<double> a = sd::mean_position(s1);
     const std::vector<double> b = sd::mean_position(s2);
     const double dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
@@ -872,6 +893,7 @@ double distance_between_mean_positions(const States& s1, const States& s2) {
 
 double standard_deviation_of_distances(const States& s1, const States& s2,
                                        int n_samples) {
+    if (!sd::have_weight(s1, s2)) return std::numeric_limits<double>::quiet_NaN();
     std::vector<double> d, w;
     sd::split(sd::sample(s1, s2, n_samples), &d, &w);
     return distance_sample_statistics(d, w)[3];
@@ -879,18 +901,15 @@ double standard_deviation_of_distances(const States& s1, const States& s2,
 
 std::vector<double> av_pair_statistics(const States& s1, const States& s2,
                                        double forster_radius, int n_samples) {
-    const double rmp = distance_between_mean_positions(s1, s2);
-    std::vector<double> out(4, 0.0);
-    out[0] = out[1] = out[2] = rmp;
-    if (s1.get_n_points() == 0 || s2.get_n_points() == 0) return out;
+    std::vector<double> out(4, std::numeric_limits<double>::quiet_NaN());
+    if (!sd::have_weight(s1, s2)) return out;
+    out[0] = distance_between_mean_positions(s1, s2);
 
     std::vector<double> d, w;
     sd::split(sd::sample(s1, s2, n_samples), &d, &w);
     double total = 0.0;
     for (std::size_t i = 0; i < w.size(); ++i) total += w[i];
-    // A zero total weight is a cloud that exists but carries no occupancy; the
-    // mean position is still the one thing it has.
-    if (total <= 0.0) return out;
+    if (!(total > 0.0)) return out;   // no sample drawn has a weight
 
     const std::vector<double> stats =
             distance_sample_statistics(d, w, forster_radius);
@@ -970,10 +989,8 @@ std::vector<double> fit_transfer_polynomial(const States& s1, const States& s2,
     std::vector<double> identity(degree + 1, 0.0);
     if (degree >= 1) identity[degree - 1] = 1.0;
 
-    const double rmp = distance_between_mean_positions(s1, s2);
-    if (s1.get_n_points() == 0 || s2.get_n_points() == 0 || rmp <= 1e-6) {
-        return identity;
-    }
+    const double rmp = distance_between_mean_positions(s1, s2);   // NaN: a cloud is empty
+    if (!(rmp > 1e-6)) return identity;
 
     // Separation vectors rather than distances: the fit translates one cloud
     // along the join, and `|v + t u|` needs the vector.

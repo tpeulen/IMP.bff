@@ -362,12 +362,6 @@ def test_a_shared_raster_refuses_two_radii_sets():
     """
     model, hierarchy = _t4l()
     registry = IMP.bff.ProbeAccessibleVolumeOccupancyRegistry(IMP.atom.get_leaves(hierarchy))
-    # A registry hands its maps a shared coordinate snapshot and they read it
-    # instead of the Model; it is empty until this is called, and a map that
-    # indexes an empty snapshot segfaults. ProbeNetworkRestraint drives this
-    # through update_all(); a caller wiring a registry by hand has to.
-    registry.refresh_snapshot()
-
     first = _av(model, hierarchy, 132, "CB", "olga")
     first.set_occupancy_registry(registry)
     first.resample()

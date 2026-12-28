@@ -560,10 +560,15 @@ std::string av_rotamer_markdown_table(const std::vector<AVRotamerPosition>& posi
   }
   if (has_exp) {
     std::vector<double> chi_av, chi_rot, chi_av_all;
-    std::size_t n_valid = 0;
+    std::size_t n_valid = 0, n_empty = 0;
     for (std::size_t i = 0; i < rows.size(); ++i) {
       const double av = rows[i].has_experiment ? rows[i].chi2_av : 0.0;
       const double rot = rows[i].has_experiment ? rows[i].chi2_rot : 0.0;
+      // a pair with an empty accessible volume has no distance to judge
+      if (std::isnan(av)) {
+        ++n_empty;
+        continue;
+      }
       if (rows[i].rotamer_valid) {
         ++n_valid;
         chi_av.push_back(av);
@@ -575,8 +580,10 @@ std::string av_rotamer_markdown_table(const std::vector<AVRotamerPosition>& posi
     lines.push_back("\xce\xa3\xcf\x87\xc2\xb2 over the " + std::to_string(n_valid) +
                     " pairs with valid ensembles: AV " + format("%.2f", nc::python_sum(chi_av)) +
                     ", rotamer " + format("%.2f", nc::python_sum(chi_rot)) + " (AV over all " +
-                    std::to_string(rows.size()) + " pairs: " +
-                    format("%.2f", nc::python_sum(chi_av_all)) + ").");
+                    std::to_string(rows.size() - n_empty) + " pairs: " +
+                    format("%.2f", nc::python_sum(chi_av_all)) + ")." +
+                    (n_empty == 0 ? std::string()
+                                  : " " + std::to_string(n_empty) + " pairs with an empty accessible volume are left out."));
   }
   std::string out;
   for (std::size_t i = 0; i < lines.size(); ++i) out += (i ? "\n" : "") + lines[i];

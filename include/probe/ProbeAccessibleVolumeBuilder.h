@@ -12,10 +12,15 @@
  * spheres. The PDB reader, the van der Waals table and the attachment-point
  * lookup are the way from a file to those arrays.
  *
- * The doors that go through an `IMP::Model` -- #IMP::bff::resample_av, which
- * decorates a particle as an #IMP::bff::ProbeAccessibleVolumeDecorator, and #IMP::bff::get_av_from_structure
- * and #IMP::bff::get_avs_for_structure, which read a PDB with `IMP::atom` --
- * are the connection layer's, in ProbeAccessibleVolumeDecorator.h. Both roads compute
+ * #IMP::bff::get_av_from_structure and #IMP::bff::get_avs_for_structure read a
+ * PDB file and the fields of an fps.json position; the first is the door for
+ * one position, the second for a whole plan. They read every field of a
+ * position that says something about its volume, so that a plan means the same
+ * in every program that hands its positions over as they are.
+ *
+ * The door that goes through an `IMP::Model` -- #IMP::bff::resample_av, which
+ * decorates a particle as an #IMP::bff::ProbeAccessibleVolumeDecorator -- is the
+ * connection layer's, in ProbeAccessibleVolumeDecorator.h. Both roads compute
  * the same volume, and test/test_density_grid.py pins that with records
  * taken from each: the array door used to build a Model of its own to reach
  * the decorator, and the lessons that road taught -- IMP numbers voxels with
@@ -113,7 +118,7 @@ struct IMPBFFEXPORT PDBAtomRecord {
 };
 IMP_VALUES(PDBAtomRecord, PDBAtomRecords);
 
-//! Every ATOM/HETATM record of a PDB, with a van der Waals radius each.
+//! Every ATOM/HETATM record of a PDB's first model, with a van der Waals radius each.
 /*!
     Parsed directly rather than through `IMP::atom::read_pdb`, which warns per
     unsupported HETATM residue and there are thousands in a labelled structure.
@@ -121,10 +126,15 @@ IMP_VALUES(PDBAtomRecord, PDBAtomRecords);
     **Cached on (path, mtime, size)**: an fps.json with a dozen positions reads
     the same file a dozen times, and the strip below reads it again per site.
 
+    \param[in] pdb_path the file
+    \param[in] first_model_only stop at the first `ENDMDL`. The models of an
+               NMR entry are alternatives: together they are no structure, and
+               as obstacles they fill the space the dye has. False reads every
+               model; `model` says which one an atom belongs to.
     \throw IOException when the file has no coordinates at all
 */
 IMPBFFEXPORT std::vector<PDBAtomRecord> read_pdb_records(
-        const std::string& pdb_path);
+        const std::string& pdb_path, bool first_model_only = true);
 
 //! The atoms that obstruct a dye attached to one residue, by FPS's rules.
 /*!
@@ -159,7 +169,7 @@ IMPBFFEXPORT std::vector<PDBAtomRecord> labelling_site_obstacles(
         const std::string& insertion_code = "");
 
 //! `(N, 4)` of x, y, z, radius — the obstacle array the solver takes.
-/*! Every ATOM/HETATM record (#read_pdb_records), its radius **IMP's**
+/*! Every ATOM/HETATM record of the first model (#read_pdb_records), its radius **IMP's**
     (#IMP::bff::imp_atom_radius, by residue and atom name) times
     \p radius_scale -- the one atom-radius set an accessible volume uses at
     every door (owner, 2026-10-12), so this file door and the structure door
@@ -205,7 +215,9 @@ IMPBFFEXPORT void get_attachment_point(const std::string& pdb_path,
     by the atom it is tied to. `search_stencil` is 342 (the default, FPS's
     link search: the 3-voxel cube hop from every node), 74 (the seed-only
     "fast" search, the reference metric) or 26; `allowed_sphere_radius` defaults to #IMP::bff::AV_DEFAULT_ALLOWED_SPHERE
-    and < 0 derives the clearance as the decorator does. get_av() is this over a caller's `(N, 4)` array. */
+    and < 0 derives the clearance as the decorator does. `chain_weighting`
+    weights the reached voxels by the linker's chain statistics
+    (#IMP::bff::linker_weighting). get_av() is this over a caller's `(N, 4)` array. */
 IMPBFFEXPORT ProbeAccessibleVolume get_av_lattice(
         const std::vector<IMP::algebra::Vector4D>& spheres,
         const IMP::algebra::Vector3D& source, double source_radius,
@@ -213,7 +225,7 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av_lattice(
         double r1, double r2, double r3, double grid_resolution,
         double allowed_sphere_radius = IMP::bff::AV_DEFAULT_ALLOWED_SPHERE, int search_stencil = 0,
         double contact_volume_thickness = 0.0,
-        double contact_volume_trapped_fraction = -1.0);
+        double contact_volume_trapped_fraction = -1.0, bool chain_weighting = false);
 
 //! An accessible volume from raw atomic coordinates.
 /*!
@@ -262,10 +274,9 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av(
     should not collide with waters or the labelled side chain, is
     #IMP::bff::labelizer_site_av.
 
-    The IMP module build also has #get_av_from_structure (ProbeAccessibleVolumeDecorator.h), which reads
-    the structure through IMP::atom. Both roads take IMP's radii times the
-    same scale (owner, 2026-10-12: one atom-radius set); they still differ in
-    which atoms they read -- this door reads every record, waters and all,
+    #get_av_from_structure takes IMP's radii times the same scale (owner,
+    2026-10-12: one atom-radius set); it differs in which atoms it reads --
+    this door reads every record, waters and all,
     while the structure door drops waters and strips the attachment residue.
 
     \param[in] pdb_path the structure
@@ -330,16 +341,25 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av_from_structure(
 //! The same front door, from an fps.json `Positions` entry.
 /*!
     A position is data, so this takes it as data (JSON text), not as separate
-    keywords. The entry's fields -- chain_identifier, residue_seq_number,
-    insertion_code (as #IMP::bff::StructureTable names it; absent or empty
-    for none, so a site `52A` is placed on 52A, not on 52), atom_name, linker_length, linker_width, radius1..radius3 (an AV3 position's
-    absent radii are FPS's three, #av_position_radii), strip_mask,
-    allowed_sphere_radius, contact_volume_*, radius_scale, link_search (absent:
-    #av_default_link_search) and simulation_grid_resolution -- are read the way
-    the fps dictionary states them, and a declared `simulation_grid_resolution`
-    that disagrees with \p disc_step raises: that field would otherwise be
-    silently overridden. `radii_source: "olga"` is refused (this door builds
-    the obstacles from IMP's radii).
+    keywords. The entry's fields are read the way the fps dictionary states
+    them (#IMP::bff::fps_position_fields):
+
+    - the site: chain_identifier, residue_seq_number, insertion_code (as
+      #IMP::bff::StructureTable names it; absent or empty for none, so a site
+      `52A` is placed on 52A, not on 52), atom_name;
+    - the dye: linker_length, linker_width, radius1..radius3 (an AV3 position's
+      absent radii are FPS's three, #av_position_radii), simulation_type (AV1
+      or AV3; another type has no volume and raises);
+    - the obstacles: strip_mask (#position_strip_mask), radii_source,
+      radius_scale;
+    - the search: allowed_sphere_radius, link_search (absent:
+      #av_default_link_search), simulation_grid_resolution;
+    - the weights: contact_volume_thickness, contact_volume_trapped_fraction,
+      chain_weighting.
+
+    #get_av_position_unused_fields names what is left. A declared
+    `simulation_grid_resolution` that disagrees with \p disc_step raises: that
+    field would otherwise be silently overridden.
 
     \param[in] disc_step the voxel spacing, A; `<= 0` derives it from the
                entry's `simulation_grid_resolution` and then refuses a declared
@@ -349,6 +369,40 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av_from_structure(
 IMPBFFEXPORT ProbeAccessibleVolume get_av_from_structure(
         const std::string& pdb_path, const std::string& position_json,
         double disc_step = -1.0);
+
+//! Every position of an fps.json `Positions` section, keyed by name.
+/*!
+    Each volume is #get_av_from_structure's; a structure is read once for all
+    of its positions. \p pdb_path may be one path or a JSON array of paths; a
+    position's `body_id` indexes into it, which is how a docking run gives each
+    rigid body its own structure (an index past the end means the first). A
+    position whose attachment atom is not in its structure comes back as an
+    **empty** volume rather than one computed at a guessed coordinate, and so
+    does one that describes no volume (simulation_type XYZ, ATOM or R1).
+
+    \param[in] positions_json the section as JSON text, or the whole document,
+               whose own `strip_mask` then counts for every position
+    \param[in] pdb_path one structure, or a JSON array of them
+    \param[in] disc_step the voxel spacing of all volumes, A; `<= 0` takes each
+               position's `simulation_grid_resolution`
+    \return one volume per key of \p positions_json
+    \throw ValueException on a field that cannot be read, or on a declared
+           resolution that disagrees with \p disc_step; it names the position
+*/
+IMPBFFEXPORT std::map<std::string, ProbeAccessibleVolume> get_avs_for_structure(
+        const std::string& positions_json, const std::string& pdb_path,
+        double disc_step = -1.0);
+
+//! The fields of a position that have no effect on its volume.
+/*! For the message a program owes its user: a field the fps dictionary does
+    not know (a misspelled one among them), and a known one that asks for
+    something the structure doors do not compute (`min_sphere_volume_fraction`,
+    `anchor_atoms`, a simulation_type without a volume, the rotamer fields). A known field at its default value is
+    not named, nor are the names `residue_name` and `dye_name`.
+    \param[in] position_json one fps.json `Positions` entry, as JSON text
+    \return the names, sorted */
+IMPBFFEXPORT std::vector<std::string> get_av_position_unused_fields(
+        const std::string& position_json);
 
 //! A position's dye radii (radius1..3), the absent ones from its model's defaults.
 /*! An AV3 position that leaves its radii out gets FPS's three (5, 4.5, 1.5),

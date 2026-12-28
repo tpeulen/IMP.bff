@@ -93,14 +93,8 @@ nlohmann::json FPSReaderWriter::get_used_positions(){
     nlohmann::json used_positions;
     for(auto &position_name: used_positions_names){
         nlohmann::json position = fps_json_["Positions"][position_name];
-        if (!document_mask.empty()) {
-            const std::string own =
-                    position.contains("strip_mask") &&
-                                    position["strip_mask"].is_string()
-                            ? position["strip_mask"].get<std::string>()
-                            : std::string();
-            position["strip_mask"] = combined_strip_mask(document_mask, own);
-        }
+        if (!document_mask.empty())
+            position["strip_mask"] = position_strip_mask(position.dump(), document_mask);
         used_positions[position_name] = position;
     }
     return used_positions;

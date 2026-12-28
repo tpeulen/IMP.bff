@@ -49,9 +49,9 @@ def alpha_beta():
 # ---------------------------------------------------------------------------
 
 def test_only_the_first_model_of_an_nmr_entry_is_read(helical):
-    """`read_pdb_records` returns every ATOM in the file regardless of MODEL,
-    so the grouping has to find the model boundary itself. 1DDB ships as an
-    NMR ensemble; reading it twice over would double every residue."""
+    """It reads every model, to take the one that is asked for, so the grouping has
+    to find the model boundary itself. 1DDB ships as an NMR ensemble; reading it
+    twice over would double every residue."""
     assert len(helical.residues) == 195
     assert len(helical.vdw) == 2991
     seq = [r.seq_id for r in helical.residues]

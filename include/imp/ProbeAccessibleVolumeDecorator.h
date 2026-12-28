@@ -293,15 +293,6 @@ public:
     IMP_DECORATOR_GET_SET(contact_volume_trapped_fraction, get_av_key(7), Float, Float);
     IMP_DECORATOR_GET_SET(simulation_grid_resolution, get_av_key(8), Float, Float);
 
-    //! The selection whose atoms are not obstacles for this volume.
-    /*! The fps.json `strip_mask` field. A labelling site's own side chain
-        walls in its probe, so the position's parameters -- the linker length
-        and above all the `allowed_sphere_radius` -- are calibrated against a
-        structure with it removed. An empty mask strips nothing.
-
-        The source atom is kept whatever the mask says: it is the anchor the
-        volume grows from, and removing it would let the cloud grow through
-        its own attachment point. */
     //! Whether the volume weights its voxels by the linker's chain statistics.
     /*! An accessible volume treats every reachable voxel as equally likely;
         a real linker does not. `chain_weighting` turns on the correction --
@@ -336,24 +327,23 @@ public:
             if (av_map_) av_map_->set_linker_weighting(LinkerWeighting());
             return;
         }
+        // warns when the table has nothing for a linker this short
         const LinkerWeighting w = linker_weighting(get_linker_length());
-        const double reach = w.get_supported_fraction(get_linker_length());
-        // A table column fitted for a much longer tether puts none of its mass
-        // inside a dye linker's reach. Weighting by it then does not correct
-        // the volume, it selects the volume's outer shell -- so say so rather
-        // than let a 13 A shift in the mean position pass for a refinement.
-        if (reach < 0.01) {
-            IMP_WARN("chain_weighting: the tabulated weighting for a linker of "
-                     << get_linker_length() << " A carries only "
-                     << reach * 100.0
-                     << "% of its weight within that reach, so it selects the "
-                        "volume's outer shell rather than reweighting it. See "
-                        "okf/validation/chain_weighting.md."
-                     << std::endl);
-        }
         if (av_map_) av_map_->set_linker_weighting(w);
     }
 
+    //! The selection whose atoms are not obstacles for this volume.
+    /*! The fps.json `strip_mask` field. A labelling site's own side chain
+        walls in its probe, so the position's parameters -- the linker length
+        and above all the `allowed_sphere_radius` -- are calibrated against a
+        structure with it removed. set_av_parameter() therefore fills in the
+        default strip where a position names no mask
+        (#IMP::bff::position_strip_mask); an empty mask set here strips
+        nothing.
+
+        The source atom is kept whatever the mask says: it is the anchor the
+        volume grows from, and removing it would let the cloud grow through
+        its own attachment point. */
     static StringKey get_strip_mask_key() {
         static const StringKey k("strip_mask");
         return k;
@@ -548,7 +538,10 @@ public:
                    takes. Reads `linker_length`, `radius1..3`, `linker_width`,
                    `allowed_sphere_radius`, `contact_volume_thickness`,
                    `contact_volume_trapped_fraction`,
-                   `simulation_grid_resolution` and `strip_mask`.
+                   `simulation_grid_resolution`, `strip_mask` (absent or
+                   empty: the side chain of the labelled residue),
+                   `chain_weighting`, `radii_source`, `link_search` and
+                   `radius_scale`.
         \throw ValueException when the text is not JSON, or the mask cannot be
                read. */
     void set_av_parameter(const std::string &json_text);
@@ -815,6 +808,11 @@ public:
      */
     IMP::algebra::Vector3D get_mean_position(bool include_source=true) const;
 
+    //! False when the volume has no point with a weight, as at a buried site.
+    /*! Its particle is then at the attachment atom, and no distance to it is
+        defined. */
+    bool get_has_volume() const;
+
     /**
      * @brief Get the source coordinates of the AV object.
      * @return The source coordinates as a Vector3D.
@@ -989,7 +987,7 @@ IMPBFFEXPORT void av_random_points(
         int n_samples=10000
 );
 
-//! Random sampling over AV/AV distances
+//! Random sampling over AV/AV distances; no samples when a volume is empty
 IMPBFFEXPORT void av_random_distances(
         const ProbeAccessibleVolumeDecorator& av1,
         const ProbeAccessibleVolumeDecorator& av2,
@@ -1067,22 +1065,8 @@ IMPBFFEXPORT ProbeAccessibleVolume resample_av(
         int search_stencil = 0,
         double radius_scale = IMP::bff::AV_DEFAULT_RADIUS_SCALE);
 
-// get_av_from_structure (both doors, the typed call and the fps.json entry) is core:
+// The structure doors, get_av_from_structure and get_avs_for_structure, are core:
 // ProbeAccessibleVolumeBuilder.h, one implementation for the standalone and the IMP build.
-
-//! Every position of an fps.json `Positions` section, keyed by name.
-/*!
-    \p pdb_path may be one path or a JSON array of paths; a position's
-    `body_id` indexes into it, which is how a docking run gives each rigid body
-    its own structure. A position whose attachment atom is not in its structure
-    comes back as an **empty** volume rather than one computed at a guessed
-    coordinate. \p positions_json is the section serialised as JSON text.
-
-    \return `{name: AccessibleVolume}`, one per key of \p positions_json
-*/
-IMPBFFEXPORT std::map<std::string, ProbeAccessibleVolume> get_avs_for_structure(
-        const std::string& positions_json, const std::string& pdb_path,
-        double disc_step = -1.0);
 
 IMPBFF_END_NAMESPACE
 

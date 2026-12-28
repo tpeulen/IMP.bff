@@ -17,6 +17,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
+#include <mutex>
+#include <set>
 #include <sstream>
 #include <fstream>
 #include <IMP/bff/probe/ProbeDataPaths.h>
@@ -162,7 +164,27 @@ LinkerWeighting read_linker_weighting(const std::string& path,
 LinkerWeighting linker_weighting(double linker_length) {
     static const std::string path =
             get_data_path("linker/chain_weighting.csv");
-    return read_linker_weighting(path, linker_length);
+    const LinkerWeighting w = read_linker_weighting(path, linker_length);
+    // A table column fitted for a much longer tether puts none of its mass
+    // inside a dye linker's reach. Weighting by it then does not correct the
+    // volume, it selects the volume's outer shell -- so say so, once per linker
+    // length, rather than let a 13 A shift in the mean position pass for a
+    // refinement.
+    const double reach = w.get_supported_fraction(linker_length);
+    if (reach < 0.01) {
+        static std::mutex m;
+        static std::set<double> said;
+        std::lock_guard<std::mutex> lock(m);
+        if (said.insert(linker_length).second) {
+            IMP_WARN("chain_weighting: the tabulated weighting for a linker of "
+                     << linker_length << " A carries only " << reach * 100.0
+                     << "% of its weight within that reach, so it selects the "
+                        "volume's outer shell rather than reweighting it. See "
+                        "okf/validation/chain_weighting.md."
+                     << std::endl);
+        }
+    }
+    return w;
 }
 
 void PathMap::set_linker_weighting(const LinkerWeighting& w) { weighting_ = w; }

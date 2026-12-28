@@ -575,6 +575,8 @@ struct IMPBFFEXPORT ScreenedStructure {
        "this structure has no distances", while binding the result first
        worked. IMP_VALUES wraps this type properly. */
     PairDistances pairs;
+    //! Why the structure could not be scored; empty when it was.
+    std::string error;
 
     ScreenedStructure()
         : score(0), chi2_r(0), sigma1(0), sigma2(0), sigma3(0), invalid_r(0),

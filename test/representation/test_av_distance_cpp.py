@@ -139,8 +139,11 @@ def test_fret_average_is_shorter_than_the_plain_average():
 def test_fret_distance_limits():
     one = np.array([[0.0, 0.0, 0.0, 1.0]])
     assert _kernels.mean_fret_distance(one.ravel(), one.ravel(), 52.0, 100) == 0.0
+    far = np.array([[1e60, 0.0, 0.0, 1.0]])   # so far that the efficiency is 0
+    assert _kernels.mean_fret_distance(one.ravel(), far.ravel(), 52.0, 100) == np.inf
+    # a cloud without weight is not far away: it has no distance at all
     zero_weight = np.array([[0.0, 0.0, 0.0, 0.0]])
-    assert np.isinf(_kernels.mean_fret_distance(one.ravel(), zero_weight.ravel(), 52.0, 100))
+    assert np.isnan(_kernels.mean_fret_distance(one.ravel(), zero_weight.ravel(), 52.0, 100))
 
 
 def test_the_kernels_are_not_python_at_all():

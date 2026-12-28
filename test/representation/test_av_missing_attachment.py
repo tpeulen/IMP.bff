@@ -10,6 +10,7 @@ screen_structures records as a NaN), and an exception in any pool task is
 rethrown on the calling thread.
 """
 import json
+import math
 import os
 import tempfile
 
@@ -54,5 +55,23 @@ def test_screening_records_the_structure_and_goes_on():
     try:
         res = IMP.bff.screen_structures([PDB], path, "", "")
         assert len(res) == 1   # the run finished; the structure is there
+        # In the docking assembly the residue has coordinates (its centre), and
+        # the label was attached there: a score for a label that has no place.
+        assert math.isnan(res[0].score)
+        assert "no atom CB" in res[0].error
     finally:
+        os.remove(path)
+
+
+def test_screening_says_why_a_structure_has_no_score():
+    IMP.set_log_level(IMP.SILENT)
+    good, path = _network(gly_site=60), _network(gly_site=999)
+    try:
+        scored, = IMP.bff.screen_structures([PDB], good, "", "")
+        assert math.isfinite(scored.score) and scored.error == ""
+        failed, = IMP.bff.screen_structures([PDB], path, "", "")
+        assert math.isnan(failed.score)
+        assert "no labelling site A:999" in failed.error
+    finally:
+        os.remove(good)
         os.remove(path)

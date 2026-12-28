@@ -156,7 +156,7 @@ def _warn_if_this_replaced_the_imp_module():
         import warnings
         warnings.warn(
             "IMP.bff is the IMP-free core (package 'bff'), but IMP itself is "
-            "installed here: the connection layer (get_av_from_structure, the "
+            "installed here: the connection layer (the decorators, the "
             "restraints, ...) is unavailable. `conda install imp.bff` restores "
             "the IMP module build.", RuntimeWarning, stacklevel=2)
 

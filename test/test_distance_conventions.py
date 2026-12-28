@@ -193,8 +193,8 @@ class TestAvPairStatistics:
     def test_zero_weights(self):
         dists = np.array([40.0, 50.0], dtype=np.float64)
         weights = np.zeros(2, dtype=np.float64)
-        r_da, r_e, mean_e, sigma = distance_sample_statistics(dists, weights)
-        assert r_da == pytest.approx(0.0, abs=1e-12)
+        # nothing counted: 0 would read as a distance, and as an efficiency
+        assert np.isnan(distance_sample_statistics(dists, weights)).all()
 
 
 # IMP runs every .py under test/ as a standalone script; a file of bare pytest

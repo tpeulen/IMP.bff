@@ -299,6 +299,12 @@ MDRestraintSystem md_flat_bottom_restraints(
         }
         const std::vector<double> b =
                 rmp_flat_bottom_bounds(a1->second, a2->second, d);
+        if (std::isnan(b[1])) {
+            IMP_THROW("distance " << it->first << ": the accessible volume of "
+                                  << d.position_1 << " or " << d.position_2
+                                  << " is empty, so there is no well to build",
+                      ValueException);
+        }
         const double lo = b[0], centre = b[1], hi = b[2];
         // k = f_max / (2 sigma): one error bar out of the well costs f_max,
         // and past r1/r4 the force stops growing.

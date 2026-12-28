@@ -293,9 +293,24 @@ def test_a_document_mask_reaches_every_position(tmp_path):
 
 
 def test_a_document_mask_alone_reaches_a_position_with_none(tmp_path):
+    """It adds to the default strip of the labelled residue and does not
+    replace it: a file that names the waters still means the side chain."""
     path = _fps_with(tmp_path, document_mask="resname HOH SOL WAT")
     positions = json.loads(IMP.bff.read_fps_json(path, [], False).positions)
-    assert positions["p"]["strip_mask"] == "resname HOH SOL WAT"
+    assert positions["p"]["strip_mask"] == (
+        "(resname HOH SOL WAT) or (resid 132 and not name N+CA+C+O+CB)")
+
+
+def test_what_a_position_strips():
+    mask = IMP.bff.position_strip_mask
+    site = {"chain_identifier": "A", "residue_seq_number": 52, "insertion_code": "A", "atom_name": "CB"}
+    default = IMP.bff.default_strip_mask("A", 52, "CB", "A")
+    assert mask(json.dumps(site)) == mask(json.dumps(dict(site, strip_mask=" "))) == default
+    assert mask(json.dumps(dict(site, strip_mask="resid 5"))) == "resid 5"
+    assert mask(json.dumps(dict(site, strip_mask="none"))) == "none"
+    assert mask(json.dumps(site), "solvent") == "(solvent) or (" + default + ")"
+    # a fixed point has no residue
+    assert mask(json.dumps({"simulation_type": "XYZ", "x": 1.0, "y": 2.0, "z": 3.0})) == ""
 
 
 def test_a_file_with_no_document_mask_is_unchanged(tmp_path):

@@ -178,6 +178,18 @@ def test_tethering_to_another_atom_of_the_same_residue(t4l):
                                           100.0, "NOSUCHATOM")
 
 
+def test_a_measured_pair_with_an_empty_volume_is_named(t4l, tmp_path):
+    """It used to become a well at 0 A that pulled the two labels together."""
+    m, h, fps = t4l
+    with open(fps, encoding="utf-8") as fh:
+        plan = json.load(fh)
+    plan["Positions"]["44D"]["radius1"] = 60.0        # fits nowhere within the linker's reach
+    path = tmp_path / "empty.fps.json"
+    path.write_text(json.dumps(plan), encoding="utf-8")
+    with pytest.raises(Exception, match="44D.*is empty"):
+        IMP.bff.md_flat_bottom_restraints(h, str(path), "chi2_C1_33p", 5.0)
+
+
 def test_molecular_dynamics_moves_the_structure_toward_the_data(t4l):
     """The whole point, end to end: restrained MD should satisfy more of the
     measured distances than the structure it started from."""

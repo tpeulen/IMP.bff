@@ -329,7 +329,51 @@ def test_the_two_bodies_together_do_carry_every_site():
     # 2026-10-11, later: FPS's AV defaults -- clearance = FPS's seed W/2, first step = FPS's 3-voxel hops from every seed voxel (PathMap::set_source_first_step); was 60.517244.
     # 2026-10-12: FPS's link search is the default (the 3-voxel cube hop from every node, stencil 342; PathMap::set_cube_stencil) and the docking restraint scores each position's own link search instead of forcing stencil 26; was 67.315335.
     # 2026-10-12: the AV obstacles are IMP's radii x AV_DEFAULT_RADIUS_SCALE (0.84, fitted to FPS's Bondi radii; okf/validation/fps_screening_ab.md); was 70.641552 at x1.0.
-    assert result.score == pytest.approx(68.545929, abs=1e-3)
+    # 2026-12-28: the three dye radii of the DNA's positions count on several threads, too: their second and third raster was read before it was filled; was 68.545929, and 70.369176 on one thread or with a raster of its own.
+    # 2026-12-28, later: a position that names no mask gets the default strip, the labelled side chain; was 70.369176, still the score with "none" (the test below).
+    assert result.score == pytest.approx(70.998009, abs=1e-3)
+
+
+def test_the_labelled_side_chain_is_no_obstacle_unless_the_plan_says_none(tmp_path):
+    """The example names no mask. Written out, the default strip gives the same
+    score; `"none"` leaves the side chains in place, as the restraint did when it ignored the default."""
+    pdbs = [IMP.bff.get_example_path("structure/HIV_RT/" + n) for n in ("protein_1R0A.pdb", "dna.pdb")]
+    with open(IMP.bff.get_example_path("structure/HIV_RT/hiv_rt.fps.json"), encoding="utf-8") as fh:
+        plan = json.load(fh)
+    score = {}
+    for which in ("absent", "written", "none"):
+        for p in plan["Positions"].values():
+            assert which != "absent" or "strip_mask" not in p
+            if which == "written":
+                p["strip_mask"] = IMP.bff.default_strip_mask(
+                    p["chain_identifier"], p["residue_seq_number"], p["atom_name"])
+            elif which == "none":
+                p["strip_mask"] = "none"
+        path = tmp_path / (which + ".fps.json")
+        path.write_text(json.dumps(plan), encoding="utf-8")
+        score[which] = IMP.bff.score_structures(pdbs, str(path), "resolved").score
+    assert score["absent"] == score["written"]
+    assert score["none"] == pytest.approx(70.369176, abs=1e-3)
+
+
+def test_the_score_does_not_depend_on_threads_or_on_how_volumes_share_their_rasters():
+    """Three of the positions have three dye radii. A first evaluation on several
+    threads read the rasters of the second and third before they were filled;
+    `score_structures` makes only a first one."""
+    pdbs = [IMP.bff.get_example_path("structure/HIV_RT/" + n) for n in ("protein_1R0A.pdb", "dna.pdb")]
+    fps = IMP.bff.get_example_path("structure/HIV_RT/hiv_rt.fps.json")
+    result = IMP.bff.score_structures(pdbs, fps, "resolved")
+    assembly = IMP.bff.create_docking_assembly(pdbs, fps, "resolved", False)
+    for shared_map in (False, True):
+        for threads in (1, 4):
+            network = IMP.bff.ProbeNetworkRestraint(
+                assembly.get_root(), fps, "r", "resolved", shared_map=shared_map)
+            network.set_number_of_threads(threads)
+            network.unprotected_evaluate(None)
+            for pair in result.pairs:
+                e = network.get_used_distances()[pair.name]
+                assert pair.distance_model == pytest.approx(network.get_model_distance(
+                    e.position_1, e.position_2, e.forster_radius, e.distance_type), abs=1e-9)
 
 
 def test_pairs_survive_a_temporary_result():

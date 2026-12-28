@@ -83,8 +83,9 @@ public:
         of the registry, not of the volume reading it. The first volume to ask
         fixes it; a second volume asking for a different #IMP::bff::AVRadiiSource
         is a modelling error, not a preference, and throws rather than silently
-        getting the first one's answer. (A strip mask already takes its volume
-        out of the registry entirely, for the same reason.) The source is
+        getting the first one's answer. (A strip mask is no such difference:
+        each volume subtracts its own stripped atoms from the window it reads,
+        so \p radii is the set without any mask.) The source is
         carried beside the vector so the check on the hot path is one integer
         comparison rather than a walk of every atom.
 

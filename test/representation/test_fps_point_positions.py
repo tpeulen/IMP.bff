@@ -151,12 +151,8 @@ def test_a_distance_touching_a_fixed_position_enters_chi2(tmp_path, structure):
     assert result.n_distances == 1
     pair = result.pairs[0]
 
-    # the two ends, computed independently. `evaluate()` first: a network with
-    # a shared occupancy registry has to be evaluated once before an AV handle
-    # can be resampled on its own (the registry's coordinate snapshot is taken
-    # there), and reaching into one before that segfaults -- see the report.
+    # the two ends, computed independently: the volume resampled by itself
     assembly = IMP.bff.create_docking_assembly([PDB], path, "s")
-    assembly.evaluate()
     av = assembly.get_network().get_used_av(av_name)
     av.resample()
     expected_r = (av.get_mean_position() - target).get_magnitude()
@@ -181,6 +177,23 @@ def test_a_distance_touching_a_fixed_position_enters_chi2(tmp_path, structure):
     # the score is half a chi-square per distance plus a clash term, and one
     # rigid body has no clashes
     assert result.score == pytest.approx(0.5 * expected_chi2, rel=1e-6)
+
+
+def test_an_empty_volume_opposite_a_fixed_position_rejects_the_structure(tmp_path, structure):
+    """The distance was that of the attachment atom, and the score looked like any other."""
+    path, av_name, _ = _fixed_on_atom(tmp_path, structure)
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    payload["Positions"][av_name]["radius1"] = 60.0       # fits nowhere within the linker's reach
+    path = _write(tmp_path, payload, "empty.fps.json")
+    result = IMP.bff.score_structures([PDB], path, "s")
+    assert math.isnan(result.pairs[0].distance_model)
+    assert result.score == math.inf
+    assembly = IMP.bff.create_docking_assembly([PDB], path, "s")   # it owns the Model
+    network = assembly.get_network()
+    av = network.get_used_av(av_name)
+    assert not av.get_has_volume()
+    assert len(IMP.bff.av_random_distances(av, av, 100)) == 0
+    assert sum(IMP.bff.av_distance_distribution(av, av, [0.0, 50.0, 100.0], 100)) == 0
 
 
 def test_the_error_bar_is_still_chosen_by_the_sign(tmp_path, structure):

@@ -25,6 +25,7 @@ from __future__ import division
 import hashlib
 import json
 import os
+import tempfile
 import unittest
 
 import numpy as np
@@ -54,22 +55,20 @@ SPACE_FIXED_MODES = [m for m, (sf, _, _) in MODES.items() if sf]
 QUAD_MODES = [m for m, (_, _, d) in MODES.items() if d == "quad"]
 MC_MODES = [m for m, (_, _, d) in MODES.items() if d == "mc"]
 
-#: The shipped positions carry a `strip_mask` each, and each strips a
-#: *different* residue -- so with masks honoured the four volumes have four
-#: different obstacle sets and no raster can be shared between them. This
-#: suite is about the lattice, the rolling window and the shared registry, so
-#: it works from a mask-free copy: one obstacle set, sharing possible, and the
-#: pre-PRD-105 pins still measuring what they were recorded to measure.
-#: What the masks themselves do is `test/label/test_strip_acceptance.py`.
+#: The shipped positions carry a `strip_mask` each. This suite is about the
+#: lattice, the rolling window and the shared registry, and its pins were
+#: recorded with nothing stripped, so it works from a copy that says so:
+#: "none", because a position without a mask gets the default strip.
+#: What the masks themselves do is `test/label/test_strip_acceptance.py`, and
+#: how they share a raster TestStripMaskAndSharing below.
 def _mask_free_fps_json():
-    import json
-    import tempfile
     source = IMP.bff.get_example_path("structure/T4L/fret.fps.json")
-    doc = json.loads(open(source).read())
+    with open(source, encoding="utf-8") as fh:
+        doc = json.load(fh)
     for position in doc.get("Positions", {}).values():
-        position.pop("strip_mask", None)
+        position["strip_mask"] = "none"
     out = os.path.join(tempfile.mkdtemp(), "fret_no_strip.fps.json")
-    with open(out, "w") as f:
+    with open(out, "w", encoding="utf-8") as f:
         json.dump(doc, f)
     return out
 
@@ -1008,31 +1007,137 @@ if __name__ == '__main__':
     unittest.main()
 
 
-class TestStripMaskAndSharing(unittest.TestCase):
-    """A `strip_mask` gives a volume its own obstacle set, so it cannot be in
-    a shared raster -- and must still agree with the private path."""
+def _default_strip_fps_json():
+    """The shipped file with no mask at all, and one with the default strip written out."""
+    out = []
+    for written in (False, True):
+        with open(MASKED_FPS_JSON, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        for position in doc["Positions"].values():
+            del position["strip_mask"]
+            if written:
+                position["strip_mask"] = IMP.bff.default_strip_mask(
+                    position.get("chain_identifier", ""), position["residue_seq_number"], position["atom_name"])
+        out.append(os.path.join(tempfile.mkdtemp(), "fret.fps.json"))
+        with open(out[-1], "w", encoding="utf-8") as fh:
+            json.dump(doc, fh)
+    return out
+
+
+class TestOneVolumeOnASharedRaster(unittest.TestCase):
+    """A volume of a network, resampled by itself: it reads the atoms where they
+    are now, whether or not the network was evaluated before."""
 
     def setUp(self):
         self.m, self.f, self.hier = open_trajectory()
 
-    def test_a_masked_position_does_not_share_a_raster(self):
-        shared = IMP.bff.ProbeNetworkRestraint(
-            self.hier, MASKED_FPS_JSON, "masked", "chi2_C1_33p", N_SAMPLES,
-            space_fixed=True, shared_map=True, distance="quad", quad_k=QUAD_K)
-        shared.unprotected_evaluate(None)
-        d = json.loads(shared.get_diagnostics_json())
-        self.assertEqual(d["shared_map_classes"], 0,
-                         "four different masks cannot share one raster")
+    def _pair(self, fps_json, threads):
+        out = []
+        for shared_map in (True, False):
+            r = IMP.bff.ProbeNetworkRestraint(
+                self.hier, fps_json, "r", "chi2_C1_33p", N_SAMPLES,
+                space_fixed=True, shared_map=shared_map, distance="quad", quad_k=QUAD_K)
+            r.set_number_of_threads(threads)
+            out.append(r)
+        return out
+
+    def _assert_same_volumes(self, shared, private, resample=False):
+        for name in av_names(private):
+            clouds = []
+            for r in (shared, private):
+                av = r.get_used_av(name)
+                if resample:
+                    av.resample()
+                clouds.append(np.array(av.get_map().get_xyz_density()))
+            np.testing.assert_array_equal(clouds[0], clouds[1], err_msg=name)
+
+    def test_before_the_first_evaluation(self):
+        for threads in (1, 4):
+            with self.subTest(threads=threads):
+                self._assert_same_volumes(*self._pair(MASKED_FPS_JSON, threads), resample=True)
+
+    def test_after_a_move_that_follows_an_evaluation(self):
+        for threads in (1, 4):
+            with self.subTest(threads=threads):
+                IMP.rmf.load_frame(self.f, RMF.FrameID(0))
+                pair = self._pair(MASKED_FPS_JSON, threads)
+                for r in pair:
+                    r.unprotected_evaluate(None)
+                IMP.rmf.load_frame(self.f, RMF.FrameID(self.f.get_number_of_frames() - 1))
+                self._assert_same_volumes(*pair, resample=True)
+                # and the network still scores the same afterwards
+                self.assertEqual(*[r.unprotected_evaluate(None) for r in pair])
+
+    def test_three_dye_radii_from_the_first_evaluation_on(self):
+        """The rasters of the second and third radius have to be there when the
+        volumes are computed on several threads, and a moved atom that only
+        the largest radius reaches has to count, whichever radius that is."""
+        for radii in ((5.0, 4.5, 1.5), (1.5, 4.5, 5.0)):
+            with open(MASKED_FPS_JSON, encoding="utf-8") as fh:
+                doc = json.load(fh)
+            for position in doc["Positions"].values():
+                position.update(simulation_type="AV3", contact_volume_thickness=0.0,
+                                radius1=radii[0], radius2=radii[1], radius3=radii[2])
+            path = os.path.join(tempfile.mkdtemp(), "av3.fps.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh)
+            for threads in (1, 4):
+                pair = self._pair(path, threads)
+                for frame in range(0, min(self.f.get_number_of_frames(), 40), 8):
+                    with self.subTest(radii=radii, threads=threads, frame=frame):
+                        IMP.rmf.load_frame(self.f, RMF.FrameID(frame))
+                        self.assertEqual(*[r.unprotected_evaluate(None) for r in pair])
+                        self._assert_same_volumes(*pair)
+                fresh = self._pair(path, threads)[1]
+                self.assertEqual(pair[0].unprotected_evaluate(None), fresh.unprotected_evaluate(None))
+
+
+class TestStripMaskAndSharing(unittest.TestCase):
+    """Every position strips another residue. The shared raster has all atoms,
+    and each volume subtracts its own: the same answer as a raster of its own."""
+
+    def setUp(self):
+        self.m, self.f, self.hier = open_trajectory()
+
+    def _restraint(self, fps_json, shared_map=True, **kwargs):
+        return IMP.bff.ProbeNetworkRestraint(
+            self.hier, fps_json, "r", "chi2_C1_33p", N_SAMPLES,
+            space_fixed=True, shared_map=shared_map, distance="quad", quad_k=QUAD_K, **kwargs)
+
+    def test_masked_positions_share_their_rasters(self):
+        shared, bare = self._restraint(MASKED_FPS_JSON), self._restraint(FPS_JSON)
+        classes = []
+        for r in (shared, bare):
+            r.unprotected_evaluate(None)
+            classes.append(json.loads(r.get_diagnostics_json())["shared_map_classes"])
+        self.assertGreater(classes[0], 0)
+        self.assertEqual(classes[0], classes[1])
 
     def test_masked_shared_equals_masked_private(self):
-        r1 = IMP.bff.ProbeNetworkRestraint(
-            self.hier, MASKED_FPS_JSON, "a", "chi2_C1_33p", N_SAMPLES,
-            space_fixed=True, shared_map=True, distance="quad", quad_k=QUAD_K)
-        r2 = IMP.bff.ProbeNetworkRestraint(
-            self.hier, MASKED_FPS_JSON, "b", "chi2_C1_33p", N_SAMPLES,
-            space_fixed=True, shared_map=False, distance="quad", quad_k=QUAD_K)
-        self.assertEqual(r1.unprotected_evaluate(None),
-                         r2.unprotected_evaluate(None))
+        """In every frame of a trajectory, voxel for voxel: the stripped atoms move, too."""
+        for kwargs in ({}, {"search_grid_factor": 2}):
+            r1 = self._restraint(MASKED_FPS_JSON, True, **kwargs)
+            r2 = self._restraint(MASKED_FPS_JSON, False, **kwargs)
+            for frame in range(0, min(self.f.get_number_of_frames(), 40), 8):
+                IMP.rmf.load_frame(self.f, RMF.FrameID(frame))
+                self.assertEqual(r1.unprotected_evaluate(None), r2.unprotected_evaluate(None))
+                d1, d2 = densities(r1), densities(r2)
+                self.assertEqual(sorted(d1), sorted(d2))
+                for name in d1:
+                    np.testing.assert_array_equal(d1[name], d2[name])
+
+    def test_a_position_without_a_mask_gets_the_default_strip(self):
+        """As the dictionary says and as every other door computes. It used to
+        strip nothing here, so the labelled side chain walled in its own dye."""
+        absent, written = (self._restraint(f) for f in _default_strip_fps_json())
+        bare = self._restraint(FPS_JSON)
+        self.assertEqual(absent.unprotected_evaluate(None), written.unprotected_evaluate(None))
+        bare.unprotected_evaluate(None)
+        d, b = densities(absent), densities(bare)
+        for name in d:
+            keep, less = {tuple(p) for p in np.round(d[name][:, :3], 3)}, {tuple(p) for p in np.round(b[name][:, :3], 3)}
+            self.assertLessEqual(less, keep, name)
+        self.assertGreater(sum(map(len, d.values())), sum(map(len, b.values())))
 
     def test_the_mask_changes_the_volume(self):
         """Otherwise the two fixtures would be testing the same thing."""

@@ -186,7 +186,10 @@ falls from +1.22 to +0.90 A (+0.57 to +0.19 over the 24) at unchanged rmsd; r
 drops 0.979 -> 0.972, all of it in the nine site-132 pairs (decided off-node
 anchor). With the factor, IMP's radii and Olga's table give the same 3GUN
 numbers to 0.02 A. Docking scores move little (T4L 10.87 -> 10.50, HIV-RT
-70.64 -> 68.55), all 33 / 18 pairs finite.
+70.64 -> 68.55), all 33 / 18 pairs finite. (The HIV-RT scores on this page were
+measured on several threads, where the second and third dye radius of the DNA's
+positions were not counted. Repaired 2026-12-28: 68.55 is 70.37, and 71.00 with
+the default strip of the labelled side chains.)
 
 Goldens re-pinned with the x1.0 values beside them: `test_density_grid.py`
 (T4L-132@0.5 405 428 -> 512 452), T4L docking 10.8658 -> 10.5040 (restraint,

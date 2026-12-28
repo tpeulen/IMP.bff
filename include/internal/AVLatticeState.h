@@ -40,6 +40,7 @@ struct AVLatticeState {
     IMP::algebra::VectorD<9> last_parameter;
     unsigned long generation1 = 0;      // occupancy generation, pass 1
     unsigned long generation2 = 0;      // occupancy generation, pass 2
+    std::vector<unsigned long> generation_dye;  // the same for dye radius 2 and 3
     IMP::algebra::Vector3D last_mean;
 
     // One warning per handle, not one per frame: the legacy anchoring cannot
@@ -64,9 +65,10 @@ struct AVLatticeState {
     unsigned long cloud_aos_generation = 0;
     bool cloud_aos_valid = false;      // `cloud` (Vector4D) is current
 
-    // Set by a restraint that drives the registry maps' updates itself
-    // (begin_update before, end_update after the AV prepare phase); prepare
-    // then neither updates them nor assumes their counts are current yet.
+    // Set for the duration of an evaluation by a restraint that drives the
+    // registry maps' updates itself (begin_update before, end_update after the
+    // AV prepare phase); prepare then neither updates them nor assumes their
+    // counts are current yet. Otherwise prepare reads the atoms and updates.
     bool registry_driven_externally = false;
 
     // Occupancy sources. `registry` set: shared maps; else private windows.
@@ -104,6 +106,13 @@ struct AVLatticeState {
     //! of blocked voxels round the anchor or open ones no rule opened.
     //! Negative = not cached yet (no map, or the map was just rebuilt).
     double source_obstacle_radius = -1.0;
+    //! The leaves the strip mask names (indices into `particles`), and every
+    //! leaf's radius without the mask (empty: the particles' own). A shared
+    //! raster has the stripped atoms in it, and this volume subtracts them.
+    std::vector<std::size_t> stripped;
+    std::vector<double> shared_radii;
+    //! Their places and radii as prepare() read them; empty for a private raster.
+    std::vector<IMP::algebra::Vector4D> pending_stripped;
     //! The extra radius each occupancy source was rasterised with, so the
     //! same sphere can be subtracted again: half the linker width for the
     //! linker pass, and one per dye radius for the carve.
@@ -120,6 +129,7 @@ struct AVLatticeState {
     std::vector<int32_t> window_counts_dye;   //!< AV3 scratch, radii 2..n
     std::vector<IMP::Pointer<ProbeAccessibleVolumeOccupancyMap> > private_dye;
     unsigned long pending_gen1 = 0, pending_gen2 = 0;
+    std::vector<unsigned long> pending_gen_dye;
 
     // Coarse search grid (search_grid_factor > 1): a small PathMap on the
     // lattice points whose fine index is a multiple of the factor.

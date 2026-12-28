@@ -11,6 +11,7 @@
 #include <IMP/bff/util/IMPCompatibility.h>
 
 #include <cmath>
+#include <limits>
 
 IMPBFF_BEGIN_NAMESPACE
 
@@ -46,10 +47,15 @@ double SimpleProbeNetworkRestraint::model_distance(const AVMeasurement& m) const
 }
 
 double SimpleProbeNetworkRestraint::evaluate() const {
+    if (weight_ == 0.0) return 0.0;
     double total = 0.0;
     for (std::size_t i = 0; i < measurements_.size(); ++i) {
         const AVMeasurement& m = measurements_[i];
-        total += chi2_score(model_distance(m), m.distance, m.error_neg,
+        const double model = model_distance(m);
+        // An empty volume: this structure cannot carry the label. It is
+        // rejected as a whole, as ProbeNetworkRestraint does.
+        if (std::isnan(model)) return weight_ * std::numeric_limits<double>::infinity();
+        total += chi2_score(model, m.distance, m.error_neg,
                             m.error_pos);
     }
     return total * weight_;

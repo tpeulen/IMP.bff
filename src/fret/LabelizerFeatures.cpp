@@ -206,15 +206,13 @@ bool labelizer_residue_follows(const LabelizerResidue& previous, const Labelizer
 
 LabelizerStructure labelizer_read_structure(const std::string& pdb_path, bool protein_only,
                               int model) {
-    const std::vector<PDBAtomRecord> records = read_pdb_records(pdb_path);
+    const std::vector<PDBAtomRecord> records = read_pdb_records(pdb_path, false);
     if (records.empty()) {
         IMP_THROW("labelizer_read_structure: no coordinates in " << pdb_path,
                   IOException);
     }
 
-    // read_pdb_records() does not honour MODEL/ENDMDL -- it returns every
-    // ATOM record in the file, so a 20-model NMR entry arrives twenty times
-    // over. The models repeat the same atoms in the same order, so a model
+    // Every model is read, because the caller names the one it wants. The models repeat the same atoms in the same order, so a model
     // boundary is the point at which the first record's identity recurs.
     // Splitting here rather than adding a second parser keeps one PDB reader
     // in the package, which is the point of PRD-117's consolidation.

@@ -505,6 +505,11 @@ DockingAssembly create_docking_assembly(
         for (std::size_t i = 0; i < used_avs.size(); ++i) {
             IMP::bff::ProbeAccessibleVolumeDecorator av = used_avs[i];
             av.resample();
+            if (!av.get_has_volume()) {
+                IMP_WARN("The accessible volume of " << av.get_particle()->get_name()
+                         << " is empty. Its distances are measured from the attachment atom."
+                         << std::endl);
+            }
             IMP::Particle* source = av.get_source();
             if (IMP::core::RigidBodyMember::get_is_setup(source)) {
                 IMP::core::RigidBodyMember(source).get_rigid_body().add_member(
@@ -1998,8 +2003,9 @@ std::vector<ScreenedStructure> screen_structures(
             entry.ref_rmsd = reference_rmsd(
                     fit_reference_positions(positions_json,
                                             assembly.get_root()));
-        } catch (const IMP::Exception&) {
+        } catch (const IMP::Exception& e) {
             // One unscorable structure does not end the library.
+            entry.error = e.what();
         }
         out.push_back(entry);
     }

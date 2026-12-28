@@ -48,6 +48,36 @@ Coming from 0.15.0a1:
   `Changed`_). For the pair of dyes on hGBP1 in the first notebook of the workshop
   the mean distance went from 48.5 to 47.0 angstrom. Compute old results again
   before you compare them with new ones.
+* **In docking and scoring, the side chain that the dye replaces is no obstacle.** This
+  is what the description of ``strip_mask`` in the ``fps.json`` says for a position
+  without one, and what the functions that read a structure file do;
+  :class:`ProbeNetworkRestraint` left the side chain in place. The score of the HIV reverse
+  transcriptase example changes from 70.37 to 71.00, its distances by up to 0.9 angstrom,
+  the 33 distances of a T4 lysozyme plan by up to 0.2. Next to a tight attachment point the volume could be empty.
+  Plans that write the mask, such as the T4 lysozyme example, score as before.
+  ``"strip_mask": "none"`` leaves every atom in place.
+* **Positions with three dye radii (AV3) are scored with all three on several threads.**
+  On a computer with more than one core, ``score_structures``, screening and
+  :class:`ProbeNetworkRestraint` could read the volume for the second and third radius
+  before it was computed. In the HIV reverse transcriptase example the distances were up
+  to 0.6 angstrom off and the score was 68.55 instead of 70.37. With one thread, and in
+  docking on mean positions, the numbers were right. Score such plans again.
+* **Volumes with three dye radii (AV3) from a structure file have the weights of the three
+  radii.** ``get_av_from_structure`` and ``get_avs_for_structure`` gave each point the
+  weight 1, so the volume was that of the smallest radius. With radii of 5, 4.5 and 1.5
+  angstrom the 33 mean distances of a T4 lysozyme plan become 1.7 angstrom longer on
+  average and at most 2.4. Volumes with a contact volume were right.
+* **A volume in an NMR structure meets the atoms of the first model only.**
+  ``get_av_from_pdb``, ``load_structure_with_vdw`` and ``read_pdb_records`` took the atoms of
+  all models together as obstacles, so the volume was too small: in ubiquitin (1D3Z, ten
+  models) 25 to 70 % of the points, and mean distances up to 6.8 angstrom off. Compute such
+  volumes and distances again. ``read_pdb_records(path, False)`` still reads every model.
+* **The effective volume of the Enderlein profile covers the whole axis.**
+  ``fcs_mdf_effective_volume`` stopped at 60 Rayleigh lengths and was 5.3 % too small for
+  waists of 0.2 micrometre and the default pinhole, 44 % for a pinhole ten times as wide.
+  ``fcs_mdf_g_diff`` and :class:`FCSMdfCurve` with ``normalize=False`` start at one over
+  this volume and are lower by the same factor. Concentrations from the volume become
+  smaller. The normalised curve is the same as before.
 * **Polarised decays with a g-factor other than 1 change** if you use
   :class:`PhotophysicsAnisotropySpectrumNode` with ``l1`` or ``l2``: the mixing was
   wrong, by up to 11 % in VH. Fit such data again.
@@ -132,8 +162,16 @@ Coming from 0.15.0a1:
   single distance. It gave too little weight, and NaN for a width of zero.
 * **The newest object of a** ``.pto`` **container** is found after space in the file was used
   again. An older object of the same name could be returned.
-* **An accessible volume without a grid point has no distance**: the mean distance and
-  efficiency are NaN and there are no samples. This was a crash.
+* **An empty accessible volume has no distance.** Every function that computes a distance
+  between two volumes gives NaN when one has no point or no weight, for example for a
+  buried residue. ``av_pair_statistics`` gave the distance from the attachment point or
+  from the origin of the coordinates, others gave 0 or infinity, and the functions on
+  grids crashed. A score over pairs is infinite then (:class:`ProbeNetworkRestraint`,
+  :class:`SimpleProbeNetworkRestraint`); screening counts the pair as missing
+  (``maximum_NaNs_allowed``).
+* **A label on an atom that the residue does not have is refused in screening and
+  docking, too**, for example on the CB of a glycine. It was attached at the centre of the
+  residue, with a warning in the log. A structure without the atom gets no score.
 * **Functions that return** ``Ints`` **or** ``Floats`` **give numpy arrays in both
   builds.** These are functions of :class:`EmbeddingIndex`,
   :class:`ProteinLanguageModel`, :class:`SequenceClusters` and
@@ -351,6 +389,8 @@ Removed
 Changed
 ^^^^^^^
 
+* ``screen_structures`` says why a structure has no score: ``ScreenedStructure.error``.
+  ``imp_bff fps screen`` prints it.
 * Fit objectives are of one type, :class:`FitObjective`. ``FitMinimizer.set_objective``,
   ``FitJointChiSquared.add_member`` and ``GraphNode.add_member_node`` take no
   residual key, and the ``residuals_port_key`` methods are gone.
@@ -398,6 +438,12 @@ Changed
 Known gaps in this alpha
 ------------------------
 
+* ``finite_difference_covariance()`` gives parameters that the data determine only
+  together, such as two amplitudes of which only the sum matters, errors that are far too
+  small. Hold one of them.
+* In a catalogue of equations (``ModelSearchSpec.set_equations``), a parameter that several
+  equations share takes its start value and bounds from the first of them. Give the same
+  ones in each.
 * CI runs the numerical tests against the IMP module; the wheels get an import
   and symbol check only.
 * There are no conda packages of this version. The channel ``tpeulen`` has 0.14.3.
