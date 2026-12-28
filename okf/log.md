@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-28
+
+- **One measurement time in the decay descriptions.** Twelve files of `data/model_search` carried it as `t_decay` (scales the measured background) and as `measurement_time` (pulses of the Coates correction). ChiSurf sets `t_decay` only, so pile-up was corrected for 1 s whatever the measurement took. `pile_up_parameters` now names `t_decay`, `measurement_time` is gone, and the label of `t_decay` is "Measurement time [s]". `test/mcts/test_measurement_time.py` compares every description with Coates (1968) computed in the test (36 of 46 fail on the old files). Still open, found by changing every scalar of every description by itself: scalars that nothing reads (`tcspc_fret_acceptor_density`: `convolve`, `amplitude_threshold`, `convolution_stop`, `scale_stop`; `tcspc_fret_discrete`: `rda_resolution`, `rda_linear`; both `tcspc_maxent_*`: `periodic_excitation`, `fit_start`, `fit_stop`), and one thing under two names (`periodic` in `equations_convolved`, `periodic_excitation` elsewhere; `rda_points` in `pda_global`, `rda_resolution` elsewhere). `scale_stop` with start 0 is the autoscale range of ten families, `fit_start`/`fit_stop` that of `equations_convolved` and `tcspc_fret_acceptor_density`: with autoscale on, `n0` of the ten does not follow the fit range.
+
 ## 2026-12-25
 
 - **The contact tables of `data/potentials.pto` carry the published energies** ([hbond_ca_cutoff](validation/hbond_ca_cutoff.md), section "Both contact tables were wrong at their source"). MJ was in another residue order than its names; fifteen like-charge pairs of the UNRES table attracted. Rebuilt with `potentials2pto` from ChiSurf's corrected `mj.npy` and `unres.npy`; hydrogen-bond and Ramachandran grids bit-identical. T4 lysozyme (3GUN): MJ -1441.2 (was -1316.0), UNRES -370.9 (was -371.0).

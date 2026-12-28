@@ -47,9 +47,6 @@
    "dead_time": {
     "label": "Dead time [ns]"
    },
-   "measurement_time": {
-    "label": "Measurement time [s]"
-   },
    "response_start": {
     "label": "IRF start [ns]"
    },
@@ -60,7 +57,7 @@
     "label": "t(background) [s]"
    },
    "t_decay": {
-    "label": "t(decay) [s]"
+    "label": "Measurement time [s]"
    },
    "shift_background": {
     "label": "Shift background with IRF",
@@ -111,7 +108,6 @@
   "autoscale": 0,
   "pile_up": 0,
   "dead_time": 0.0,
-  "measurement_time": 1.0,
   "fit_start": 0,
   "fit_stop": 1e+18,
   "response_start": 0.0,
@@ -271,7 +267,7 @@
       "pile_up": "pile_up",
       "pile_up_parameters": [
        "dead_time",
-       "measurement_time"
+       "t_decay"
       ],
       "response_range": [
        "max(0,floor(response_start/decay_dx))",

@@ -50,6 +50,12 @@ Coming from 0.15.0a1:
   -7.26 kT. In the UNRES table 15 pairs, such as Glu-Glu, attracted each other near 3.5
   angstrom; they repel now. Repeat scores and simulations made with either table. The
   hydrogen bond and Ramachandran terms are the same as before.
+* **The pile-up correction of a decay model uses the measurement time that you set.** The
+  decay models read from descriptions had two settings for one time: ``t_decay``
+  and ``measurement_time``. The correction read the second one, which a program that sets
+  only ``t_decay`` left at 1 s. Now there is ``t_decay`` alone. If you corrected for
+  pile-up and the measurement did not take 1 s, fit the data again. The shorter the
+  measurement, the larger the change.
 * **A distance distribution narrower than the step of its axis** gives the result of the
   single distance. It gave too little weight, and NaN for a width of zero.
 * **The newest object of a** ``.pto`` **container** is found after space in the file was used
@@ -202,6 +208,9 @@ caller includes ``IMP/bff/<theme>/<Header>.h``.
   of a channel has half as many components as before.
 * The grid diffusion no longer moves to the GPU, and to single precision,
   because ``wgpu`` is installed. See ``enable_gpu`` below.
+* The pile-up correction in the twelve decay descriptions of
+  :class:`ModelSearchSpec` that have one uses the scalar ``t_decay``, in seconds. The
+  scalar ``measurement_time`` is gone, see below.
 
 API changes summary
 -------------------
@@ -229,6 +238,8 @@ Removed
   ``get_av_grid_mean_distance``, ``get_av_grid_mean_efficiency`` and
   ``get_av_grid_distance_samples``. If a volume is empty, the two means are NaN and
   there are no samples.
+* The scalar ``measurement_time`` of the decay descriptions. Set ``t_decay``, the same
+  time in seconds, which also scales a measured background.
 * ``labelizer_set_av_door`` and ``labelizer_get_av_door_name``.
 * ``DEFAULT_ALLOWED_SPHERE_RADIUS``.
 
