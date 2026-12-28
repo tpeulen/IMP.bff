@@ -786,8 +786,8 @@ bursts can be simulated (<code class="docutils literal notranslate"><span class=
 histogram as a graph node.</p>
 <p><strong>Bayesian decay analysis on the factor graph.</strong> The decay model is a set of
 factors on one graph, fitted by the generic <code class="docutils literal notranslate"><span class="pre">inference_fitting</span></code>: linked and
-fixed variables, covariance, evidence, Tierney-Kadane moments, and a reason for
-every stop. Graphs are saved and loaded with their data. Magic-angle data
+fixed variables, covariance, evidence, Tierney-Kadane moments (which say so where
+they give no width), and a reason for every stop. Graphs are saved and loaded with their data. Magic-angle data
 (<code class="docutils literal notranslate"><span class="pre">POL_MAGIC</span></code>) need no anisotropy and no g-factor;
 <code class="docutils literal notranslate"><span class="pre">bayesian_polarized_basis</span></code> gives the VV/VH design matrix.</p>
 <p><strong>Orientation factor.</strong> Averages over any distribution of kappa squared, the
@@ -865,7 +865,13 @@ start on a bound does not stay there.</p></li>
 <li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">FitMinimizer</span></code> no longer says that it converged when it did not. If the steps
 become too small while chi-square could still fall, the fit goes on once with the
 smallest difference step. If that does not help either, <code class="docutils literal notranslate"><span class="pre">run()</span></code> returns the new
-status 9, with a message.</p></li>
+status 9, with a message. The model search scores such a fit and reports the status
+in <code class="docutils literal notranslate"><span class="pre">get_last_fit_status()</span></code>.</p></li>
+<li><p>The maximum entropy solvers (<code class="docutils literal notranslate"><span class="pre">maxent_solve</span></code>, <code class="docutils literal notranslate"><span class="pre">maxent_invert</span></code>,
+<code class="xref py py-class docutils literal notranslate"><span class="pre">MaxEntSpectrum</span></code>) return <code class="docutils literal notranslate"><span class="pre">converged</span></code> at the solution also when amplitudes are
+empty there, and stop then. With a small <code class="docutils literal notranslate"><span class="pre">nu</span></code> they used up their iterations and
+returned False. Decay with 56 lifetimes: 11 to 15 iterations instead of 300, with the
+same result.</p></li>
 <li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">PhotophysicsAnisotropySpectrumNode</span></code> with <code class="docutils literal notranslate"><span class="pre">l1</span></code> or <code class="docutils literal notranslate"><span class="pre">l2</span></code> other than
 zero and <code class="docutils literal notranslate"><span class="pre">g</span></code> other than one gave wrong decays (up to 11 % in VH for <code class="docutils literal notranslate"><span class="pre">l1</span></code>
 and <code class="docutils literal notranslate"><span class="pre">l2</span></code> up to 0.1), and an anisotropy that did not invert. It now computes
@@ -877,7 +883,7 @@ because <code class="docutils literal notranslate"><span class="pre">wgpu</span>
 <li><p>A <code class="docutils literal notranslate"><span class="pre">.pto</span></code> container keeps its last saved state until the next one is complete. If a
 program died while it wrote, or another one opened the file at that moment, objects
 were found without their tags, or not at all. Not covered are a loss of power and the
-data of an object that is written over in its place (ptolib v0.3.2-37).</p></li>
+data of an object that is written over in its place (ptolib v0.3.2-38).</p></li>
 <li><p>The pile-up correction in the twelve decay descriptions of
 <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelSearchSpec</span></code> that have one uses the scalar <code class="docutils literal notranslate"><span class="pre">t_decay</span></code>, in seconds. The
 scalar <code class="docutils literal notranslate"><span class="pre">measurement_time</span></code> is gone, see below.</p></li>

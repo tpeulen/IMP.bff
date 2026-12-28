@@ -21,7 +21,7 @@ var searchData=
   ['max_5fidentity_18',['max_identity',['../class_sequence_homolog_options.html#ac983a738c3f72568c442bcbd3f76a5b9',1,'SequenceHomologOptions']]],
   ['max_5fiter_19',['max_iter',['../class_neural_net_train_options.html#aecad50fcb98dcf6fddbc1e90f7e32a58',1,'NeuralNetTrainOptions']]],
   ['max_5fiterations_20',['max_iterations',['../class_f_r_e_t_landscape_fit_options.html#abed79d08b7121a689256b0960553227d',1,'FRETLandscapeFitOptions::max_iterations'],['../struct_f_p_s_mode_parameters.html#af509292fd682aa251af31071787d7b4a',1,'FPSModeParameters::max_iterations'],['../struct_s_m_l_m_registration_options.html#ade5b26a5f59147fbed8674d20cbd3850',1,'SMLMRegistrationOptions::max_iterations'],['../struct_s_m_l_m_likelihood_fit_options.html#aa79115716461e8c57a56cb1e092fb868',1,'SMLMLikelihoodFitOptions::max_iterations'],['../struct_s_m_l_m_particle_registration_options.html#a42ba9eff3a90a426cf90e4516fcb0f9f',1,'SMLMParticleRegistrationOptions::max_iterations']]],
-  ['max_5fkappa2_21',['MAX_KAPPA2',['../fret_2_f_r_e_t_8h.html#a056b06d31e1a7fe6e6b7a94c470eb760',1,'FRET.h']]],
+  ['max_5fkappa2_21',['MAX_KAPPA2',['../fret_2fret_8h.html#a056b06d31e1a7fe6e6b7a94c470eb760',1,'FRET.h']]],
   ['max_5flocalizations_22',['max_localizations',['../struct_s_m_l_m_average_options.html#a7719701e2402c7cc7b9005a53b91e509',1,'SMLMAverageOptions']]],
   ['max_5fparallel_5ftrajectories_23',['MAX_PARALLEL_TRAJECTORIES',['../_probe_sampling_8h.html#a11bafea04d899303b2b86b6fc9bed6ea',1,'ProbeSampling.h']]],
   ['max_5frepresentative_5fevalue_24',['max_representative_evalue',['../class_sequence_cluster_search_options.html#a9a586a0882b9630d530ada304b4dd272',1,'SequenceClusterSearchOptions']]],

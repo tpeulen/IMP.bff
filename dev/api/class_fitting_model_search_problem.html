@@ -225,6 +225,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac5a30ecad7b7d818a088588d79c191d3" id="r_ac5a30ecad7b7d818a088588d79c191d3"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5a30ecad7b7d818a088588d79c191d3">get_active_residual</a> ()</td></tr>
 <tr class="memdesc:ac5a30ecad7b7d818a088588d79c191d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The active topology's weighted residual, evaluated now.  <br /></td></tr>
 <tr class="memitem:a033175a333d2be3a0f68546e4966ad0b" id="r_a033175a333d2be3a0f68546e4966ad0b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a033175a333d2be3a0f68546e4966ad0b">get_last_fit_status</a> () const</td></tr>
+<tr class="memdesc:a033175a333d2be3a0f68546e4966ad0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The status <a class="el" href="class_fit_minimizer.html#a9599606df50e41480a008b5bf8978be7" title="Minimise, and return the status.">FitMinimizer::run()</a> gave for the fit whose score was kept.  <br /></td></tr>
 <tr class="memitem:ab4ed2450f027b46fb213417321def27f" id="r_ab4ed2450f027b46fb213417321def27f"><td class="memItemLeft" align="right" valign="top">const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab4ed2450f027b46fb213417321def27f">get_last_failure</a> () const</td></tr>
 <tr class="inherit_header pub_methods_class_model_search_problem"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_class_model_search_problem')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="class_model_search_problem.html">ModelSearchProblem</a></td></tr>
 <tr class="memitem:a37bf445cefe53243011123f2f753d5e0 inherit pub_methods_class_model_search_problem" id="r_a37bf445cefe53243011123f2f753d5e0"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_model_search_problem.html#a37bf445cefe53243011123f2f753d5e0">~ModelSearchProblem</a> ()</td></tr>
@@ -1059,6 +1060,9 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The status <a class="el" href="class_fit_minimizer.html#a9599606df50e41480a008b5bf8978be7" title="Minimise, and return the status.">FitMinimizer::run()</a> gave for the fit whose score was kept. </p>
+<p>1 to 4 converged. 9: stopped, but not at an optimum; it is scored, and a later fit may find a lower chi-square. 0: no fit could be scored, see <a class="el" href="#ab4ed2450f027b46fb213417321def27f">get_last_failure()</a>. -1: cancelled. </p>
 
 </div>
 </div>
