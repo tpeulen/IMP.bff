@@ -240,6 +240,11 @@ Removed
   there are no samples.
 * The scalar ``measurement_time`` of the decay descriptions. Set ``t_decay``, the same
   time in seconds, which also scales a measured background.
+* Scalars of the decay descriptions that had no effect: ``convolve``,
+  ``amplitude_threshold``, ``convolution_stop`` and ``scale_stop`` of
+  ``tcspc_fret_acceptor_density``, ``rda_resolution`` and ``rda_linear`` of
+  ``tcspc_fret_discrete``, ``periodic_excitation``, ``fit_start`` and ``fit_stop`` of
+  ``tcspc_maxent_lifetime`` and ``tcspc_maxent_fret``. Results stay the same.
 * ``labelizer_set_av_door`` and ``labelizer_get_av_door_name``.
 * ``DEFAULT_ALLOWED_SPHERE_RADIUS``.
 

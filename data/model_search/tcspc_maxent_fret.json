@@ -39,10 +39,6 @@
    "response_stop": {
     "label": "IRF stop [ns]"
    },
-   "periodic_excitation": {
-    "label": "Periodic excitation",
-    "kind": "flag"
-   },
    "generated_response": {
     "label": "Model the IRF (no measured IRF)",
     "kind": "flag"
@@ -148,10 +144,7 @@
   "convolution_stop": 1e+18,
   "response_start": 0.0,
   "response_stop": 1e+18,
-  "periodic_excitation": 1,
   "generated_response": 0,
-  "fit_start": 0,
-  "fit_stop": 1e+18,
   "target_chisq": -1.0,
   "max_iterations": 200,
   "donor_lifetimes": 1,

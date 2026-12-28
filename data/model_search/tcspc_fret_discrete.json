@@ -45,13 +45,6 @@
    "rda_max": {
     "label": "Distance axis to [Å]"
    },
-   "rda_resolution": {
-    "label": "Distance axis points"
-   },
-   "rda_linear": {
-    "label": "Linear distance axis",
-    "kind": "flag"
-   },
    "polarization": {
     "label": "Polarization (0 VM, 1 VV, 2 VH, 3 VV/VH)"
    },
@@ -221,8 +214,6 @@
   "donor_lifetimes": 1,
   "rda_min": 1.0,
   "rda_max": 130.0,
-  "rda_resolution": 96,
-  "rda_linear": 0,
   "polarization": 0,
   "rotations": 1,
   "static_orientation": 0,

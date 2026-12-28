@@ -73,10 +73,6 @@
     "label": "Periodic excitation",
     "kind": "flag"
    },
-   "convolve": {
-    "label": "Convolve with IRF",
-    "kind": "flag"
-   },
    "generated_response": {
     "label": "Model the IRF (no measured IRF)",
     "kind": "flag"
@@ -163,16 +159,12 @@
   "autoscale": 0,
   "pile_up": 0,
   "dead_time": 0.0,
-  "amplitude_threshold": 0.0,
-  "convolution_stop": 1e+18,
-  "scale_stop": 1e+18,
   "response_start": 0.0,
   "response_stop": 1e+18,
   "t_background": 1.0,
   "t_decay": 1.0,
   "shift_background": 1,
   "periodic_excitation": 1,
-  "convolve": 1,
   "generated_response": 0,
   "fit_start": 0,
   "fit_stop": 1e+18,
