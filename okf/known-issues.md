@@ -9,7 +9,7 @@ timestamp: '2026-12-28T00:00:00Z'
 
 # Known issues at 0.15.0a2
 
-Only `ProbeDistributionNormal` gives a wrong number for a defined input. Strike an entry here when it is fixed.
+`ProbeDistributionNormal` and the errors of undetermined parameters are wrong numbers for a defined input. Strike an entry here when it is fixed.
 
 | Place | What happens | For the fix |
 |---|---|---|
@@ -19,6 +19,8 @@ Only `ProbeDistributionNormal` gives a wrong number for a defined input. Strike 
 | `src/imp/CommandLineDye.cpp` | A structure without pLDDT goes on with 100 for every residue, after a warning. | Leave the column out instead of scoring it. |
 | `src/imp/FPSExport.cpp`, row of the parent pose | `converged` is always true; the parent is given, not fitted. | Write the state of the search or leave it empty. |
 | `src/probe/ProbeAccessibleVolume.cpp`, `ProbeDistributionNormal` | Draws points from a Gaussian and weights each by the same Gaussian again: the effective width is the given one divided by sqrt(2). The draws come from `std::normal_distribution`, so one seed gives other points on Linux than on macOS. | Decide what `width` means, then uniform weights or a uniform grid, and `internal/PortableRandom.h`. Results change. |
+| `src/fit/FitMinimizer.cpp`, `covariance_from_jacobian` (`finite_difference_covariance`, `compute_covariance`) | Parameters that the data determine only together get finite errors that are far too small: the pseudo-inverse leaves an undetermined direction out, which reads as "known exactly". Of two amplitudes of which only the sum matters, each gets half the error of the sum. The documentation of the function says so. | Report infinity or NaN for a parameter with a share in a direction that was cut. ChiSurf's error bars are pinned to `pinvh`, so both change together. |
+| `src/search/ModelSearchSpec.cpp`, equations | A parameter that several equations share takes `initial`, `bounds` and `groups` from the first equation. What the others say about it is ignored without a message. | Take what the first leaves open from the next one, and refuse values that disagree. Catalogues that disagree today would then stop. |
 
 ## Tests that no CI job runs
 

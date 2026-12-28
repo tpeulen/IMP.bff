@@ -1233,6 +1233,12 @@ IMP_SWIG_VALUE(IMP::bff, ModelSearchPolicyTraining, ModelSearchPolicyTrainings);
             together rather than the matrix alone. A parameter that ended on a
             bound is left out as well, see ``active_bounds``.
 
+            Parameters that the data determine only together, such as two
+            amplitudes of which only the sum matters, get finite errors that are
+            far too small: the pseudo-inverse treats what is undetermined as
+            known exactly. Hold one of them, or check that no singular value of
+            :meth:`jacobian` is near zero.
+
             ``epsilon = 0`` means ``sqrt(machine eps)`` and ``floor = 0``
             means 1.0, i.e. chisurf's ``approx_grad`` step. See
             FitMinimizer.h for why this is not the optimiser's ``epsfcn``.

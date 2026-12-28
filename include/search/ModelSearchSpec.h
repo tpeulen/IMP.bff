@@ -142,7 +142,10 @@ class IMPBFFEXPORT ModelSearchSpec {
       "label": text}}`. Each entry becomes one structure. A variable naming a
       coordinate of the fitted measurement is an axis; every other variable is
       a parameter shared by name across the catalogue, unbounded unless
-      bounded here, freed unless held. Expanded when the model is built, since
+      bounded here, freed unless held. A parameter that several entries use
+      takes `initial`, `bounds` and `groups` from the first of them; what the
+      others say about it is ignored without a message, so say it in each.
+      Expanded when the model is built, since
       which names are coordinates is a property of the bound data.
       \throws std::domain_error for a family without an `equations` frame or a
       catalogue that is not an object of equations. */

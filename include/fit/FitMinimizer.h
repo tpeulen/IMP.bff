@@ -469,6 +469,14 @@ class IMPBFFEXPORT FitMinimizer {
       bars. A parameter that ended on a bound is left out as well, for the
       reason given at get_covariance().
 
+      \warning Parameters that the data determine only together get errors that
+      are far too small. The matrix is inverted with a pseudo-inverse, which
+      leaves out a direction that the data say nothing about, and leaving it out
+      means "known exactly". If only the sum of two amplitudes is determined,
+      both get finite errors, as if their difference was known. Hold one of them,
+      or look at the singular values of compute_jacobian(): a value near zero is
+      such a direction.
+
       At an upper bound the difference is taken inwards.
 
       \param[in] epsilon relative step; 0 means `sqrt(machine eps)`, which is
