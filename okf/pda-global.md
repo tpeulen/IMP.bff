@@ -76,6 +76,6 @@ recovers R within 1.5 Å and populations within 0.04).
 - **Per-state widths.** One width per construct today; a per-state width is a
   parameter block and a template edit.
 - **Cost.** Each dataset re-evaluates TTTRLib's S1S2 over the whole distance
-  axis (`rda_points`, 141 by default) every evaluation: O(points · Nmax²).
+  axis (`rda_resolution`, 141 by default) every evaluation: O(points · Nmax²).
   `Pda::get_1dhistogram_per_species` would make amplitude-only moves cheap.
 - ChiSurf glue: `chisurf/core/experiments/pda2c/global_pda.py`.

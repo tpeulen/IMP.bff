@@ -241,7 +241,7 @@ def test_a_frame_switches_the_convolution_to_periodic_by_a_flag():
     node = causal.get_structure_curve_node("one", "decay")
     before = np.array(causal.get_structure_output("one", node))
 
-    spec.set_scalar("periodic", 1.0)
+    spec.set_scalar("periodic_excitation", 1.0)
     periodic = spec.get_model()
     periodic.select_structure("one")
     after = np.array(periodic.get_structure_output("one", node))
@@ -250,7 +250,7 @@ def test_a_frame_switches_the_convolution_to_periodic_by_a_flag():
     np.testing.assert_allclose(after, _fold(full, N, 5.0 / DT), rtol=1e-12)
     assert after.sum() > before.sum()
 
-    spec.set_scalar("periodic", 2.0)
+    spec.set_scalar("periodic_excitation", 2.0)
     with pytest.raises((ValueError, RuntimeError)):
         spec.get_model()
 

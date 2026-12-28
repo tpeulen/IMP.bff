@@ -227,6 +227,9 @@ Renamed
   ``set_objective``, ``add_parameter_group`` and ``set_complexity_penalty`` are
   gone, and the score and acceptable outputs are set per structure
   (``set_structure_score_output``, ``set_structure_acceptable_output``).
+* The scalar ``periodic`` of ``equations_convolved`` is ``periodic_excitation``, and
+  ``rda_points`` of ``pda_global`` is ``rda_resolution``, the names that the other
+  descriptions have.
 
 Removed
 ^^^^^^^

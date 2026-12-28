@@ -32,7 +32,7 @@
     "label": "Period [ns]",
     "default": 12.5
    },
-   "periodic": {
+   "periodic_excitation": {
     "label": "Periodic excitation",
     "kind": "flag"
    },
@@ -104,7 +104,7 @@
   "period"
  ],
  "optional_scalars": {
-  "periodic": 0,
+  "periodic_excitation": 0,
   "autoscale": 0,
   "pile_up": 0,
   "dead_time": 0.0,
@@ -226,7 +226,7 @@
         "causal",
         "periodic"
        ],
-       "index": "periodic"
+       "index": "periodic_excitation"
       },
       "period": "period/decay_dx",
       "response_range": [

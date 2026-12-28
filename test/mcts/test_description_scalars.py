@@ -1,9 +1,12 @@
 """The scalars of the descriptions in ``data/model_search``.
 
 A scalar is a number an application sets: a switch, a dead time, the ends of the
-fit range. One that no rule reads is offered to the user and does nothing.
+fit range. One that no rule reads is offered to the user and does nothing. Two
+names for one quantity, and an application sets the one it knows and not the
+other.
 """
 
+import collections
 import json
 import pathlib
 import re
@@ -49,3 +52,11 @@ def test_every_scalar_is_read_by_a_rule(name):
     assert _scalars(document) - _words(rules) == set()
     shown = set(document.get("presentation", {}).get("scalars", {}))
     assert shown - _scalars(document) == set()
+
+
+def test_a_label_belongs_to_one_scalar():
+    names = collections.defaultdict(set)
+    for document in DESCRIPTIONS.values():
+        for name, shown in document.get("presentation", {}).get("scalars", {}).items():
+            names[shown["label"]].add(name)
+    assert {k: sorted(v) for k, v in names.items() if len(v) > 1} == {}
