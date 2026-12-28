@@ -30,7 +30,7 @@ env:
   # The tttrlib commit the copied files come from (test/test_vendored_headers.py
   # lists them, thirdparty/pocketfft/VENDORING.md names the same commit). Change
   # it together with a copy.
-  TTTRLIB_COMMIT: 7bf36931341cb02a9070c2a2bf0a926977a1aba6
+  TTTRLIB_COMMIT: e8916eb9586b3fe8ad441a802e473f9f32dc0ae3
 
 # One run per branch/PR. Without this every push queues a fresh copy of the
 # whole matrix behind the last one, and a fix waits on results nobody wants

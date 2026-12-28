@@ -347,7 +347,7 @@ caller includes ``IMP/bff/<theme>/<Header>.h``.
 * A ``.pto`` container keeps its last saved state until the next one is complete. If a
   program died while it wrote, or another one opened the file at that moment, objects
   were found without their tags, or not at all. Not covered are a loss of power and the
-  data of an object that is written over in its place (ptolib v0.3.2-38).
+  data of an object that is written over in its place (ptolib v0.3.2-47).
 * The scatter of ``equations_convolved`` can be as large as the decay. It is a number of
   photons there, because an equation gives counts, and its upper bound was 1.
 * The pile-up correction in the twelve decay descriptions of
