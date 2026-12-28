@@ -54,9 +54,37 @@ def test_every_scalar_is_read_by_a_rule(name):
     assert shown - _scalars(document) == set()
 
 
+def _nodes(value):
+    """Every node with rules below *value*."""
+    if isinstance(value, dict):
+        if "type" in value and "config_rules" in value:
+            yield value
+        for v in value.values():
+            yield from _nodes(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from _nodes(v)
+
+
 def test_a_label_belongs_to_one_scalar():
     names = collections.defaultdict(set)
     for document in DESCRIPTIONS.values():
         for name, shown in document.get("presentation", {}).get("scalars", {}).items():
             names[shown["label"]].add(name)
     assert {k: sorted(v) for k, v in names.items() if len(v) > 1} == {}
+
+
+def test_a_setting_of_a_node_is_read_from_the_same_scalars_everywhere():
+    """A description may fix a setting; those that let it vary use one set of names.
+
+    ``dt`` is left out: a decay with its own time axis has no scalar for the
+    channel width.
+    """
+    readers = collections.defaultdict(lambda: collections.defaultdict(list))
+    for name, document in DESCRIPTIONS.items():
+        for node in _nodes(document):
+            for setting, rule in node["config_rules"].items():
+                used = tuple(sorted(_words(rule) & _scalars(document) - {"dt"}))
+                if used:
+                    readers[f"{node['type']}.{setting}"][used].append(name)
+    assert {k: dict(v) for k, v in readers.items() if len(v) > 1} == {}

@@ -1126,6 +1126,11 @@ void TCSPCDecay::bind_dataset(const std::string& role,
     std::vector<double> errors(static_cast<std::size_t>(std::max(n, 0)));
     for (int i = 0; i < n; ++i) errors[i] = std::sqrt(std::max(view[i], 0.0));
     std::free(view);
+    // A channel that is not fitted has no weight in the autoscaling either; an
+    // error of zero is what rescale_factor leaves out.
+    const std::vector<double>& mask = dataset.get_mask();
+    for (std::size_t i = 0; i < std::min(mask.size(), errors.size()); ++i)
+      if (mask[i] == 0.0) errors[i] = 0.0;
     set_data(values, errors);
     return;
   }

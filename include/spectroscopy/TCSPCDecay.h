@@ -181,6 +181,8 @@ class IMPBFFEXPORT TCSPCDecay : public GraphNode {
   void set_linearization_array(double* in_table, int n_table);
 
   //! The half-open channel window the autoscale is computed over.
+  /** Channels that the mask of a bound measurement leaves out do not count
+      either (bind_dataset, role "data"). */
   void set_scale_range(int start, int stop);
 
   //! `|a|` on the amplitudes before use, as ChiSurf's

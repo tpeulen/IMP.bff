@@ -56,6 +56,11 @@ Coming from 0.15.0a1:
   only ``t_decay`` left at 1 s. Now there is ``t_decay`` alone. If you corrected for
   pile-up and the measurement did not take 1 s, fit the data again. The shorter the
   measurement, the larger the change.
+* **An autoscaled decay is scaled over the fitted channels only.** With ``autoscale`` on,
+  ten decay descriptions took the amplitude ``n0`` from all channels, also from those
+  before ``fit_start``, behind ``fit_stop`` or left out by a mask. Counts there, such as an
+  afterpulse, moved the whole model: by 0.1 to 3 %, for ``tcspc_pddem`` by up to 26 %. If you
+  fitted such data with a restricted range, fit them again.
 * **A distance distribution narrower than the step of its axis** gives the result of the
   single distance. It gave too little weight, and NaN for a width of zero.
 * **The newest object of a** ``.pto`` **container** is found after space in the file was used
@@ -248,6 +253,8 @@ Removed
   ``tcspc_fret_acceptor_density``, ``rda_resolution`` and ``rda_linear`` of
   ``tcspc_fret_discrete``, ``periodic_excitation``, ``fit_start`` and ``fit_stop`` of
   ``tcspc_maxent_lifetime`` and ``tcspc_maxent_fret``. Results stay the same.
+* The scalar ``scale_stop`` of the other decay descriptions. The amplitude is scaled over
+  ``fit_start`` to ``fit_stop``.
 * ``labelizer_set_av_door`` and ``labelizer_get_av_door_name``.
 * ``DEFAULT_ALLOWED_SPHERE_RADIUS``.
 

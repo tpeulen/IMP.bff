@@ -246,7 +246,6 @@
   "dead_time": 0.0,
   "amplitude_threshold": 0.0,
   "convolution_stop": 1e+18,
-  "scale_stop": 1e+18,
   "response_start": 0.0,
   "response_stop": 1e+18,
   "t_background": 1.0,
@@ -840,8 +839,8 @@
       "min(decay_size,convolution_stop)"
      ],
      "scale_range": [
-      0,
-      "min(decay_size,scale_stop)"
+      "fit_start",
+      "min(decay_size,fit_stop)"
      ],
      "autoscale": "autoscale",
      "pile_up": "pile_up",

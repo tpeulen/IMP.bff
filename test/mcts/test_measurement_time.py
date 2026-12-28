@@ -7,6 +7,7 @@ descriptions used to carry it twice, ``t_decay`` for the one and
 corrected pile-up for one second, whatever the measurement took.
 """
 
+import contextlib
 import json
 import pathlib
 import sys
@@ -43,13 +44,16 @@ def _data():
     return x, irf, np.round(decay * PHOTONS / decay.sum())
 
 
-def _curve(family, **scalars):
-    """The model curve of *family* at its start values, without a constant background."""
+@contextlib.contextmanager
+def _model(family, mask=None, **scalars):
+    """The model of *family* at its start values, without a constant background."""
     x, irf, y = _data()
     data = bff.FitDataset()
     data.set_values_array(np.ascontiguousarray(y))
     data.set_coordinate_array(0, "x", np.ascontiguousarray(x))
     data.set_noise_family(bff.FIT_NOISE_FAMILY_POISSON)
+    if mask is not None:
+        data.set_mask_array(np.ascontiguousarray(mask))
     response = bff.FitDataset()
     response.set_values_array(np.ascontiguousarray(irf))
     spec = bff.ModelSearchSpec.from_name(family)
@@ -77,9 +81,15 @@ def _curve(family, **scalars):
     port = model.get_parameter("instrument.background")
     port.fixed = False
     port.value = 0.0
-    active = model.get_active_structure()
-    return np.array(model.get_structure_output(
-        active, model.get_structure_curve_node(active, "decay")), dtype=float)
+    yield model
+    del source
+
+
+def _curve(family, mask=None, **scalars):
+    with _model(family, mask, **scalars) as model:
+        active = model.get_active_structure()
+        return np.array(model.get_structure_output(
+            active, model.get_structure_curve_node(active, "decay")), dtype=float)
 
 
 def _coates(y, seconds):
