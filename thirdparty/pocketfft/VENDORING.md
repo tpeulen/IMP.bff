@@ -1,10 +1,11 @@
 # pocketfft (vendored)
 
-Vendored 2026-11-10 by claude-code/Opus 5.5 for tpeulen (PRD-155 step 1).
+Vendored 2026-11-10, updated 2026-12-28.
 
 - `include/pocketfft/pocketfft_hdronly.h`: byte-identical copy of
   `tttrlib/thirdparty/pocketfft/pocketfft_hdronly.h` (tttrlib commit
-  8b3099794257fccaf713ce1bfa3f6ae3542db9d8, the last change to that file).
+  7bf36931341cb02a9070c2a2bf0a926977a1aba6, which adds
+  `#include <exception>`: libc++ 23 no longer brings it along).
   Upstream: https://gitlab.mpcdf.mpg.de/mtr/pocketfft (C++ header-only branch),
   Martin Reinecke and Peter Bell.
 - `LICENSE.md`: the BSD-3-Clause licence shipped with it.
@@ -15,5 +16,7 @@ true for drivers given tttrlib's `thirdparty/`, so neither the native nor the
 Pyodide wheel contained the Bayesian decay fit. Private to the library build:
 no installed public header needs it.
 
-Update: copy the header from tttrlib again (keep the two identical) and record
-the tttrlib commit here.
+The tests in `test/decay` compile their programs with this copy.
+
+Update: copy the header from tttrlib again and record the tttrlib commit here;
+`test/test_vendored_headers.py` compares the two.

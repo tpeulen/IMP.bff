@@ -82,12 +82,21 @@ class Tests(IMP.test.TestCase):
         for name in self.VENDORED:
             ours, theirs = self._paths(name)
             if not os.path.exists(theirs):
-                self.skipTest("../tttrlib checkout not present; cannot compare")
+                self.skipTest("../tttrlib is not checked out; cannot compare")
             self.assertEqual(
                 _sha(ours), _sha(theirs),
-                f"include/internal/{name} differs from ../tttrlib/modules/math/include/{name}; "
-                "tttrlib is the source -- refresh with "
-                f"`cp ../tttrlib/modules/math/include/{name} include/internal/{name}`")
+                f"include/internal/{name} differs from tttrlib's; tttrlib is the source -- refresh with "
+                f"`cp {theirs} include/internal/{name}`")
+
+    def test_pocketfft_matches_tttrlib_when_the_checkout_is_present(self):
+        """thirdparty/pocketfft/VENDORING.md: the header is tttrlib's, byte for byte."""
+        repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        ours = os.path.join(repo, "thirdparty", "pocketfft", "include", "pocketfft", "pocketfft_hdronly.h")
+        theirs = os.path.join(os.path.dirname(repo), "tttrlib", "thirdparty", "pocketfft", "pocketfft_hdronly.h")
+        self.assertTrue(os.path.exists(ours), ours)
+        if not os.path.exists(theirs):
+            self.skipTest("../tttrlib is not checked out; cannot compare")
+        self.assertEqual(_sha(ours), _sha(theirs), f"{ours} differs from tttrlib's; refresh with `cp {theirs} {ours}`")
 
     def test_registry_accessors_match_tttrlib_when_the_checkout_is_present(self):
         """IMP.bff.registry()/describe()/resolve() are tttrlib's registry_access.py (PRD-147 A2)."""
@@ -97,7 +106,7 @@ class Tests(IMP.test.TestCase):
         theirs = os.path.join(os.path.dirname(repo), "tttrlib", "ext", "python", "registry_access.py")
         self.assertTrue(os.path.exists(ours), ours)
         if not os.path.exists(theirs):
-            self.skipTest("../tttrlib checkout not present; cannot compare")
+            self.skipTest("../tttrlib is not checked out; cannot compare")
         self.assertEqual(_sha(ours), _sha(theirs),
                          "pyext/include/registry_access.py differs from ../tttrlib/ext/python/registry_access.py; "
                          "tttrlib is the source -- refresh with "
@@ -127,7 +136,7 @@ class Tests(IMP.test.TestCase):
     def test_ptolib_sources_match_checkout_when_present(self):
         vendor, checkout = self._ptolib_paths()
         if not os.path.isdir(os.path.join(checkout, "include", "ptolib")):
-            self.skipTest("ptolib checkout not present; cannot compare")
+            self.skipTest("../ptolib is not checked out; cannot compare")
         with open(os.path.join(vendor, "VENDORING.json")) as fh:
             manifest = json.load(fh)
         for rel in manifest:
