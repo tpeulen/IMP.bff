@@ -343,9 +343,18 @@ IMPBFFEXPORT double forster_radius_from_spectra(
         std::string donor, std::string acceptor, double k2,
         std::string library_cif = "", double refractive_index = 1.4);
 
-//! Split a FRETpredict-style dye name into `(type, number, compact)`.
-/*! `"AlexaFluor 488"` becomes `("AlexaFluor", "488", "AlexaFluor488")`. A name
-    that does not split is returned three times with its spaces removed. */
+//! A dye name folded to the form two spellings are compared in.
+/*! Lowercase, alphanumeric only. Exposed so a caller holding its own dye table
+    -- a container rather than the shipped library -- can resolve names by the
+    same rules instead of reimplementing them slightly differently. */
+IMPBFFEXPORT std::string probe_fold_name(const std::string& name);
+
+//! Does \p folded name the dye whose library key is \p key?
+/*! Applies the vendor-abbreviation expansions (`Alexa` -> `AlexaFluor`,
+    `Cy` -> `LumiprobeCy`) as well as the fold. */
+IMPBFFEXPORT bool probe_name_matches(const std::string& folded,
+                                   const std::string& key);
+
 //! The library name a dye is known by, from whatever a caller called it.
 /*!
     The library keys are the vendor's full spellings -- `AlexaFluor488`,
@@ -371,21 +380,12 @@ IMPBFFEXPORT double forster_radius_from_spectra(
     \return the library key
     \throw ValueException when nothing matches, or more than one does
 */
-//! A dye name folded to the form two spellings are compared in.
-/*! Lowercase, alphanumeric only. Exposed so a caller holding its own dye table
-    -- a container rather than the shipped library -- can resolve names by the
-    same rules instead of reimplementing them slightly differently. */
-IMPBFFEXPORT std::string probe_fold_name(const std::string& name);
-
-//! Does \p folded name the dye whose library key is \p key?
-/*! Applies the vendor-abbreviation expansions (`Alexa` -> `AlexaFluor`,
-    `Cy` -> `LumiprobeCy`) as well as the fold. */
-IMPBFFEXPORT bool probe_name_matches(const std::string& folded,
-                                   const std::string& key);
-
 IMPBFFEXPORT std::string resolve_probe_name(std::string name,
                                           std::string library_cif = "");
 
+//! Split a FRETpredict-style dye name into `(type, number, compact)`.
+/*! `"AlexaFluor 488"` becomes `("AlexaFluor", "488", "AlexaFluor488")`. A name
+    that does not split is returned three times with its spaces removed. */
 IMPBFFEXPORT std::vector<std::string> normalize_probe_name(std::string probe_name);
 
 //! The flrCIF item for each `Probe` field, or empty where none exists.

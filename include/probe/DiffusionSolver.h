@@ -49,29 +49,6 @@ enum FluxForm {
     FLUX_DETAILED_BALANCE = 2
 };
 
-//! One explicit Euler step of \f$\partial p/\partial t = \nabla\cdot(D\nabla p) - kp\f$.
-/*!
-    The rate term is applied as a **factor**, \p decay carrying
-    \f$e^{-k\,dt}\f$, which is the exact solution of \f$dp/dt = -kp\f$ over the
-    step. Subtracting \f$k\,dt\f$ instead goes negative and diverges once
-    \f$k\,dt > 1\f$, which on a strongly quenched site it does -- and the
-    divergence need not look like one, having once returned a smooth, finite,
-    entirely plausible decay that was 2.6 % wrong.
-
-    The outer shell is written to zero rather than left alone: the 7-point
-    stencil cannot be evaluated there, and with ping-pong buffers those voxels
-    would otherwise hold the state from two steps ago -- stale data that never
-    decays and never diffuses, silently added into every population sum.
-
-    \param[in] cur current density, flat ng^3
-    \param[in] d mobility, already carrying \f$D\,dt/dg^2\f$
-    \param[in] decay per-voxel \f$e^{-k\,dt}\f$
-    \param[in] bounds non-zero inside the accessible volume
-    \param[in] ng voxels per axis
-    \param[in] flux_form FLUX_SMOLUCHOWSKI or FLUX_ITO
-    \param[out] out_view,n_out_view the density after one step, as a numpy
-                view over the kernel's buffer
-*/
 //! Largest stable time step for the explicit scheme, ns.
 /*!
     The updated voxel keeps the coefficient \f$1 - 6D\,dt/dg^2 - k\,dt\f$, so
@@ -100,6 +77,29 @@ inline double diffusion_stability_limit(double d_max, double dg,
     return denom > 0.0 ? 1.0 / denom : std::numeric_limits<double>::infinity();
 }
 
+//! One explicit Euler step of \f$\partial p/\partial t = \nabla\cdot(D\nabla p) - kp\f$.
+/*!
+    The rate term is applied as a **factor**, \p decay carrying
+    \f$e^{-k\,dt}\f$, which is the exact solution of \f$dp/dt = -kp\f$ over the
+    step. Subtracting \f$k\,dt\f$ instead goes negative and diverges once
+    \f$k\,dt > 1\f$, which on a strongly quenched site it does -- and the
+    divergence need not look like one, having once returned a smooth, finite,
+    entirely plausible decay that was 2.6 % wrong.
+
+    The outer shell is written to zero rather than left alone: the 7-point
+    stencil cannot be evaluated there, and with ping-pong buffers those voxels
+    would otherwise hold the state from two steps ago -- stale data that never
+    decays and never diffuses, silently added into every population sum.
+
+    \param[in] cur current density, flat ng^3
+    \param[in] d mobility, already carrying \f$D\,dt/dg^2\f$
+    \param[in] decay per-voxel \f$e^{-k\,dt}\f$
+    \param[in] bounds non-zero inside the accessible volume
+    \param[in] ng voxels per axis
+    \param[in] flux_form FLUX_SMOLUCHOWSKI or FLUX_ITO
+    \param[out] out_view,n_out_view the density after one step, as a numpy
+                view over the kernel's buffer
+*/
 IMPBFFEXPORT void diffusion_step(
         const std::vector<double>& cur,
         const std::vector<double>& d,

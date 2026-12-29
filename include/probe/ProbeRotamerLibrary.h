@@ -199,50 +199,6 @@ struct IMPBFFEXPORT ProbeRotamerDrotEncoding {
 };
 IMP_VALUES(ProbeRotamerDrotEncoding, ProbeRotamerDrotEncodings);
 
-//! Write conformers and weights as a `.drot` library.
-/*!
-    The file carries everything a reader needs, so nothing has to sit beside
-    it: the atom names, elements and (when given) residue names travel in the
-    template, and the weights travel as written -- normalisation is the
-    loader's business, not the format's.
-
-    The Z-matrix is derived from the first conformer: bonds are perceived
-    geometrically (\c perceive_bonds), the spanning tree is rooted at `CA`
-    when the names have one and at the first atom otherwise, and the tree
-    rides in the file (`rows.json`), so a reader never re-derives it.
-
-    \param[in] path output file
-    \param[in] rotamer_coords,n_rotamer_coords flat `(n_frames, n_atoms, 3)`
-               in Angstrom; `n_atoms` is the length of \p atom_names
-    \param[in] atom_names one per atom, the order of the coordinates
-    \param[in] elements element symbols parallel to \p atom_names, used for
-               bond perception
-    \param[in] resnames residue names parallel to \p atom_names; may be empty,
-               and then atom selectors that name a residue cannot be resolved
-               from the file alone
-    \param[in] rotamer_weights,n_rotamer_weights one per conformer; empty
-               means all conformers weigh 1
-    \param[in] encoding lossless float32 (default) or the compact int16 rung
-    \param[in] provenance how this ensemble was made, as #MfdbTag pairs from
-               `mfdb_operation_tags` and friends; written as a
-               `drot.provenance` object and empty by default
-
-    A library that does not say how it was made is a number without a unit.
-    These libraries are the case in point: two of the same probe can differ in
-    conformer count (727 against 711 for A48_C1R) purely because one was
-    clustered with a periodic dihedral metric and the other was not, and
-    nothing in the coordinates says which. `mfdb_operation_tags` carries the
-    algorithm and a `settings_hash`, so a reader can tell two libraries apart
-    without parsing anyone's settings keys.
-
-    The object survives `write_probe_rotamer_drot_bundle`, which copies objects verbatim
-    under a `<library>/` prefix, so a family container carries the provenance
-    of each library it holds rather than one statement for the bundle.
-
-    \throw ValueException when the shapes disagree, when the molecule is not
-           connected, or when a compact-rung value does not fit its grid
-    \throw IOException when the file cannot be written
-*/
 //! Bundle single-library containers into one family container.
 /*!
     The rotamer libraries ship one file per *family* -- every dye library in
@@ -269,6 +225,35 @@ IMPBFFEXPORT void write_probe_rotamer_drot_bundle(const std::vector<std::string>
                                     const std::vector<std::string>& names,
                                     const std::string& path);
 
+//! Write conformers and weights as a `.drot` library.
+/*!
+    The file carries everything a reader needs, so nothing has to sit beside
+    it: the atom names, elements and (when given) residue names travel in the
+    template, and the weights travel as written -- normalisation is the
+    loader's business, not the format's.
+
+    The Z-matrix is derived from the first conformer: bonds are perceived
+    geometrically (\c perceive_bonds), the spanning tree is rooted at `CA`
+    when the names have one and at the first atom otherwise, and the tree
+    rides in the file (`rows.json`), so a reader never re-derives it.
+
+    \param[in] path output file
+    \param[in] rotamer_coords,n_rotamer_coords flat `(n_frames, n_atoms, 3)`
+               in Angstrom; `n_atoms` is the length of \p atom_names
+    \param[in] atom_names one per atom, the order of the coordinates
+    \param[in] elements element symbols parallel to \p atom_names, used for
+               bond perception
+    \param[in] resnames residue names parallel to \p atom_names; may be empty,
+               and then atom selectors that name a residue cannot be resolved
+               from the file alone
+    \param[in] rotamer_weights,n_rotamer_weights one per conformer; empty
+               means all conformers weigh 1
+    \param[in] encoding lossless float32 (default) or the compact int16 rung
+
+    \throw ValueException when the shapes disagree, when the molecule is not
+           connected, or when a compact-rung value does not fit its grid
+    \throw IOException when the file cannot be written
+*/
 IMPBFFEXPORT void write_probe_rotamer_drot(const std::string& path,
                              double* rotamer_coords, int n_rotamer_coords,
                              const std::vector<std::string>& atom_names,
@@ -290,6 +275,18 @@ IMPBFFEXPORT void write_probe_rotamer_drot(const std::string& path,
 
     \param[in] provenance #MfdbTag pairs from `mfdb_operation_tags` and
                friends, written as a `drot.provenance` object
+
+    A library that does not say how it was made is a number without a unit.
+    These libraries are the case in point: two of the same probe can differ in
+    conformer count (727 against 711 for A48_C1R) purely because one was
+    clustered with a periodic dihedral metric and the other was not, and
+    nothing in the coordinates says which. `mfdb_operation_tags` carries the
+    algorithm and a `settings_hash`, so a reader can tell two libraries apart
+    without parsing anyone's settings keys.
+
+    The object survives `write_probe_rotamer_drot_bundle`, which copies objects verbatim
+    under a `<library>/` prefix, so a family container carries the provenance
+    of each library it holds rather than one statement for the bundle.
 
     Everything else is `write_probe_rotamer_drot`, including every throw.
 */

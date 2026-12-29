@@ -938,6 +938,17 @@ public:
     void set_path_map_header(const PathMapHeader &path_map_header, float resolution = -1.0);
 
 
+    //! Weight accessible voxels by the linker's chain statistics.
+    /*! The weighting multiplies the density of every reached voxel by
+        #IMP::bff::LinkerWeighting::get_weight() of that voxel's path length,
+        so every quantity read from the map -- mean position, distances,
+        efficiencies, the exported grid -- sees it. Setting it invalidates
+        whatever was folded in before, so it can be changed and re-read.
+
+        \param[in] w the weighting; the default-constructed one is uniform */
+    void set_linker_weighting(const LinkerWeighting& w);
+    const LinkerWeighting& get_linker_weighting() const { return weighting_; }
+
     /**
 
     @brief Get the values of all tiles.
@@ -955,17 +966,6 @@ public:
     @return A vector of values for the specified parameters.
     @relates PathMapTile::get_value
     */
-    //! Weight accessible voxels by the linker's chain statistics.
-    /*! The weighting multiplies the density of every reached voxel by
-        #IMP::bff::LinkerWeighting::get_weight() of that voxel's path length,
-        so every quantity read from the map -- mean position, distances,
-        efficiencies, the exported grid -- sees it. Setting it invalidates
-        whatever was folded in before, so it can be changed and re-read.
-
-        \param[in] w the weighting; the default-constructed one is uniform */
-    void set_linker_weighting(const LinkerWeighting& w);
-    const LinkerWeighting& get_linker_weighting() const { return weighting_; }
-
     std::vector<float> get_tile_values(
             int value_type = PM_TILE_COST,
             std::pair<float, float> bounds = std::pair<float, float>(
@@ -1495,12 +1495,15 @@ IMPBFFEXPORT void lattice_window(const IMP::algebra::Vector3D &source, double ll
     atom covers stays blocked.
 
     \param[in,out] counts the window, as read from the occupancy
-    \param[in] k0,n the window's lattice origin and edge
+    \param[in] origin,n the position of the window's first voxel and the
+               number of voxels on its edge
     \param[in] spacing the lattice spacing
     \param[in] c the attachment atom's position
-    \param[in] radius its own radius plus this occupancy's extra radius --
-               the same `r + extra_radius` the raster used, so the voxel set
-               subtracted is exactly the one that was added
+    \param[in] source_radius the radius of the attachment atom; nothing is
+               subtracted when it is 0 or below
+    \param[in] extra this occupancy's extra radius. The atom is subtracted
+               with `source_radius + extra`, the radius the raster used, so
+               the voxel set subtracted is exactly the one that was added
 */
 template <typename T>
 inline void drop_source_obstruction(T *counts, const IMP::algebra::Vector3D &origin,

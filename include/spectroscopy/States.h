@@ -45,13 +45,13 @@ IMPBFF_BEGIN_NAMESPACE
 
 /// Different types of distances between two accessible volumes
 typedef enum{
-    PROBE_PAIR_DISTANCE_E,            /// Mean FRET averaged distance R_E
-    PROBE_PAIR_DISTANCE_MEAN,         /// Mean distance <R_DA>
-    PROBE_PAIR_DISTANCE_MP,           /// Distance between AV mean positions
-    PROBE_PAIR_EFFICIENCY,            /// Mean FRET efficiency
-    PROBE_PAIR_DISTANCE_DISTRIBUTION, /// Distance distribution
-    PROBE_PAIR_XYZ_DISTANCE,          /// Distance between XYZ of dye particles
-    PROBE_PAIR_DISTANCE_MIN           /// Closest approach of the two clouds
+    PROBE_PAIR_DISTANCE_E,            ///< FRET-averaged distance \f$\langle R_{DA}\rangle_E\f$
+    PROBE_PAIR_DISTANCE_MEAN,         ///< Mean distance \f$\langle R_{DA}\rangle\f$
+    PROBE_PAIR_DISTANCE_MP,           ///< Distance between the mean positions, \f$R_{mp}\f$
+    PROBE_PAIR_EFFICIENCY,            ///< Mean FRET efficiency
+    PROBE_PAIR_DISTANCE_DISTRIBUTION, ///< Distance distribution
+    PROBE_PAIR_XYZ_DISTANCE,          ///< Distance between XYZ of dye particles
+    PROBE_PAIR_DISTANCE_MIN           ///< Closest approach of the two clouds
 } ProbePairMeasures;
 
 

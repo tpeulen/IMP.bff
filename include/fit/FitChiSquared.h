@@ -56,9 +56,6 @@ class IMPBFFEXPORT FitChiSquared : public FitObjective {
  public:
   explicit FitChiSquared(const std::string& name = "chi2");
 
-  //! Set the measured curve and its per-point errors.
-  /** \param y measured values
-      \param ey per-point errors; only used by the Neyman noise model */
   //! Score against a FitDataset, which carries its own noise family.
   /*!
       The alternative to #set_noise_model, and the one that composes: the
@@ -88,6 +85,9 @@ class IMPBFFEXPORT FitChiSquared : public FitObjective {
   //! Which residual the dataset path reports; the family's own by default.
   void set_residual_kind(FitResidualKind kind) { residual_kind_ = kind; has_residual_kind_ = true; }
 
+  //! Set the measured curve and its per-point errors.
+  /** \param y measured values
+      \param ey per-point errors; only used by the Neyman noise model */
   void set_data(const std::vector<double>& y, const std::vector<double>& ey);
 
   const std::vector<double>& get_data() const { return data_y_; }

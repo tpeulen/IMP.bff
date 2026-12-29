@@ -117,18 +117,6 @@ public:
 };
 IMP_VALUES(PhotophysicsLifetimeSpectrum, PhotophysicsLifetimeSpectrums);
 
-//! \f$E = 1 - \langle\tau\rangle_{x,DA} / \langle\tau\rangle_{x,D}\f$.
-/*!
-    The **species** average, not the intensity average. Efficiency is defined
-    per molecule -- the fraction of excitations that transfer -- and the
-    intensity average weights each molecule by how many photons it emitted,
-    which is exactly the thing transfer suppresses. Using it gives an efficiency
-    that is systematically too low, by tens of percent on a heterogeneous sample.
-
-    \param[in] donor_only the donor without an acceptor
-    \param[in] donor_acceptor the same donor with one
-    \return efficiency; 0 if the donor-only lifetime is zero or not finite
-*/
 //! One species per rate constant.
 /*!
     The static limit taken literally: if a population of weight \f$w_i\f$ decays
@@ -175,6 +163,18 @@ IMPBFFEXPORT PhotophysicsLifetimeSpectrum lifetime_spectrum_from_states(
         const std::vector<double>& weights = std::vector<double>(),
         bool exact = true);
 
+//! \f$E = 1 - \langle\tau\rangle_{x,DA} / \langle\tau\rangle_{x,D}\f$.
+/*!
+    The **species** average, not the intensity average. Efficiency is defined
+    per molecule -- the fraction of excitations that transfer -- and the
+    intensity average weights each molecule by how many photons it emitted,
+    which is exactly the thing transfer suppresses. Using it gives an efficiency
+    that is systematically too low, by tens of percent on a heterogeneous sample.
+
+    \param[in] donor_only the donor without an acceptor
+    \param[in] donor_acceptor the same donor with one
+    \return efficiency; 0 if the donor-only lifetime is zero or not finite
+*/
 IMPBFFEXPORT double fret_efficiency_from_lifetimes(
         const PhotophysicsLifetimeSpectrum& donor_only,
         const PhotophysicsLifetimeSpectrum& donor_acceptor);

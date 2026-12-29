@@ -423,7 +423,7 @@ IMP_VALUES(QuenchedDonorDecay, QuenchedDonorDecays);
     \param[in] av the volume; its density decides which voxels are rows
     \param[in] atoms the structure, as the quenching model takes it
     \param[in] residue_types residue names, upper case, one column each
-    \param[out] out_matrix,n_out_rows,n_out_cols `(n_voxels, n_types)` int32
+    \param[out] out_matrix_i,n_out_rows,n_out_cols `(n_voxels, n_types)` int32
     \param[in] radius Angstrom
 */
 IMPBFFEXPORT void residue_type_neighbour_counts(

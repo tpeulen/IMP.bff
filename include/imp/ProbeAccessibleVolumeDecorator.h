@@ -876,19 +876,6 @@ IMPBFFEXPORT double av_distance(
         int n_samples = 10000
 );
 
-/**
- * @brief Deterministic distance between two accessible volumes by lattice
- * quadrature.
- *
- * Each cloud is coarsened to at most `quad_k` weighted representative
- * points (ProbeAccessibleVolumeDecorator::get_quadrature_points); the pair quantity is the weighted
- * double sum over the two point sets, each term corrected to second order
- * by the blocks' second central moments. Same number every call,
- * independent of call order. Distance types as in av_distance().
- * Measured on T4L @ 2.0 A, K = 100: max error vs the exact double sum
- * < 0.005 A on the mean distance (MC with 50k samples: ~0.25 A range).
- * @param quad_k maximum number of representative points per cloud
- */
 //! The mean-position separation that would reproduce a measurement.
 /*!
     The one call an experiment-to-restraint conversion needs: two volumes and
@@ -974,6 +961,19 @@ IMPBFFEXPORT double av_overlap(
         const ProbeAccessibleVolumeDecorator& av, const IMP::atom::Hierarchy& hierarchy,
         const std::string& selection = "", double radius = 3.5);
 
+/**
+ * @brief Deterministic distance between two accessible volumes by lattice
+ * quadrature.
+ *
+ * Each cloud is coarsened to at most `quad_k` weighted representative
+ * points (ProbeAccessibleVolumeDecorator::get_quadrature_points); the pair quantity is the weighted
+ * double sum over the two point sets, each term corrected to second order
+ * by the blocks' second central moments. Same number every call,
+ * independent of call order. Distance types as in av_distance().
+ * Measured on T4L @ 2.0 A, K = 100: max error vs the exact double sum
+ * < 0.005 A on the mean distance (MC with 50k samples: ~0.25 A range).
+ * @param quad_k maximum number of representative points per cloud
+ */
 IMPBFFEXPORT double av_distance_quadrature(
         const ProbeAccessibleVolumeDecorator& a,
         const ProbeAccessibleVolumeDecorator& b,

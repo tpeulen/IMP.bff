@@ -127,15 +127,14 @@ class IMPBFFEXPORT OccupancyGrid : public IMP::Object {
 
 public:
 
-    /**
-     * @param spacing lattice spacing
-     * @param extra_radius radius added to every particle radius before
-     *        rasterisation (half the linker width, or the dye radius)
-     * @param ps particles (XYZR) that act as obstacles
-     */
     //! A raster over `spheres` -- (x, y, z, radius) each -- inflated by `extra_radius`.
     /*! The grid keeps a reference to the snapshot: refresh it in place and call
-        update(), or hand a new one to set_coordinate_snapshot(). */
+        update(), or hand a new one to set_coordinate_snapshot().
+        \param[in] spacing lattice spacing, Angstrom
+        \param[in] extra_radius radius added to every sphere radius before
+                   rasterisation (half the linker width, or the dye radius),
+                   Angstrom
+        \param[in] spheres the obstacles, (x, y, z, radius) each, Angstrom */
     OccupancyGrid(double spacing, double extra_radius,
                   std::shared_ptr<const std::vector<IMP::algebra::Vector4D> > spheres,
                   std::string name = "OccupancyGrid%1%");

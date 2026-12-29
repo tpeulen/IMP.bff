@@ -766,7 +766,7 @@ IMP_VALUES(ProbeNetworkDesign, ProbeNetworkDesigns);
     Per frame, every position's volume is built from its fps.json fields
     (geometry, strip mask, contact volume, grid, link search) and every
     candidate pair predicted as `options.measure`:
-    - `"E"` (default): the volume-averaged efficiency <E> (Olga's),
+    - `"E"` (default): the volume-averaged efficiency \f$\langle E\rangle\f$ (Olga's),
     - `"Emp"`: the efficiency at the distance between mean positions,
     - `"RDAMean"`, `"RDAMeanE"`, `"Rmp"`: distances in Angstrom.
     The frames' pairwise RMSD is over the CA atoms every frame has (Kabsch).
