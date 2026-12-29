@@ -137,7 +137,7 @@ install.components = ["python", "data"]
 # builds from a folder with another .gitignore.
 sdist.exclude = [
     "doc/", "benchmark/", "conda-recipe/", ".github/", "data/rotamer_library/", "data/cgprobe/", "prototypes/",
-    "okf/", "junk/", "AGENTS.md", "CLAUDE.md", ".zed/",
+    "okf/", "junk/", "AGENTS.md", ".zed/",
 ]
 
 # The Pyodide wheel (wasm32-emscripten, tools/pyodide/build_wheel.sh).

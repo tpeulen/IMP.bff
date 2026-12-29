@@ -76,3 +76,4 @@ doc/sg_execution_times.rst
 # source copy of a conda recipe: an example reads the first, the docs the second
 !/examples/structure/T4L/t4l_docking.rmf3
 !/doc/_static/
+/CLAUDE.md
