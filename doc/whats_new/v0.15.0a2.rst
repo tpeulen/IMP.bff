@@ -34,7 +34,7 @@ the page :doc:`../install`.
 What changes for you
 --------------------
 
-Coming from 0.15.0a1:
+Coming from 0.15.0a1. Results that change, the largest change first:
 
 * **A fit reaches an optimum on a bound.** When the best value of a parameter was at one
   of its bounds, :class:`FitMinimizer` needed very many steps, or stopped before the
@@ -43,67 +43,18 @@ Coming from 0.15.0a1:
   r0 at 0.4 or a scatter fraction at 0, can now give a smaller chi-square and other
   parameters. Repeat them. Fits without bounds take the same steps as before. As with
   every local minimizer, a fit can still end in another minimum: try several starts.
-* **Accessible volumes, and every distance computed from them, change.** The
-  defaults, the obstacle radii and the search along the linker are new (see
-  `Changed`_). For the pair of dyes on hGBP1 in the first notebook of the workshop
-  the mean distance went from 48.5 to 47.0 angstrom. Compute old results again
-  before you compare them with new ones.
-* **In docking and scoring, the side chain that the dye replaces is no obstacle.** This
-  is what the description of ``strip_mask`` in the ``fps.json`` says for a position
-  without one, and what the functions that read a structure file do;
-  :class:`ProbeNetworkRestraint` left the side chain in place. The score of the HIV reverse
-  transcriptase example changes from 70.37 to 71.00, its distances by up to 0.9 angstrom,
-  the 33 distances of a T4 lysozyme plan by up to 0.2. Next to a tight attachment point the volume could be empty.
-  Plans that write the mask, such as the T4 lysozyme example, score as before.
-  ``"strip_mask": "none"`` leaves every atom in place.
-* **Positions with three dye radii (AV3) are scored with all three on several threads.**
-  On a computer with more than one core, ``score_structures``, screening and
-  :class:`ProbeNetworkRestraint` could read the volume for the second and third radius
-  before it was computed. In the HIV reverse transcriptase example the distances were up
-  to 0.6 angstrom off and the score was 68.55 instead of 70.37. Positions that write a
-  ``strip_mask`` were right, and so were all positions with one thread and in docking on
-  mean positions. Score the other AV3 plans again.
-* **Volumes with three dye radii (AV3) from a structure file have the weights of the three
-  radii.** ``get_av_from_structure`` and ``get_avs_for_structure`` gave each point the
-  weight 1, so the volume was that of the smallest radius. With radii of 5, 4.5 and 1.5
-  angstrom the 33 mean distances of a T4 lysozyme plan become 1.7 angstrom longer on
-  average and at most 2.4. Volumes with a contact volume were right.
-* **A volume in an NMR structure meets the atoms of the first model only.**
-  ``get_av_from_pdb``, ``load_structure_with_vdw`` and ``read_pdb_records`` took the atoms of
-  all models together as obstacles, so the volume was too small: in ubiquitin (1D3Z, ten
-  models) 25 to 70 % of the points, and mean distances up to 6.8 angstrom off. Compute such
-  volumes and distances again. ``read_pdb_records(path, False)`` still reads every model.
-* **The effective volume of the Enderlein profile covers the whole axis.**
-  ``fcs_mdf_effective_volume`` stopped at 60 Rayleigh lengths and was 5.3 % too small for
-  waists of 0.2 micrometre and the default pinhole, 44 % for a pinhole ten times as wide.
-  ``fcs_mdf_g_diff`` and :class:`FCSMdfCurve` with ``normalize=False`` start at one over
-  this volume and are lower by the same factor. Concentrations from the volume become
-  smaller. The normalised curve is the same as before.
-* **Polarised decays with a g-factor other than 1 change** if you use
-  :class:`PhotophysicsAnisotropySpectrumNode` with ``l1`` or ``l2``: the mixing was
-  wrong, by up to 11 % in VH. Fit such data again.
+* **A fit that starts on a bound, or exactly between its bounds, leaves its start.** A
+  parameter that started on a bound hardly moved: a decay fit whose scatter fraction
+  started at 0 used up its evaluations and stopped at a chi-square of 613.8, where the
+  optimum is 568.4. A fit whose parameters started exactly in the middle between their
+  bounds came back with the start values after two or three evaluations, and said that it
+  had converged. Repeat fits that started so.
 * **The energies of the residue contact potentials change.** The Miyazawa-Jernigan table
   was stored in another residue order than it was read, so nearly every pair had the
   energy of another pair: Lys-Lys had -4.66 instead of -0.12 kT, Phe-Phe -1.21 instead of
   -7.26 kT. In the UNRES table 15 pairs, such as Glu-Glu, attracted each other near 3.5
   angstrom; they repel now. Repeat scores and simulations made with either table. The
   hydrogen bond and Ramachandran terms are the same as before.
-* **The pile-up correction of a decay model uses the measurement time that you set.** The
-  decay models read from descriptions had two settings for one time: ``t_decay``
-  and ``measurement_time``. The correction read the second one, which a program that sets
-  only ``t_decay`` left at 1 s. Now there is ``t_decay`` alone. If you corrected for
-  pile-up and the measurement did not take 1 s, fit the data again. The shorter the
-  measurement, the larger the change.
-* **An autoscaled decay is scaled over the fitted channels only.** With ``autoscale`` on,
-  ten decay descriptions took the amplitude ``n0`` from all channels, also from those
-  before ``fit_start``, behind ``fit_stop`` or left out by a mask. Counts there, such as an
-  afterpulse, moved the whole model: by 0.1 to 3 %, for ``tcspc_pddem`` by up to 26 %. If you
-  fitted such data with a restricted range, fit them again.
-* **The donor-only fraction of the self-avoiding and the Ising chain is the one you set.**
-  ``tcspc_fret_saw_nu`` and ``tcspc_fret_ising_chain`` mixed it with distance weights that
-  did not sum to 1. With the default distance axis a fraction of 0.30 acted as 0.48 and
-  0.37, with other axes as other values. Fit such data again. The amplitude ``n0`` changes
-  as well.
 * **Worm-like chains are longer: their formula had a wrong sign.** In the formula of Becker,
   Rosa and Everaers (2010) one coefficient is +23/64; it was -23/64 here, and the factor
   d was 1 + kappa in place of 1 for kappa below 1/8 (kappa is the persistence length over
@@ -122,14 +73,6 @@ Coming from 0.15.0a1:
   of 52. This includes the wrong sign above. Repeat these fits. The dye
   linkers broaden the distance as a random vector in three dimensions; before, they
   broadened the density per volume.
-* **Static orientation factors include the smallest ones.** With ``static_orientation`` on
-  and no distribution of kappa squared given, the FRET models left out the 7.6 % of the
-  molecules with a kappa squared below 0.01. These hardly transfer energy, so the model
-  showed too much transfer: with an R0 of 52 angstrom an efficiency of 0.839 instead of
-  0.828 at 30 angstrom, and 0.641 instead of 0.637 at 40. A distance from the efficiency came
-  out too long, by 1.4 angstrom at 25, 0.6 at 30 and 0.1 at 45. The tail of the decay
-  was up to 41 % too low at 30 angstrom. Repeat such fits when there are distances below
-  0.8 R0. Models with one kappa squared, the default, do not change.
 * **The acceptor density model gives the density.** ``tcspc_fret_acceptor_density`` lacked
   the light of the earlier pulses before the rising edge, and took the decay at the
   start of each channel, although it falls steeply there. For simulated decays with
@@ -141,22 +84,17 @@ Coming from 0.15.0a1:
   photons, ``n0`` times ``scatter`` that of the scattered ones. The old ``n0`` is ``dt``
   times the new one. The efficiency E beside the fit is that of the fitted donor lifetimes; it was
   that of one lifetime ``tau0``. Repeat these fits.
-* **A time axis longer than the excitation period gives the right lifetimes.** The light of
-  the earlier pulses was taken at the end of the axis instead of the end of the period, so
-  the channels before the pulse were too low. All models with a periodic lifetime
-  convolution had this. Simulated decays of 4.0 ns, 1e6 photons, period 12.5 ns, fitted
-  over all channels of the first period: 3.95 ns on an axis of 12.8 ns, 3.53 ns on
-  16.4 ns, 3.35 ns on 65.5 ns (time-tagged data are often stored so); without the
-  channels before the pulse 4.00, 3.97 and 3.93 ns. Now all give 4.00 ns. The model
-  repeats after the period, as a detector sees it; channels that the recording leaves
-  empty have to be outside the fit range. The response is one period of the measured
-  one. Repeat fits whose axis is longer than the period.
 * **A decay without a response gives its own lifetimes.** ChiSurf describes a missing
   response as an impulse in the first channel, and the light of that channel counted
   twice in the first channel of the decay. Decays of 1.0 and 4.5 ns, 1e6 photons, came
   back as 0.92 and 4.31 ns with two lifetimes and as 1.85 and 5.28 ns from the lifetime
   distribution; now as 1.02 and 4.52 ns, and 1.02 and 4.53 ns. A measured response
   that starts after the first channel gives the same results as before.
+* **The donor-only fraction of the self-avoiding and the Ising chain is the one you set.**
+  ``tcspc_fret_saw_nu`` and ``tcspc_fret_ising_chain`` mixed it with distance weights that
+  did not sum to 1. With the default distance axis a fraction of 0.30 acted as 0.48 and
+  0.37, with other axes as other values. Fit such data again. The amplitude ``n0`` changes
+  as well.
 * **Decays from an equation are averaged over the channels** (``equations_convolved``,
   ChiSurf's Parse model). The equation was computed at the start of each channel. For a
   law that falls steeply there, that is not what the channel counts: a stretched
@@ -167,10 +105,117 @@ Coming from 0.15.0a1:
   ``periodic_excitation`` the light of the earlier pulses is that of the equation, too. A
   single exponential is the lifetime model; its amplitude changes by about half a
   channel width over the lifetime (1.4 % for 1.5 ns and 50 ps).
-* **A distance distribution narrower than the step of its axis** gives the result of the
-  single distance. It gave too little weight, and NaN for a width of zero.
-* **The newest object of a** ``.pto`` **container** is found after space in the file was used
-  again. An older object of the same name could be returned.
+* **The effective volume of the Enderlein profile covers the whole axis.**
+  ``fcs_mdf_effective_volume`` stopped at 60 Rayleigh lengths and was 5.3 % too small for
+  waists of 0.2 micrometre and the default pinhole, 44 % for a pinhole ten times as wide.
+  ``fcs_mdf_g_diff`` and :class:`FCSMdfCurve` with ``normalize=False`` start at one over
+  this volume and are lower by the same factor. Concentrations from the volume become
+  smaller. The normalised curve is the same as before.
+* **Static orientation factors include the smallest ones.** With ``static_orientation`` on
+  and no distribution of kappa squared given, the FRET models left out the 7.6 % of the
+  molecules with a kappa squared below 0.01. These hardly transfer energy, so the model
+  showed too much transfer: with an R0 of 52 angstrom an efficiency of 0.839 instead of
+  0.828 at 30 angstrom, and 0.641 instead of 0.637 at 40. A distance from the efficiency came
+  out too long, by 1.4 angstrom at 25, 0.6 at 30 and 0.1 at 45. The tail of the decay
+  was up to 41 % too low at 30 angstrom. Repeat such fits when there are distances below
+  0.8 R0. Models with one kappa squared, the default, do not change.
+* **The quadrature of a distance is right for two volumes that overlap.**
+  ``av_distance_quadrature``, which :class:`ProbeNetworkRestraint` uses by default
+  (``distance="quad"``), had a correction that grew without limit where parts of the two
+  volumes nearly coincide. For the pair 44-69 of the T4 lysozyme plan, with the volumes of
+  this version, it gave 36.93 angstrom (``quad_k`` of 100); the exact weighted mean is
+  28.82. With the search along the linker that the restraint of 0.15.0a1 used, this pair
+  did not show the error. Only pairs whose volumes overlap are concerned. Score plans with
+  such pairs again.
+* **An autoscaled decay is scaled over the fitted channels only.** With ``autoscale`` on,
+  ten decay descriptions took the amplitude ``n0`` from all channels, also from those
+  before ``fit_start``, behind ``fit_stop`` or left out by a mask. Counts there, such as an
+  afterpulse, moved the whole model: by 0.1 to 3 %, for ``tcspc_pddem`` by up to 26 %. If you
+  fitted such data with a restricted range, fit them again.
+* **A volume in an NMR structure meets the atoms of the first model only.**
+  ``get_av_from_pdb``, ``load_structure_with_vdw`` and ``read_pdb_records`` took the atoms of
+  all models together as obstacles, so the volume was too small: in ubiquitin (1D3Z, ten
+  models) 25 to 70 % of the points, and mean distances up to 6.8 angstrom off. Compute such
+  volumes and distances again. ``read_pdb_records(path, False)`` still reads every model.
+* **A time axis longer than the excitation period gives the right lifetimes.** The light of
+  the earlier pulses was taken at the end of the axis instead of the end of the period, so
+  the channels before the pulse were too low. All models with a periodic lifetime
+  convolution had this. Simulated decays of 4.0 ns, 1e6 photons, period 12.5 ns, fitted
+  over all channels of the first period: 3.95 ns on an axis of 12.8 ns, 3.53 ns on
+  16.4 ns, 3.35 ns on 65.5 ns (time-tagged data are often stored so); without the
+  channels before the pulse 4.00, 3.97 and 3.93 ns. Now all give 4.00 ns. The model
+  repeats after the period, as a detector sees it; channels that the recording leaves
+  empty have to be outside the fit range. The response is one period of the measured
+  one. Repeat fits whose axis is longer than the period.
+* **The quenching model places the quenchers and the dye on the grid of the volume.**
+  :class:`QuenchedDonorDecay` and :class:`DynamicAccessibleVolume` counted positions from
+  the attachment point, but the grid of an accessible volume does not pass through it. So
+  every quencher and every position of the dye was up to one grid step off, always in the
+  same direction: by (0.33, 0.01, 0.25) angstrom for residue 72 of the maltose binding
+  protein (1OMP) on a grid of 0.5 angstrom. For a dye at residue 233 of the protein
+  without ligand, the lifetime of the model went from 2.59 to 2.87 ns on the same volume
+  (4.108 ns without quenching). Compute quenching estimates again.
+* **Polarised decays with a g-factor other than 1 change** if you use
+  :class:`PhotophysicsAnisotropySpectrumNode` with ``l1`` or ``l2``: the mixing was
+  wrong, by up to 11 % in VH. Fit such data again.
+* **The pile-up correction of a decay model uses the measurement time that you set.** The
+  decay models read from descriptions had two settings for one time: ``t_decay``
+  and ``measurement_time``. The correction read the second one, which a program that sets
+  only ``t_decay`` left at 1 s. Now there is ``t_decay`` alone. If you corrected for
+  pile-up and the measurement did not take 1 s, fit the data again. The shorter the
+  measurement, the larger the change.
+* **Volumes with three dye radii (AV3) from a structure file have the weights of the three
+  radii.** ``get_av_from_structure`` and ``get_avs_for_structure`` gave each point the
+  weight 1, so the volume was that of the smallest radius. With radii of 5, 4.5 and 1.5
+  angstrom the 33 mean distances of a T4 lysozyme plan become 1.7 angstrom longer on
+  average and at most 2.4. Volumes with a contact volume were right.
+* **Accessible volumes, and every distance computed from them, change.** The
+  defaults, the obstacle radii and the search along the linker are new (see
+  `Changed`_). For the pair of dyes on hGBP1 in the first notebook of the workshop
+  the mean distance went from 48.5 to 47.0 angstrom. Compute old results again
+  before you compare them with new ones.
+* **A single volume taken from a restraint meets the atoms where they are.** A volume from
+  ``get_used_av(name)`` of :class:`ProbeNetworkRestraint` that was computed by itself read
+  the grid of obstacles, which the volumes of a restraint share, before it was filled.
+  Before the first evaluation of the restraint it met no obstacle (5142 instead of 1357
+  points). After a move of the structure it met the old coordinates, and its mean position
+  was up to 1.3 angstrom off.
+* **In docking and scoring, the side chain that the dye replaces is no obstacle.** This
+  is what the description of ``strip_mask`` in the ``fps.json`` says for a position
+  without one, and what the functions that read a structure file do;
+  :class:`ProbeNetworkRestraint` left the side chain in place. The score of the HIV reverse
+  transcriptase example changes from 70.37 to 71.00, its distances by up to 0.9 angstrom,
+  the 33 distances of a T4 lysozyme plan by up to 0.2. Next to a tight attachment point the volume could be empty.
+  Plans that write the mask, such as the T4 lysozyme example, score as before.
+  ``"strip_mask": "none"`` leaves every atom in place.
+* **Positions with three dye radii (AV3) are scored with all three on several threads.**
+  On a computer with more than one core, ``score_structures``, screening and
+  :class:`ProbeNetworkRestraint` could read the volume for the second and third radius
+  before it was computed. In the HIV reverse transcriptase example the distances were up
+  to 0.6 angstrom off and the score was 68.55 instead of 70.37. Positions that write a
+  ``strip_mask`` were right, and so were all positions with one thread and in docking on
+  mean positions. Score the other AV3 plans again.
+* **The pair screen of the labelizer builds the volume of a site as the other functions
+  do, and a site without a volume pairs with nothing.** This is about
+  ``labelizer_fret_pair_scores`` and ``labelizer_pair_scores_two_states`` where they use
+  accessible volumes. A pair with an empty volume got the distance between the two
+  attachment atoms and stood in the list like the others: in BmrA 12 of the 125 sites
+  above the threshold have no volume, which made 1422 of 7750 pairs (18 %).
+  ``probe_model`` of a pair now names the model that its distance comes from. In the
+  package without IMP every atom record was an obstacle, also water and all alternate
+  locations, and the side chain of the labelled residue stayed in place; in the IMP module
+  the three dye radii had the weights of the smallest one. A glycine was labelled at its
+  C-alpha; it is labelled where its C-beta would be. Now ``labelizer_site_av`` builds every
+  volume, on a grid with a point on the attachment atom, so that a distance depends less on
+  how the structure lies in space. Measured on ten structures with the development branch
+  before and after: the distances differed from a reference by +0.32 ± 1.38 and by
+  +0.13 ± 0.80 angstrom (mean and standard deviation), of the twenty best pairs 12.6 and
+  16.6 on average were those of the reference, and turning the structure moved a distance
+  by 1.07 and by 0.38 angstrom (standard deviation). The default dye of the screen changed
+  as well (see `Changed`_). Screen again.
+* ``labelizer_pair_scores_two_states`` uses ``n_refine``, which it ignored: the best
+  pairs are computed again with accessible volumes in both conformations. A site
+  without an accessible volume is no longer paired.
 * **An empty accessible volume has no distance.** Every function that computes a distance
   between two volumes gives NaN when one has no point or no weight, for example for a
   buried residue. ``av_pair_statistics`` gave the distance from the attachment point or
@@ -178,9 +223,41 @@ Coming from 0.15.0a1:
   grids crashed. A score over pairs is infinite then (:class:`ProbeNetworkRestraint`,
   :class:`SimpleProbeNetworkRestraint`); screening counts the pair as missing
   (``maximum_NaNs_allowed``).
+* **A contact volume with one** ``slow_radius`` **for several centres has this radius at
+  every centre.** :class:`ACV` copied the radius in a way that C++ leaves undefined. In the
+  builds for macOS every centre got the radius 0, so the volume had no contact layer. With
+  one radius for each centre the result was right. Compute such volumes again.
+* **A residue with an insertion code is a residue of its own.** In a file with the
+  residues 52, 52A and 52B, ``resi 52`` in a selection took all three,
+  ``labelizer_read_structure`` made one residue of them, a dye rotamer at 52 took 52A and
+  52B for its own residue, and ``search_labeling_site`` called a site at 52 ambiguous. Now
+  a residue is named by chain, number and code: ``resi 52A`` in a selection,
+  ``"insertion_code"`` in a position of the ``fps.json``, ``--residue 52A`` on the command
+  line. Files without insertion codes give what they gave.
+* **A distance distribution narrower than the step of its axis** gives the result of the
+  single distance. It gave too little weight, and NaN for a width of zero.
+* **The newest object of a** ``.pto`` **container** is found after space in the file was used
+  again. An older object of the same name could be returned.
+* ``get_av(..., lattice_on_source=True)``, the grid of the labelizer, puts a grid
+  point on the attachment point exactly. Builds of the development branch did so in
+  single precision; their coordinates differ by up to 2e-6 angstrom.
+
+What behaves in another way:
+
 * **A label on an atom that the residue does not have is refused in screening and
   docking, too**, for example on the CB of a glycine. It was attached at the centre of the
   residue, with a warning in the log. A structure without the atom gets no score.
+* **A seed gives the same random numbers on Linux, macOS and Windows, and other ones than
+  in 0.15.0a1.** The draws came from the C++ library of each platform: with one seed, a
+  histogram of 50 000 distances between two accessible volumes differed by up to 8.5e-4
+  (relative) between Linux and macOS. Every result that depends on a seed changes once.
+  Compare such results only with results of this version. The points of
+  :class:`ProbeDistributionNormal` still depend on the platform, see
+  `Known gaps in this alpha`_.
+* **A fixed** :class:`GraphPort` **takes a value that you write.** In 0.15.0a1 a write to
+  a fixed port did nothing: to set a fixed parameter you had to free it, write, and fix it
+  again. Now ``fixed`` means only that a fit does not change the port. A fixed port that
+  follows another port still ignores what that port sends.
 * **Functions that return** ``Ints`` **or** ``Floats`` **give numpy arrays in both
   builds.** These are functions of :class:`EmbeddingIndex`,
   :class:`ProteinLanguageModel`, :class:`SequenceClusters` and
@@ -194,14 +271,15 @@ Coming from 0.15.0a1:
   ``enable_gpu()`` or ``set_compute_backend_propagation(True)``. The import of
   ``IMP.bff`` no longer moves it to single precision.
   ``get_compute_backend_propagation()`` says which one is used.
-* ``get_av(..., lattice_on_source=True)``, the grid of the labelizer, puts a grid
-  point on the attachment point exactly. Builds of the development branch did so in
-  single precision; their coordinates differ by up to 2e-6 angstrom.
 * **Containers name version 1.18 of the MMFDB dictionary**; 0.15.0a1 named 1.8. The
   terms that ``IMP.bff`` writes have been the same since version 1.11.
-* ``labelizer_pair_scores_two_states`` uses ``n_refine``, which it ignored: the best
-  pairs are computed again with accessible volumes in both conformations. A site
-  without an accessible volume is no longer paired.
+
+Names:
+
+* **The C++ headers are sorted into themes.** ``#include <IMP/bff/fit/FitMinimizer.h>``
+  replaces ``#include <IMP/bff/FitMinimizer.h>``; there are no headers at the old places.
+  In the IMP module ``IMP/bff.h`` still includes all of them. The Python names do not
+  change by this.
 * Some names changed or are gone, see `API changes summary`_.
 
 Coming from 0.14.3, nearly every name is new:
@@ -252,6 +330,10 @@ every caller, three ways to lay the grid (anchor-centred with ``get_av_grid``,
 on the attachment point with ``lattice_on_source``, or aligned to an absolute
 grid), contact volumes in the core build, and a faster search.
 ``labelizer_site_av`` gives the volume of one labelling site in both builds.
+``parse_structure_table`` reads a PDB or mmCIF file as IMP does, without IMP. The
+defaults are constants (``AV_DEFAULT_LINKER_WIDTH`` and the others of that prefix), and
+``atom_radii`` gives the radii of the sets ``bondi``, ``msms_united``,
+``msms_explicit``, ``imp`` and ``olga``.
 
 **Which pairs to label.** ``design_probe_network`` chooses probe pairs for a
 structure ensemble, FRET or EPR, with terms for resolution, cost, labelling,
@@ -262,17 +344,24 @@ trajectories against an ``fps.json`` without IMP.
 structure reader to the ``fps.json``. Nucleic acids, ligands and ions count as
 surroundings of a site, and the options of labelizer.org are options here.
 :class:`SolventExcludedSurface` computes the surface behind the residue depth.
+``labelizer_parameter_scores`` takes the secondary structure of a DSSP program, and
+``labelizer_read_consurf(path, True)`` reads the blank B-factors of ConSurf as no grade.
 
 **Sequences.** Conservation and co-evolution from an alignment, sequence
 databases in one file, a native homology search, and conservation grades from a
 sequence to the result: ``compute_consurf`` or ``imp_bff consurf``. The command
 line has ``imp_bff sequence-db`` and ``imp_bff sequence-search``. An optional
-protein language model filters the search.
+protein language model filters the search. ``fetch_sequence_data`` and
+``imp_bff_fetch_data --sequences`` download the large databases and language models by
+name. A settings file (``$IMP_BFF_SETTINGS``, else ``~/.config/imp.bff/settings.json``)
+names your databases and alignment servers.
 
 **Structures and motion.** :class:`ElasticNetworkModes` gives the slow motions of a
 structure, for choosing FRET pairs that see them. Coarse-grained contact
 potentials are available on plain arrays as well as IMP objects. Dye diffusion on a
-grid takes a weight field and obeys detailed balance.
+grid takes a weight field and obeys detailed balance. For quenching estimates there are
+``probe_solvent_exposure``, ``residue_type_neighbour_counts``,
+``quencher_rotamer_ensemble`` and ``stretched_linker_length``.
 
 **Counterfactuals.** :class:`CausalLinearGaussian`,
 :class:`CounterfactualMarkovChain` and :class:`CounterfactualDistanceNetwork`
@@ -293,15 +382,26 @@ can score, register and average structures.
 
 **Model search.** A trained action policy ships with the package, and one search
 problem (:class:`FittingModelSearchProblem`) covers every structure of a model.
+New descriptions: ``kinetic_fcs_tcspc``, one kinetic scheme (:class:`KineticSchemeNode`)
+under FCS and TCSPC data at once, ``smfret_mfd``, ``pie_alex`` and ``pda_global``. A
+search that lacks a dataset for its next move ends with the outcome
+``request_information``. The settings of a fit can be searched, too
+(``ACTION_SPACE_FIT_SETTINGS``).
 
 **Numerics without scipy.** ``nnls``, ``bvls``, ``minimize_lbfgsb``,
 ``minimize_nelder_mead``, ``minimize_scalar_bounded``, ``root_brentq``,
 ``odeint``, :class:`SparseLU`, ``expm`` and the special functions behind the
 fit statistics. A seed gives the same draws on every platform.
+:class:`FitMinimizer` minimises a function of residuals written in Python
+(:class:`FitResidualFunction`, ``set_residual_function``).
 
-**Packaging.** The licence is LGPL-2.1-or-later in every file. ``pooch`` is no
+**Packaging.** The licence of IMP.bff is LGPL-2.1-or-later in every place that names it:
+the pip package, the conda recipes and this documentation. Code of other projects in
+``thirdparty/`` keeps its own licence. ``pooch`` is no
 longer a dependency. The sources and headers are sorted into themes: a C++
-caller includes ``IMP/bff/<theme>/<Header>.h``.
+caller includes ``IMP/bff/<theme>/<Header>.h``. In the package without IMP the
+docstring of a function is its signature and then the comment of its header. The wheel
+carries the licence texts of the code that is compiled into it.
 
 **Fixes in the package without IMP**
 
@@ -354,6 +454,21 @@ caller includes ``IMP/bff/<theme>/<Header>.h``.
 * The pile-up correction in the twelve decay descriptions of
   :class:`ModelSearchSpec` that have one uses the scalar ``t_decay``, in seconds. The
   scalar ``measurement_time`` is gone, see below.
+* ``tcspc_polarized`` passes its lifetime spectrum on. A
+  :class:`LifetimeSpectrumMixture` behind it read an empty spectrum and refused it. A
+  description that publishes a port which no node writes is refused, with the name of
+  the port.
+* ``worm_like_chain`` with a stiff chain no longer stops a fit with an overflow of the
+  Bessel function.
+* ``md_flat_bottom_restraints`` raises an error for a pair with an empty volume and
+  names the pair. It made a restraint at 0 angstrom.
+* An error in a volume that is computed on several threads, such as a missing
+  attachment atom, is a Python error (``ValueError``). It ended the program.
+* On Windows, ``read_fps_json`` reads a project of the FPS program whose paths are
+  written with backslashes. The distances in ``Distances.txt`` were not found, and the
+  labels stayed on the CA atoms.
+* An ``is_collision`` of :class:`RRTCollision` that is written in Python may return a
+  numpy boolean. It was refused.
 
 API changes summary
 -------------------
@@ -411,6 +526,26 @@ Changed
   by 0.84. All lengths are in angstrom.
 * The search along the linker is the fast one by default; set
   ``IMP_BFF_AV_LINK_SEARCH=fps`` for the search of the FPS program.
+* The other functions that build a volume have the same defaults:
+  ``get_av_from_structure`` (grid 0.9, it was 1.5) and ``get_av_lattice``
+  (``search_stencil`` 0, the search of the line above; it was 74). In 0.15.0a1 the
+  sphere around the attachment atom was 2.1 in ``get_av``, and the other functions
+  derived it from the linker width.
+* ``get_av_from_pdb``, ``load_structure_with_vdw`` and the labelizer take the obstacle
+  radii from the table of IMP (``imp_atom_radius``) before they scale them. They took
+  one radius for each element.
+* :class:`ProbeNetworkRestraint`: the default of ``search_stencil`` is 0, the search of
+  each position. It was 26, so the restraint scored other volumes than the functions
+  that compute a single volume.
+* In the ``fps.json`` a position has by default a ``linker_width`` of 4.5 (it was 0.5),
+  a ``simulation_grid_resolution`` of 0.9 (1.5) and an ``allowed_sphere_radius`` of 2.25
+  (it was derived from the linker width). New fields of a position are ``link_search``,
+  ``radius_scale`` and ``insertion_code``. ``fps_schema_version()`` says 1.9; it said
+  1.7.
+* :class:`LabelizerFRETOptions`: the dye radii are 5, 4.5 and 1.5 on a grid of 0.9.
+  They were 9, 4.5 and 1.5 on a grid of 1.5. New are ``radius_scale``,
+  ``allowed_sphere_radius``, ``lattice_on_source`` (on), ``alpha_cone_environment`` and
+  ``obstacle_ions`` (on).
 * At import a GPU is used for neural networks only. ``enable_gpu()`` moves the
   grid diffusion to it as well (up to ten times faster, about 1e-6 accurate, not
   for finite-difference gradients); ``enable_gpu(diffusion=False)`` and
@@ -419,6 +554,8 @@ Changed
 * ``center_grid_indices`` returns its four index arrays; they were arguments.
 * ``quenched_donor_photons`` and ``brownian_walk_in_volume`` take a
   ``weight_map`` before the last argument.
+* ``equilibrium_occupancy`` and ``simulate_probe_diffusion`` take an optional
+  ``weight_map`` as their last argument.
 * ``ModelSearchSelfPlay.train`` returns the network as bytes, which ``propose``
   takes.
 * Functions that name a residue take an optional insertion code as their last
@@ -454,6 +591,12 @@ Known gaps in this alpha
 * In a catalogue of equations (``ModelSearchSpec.set_equations``), a parameter that several
   equations share takes its start value and bounds from the first of them. Give the same
   ones in each.
+* :class:`ProbeDistributionNormal` draws its points from a Gaussian and weights each
+  point with the same Gaussian again. The width that acts is the given ``width`` divided
+  by the square root of 2. Its draws are still those of the C++ library: one seed gives
+  other points on Linux than on macOS.
+* A NaN that is written to a :class:`GraphPort` is read back as 2.2e-308, and infinity
+  as the largest number. A parameter cannot say that it is undefined.
 * CI runs the numerical tests against the IMP module; the wheels get an import
   and symbol check only.
 * There are no conda packages of this version. The channel ``tpeulen`` has 0.14.3.
