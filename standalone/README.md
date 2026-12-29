@@ -56,9 +56,9 @@ lane passes either way.
 
 - **`imp-bff`** -- this core. `pip install imp-bff` (wheels built by cibuildwheel
   from the root `pyproject.toml` over this directory, scikit-build-core;
-  `utility/wheel_deps.sh` gives a wheel image cereal and an RMF 1.7.1 built
-  without its HDF5 backend, since neither is on PyPI) and `conda install bff`
-  (`conda-recipe/recipe-core.yaml`, `build_core.sh`). No `imp` anywhere.
+  `utility/wheel_deps.sh` gives a wheel image cereal, which is not on PyPI)
+  and the conda package `bff` (`conda-recipe/recipe-core.yaml`,
+  `build_core.sh`; no channel holds it yet). No `imp` anywhere.
 - **`imp.bff`** -- the IMP module build, conda only (`conda-recipe/recipe.yaml`,
   today's package): the same core plus the connection layer.
 
