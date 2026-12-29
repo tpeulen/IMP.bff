@@ -697,7 +697,6 @@ Worked examples on the shipped data: `imp_bff fps score --help`, and the
 transcriptase with its DNA primer/template (1R0A), which is FPS's own docking
 test case: 11 labelling positions, 20 measured distances.
 
-
 Author: Thomas-Otavio Peulen)doc");
   group->require_subcommand(1);
   group->set_version_flag("--version", "IMP.bff FPS modes");
@@ -710,32 +709,26 @@ Author: Thomas-Otavio Peulen)doc");
 the structures at all, how many volumes were built, and which measured
 distance the model misses and by how much.
 
-
 Examples
 --------
 Score the shipped HIV-RT complex against its 18 usable distances:
 
-
   imp_bff fps score \
       -p $IMP/examples/bff/structure/HIV_RT/protein_1R0A.pdb \
       -p $IMP/examples/bff/structure/HIV_RT/dna.pdb \
       -j $IMP/examples/bff/structure/HIV_RT/hiv_rt.fps.json \
       -c resolved
 
-
 The same, straight from the legacy C# FPS files, no conversion step:
 
-
   imp_bff fps score -p protein_1R0A.pdb -p dna.pdb \
       --positions LabelingPositions.txt --distances Distances.txt
 
-
 Score set `all` includes the two distances of `p66_K287C`, whose volume is
 empty in the assembled complex -- the site is buried at the protein-DNA
 interface. Those pairs report "no volume" and the total is `inf`, which is
 the honest answer rather than a total over whatever happened to work.
 
-
 How big is an atom
 ------------------
 The score has two halves: the FRET restraints and an excluded-volume term.
@@ -745,32 +738,26 @@ IMP's CHARMM-derived **united-atom** set, which carries implicit hydrogens
 1.70). `--clash-radii-source olga` selects the Bondi-scale table; the
 restraint half does not move, only the clash half:
 
-
   imp_bff fps score -p $E/protein_1R0A.pdb -p $E/dna.pdb \
       -j $E/hiv_rt.fps.json -c resolved --clash-radii-source olga
 
-
 On that command (measured):
 
-
   clash radii     score    of which clash   score - clash
   imp (default)  59.0404          24.8005         34.2399
   imp x0.90      38.8090           4.5691         34.2399
   olga           35.6291           1.3893         34.2399
 
-
 Two thirds of the shipped example's score is the protein-DNA interface read
 through radii the clash constant was not calibrated for. `score - clash` is
 identical in every row, which is the check that the flag reaches the clash
 term and nothing else -- the accessible volumes keep their own
 `radii_source`.
 
-
 Positions that are a point, not a volume
 ----------------------------------------
 Two `simulation_type` values carry no accessible volume:
 
-
   XYZ    a mean dye position measured once, in some other structure's
          frame. Give it `reference_atoms` -- the atoms that define that
          frame -- and it is Kabsch-fitted onto whatever structure is being
@@ -779,7 +766,6 @@ Two `simulation_type` values carry no accessible volume:
          right if the file was made against this structure.
   ATOM   an atom of the structure itself: a crosslink end, an anchor.
 
-
 **A distance with either kind of end is scored as R_mp**, whatever its
 `distance_type` says -- there is no cloud at that end for <R_DA> to average
 over. The table's `kind` column shows `Rmp` for those rows, so what was
@@ -823,31 +809,25 @@ Writes `docked.pdb`, `scores.csv` (the per-pair table) and
 `convergence.csv` (score against iteration, written as the run goes, so a
 plot can watch it).
 
-
 Examples
 --------
 Dock the DNA against the protein on the shipped example:
 
-
   imp_bff fps dock \
       -p $IMP/examples/bff/structure/HIV_RT/protein_1R0A.pdb \
       -p $IMP/examples/bff/structure/HIV_RT/dna.pdb \
       -j $IMP/examples/bff/structure/HIV_RT/hiv_rt.fps.json \
       -c resolved -o dock_out --seed 1
 
-
 Start from the deposited pose instead of a random one, which is what to do
 when the complex is roughly right already and only needs settling:
 
-
   imp_bff fps dock ... --shuffle 0 -o dock_out
 
-
 A docking run is not deterministic unless `--seed` is given, and a single
 run is one local minimum. Repeat it with different seeds and compare the
 scores before believing any one pose.
 
-
 Store the run and continue it
 -----------------------------
 `--project` supplies the structures, the labelling file, the score set and
@@ -857,15 +837,12 @@ that pose** (there is no shuffle on a resume). What is saved is what the
 run did, not what the project said, so a flag typed on the first run is
 still in force on the second:
 
-
   imp_bff fps dock --project hiv_rt.project.fps.json -o out1           --shuffle 0 --seed 1 --save-project after1.fps.json
   imp_bff fps dock --project after1.fps.json -o out2           --save-project after2.fps.json
 
-
 `--no-resume` ignores a stored pose and starts over from the input
 structures.
 
-
 **A resumed run does not start at the score the last one ended on, and
 that is not a bug.** During a dock the volumes are frozen: each one is
 computed once, at the input pose, and its mean position rides on the rigid
@@ -874,25 +851,21 @@ resuming from**, which is the first honest look at what the docked complex
 does to the linkers. On the shipped HIV-RT example, `-c resolved
 --shuffle 0 --seed 1 -n 30` (measured, 2026-09-01):
 
-
   first run, at the input pose (frozen volumes)   41.8586
   first run, at the end                           30.6265
   resumed at that same pose, volumes recomputed   39.0207
 
-
 The gap is the size of the frozen-volume approximation at that pose, and
 it is the number to look at before believing a docked score. `score` on
 the docked structure gives a third number again -- it computes the full
 <R_DA>_E over both clouds rather than a transfer function of the mean
 positions.
 
-
 The FPS protocol knobs
 ----------------------
 Three settings that change the answer rather than decorating it. The
 defaults are FPS's own docking defaults (`ProjectData.cs:67-81`).
 
-
   --optimize-selected  which DISTANCES contribute. In FPS "selected" is a
                        per-distance checkbox; here it is the score set, so
                        `all` scores every distance in the file and
@@ -910,44 +883,36 @@ defaults are FPS's own docking defaults (`ProjectData.cs:67-81`).
                        1.0 is FPS's docking value, 0.5 its refinement one
                        -- four times harder per angstrom.
 
-
 On the shipped HIV-RT example, `-c resolved --shuffle 0 -n 200`
 (measured, 2026-08-31):
 
-
   --optimize-selected selected           score 30.5079   10 volumes, 18 distances
   --optimize-selected all                score 33.1715   11 volumes, 20 distances
   --optimize-selected selected-then-all  score 33.4733   11 volumes, 20 distances
 
-
 The two extra distances are `p66_K287C_p_1bp` and `p66_K287C_p_19bp`, the
 ones the `resolved` set leaves out -- so `all` and `selected` are not two
 attempts at the same number, they are scores over different data. Compare
 modes only through the same score set, or through `scores.csv` row by row.
 
-
 The hard sphere: which radii the clash term measures by
 -------------------------------------------------------
 `--clash-tolerance` says what an angstrom of overlap costs. It does not say
 **how big an atom is**, and FPS and IMP do not agree about that:
 
-
   FPS   element-keyed Bondi radii (vdW.txt): carbon 1.70 A.
   IMP   united-atom radii assigned by read_pdb from the CHARMM type,
         carrying implicit hydrogens: carbon 1.85-2.275 A.
 
-
 `k_clash = 2/ClashTolerance^2` was calibrated against the first and is
 applied here to the second, so the same interface reads as a far worse
 clash. Measured statically at the input pose over HIV-RT's protein-DNA
 interface at k = 8 (ClashTolerance 0.5, the error-estimation value):
 
-
   radii              overlapping pairs   total overlap   energy
   imp (default)                    268         90.49 A   198.40
   olga (Bondi scale)                30          7.59 A    11.11
 
-
 A factor of **17.9**. `--clash-radii-source olga` is FPS's hard sphere;
 `--clash-radii-scale` shrinks whatever the source gives. Both need
 `--no-coarse-clash`, because with the coarse term the clash spheres are
@@ -955,7 +920,6 @@ one 2.5 A bead per residue and a per-atom radii table has nothing to say
 about a residue -- the program refuses the combination rather than
 approximating it.
 
-
 **The scale is not a substitute for the source.** Bisected over that same
 interface, the IMP-radii scale that reproduces Olga's pair count is
 0.8206, its total overlap 0.8386, and its energy 0.8476 -- three answers,
@@ -966,35 +930,28 @@ so one factor cannot match the contact distribution, only one number of
 it. Use the scale to loosen a clash term, and the source to reproduce
 FPS.
 
-
 Nothing is written on the structure's own radii: a substituted set is
 carried by shadow spheres. The accessible volumes still inflate their
 obstacles by the radii the particles carry, which is what keeps this flag
 a statement about the clash term alone.
 
-
 A worked pair, on the shipped example (measured):
 
-
   imp_bff fps dock -p $E/protein_1R0A.pdb -p $E/dna.pdb \
       -j $E/hiv_rt.fps.json -c resolved -o out -n 20 --shuffle 0 --seed 1 \
       --no-coarse-clash --clash-tolerance 0.5 [--clash-radii-source olga]
 
-
   default (imp radii)   score 144.0617
   --clash-radii-source olga   score  34.7498
 
-
 The per-pair table is nearly the same in both -- `p51_E194C_p_10bp` reads
 60.14 against 59.91 A -- so the 109 units of difference are the excluded
 volume, not the fit.
 
-
 What it is worth, measured. On HIV-RT `resolved` with FPS's error-estimation
 settings (ClashTolerance 0.5, --no-coarse-clash, 60 iterations) the parent
 score and the bootstrap spread `imp_bff fps-export errors` reports:
 
-
   clash radii        parent   of which clash   RMSD spread (A)
   imp x1.00 (default) 150.69          110.98   0.0000 +- 0.0000
   olga x1.00           35.88            1.93   0.0689 +- 0.0155
@@ -1002,7 +959,6 @@ score and the bootstrap spread `imp_bff fps-export errors` reports:
   imp x0.80            39.96            0.86   0.4040 +- 0.0953
   ev_weight 0          24.34            0.00   2.1297 +- 1.4584
 
-
 The default puts 74 % of the score into the clash term and the bootstrap
 then reports 0.000 A, correctly -- the pose is held by geometry, not by the
 data. FPS's hard sphere takes that to 5 % and the spread stops being
@@ -1010,7 +966,6 @@ identically zero. **It does not make the run data-driven**: 0.069 A is
 still thirty times below what the same run gives with no clash term at all.
 Read `parent_e_clash` before believing any spread.
 
-
 Bond restraints
 ---------------
 A distance whose two ends are both `ATOM` positions -- plain atoms of the
@@ -1099,12 +1054,10 @@ proxies riding on the rigid bodies -- the local settle after `dock`, or
 after a pose has come from somewhere else entirely (a crystal structure, a
 prediction, a previous run's `docked.pdb`).
 
-
 Examples
 --------
 Settle the deposited HIV-RT complex against the data:
 
-
   imp_bff fps refine \
       -p $IMP/examples/bff/structure/HIV_RT/protein_1R0A.pdb \
       -p $IMP/examples/bff/structure/HIV_RT/dna.pdb \
@@ -1137,7 +1090,6 @@ is ordered.
 
 Each structure carries FPS's screening diagnostics beside its score:
 
-
   chi2_r     chi-square per scored distance (FPS's E) -- no clash term,
              so it is the column to compare between structures
   1s 2s 3s   distances off by more than 1, 2, 3 times the error on the
@@ -1149,7 +1101,6 @@ Each structure carries FPS's screening diagnostics beside its score:
              onto this structure, A -- how far a fixed (XYZ) position had
              to be carried to land here. 0 when the file declares none.
 
-
 A fixed (`XYZ`) position is not just reported on, it is **scored**: the
 frame is fitted onto each library structure, the coordinate is transported
 through the fit, and every distance touching it enters chi2 as R_mp. Read
@@ -1161,39 +1112,31 @@ than dropped -- a table with a row missing looks like a smaller experiment.
 **Read the NaNs**: a table that is entirely NaN is not a library of bad
 models, it is a broken run.
 
-
 Examples
 --------
 Rank two models of T4 lysozyme against the 33-pair C2 state:
 
-
   imp_bff fps screen \
       -s $IMP/examples/bff/structure/T4L/3GUN.pdb \
       -s $IMP/examples/bff/structure/T4L/3GUN_faspr_port.pdb \
       -j $IMP/examples/bff/structure/T4L/fret.fps.json \
       -c chi2_C2_33p -o ranked.csv
 
-
 which prints (measured, 2026-08-31):
 
-
          score     chi2_r   1s  2s  3s   inv   refRMSD  structure
        22.3165     1.3525   12   3   0     0     0.000  3GUN_faspr_port.pdb
        22.5277     1.3653   10   3   0     0     0.000  3GUN.pdb
 
-
 -- the two are a hair apart in chi2_r and disagree on which pairs they
 miss, which is exactly what the sigma columns are for.
 
-
 Rank every PDB in a directory and keep the per-pair rows, which is what
 says *which* restraint the runners-up miss:
 
-
   imp_bff fps screen -s ./library -j fret.fps.json -c chi2_C2_33p \
       -o ranked.csv --pairs-csv pairs.csv
 
-
 Screening scores each structure **on its own**, so a labelling file whose
 positions span two rigid bodies (the HIV-RT example) has nothing to screen
 -- score or dock that one instead.)doc");
@@ -1242,7 +1185,6 @@ A legacy position names its site by **atom serial number**, which means
 nothing without the structure it was numbered in; the serial is resolved
 to chain, residue and atom name against the PDBs given.
 
-
 All five of FPS's position types that mean something are read: `AV1`,
 `AV3`, `XYZ` and `ATOM` (`AVS` and `EDF` are spellings FPS parses and never
 computes). `ATOM` lines -- `Name Molecule D/A ATOM <serial>`, the ends of a
@@ -1250,10 +1192,8 @@ crosslink -- were being dropped as an unrecognised dialect until
 2026-08-31, so a converted file had fewer restraints than the original and
 said nothing about it.
 
-
 Examples
 --------
-
   imp_bff fps convert --positions LabelingPositions.txt \
       -p protein_1R0A.pdb -p dna.pdb -o hiv_rt.fps.json)doc");
     sub->add_option("--positions", a->positions, "Legacy C# FPS labelling-positions .txt.")
@@ -1279,10 +1219,8 @@ values), the AV globals and the pose a run reached. Every run mode takes
 `--project` in place of the pile of flags, and `dock --save-project` writes
 the docked pose back, so a run can be stored and continued.
 
-
 Two formats are read and one is written:
 
-
   *.fps.json   this module's own -- an fps.json with a `Project` section
                beside `Positions`, `Distances` and the chi2 sets. Read and
                written. Schema 1.4.
@@ -1291,11 +1229,9 @@ Two formats are read and one is written:
                only.** The `.bin` itself is a gzipped .NET BinaryFormatter
                dump and is not read at all -- the twin is always there.
 
-
 Nothing writes a legacy format, deliberately: those files are a decade of
 measurements and they stay readable, but nothing should produce another.
 
-
 Quick start, on the shipped HIV-RT example:
   imp_bff fps project show $IMP/examples/bff/structure/HIV_RT/hiv_rt.project.fps.json
   imp_bff fps score --project $IMP/examples/bff/structure/HIV_RT/hiv_rt.project.fps.json)doc");
@@ -1308,36 +1244,29 @@ Quick start, on the shipped HIV-RT example:
 lot: MaxForce 400 against 10000, ClashTolerance 1.0 against 0.5. Edit the
 file to change them; it is JSON.
 
-
 Examples
 --------
 One self-contained file for the shipped HIV-RT run:
 
-
   imp_bff fps project init \
       -p $IMP/examples/bff/structure/HIV_RT/protein_1R0A.pdb \
       -p $IMP/examples/bff/structure/HIV_RT/dna.pdb \
       -j $IMP/examples/bff/structure/HIV_RT/hiv_rt.fps.json \
       -c resolved -o hiv_rt.project.fps.json
 
-
 which prints (measured, 2026-09-01):
 
-
   structures: 2   positions: 11   distances: 20   score sets: 2
   score set: resolved (18 distances)
   wrote hiv_rt.project.fps.json
   run it with: imp_bff fps score --project hiv_rt.project.fps.json
 
-
 Straight from the legacy C# FPS pair, which converts them on the way in:
 
-
   imp_bff fps project init -p protein_1R0A.pdb -p dna.pdb \
       --positions LabelingPositions.txt --distances Distances.txt \
       -o run.fps.json
 
-
 `--reference` instead keeps the labelling where it is and stores a path to
 it, which is what to use when several projects share one labelling file.)doc");
     sub->add_option("-p,--pdb", a->pdb, "One structure per rigid body; repeat, in body order.")
@@ -1382,17 +1311,13 @@ it, which is what to use when several projects share one labelling file.)doc");
 export -- so it is also how to look inside a file that came off a Windows
 machine without opening FPS.
 
-
 Examples
 --------
-
   imp_bff fps project show \
       $IMP/examples/bff/structure/HIV_RT/hiv_rt.project.fps.json
 
-
 which prints (measured, 2026-09-01; the paths are absolute in a real run):
 
-
   mode: Dock
   structures (2, in body order):
     [0] .../HIV_RT/protein_1R0A.pdb                                 ok
@@ -1404,7 +1329,6 @@ which prints (measured, 2026-09-01; the paths are absolute in a real run):
   AV globals: grid 0.2 (min 0.4)  linker sphere 0.5  nodes 3  E samples 200000
   conversion: R0 52 A, polynomial order 3
 
-
   mode                visc     dt   max_iter   max_force  clash  optimize            n
   Dock                1.00   1.00     200000       400.0   1.00  Selected          500
   Refine              0.70   0.50     500000     10000.0   0.50  All               500
@@ -1412,10 +1336,8 @@ which prints (measured, 2026-09-01; the paths are absolute in a real run):
   Sample              1.00   1.00       8000       400.0   1.00  Selected          500
   Screening           1.00   1.00     200000       400.0   1.00  Selected            0
 
-
   no problems
 
-
 `max_iter` is FPS's own budget and is **not** what this port runs: FPS
 counts damped-Verlet integrator steps, this counts conjugate-gradient
 iterations, and `n` is that. FPS's value is carried so the settings behind
@@ -1437,33 +1359,27 @@ every single time (`MainForm.cs:559-560`). **That twin is what this reads**
 -- the `.bin` is a gzipped .NET BinaryFormatter dump carrying
 assembly-qualified type names, and it is not read at all.
 
-
 One thing the twin loses, and FPS loses it too: the structure paths are
 written space-separated and unquoted on one line, so a path containing a
 space cannot be recovered. Pass `-p` once per body to re-point the project
 when that happens -- or, more usually, because the file names `C:\Users\...`
 and this is not Windows.
 
-
 Examples
 --------
 Convert the shipped fixture, whose paths are relative and therefore
 resolve:
 
-
   imp_bff fps project convert \
       $IMP/examples/bff/structure/HIV_RT/hiv_rt.project.txt \
       -o converted.fps.json
 
-
 which prints (measured, 2026-09-01):
 
-
   read hiv_rt.project.txt (IMP.bff fixture in FPS project-export layout)
   mode Dock, 2 structures, 18 selected of 20 distances
   wrote converted.fps.json
 
-
 -- 18 of 20, because the fixture's selection is FPS's `Boolean[]` with the
 two `p66_K287C` distances off, which is exactly the `resolved` score set.
 **The flags are positional**, parallel to the line order of the legacy
@@ -1471,10 +1387,8 @@ two `p66_K287C` distances off, which is exactly the `resolved` score set.
 against the fps.json (whose distances come back keyed and sorted). Without
 the distances file they survive as `selected_flags` and stay unnamed.
 
-
 A project off a Windows machine, re-pointed at local copies:
 
-
   imp_bff fps project convert MyProject.bin.txt -o run.fps.json \
       -p protein.pdb -p dna.pdb --positions LabelingPositions.txt)doc");
     sub->add_option("path", a->path, "FPS's legacy project .txt export")

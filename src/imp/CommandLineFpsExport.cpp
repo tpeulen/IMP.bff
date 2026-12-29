@@ -267,13 +267,11 @@ void add_fps_export_subs(CLI::App& app) {
   group->footer(R"doc(The door onto `SaveForm`, the dialog FPS writes every result file from, plus
 `ErrorEstimation`, the mode that produces a table with more than one row in it.
 
-
     errors   perturb the docked model's own distances, re-fit, and report
              the spread -- FPS's parametric bootstrap
     table    write the five export files from a results table
     screen   rank a library and write FPS's two Filter-mode tables
 
-
 Five files come out of `errors` and `table`:
 
     <prefix><N>.pml         one PyMOL script per row
@@ -288,7 +286,6 @@ meaningless without the project it sat beside. `results.json` replaces it, and
 carries the molecule manifest the binary's "re-attach by position" reload
 needed and never had.
 
-
 Three FPS defects are not reproduced. Each is a flag, so an FPS number can
 still be reproduced on demand:
 
@@ -297,7 +294,6 @@ still be reproduced on demand:
   * `_tmp.pdb` is written into the export directory and removed;
   * `rotate`/`translate` carry `camera=0` (`--fps-camera` turns that off).
 
-
 Author: Thomas-Otavio Peulen)doc");
   group->require_subcommand(1);
 
@@ -309,32 +305,25 @@ each is perturbed once by its own asymmetric error bars, and the structure
 is re-minimised **from the parent pose**. The spread of the replicas'
 RMSD against the parent is the reported uncertainty.
 
-
 It is not `imp_bff dock-errors`. That command re-docks from independent
 random starts and measures how reproducible the *optimiser* is; this one
 holds the optimiser still and resamples the *data*.
 
-
 The perturbation is a decision, not a detail. For error bars of 10 and
 3 A:
 
-
     model            P(R' > R)   mean shift   density at the target
     split-normal        0.769      +5.585 A   continuous
     fps-sign-split      0.500      +2.792 A   jumps by a factor 0.3
 
-
 Neither is unbiased -- an asymmetric density has its mean away from its
 mode -- but only the first is a density with the quantiles its two error
 bars claim. FPS's is the second.
 
-
 Examples
 --------
-
   imp_bff fps-export errors -p protein_1R0A.pdb -p dna.pdb \
       -j hiv_rt.fps.json -c resolved -o errors/ -n 10
-
   imp_bff fps-export errors -p a.pdb -p b.pdb -j labels.fps.json \
       -o fps_compat/ --perturbation fps-sign-split --fps-d2 \
       --fps-rmsd-sign)doc");
@@ -422,8 +411,7 @@ not derived. See `okf/references/fps-export-formats.md` §9.)doc");
   {
     std::shared_ptr<fps_export::ScreenArgs> a = std::make_shared<fps_export::ScreenArgs>();
     CLI::App* sub = group->add_subcommand("screen", R"doc(Rank a library and write FPS's two Filter-mode tables.)doc");
-    sub->footer(R"doc(
-Read `NaNs` beside `Chi2r`: a distance with no model value is left out of
+    sub->footer(R"doc(Read `NaNs` beside `Chi2r`: a distance with no model value is left out of
 the reduced chi-square and counted there instead, so a structure whose
 volumes came out empty scores flatteringly well on very few restraints.)doc");
     sub->add_option("-s,--structures", a->structures, "A structure or a directory of them; repeat.")

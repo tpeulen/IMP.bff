@@ -476,6 +476,8 @@ carries the licence texts of the code that is compiled into it.
   labels stayed on the CA atoms.
 * An ``is_collision`` of :class:`RRTCollision` that is written in Python may return a
   numpy boolean. It was refused.
+* The help of ``imp_bff fps`` and ``imp_bff fps-export`` (IMP module) has no control
+  characters between its paragraphs. Terminals showed them as ``^H``.
 
 API changes summary
 -------------------
