@@ -207,7 +207,7 @@ class IMPBFFEXPORT FRETDye {
 
   //! Parameters, natural scale, prefixed with the dye's name:
   //! `lifetime[s]`, `quantum_yield[s]`, `excitation[s]`, `accepts[s]`,
-  //! `rate[a->b]` (per declared rate, with `|light` and `@h` suffixes),
+  //! `rate[a->b]` (per declared rate, with the suffixes `|light` and "\@h"),
   //! `initial[s]` (explicit start weights only).
   std::vector<std::string> get_parameter_names() const;
   std::vector<double> get_parameter_values() const;

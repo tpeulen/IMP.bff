@@ -119,8 +119,8 @@ IMPBFFEXPORT void diffusion_step(
     boundary is crossed once per solve and the buffers are reused.
 
     \param[in] cur initial density, flat ng^3
-    \param[in] d mobility carrying $D\,dt/dg^2$
-    \param[in] decay per-voxel $e^{-k\,dt}$
+    \param[in] d mobility carrying \f$D\,dt/dg^2\f$
+    \param[in] decay per-voxel \f$e^{-k\,dt}\f$
     \param[in] bounds non-zero inside the accessible volume
     \param[in] ng voxels per axis
     \param[in] flux_form FLUX_SMOLUCHOWSKI or FLUX_ITO

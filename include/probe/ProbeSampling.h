@@ -110,7 +110,7 @@ IMP_VALUES(ProbeDiffusionTrajectory, ProbeDiffusionTrajectories);
     \param[in] t_max,t_step total time and step, ns
     \param[in] D diffusion coefficient, A^2/ns, in the standard convention: the
                per-Cartesian-component step variance is `2 D dt`, so
-               `\langle dx^2\rangle = 2Dt`. The width was
+               \f$\langle dx^2\rangle = 2Dt\f$. The width was
                `sqrt(2D * 3 * dt)` per component until 2026-08-18 -- the
                three-dimensional MSD used as one component's width, so the walk
                diffused at 3D. No calibration of D exists anywhere in this
@@ -188,8 +188,8 @@ IMPBFFEXPORT ProbeRotamerLibrary load_rotamer_library_trajectory(
         const std::string& weights_path = "", int max_frames = -1);
 
 //! `(pdb, trajectory, weights)` for a reference dye+linker name.
-/*! The weights entry is empty when there is no weights file. \throw
-    IOException when the PDB or the trajectory is missing. */
+/*! The weights entry is empty when there is no weights file.
+    \throw IOException when the PDB or the trajectory is missing. */
 IMPBFFEXPORT std::vector<std::string> get_reference_rotamer_files(
         const std::string& lib_dir, const std::string& probe_name,
         int cutoff = 30);

@@ -55,7 +55,7 @@ IMPBFF_BEGIN_NAMESPACE
     and consumed by another from agreeing on nothing but the shape.
 
     The values are row-major, ``values[i * n_columns() + j]`` the contribution
-    of row ``i`` to column ``j``. Labels name the rows and columns; \select
+    of row ``i`` to column ``j``. Labels name the rows and columns; select()
     re-orders and sub-samples against them, filling a requested-but-missing
     label with zeros.
  */

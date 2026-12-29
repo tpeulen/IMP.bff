@@ -29,7 +29,7 @@ IMPBFF_BEGIN_NAMESPACE
  *
  * \par The arithmetic, and why it is a spectrum transform
  * A distance becomes a transfer rate,
- * $k_{FRET} = rac{3}{2}\kappa^2 	au_0^{-1} (R_0/r)^6$, and a
+ * \f$k_{FRET} = \frac{3}{2}\kappa^2 \tau_0^{-1} (R_0/r)^6\f$, and a
  * quenched species decays at the *sum* of its own rate and the transfer
  * rate. Rates add, so the quenched spectrum is the Cartesian product of the
  * donor's rates and the transfer rates with the amplitudes multiplied --
@@ -55,8 +55,8 @@ IMPBFF_BEGIN_NAMESPACE
  * | `donor_lifetime_spectrum` | interleaved `(a, tau)`, from upstream |
  * | `distance_distribution` | interleaved `(p, r)`, from upstream; the `p` sum to 1 |
  * | `x_donly` | fraction of the sample carrying no acceptor |
- * | `forster_radius` | $R_0$, in the units of the distances |
- * | `tau0` | the donor lifetime $R_0$ was determined at |
+ * | `forster_radius` | \f$R_0\f$, in the units of the distances |
+ * | `tau0` | the donor lifetime \f$R_0\f$ was determined at |
  * | `kappa2` | the orientation factor (`dynamic`) |
  * | `kappa2_distribution` | interleaved `(w, kappa^2)` (`static`); empty is isotropic |
  *
