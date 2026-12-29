@@ -6,7 +6,7 @@ Physics-informed fit: Burgers' equation
 The canonical PINN benchmark (Raissi, Perdikaris & Karniadakis 2019, Fig. 1):
 viscous Burgers' equation
 
-  ``u_t + u u_x = ν u_xx`` on ``x ∈ [-1, 1], t ∈ [0, 1]``,
+  ``u_t + u u_x = ν u_xx`` on ``x in [-1, 1], t in [0, 1]``,
   ``u(x, 0) = -sin πx``, ``u(±1, t) = 0``.
 
 It is nonlinear -- the residual contains ``u u_x`` -- and it steepens an

@@ -61,9 +61,9 @@ pip install --find-links https://github.com/tpeulen/IMP.bff/releases/expanded_as
 imp_bff_fetch_data                        # rotamer libraries, once, 62 MB
 ```
 
-This is the core without IMP. It runs every step except the docking
-(`06_docking_homodimer.ipynb`), which needs the module built inside IMP; see the
-installation page.
+This is the core without IMP. It runs every step except the two on the BmrA
+homodimer (`05_site_selection_homodimer.ipynb`, `06_docking_homodimer.ipynb`),
+which need the module built inside IMP; see the installation page.
 
 BmrA's two structures download themselves on first use into `_data/` beside
 these notebooks; hGBP1's trajectory ships with the repository. `IMP.bff.get_build()`

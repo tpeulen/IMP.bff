@@ -39,10 +39,10 @@ import IMP.bff as bff
 
 # --- 1. the structure, and the conservation grades it needs -----------------
 #
-# Conservation is imported, never computed here: an alignment and a rate
-# estimate are a different program. The reference's own example file is used,
-# which is also how its published output is reproducible -- see the caveat in
-# section 5.
+# Conservation is an input. `compute_consurf`, or `imp_bff consurf` on the
+# command line, computes such grades from a sequence. The reference's own
+# example file is used, which is also how its published output is
+# reproducible -- see the caveat in section 5.
 data = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                     "..", "..", "test", "input", "labelizer")
 pdb = os.path.join(data, "1DDB-39.pdb")

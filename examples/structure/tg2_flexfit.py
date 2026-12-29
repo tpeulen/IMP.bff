@@ -18,9 +18,10 @@ The output of ``imp_bff flexfit`` can be visualized in Chimera.
 
 ``imp_bff flexfit`` uses an initial structure, a flex.fps.json file. A
 flex.fps.json file contains information on inter-label distances and flexible
-regions.
+regions. ``imp_bff flexfit`` comes with the IMP module; the core wheel does
+not have it.
 
-For full help on the rrt_sample tool, run from a command line:
+For full help, run from a command line:
 
  .. code-block:: console
 
@@ -66,4 +67,4 @@ For full help on the rrt_sample tool, run from a command line:
 # body and the distance between the mean positions is used for scoring (using a transfer function
 # that transforms distances between mean positions into experimental observables).
 #
-# The output files are RMS files that can be inspected in Chimera.
+# The output files are RMF files that can be inspected in Chimera.

@@ -576,7 +576,7 @@ native residue depth matches MSMS to 0.14 A rms with no bias
 
 ```bash
 imp_bff labelizer structure.pdb --conservation grades.txt --pairs
-imp_bff labelizer structure.pdb --donor Alexa488 --acceptor Alexa647 --pairs
+imp_bff labelizer structure.pdb --conservation grades.txt --donor Alexa488 --acceptor Alexa647 --pairs
 imp_bff labelizer structure.mmfdb.pto --show
 ```
 

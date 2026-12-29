@@ -22,7 +22,7 @@ respect to the *weights* is what the optimiser needs.
 
 The problem here is the one every PINN tutorial starts with,
 
-  ``u_t = α u_xx`` on ``x ∈ [0, 1], t ∈ [0, 1]``, ``u(x, 0) = sin πx``,
+  ``u_t = α u_xx`` on ``x in [0, 1], t in [0, 1]``, ``u(x, 0) = sin πx``,
   ``u(0, t) = u(1, t) = 0``,
 
 whose solution ``sin(πx) exp(-α π² t)`` is known, so the fit can be scored.
