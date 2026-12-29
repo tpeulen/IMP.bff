@@ -291,13 +291,12 @@ GridDiffusionResult DynamicAccessibleVolume::donor_decay(
 QuenchedDonorDecay::QuenchedDonorDecay(
         const ProbeAccessibleVolume& av, const ObstacleAtoms& atoms, double tau0,
         const std::map<std::string, ResidueQuenching>& quenching_table,
-        double critical_distance, double slow_radius, double probe_radius,
-        double diffusion_coefficient, double slow_fact, double t_step,
+        double critical_distance, double slow_radius,
+        double diffusion_coefficient, double t_step,
         double t_max, int n_photons, int n_trajectories, int random_seed)
     : av_(av), atoms_(atoms), tau0_(tau0),
       critical_distance_(critical_distance), slow_radius_(slow_radius),
-      probe_radius_(probe_radius), diffusion_coefficient_(diffusion_coefficient),
-      slow_fact_(std::min(1.0, std::max(0.0, slow_fact))), t_step_(t_step),
+      diffusion_coefficient_(diffusion_coefficient), t_step_(t_step),
       t_max_(t_max), n_photons_(n_photons), n_trajectories_(n_trajectories),
       random_seed_(random_seed),
       table_(normalize_amino_acid_quenching(quenching_table)),
@@ -408,7 +407,9 @@ bool QuenchedDonorDecay::simulate_diffusion() {
     walk_ = ProbeDiffusionSimulation(density(), av_.get_grid_step(), x0(),
                                    std::vector<int>(), slow_factor_map_,
                                    quenching_rate_map_);
-    walk_.simulate(diffusion_coefficient_, slow_fact_, t_step_, t_max_,
+    // The walk takes its mobility from the map; the scalar factor of
+    // simulate() is for a walk without a map.
+    walk_.simulate(diffusion_coefficient_, 1.0, t_step_, t_max_,
               n_trajectories_, random_seed_);
     has_walk_ = true;
     has_photons_ = false;

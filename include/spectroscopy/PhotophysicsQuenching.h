@@ -46,9 +46,9 @@
  *   residue: a stickiness factor, a rate, a contact radius and the atoms that
  *   define the centre.
  *
- * The published rates are *starting points to be calibrated against measured
- * lifetimes*, which is what `kQ_scale` is for; PRD-111 found it recoverable to
- * a few percent from six sites jointly and not at all from one.
+ * The rates are reference values of this library: *starting points to be
+ * calibrated against measured lifetimes*, which is what `kQ_scale` is for. It
+ * can be recovered to a few percent from six sites jointly and not from one.
  *
  * \authors Thomas-Otavio Peulen
  *  Copyright 2007-2026 IMP Inventors. All rights reserved.
@@ -184,7 +184,7 @@ IMPBFFEXPORT std::vector<std::string> standard_amino_acid_residues();
 //! The redox-active atoms of each residue type. Not CB — see #IMP::bff::Quencher.
 IMPBFFEXPORT std::map<std::string, std::vector<std::string> > quencher_atoms();
 
-//! The published PET chemistry: \f$k_Q\f$ and contact distance per quencher.
+//! The reference values of this library: \f$k_Q\f$ and contact distance per quencher.
 IMPBFFEXPORT std::map<std::string, PETReference> pet_quenching_reference();
 
 //! The redox-active moieties, read from the one table that defines them.
@@ -192,7 +192,7 @@ IMPBFFEXPORT std::map<std::string, PETReference> pet_quenching_reference();
     depend on the dye. */
 IMPBFFEXPORT std::map<std::string, Quencher> reference_quenchers();
 
-//! The published PET chemistry for one dye against each quencher type.
+//! The reference values of this library for one dye against each quencher type.
 /*!
     \param[in] dye chromophore the parameters are wanted for
     \param[in] rate_scale multiplies every \f$k_Q\f$

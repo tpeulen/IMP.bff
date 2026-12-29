@@ -538,6 +538,12 @@ Removed
   ``fit_start`` to ``fit_stop``.
 * ``labelizer_set_av_door`` and ``labelizer_get_av_door_name``.
 * ``DEFAULT_ALLOWED_SPHERE_RADIUS``.
+* The arguments ``probe_radius`` and ``slow_fact`` of ``QuenchedDonorDecay``. They had
+  no effect. The radius of the dye and the factor of the slow region are in the
+  quenching table, which ``amino_acid_quenching_defaults(kQ_scale, slow_factor,
+  probe_radius)`` builds. Results stay the same. A call that names one of the two arguments raises
+  ``TypeError``; a call that gives the arguments after ``critical_distance`` by
+  position must take the two values out.
 
 Changed
 ^^^^^^^

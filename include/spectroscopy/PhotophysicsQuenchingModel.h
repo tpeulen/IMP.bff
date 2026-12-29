@@ -204,8 +204,8 @@ IMP_VALUES(DynamicAccessibleVolume, DynamicAccessibleVolumes);
 class IMPBFFEXPORT QuenchedDonorDecay {
     ProbeAccessibleVolume av_;
     ObstacleAtoms atoms_;
-    double tau0_, critical_distance_, slow_radius_, probe_radius_;
-    double diffusion_coefficient_, slow_fact_, t_step_, t_max_;
+    double tau0_, critical_distance_, slow_radius_;
+    double diffusion_coefficient_, t_step_, t_max_;
     int n_photons_, n_trajectories_, random_seed_;
     std::map<std::string, ResidueQuenching> table_;
 
@@ -230,10 +230,16 @@ public:
         \param[in] tau0 unquenched donor lifetime, ns
         \param[in] quenching_table per-residue interaction table. With an empty
                    table no residue quenches or slows the dye; pass
-                   #IMP::bff::amino_acid_quenching_defaults for the table of the library
+                   #IMP::bff::amino_acid_quenching_defaults for the table of the library.
+                   The table holds the slow factor of each residue and the
+                   quench radii, which include the radius of the dye
         \param[in] critical_distance contact radius inherited by residues whose
                    table entry leaves `quench_radius` unset
         \param[in] slow_radius radius of each residue's sticky sphere
+        \param[in] diffusion_coefficient diffusion coefficient of the free dye
+                   (Angstrom^2/ns)
+        \param[in] t_step time step of the walk (ns)
+        \param[in] t_max length of the walk (ns)
         \param[in] n_photons excitation events for the photon Monte-Carlo
         \param[in] n_trajectories negative takes
                    #IMP::bff::default_trajectory_count
@@ -244,8 +250,7 @@ public:
             const std::map<std::string, ResidueQuenching>& quenching_table =
                     std::map<std::string, ResidueQuenching>(),
             double critical_distance = 7.0, double slow_radius = 10.0,
-            double probe_radius = DEFAULT_PROBE_RADIUS,
-            double diffusion_coefficient = 40.0, double slow_fact = 0.05,
+            double diffusion_coefficient = 40.0,
             double t_step = 0.004, double t_max = 10000.0,
             int n_photons = 100000, int n_trajectories = -1,
             int random_seed = -1);

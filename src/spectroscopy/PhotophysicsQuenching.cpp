@@ -200,7 +200,9 @@ std::map<std::string, std::vector<std::string> > quencher_atoms() {
 
 std::map<std::string, PETReference> pet_quenching_reference() {
     std::map<std::string, PETReference> out;
-    // TRP > PRO ~ TYR > MET > HIS > CYS. Peulen et al., JPC B 2017, 121, 8211.
+    // Reference values of this library, TRP > PRO ~ TYR > MET > HIS > CYS. The
+    // model is that of Peulen et al., JPC B 2017, 121, 8211; the numbers of
+    // this table are not from the paper.
     out["TRP"] = PETReference(3.5, 5.0);
     out["TYR"] = PETReference(2.0, 5.0);
     out["MET"] = PETReference(1.67, 3.5);

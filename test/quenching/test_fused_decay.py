@@ -68,6 +68,28 @@ def _model(av=None, **kw):
     return QuenchedDonorDecay(av, _atoms(), **options)
 
 
+def test_the_table_holds_the_slow_factor_and_the_dye_radius():
+    """The slow factor of a residue and the radius of the dye are set in the
+    quenching table. The model takes no second value for them: an argument
+    that changes nothing is refused."""
+    for name in ("slow_fact", "probe_radius"):
+        with pytest.raises(TypeError):
+            _model(**{name: 0.5})
+
+    def maps(slow_factor, dye_radius):
+        model = _model(quenching_table=amino_acid_quenching_defaults(
+            1.0, slow_factor, dye_radius))
+        model.update_grids()
+        return (np.asarray(model.get_slow_factor_map()),
+                np.asarray(model.get_quenching_rate_map()))
+
+    slow_free, rate_small = maps(1.0, 1.0)
+    slow_sticky, rate_large = maps(0.1, 5.0)
+    assert float(slow_free.min()) == 1.0
+    assert float(slow_sticky.min()) < 1.0
+    assert np.count_nonzero(rate_small) < np.count_nonzero(rate_large)
+
+
 def test_fused_reproduces_the_three_call_path_photon_for_photon():
     """The claim. Not a tolerance -- the same walk, the same draws."""
     slow = _model()

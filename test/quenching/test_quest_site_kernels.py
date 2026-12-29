@@ -47,8 +47,8 @@ GROUPS = {
     "polar": ["SER", "THR", "ASN", "GLN", "GLY", "CYS"],
 }
 RESIDUES = [r for group in GROUPS.values() for r in group]
-GRID_OPTIONS = dict(critical_distance=8.5, slow_radius=SLOW_RADIUS, probe_radius=DYE_RADIUS,
-                    diffusion_coefficient=7.5, slow_fact=0.5, t_step=0.032, n_photons=1)
+GRID_OPTIONS = dict(critical_distance=8.5, slow_radius=SLOW_RADIUS,
+                    diffusion_coefficient=7.5, t_step=0.032, n_photons=1)
 VDW = {"C": 1.70, "N": 1.55, "O": 1.52, "S": 1.80}
 
 
