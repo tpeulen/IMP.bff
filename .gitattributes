@@ -14,3 +14,8 @@
 thirdparty/ptolib/** text eol=lf
 thirdparty/ptolib/thirdparty/brotli/common/dictionary.bin binary
 thirdparty/ptolib/thirdparty/brotli/common/dictionary.bin.br binary
+
+# A source archive (git archive, the "Source code" download of a release) has
+# no .git folder. git fills this file in when it writes the archive, and
+# setuptools_scm reads the version from it.
+.git_archival.txt export-subst
