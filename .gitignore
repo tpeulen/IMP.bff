@@ -71,3 +71,8 @@ data/cgprobe/
 doc/workshop/_data/
 # sphinx-gallery writes this next to conf.py on every build.
 doc/sg_execution_times.rst
+
+# tracked files that a pattern above would hide from an sdist and from the
+# source copy of a conda recipe: an example reads the first, the docs the second
+!/examples/structure/T4L/t4l_docking.rmf3
+!/doc/_static/

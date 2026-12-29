@@ -114,14 +114,30 @@ cmake.args = [
 # (a regular package) can own IMP/ when the conda imp.bff package is used
 # instead.
 wheel.packages = []
+# The wheel is a binary of this library and of the code compiled into it, so
+# it carries their licence texts: <name>.dist-info/licenses/ keeps the paths.
+wheel.license-files = [
+    "COPYING.LGPL",
+    "AUTHORS",
+    "thirdparty/*/LICENSE*",
+    "thirdparty/ptolib/thirdparty/*/LICENSE*",
+    "standalone/thirdparty/ihm/LICENSE",
+]
 build-dir = "build/{wheel_tag}"
 # Stripped, then re-signed: standalone/CMakeLists.txt signs the binaries in
 # an install(CODE) step that runs after the install, which is what makes this
 # safe on arm64 macOS (a stale signature is a SIGKILL on load).
 install.strip = true
 install.components = ["python", "data"]
-# git-tracked files, minus what a wheel build never reads
-sdist.exclude = ["doc/", "benchmark/", "conda-recipe/", ".github/", "data/rotamer_library/", "data/cgprobe/", "prototypes/"]
+# The files that .gitignore does not match, minus what a wheel build never
+# reads. okf/ holds the developers' notes, and one of them is a link out of the
+# repository, which an sdist would store as the file it points to. junk/ is
+# ignored by git already; it is named here so that it stays out when someone
+# builds from a folder with another .gitignore.
+sdist.exclude = [
+    "doc/", "benchmark/", "conda-recipe/", ".github/", "data/rotamer_library/", "data/cgprobe/", "prototypes/",
+    "okf/", "junk/", "AGENTS.md", "CLAUDE.md", ".zed/",
+]
 
 # The Pyodide wheel (wasm32-emscripten, tools/pyodide/build_wheel.sh).
 # pyodide-build exports PYODIDE=1, which selects this block; it appends to the
