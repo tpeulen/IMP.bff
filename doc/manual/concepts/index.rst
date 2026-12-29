@@ -11,6 +11,7 @@ This part of the manual outlines the concepts that the other parts use.
 
    fret
    fcs
+   theory
    ../../glossary
 
 |
