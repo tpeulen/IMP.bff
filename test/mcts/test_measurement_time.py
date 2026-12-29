@@ -95,12 +95,12 @@ def _curve(family, mask=None, **scalars):
 def _coates(y, seconds):
     """Coates (1968), J. Phys. E 1, 878, eqs. 2 and 4: factors on the model, mean 1.
 
-    ``d_i`` counts in channel i came from ``M_i = M - sum_{j<=i} d_j`` pulses
+    ``d_i`` counts in channel i came from ``M_i = M - sum_{j<i} d_j`` pulses
     that had not yet given a photon; without pile-up the channel would hold
     ``-M_i ln(1 - d_i / M_i)``.
     """
     pulses = (seconds - y.sum() * DEAD_TIME * 1e-9) * 1e9 / PERIOD
-    free = pulses - np.cumsum(y)
+    free = pulses - (np.cumsum(y) - y)
     with np.errstate(divide="ignore", invalid="ignore"):
         factor = np.where(y > 0, y / -np.log1p(-y / free), free)
     return factor / factor.mean()
