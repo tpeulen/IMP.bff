@@ -306,57 +306,54 @@ const Model& substitution_model(const std::string& name) {
 // Discrete gamma (Yang 1994), category means, shape alpha, mean one.
 // ---------------------------------------------------------------------------
 
-//! ln Gamma(x), Lanczos' approximation with the six coefficients of
-//! Numerical Recipes (Press et al. 1992, sec. 6.1). Its leading series
-//! constant 1.000000000190015 is taken as 1.0, the value it has at single
-//! precision: Rate4Site 3.0.0 evaluates it so, and its category boundaries
-//! (bisection to 1e-5 in probability) can turn on the last bits.
-double nr_log_gamma(double x) {
-    static const double cof[6] = {76.18009172947146, -86.50532032941677, 24.01409824083091,
-                                  -1.231739572450155, 0.1208650973866179e-2,
-                                  -0.5395239384953e-5};
-    double y = x, tmp = x + 5.5;
-    tmp -= (x + 0.5) * std::log(tmp);
-    double ser = 1.0;
-    for (double c : cof) ser += c / ++y;
-    return -tmp + std::log(2.5066282746310005 * ser / x);
+//! ln Gamma(x), Lanczos' approximation (g = 5) with the six coefficients of
+//! Press et al. 1992, sec. 6.1. The leading series constant 1.000000000190015
+//! is taken as 1.0, the value it has at single precision: Rate4Site 3.0.0
+//! evaluates it so, and its category boundaries (bisection to 1e-5 in
+//! probability) can turn on the last bits.
+double lanczos_log_gamma(double x) {
+    const double coefficients[] = {76.18009172947146, -86.50532032941677, 24.01409824083091,
+                                   -1.231739572450155, 0.1208650973866179e-2,
+                                   -0.5395239384953e-5};
+    const double sqrt_two_pi = 2.5066282746310005;
+    double series = 1.0;
+    for (int k = 0; k < 6; ++k) series += coefficients[k] / (x + (k + 1));
+    const double shifted = x + 5.5;
+    return (x + 0.5) * std::log(shifted) - shifted + std::log(sqrt_two_pi * series / x);
 }
 
-//! Regularised lower incomplete gamma P(a, x) at the precision of Numerical
-//! Recipes (sec. 6.2: series below a+1, Lentz's continued fraction above,
-//! relative tolerance 3e-7, at most 100 terms). Rate4Site's discrete gamma,
-//! and through it its alpha optimum and every rate, sit on this precision;
-//! a tighter P moves alpha in the seventh digit and can move a category
-//! boundary by one bisection step (4e-4 in that category's rate).
+//! Regularised lower incomplete gamma P(a, x): the power series (DLMF 8.7.1)
+//! below a + 1, one minus the continued fraction (DLMF 8.9.2, summed with
+//! Steed's method) above. Stopped at a relative change of 3e-7 or after 100
+//! terms: Rate4Site's discrete gamma, and through it its alpha optimum and
+//! every rate, sit on this precision; a tighter P moves alpha in the seventh
+//! digit and can move a category boundary by one bisection step (4e-4 in that
+//! category's rate).
 double gamma_p(double a, double x) {
-    if (x <= 0.0) return 0.0;
-    if (!std::isfinite(x)) return 1.0;
-    const double eps = 3e-7, fpmin = 1e-30;
-    const double gln = nr_log_gamma(a);
+    if (!(x > 0.0)) return 0.0;
+    if (std::isinf(x)) return 1.0;
+    const double precision = 3e-7;
+    const int terms = 100;
+    const double factor = std::exp(a * std::log(x) - x - lanczos_log_gamma(a));
     if (x < a + 1.0) {
-        double ap = a, del = 1.0 / a, sum = del;
-        for (int n = 1; n <= 100; ++n) {
-            ap += 1.0;
-            del *= x / ap;
-            sum += del;
-            if (std::fabs(del) < std::fabs(sum) * eps) break;
+        double term = 1.0 / a, series = term;
+        for (int n = 1; n <= terms && !(n > 1 && term < precision * series); ++n) {
+            term *= x / (a + n);
+            series += term;
         }
-        return sum * std::exp(-x + a * std::log(x) - gln);
+        return factor * series;
     }
-    double b = x + 1.0 - a, c = 1.0 / fpmin, d = 1.0 / b, h = d;
-    for (int i = 1; i <= 100; ++i) {
-        const double an = -i * (i - a);
-        b += 2.0;
-        d = an * d + b;
-        if (std::fabs(d) < fpmin) d = fpmin;
-        c = b + an / c;
-        if (std::fabs(c) < fpmin) c = fpmin;
-        d = 1.0 / d;
-        const double del = d * c;
-        h *= del;
-        if (std::fabs(del - 1.0) < eps) break;
+    double denominator = x + 1.0 - a, ratio = 1.0 / denominator;
+    double change = ratio, fraction = ratio;
+    for (int k = 1; k <= terms; ++k) {
+        denominator += 2.0;
+        ratio = 1.0 / (denominator - k * (k - a) * ratio);
+        change *= denominator * ratio - 1.0;
+        const double before = fraction;
+        fraction += change;
+        if (std::fabs(change) < precision * std::fabs(before)) break;
     }
-    return 1.0 - std::exp(-x + a * std::log(x) - gln) * h;
+    return 1.0 - factor * fraction;
 }
 
 std::vector<double> gamma_rates(double alpha, int k) {
@@ -387,127 +384,142 @@ std::vector<double> gamma_rates(double alpha, int k) {
 }
 
 // ---------------------------------------------------------------------------
-// Brent's minimiser (golden section with parabolic steps), bracket a < b < c,
-// stopping width tol |x| + 1e-10.
+// One-dimensional minimisation in a bracket (Brent 1973, chapter 5).
 // ---------------------------------------------------------------------------
+
+//! A point of the search: position, value and, where known, derivative.
+struct Probe {
+    double x = 0.0, value = 0.0, slope = 0.0;
+};
+
+//! The bracket and the three lowest points so far, lowest first.
+class MinimumSearch {
+public:
+    MinimumSearch(double ax, double cx, const Probe& start, double tolerance)
+        : lower(std::min(ax, cx)), upper(std::max(ax, cx)),
+          best(start), second(start), third(start), tolerance_(tolerance) {}
+
+    double lower, upper;
+    Probe best, second, third;
+    double step = 0.0;         //!< last step
+    double step_before = 0.0;  //!< the one before; a side of the bracket after a section
+
+    //! Smallest distance at which a new point says something new.
+    double resolution() const { return tolerance_ * std::fabs(best.x) + 1e-10; }
+    double towards_middle() const { return 0.5 * (lower + upper) - best.x; }
+    bool converged() const {
+        return std::fabs(towards_middle()) <= 2.0 * resolution() - 0.5 * (upper - lower);
+    }
+    //! Take an interpolated step; next to an end of the bracket the smallest one inwards.
+    void interpolate(double to) {
+        step = to;
+        const double x = best.x + to, margin = 2.0 * resolution();
+        if (x - lower < margin || upper - x < margin)
+            step = towards_middle() >= 0.0 ? resolution() : -resolution();
+    }
+    //! Step over \p fraction of the side of the bracket that is chosen.
+    void section(bool to_lower, double fraction) {
+        step_before = (to_lower ? lower : upper) - best.x;
+        step = fraction * step_before;
+    }
+    bool smallest_step() const { return std::fabs(step) < resolution(); }
+    double next() const {
+        if (!smallest_step()) return best.x + step;
+        return best.x + (step >= 0.0 ? resolution() : -resolution());
+    }
+    //! Sort \p p in and tighten the bracket. A tie for third place counts if \p ties.
+    void add(const Probe& p, bool ties) {
+        const bool improved = p.value <= best.value;
+        const Probe& inner = improved ? best : p;       // the bracket ends here now ...
+        const bool below = improved ? p.x >= best.x : p.x < best.x;  // ... on this side
+        (below ? lower : upper) = inner.x;
+        if (improved) {
+            third = second;
+            second = best;
+            best = p;
+        } else if (p.value <= second.value || second.x == best.x) {
+            third = second;
+            second = p;
+        } else if (p.value < third.value || (ties && p.value == third.value) ||
+                   third.x == best.x || third.x == second.x) {
+            third = p;
+        }
+    }
+
+private:
+    double tolerance_;
+};
+
+//! Minimum of \p f between \p ax and \p cx from \p bx, by parabolas through the
+//! three lowest points and golden sections; stopping width tol |x| + 1e-10.
 double brent_minimise(const std::function<double(double)>& f, double ax, double bx,
                       double cx, double tol, double* fmin) {
-    const double cgold = 0.3819660, zeps = 1e-10;
-    double a = std::min(ax, cx), b = std::max(ax, cx);
-    double x = bx, w = bx, v = bx;
-    double fx = f(x), fw = fx, fv = fx;
-    double d = 0.0, e = 0.0;
-    for (int iter = 0; iter < 100; ++iter) {
-        const double xm = 0.5 * (a + b);
-        const double tol1 = tol * std::fabs(x) + zeps, tol2 = 2.0 * tol1;
-        if (std::fabs(x - xm) <= tol2 - 0.5 * (b - a)) break;
-        if (std::fabs(e) > tol1) {
-            double r = (x - w) * (fx - fv);
-            double q = (x - v) * (fx - fw);
-            double p = (x - v) * q - (x - w) * r;
-            q = 2.0 * (q - r);
-            if (q > 0.0) p = -p;
-            q = std::fabs(q);
-            const double etemp = e;
-            e = d;
-            if (std::fabs(p) >= std::fabs(0.5 * q * etemp) || p <= q * (a - x) ||
-                p >= q * (b - x)) {
-                e = x >= xm ? a - x : b - x;
-                d = cgold * e;
-            } else {
-                d = p / q;
-                const double u = x + d;
-                if (u - a < tol2 || b - u < tol2) d = xm - x >= 0 ? tol1 : -tol1;
-            }
-        } else {
-            e = x >= xm ? a - x : b - x;
-            d = cgold * e;
+    const double golden = 0.3819660;  // as many digits as Rate4Site has
+    Probe p;
+    p.x = bx;
+    p.value = f(bx);
+    MinimumSearch s(ax, cx, p, tol);
+    for (int i = 0; i < 100 && !s.converged(); ++i) {
+        bool interpolated = false;
+        if (std::fabs(s.step_before) > s.resolution()) {
+            // the vertex of the parabola lies at best.x + up / down
+            const double from_second = s.best.x - s.second.x, from_third = s.best.x - s.third.x;
+            const double r = from_second * (s.best.value - s.third.value);
+            const double q = from_third * (s.best.value - s.second.value);
+            double up = from_third * q - from_second * r, down = 2.0 * (q - r);
+            if (down > 0.0) up = -up;
+            down = std::fabs(down);
+            // inside the bracket, and less than half of the step before the last
+            interpolated = std::fabs(up) < std::fabs(0.5 * down * s.step_before) &&
+                           up > down * (s.lower - s.best.x) && up < down * (s.upper - s.best.x);
+            s.step_before = s.step;
+            if (interpolated) s.interpolate(up / down);
         }
-        const double u = std::fabs(d) >= tol1 ? x + d : x + (d >= 0 ? tol1 : -tol1);
-        const double fu = f(u);
-        if (fu <= fx) {
-            if (u >= x) a = x; else b = x;
-            v = w; w = x; x = u;
-            fv = fw; fw = fx; fx = fu;
-        } else {
-            if (u < x) a = u; else b = u;
-            if (fu <= fw || w == x) {
-                v = w; w = u; fv = fw; fw = fu;
-            } else if (fu <= fv || v == x || v == w) {
-                v = u; fv = fu;
-            }
-        }
+        if (!interpolated) s.section(s.towards_middle() <= 0.0, golden);
+        p.x = s.next();
+        p.value = f(p.x);
+        s.add(p, true);
     }
-    if (fmin) *fmin = fx;
-    return x;
+    if (fmin) *fmin = s.best.value;
+    return s.best.x;
 }
 
-//! Brent's method with first derivatives: secant steps on the derivative
-//! from the two previous points, kept inside the bracket and pointing
-//! downhill, else bisection towards the downhill side; stopping width
-//! tol |x| + 1e-10. \p f returns the value and writes the derivative.
+//! The same with first derivatives: secant steps to the zero of the derivative
+//! from the two other points, kept inside the bracket and pointing downhill,
+//! else half of the downhill side. \p f returns the value and writes the
+//! derivative.
 double brent_minimise_derivative(const std::function<double(double, double*)>& f, double ax,
                                  double bx, double cx, double tol) {
-    const double zeps = 1e-10;
-    double a = std::min(ax, cx), b = std::max(ax, cx);
-    double x = bx, w = bx, v = bx;
-    double dx = 0.0;
-    double fx = f(x, &dx);
-    double fw = fx, fv = fx, dw = dx, dv = dx;
-    double d = 0.0, e = 0.0;
-    for (int iter = 0; iter < 100; ++iter) {
-        const double xm = 0.5 * (a + b);
-        const double tol1 = tol * std::fabs(x) + zeps, tol2 = 2.0 * tol1;
-        if (std::fabs(x - xm) <= tol2 - 0.5 * (b - a)) return x;
-        bool bisect = true;
-        if (std::fabs(e) > tol1) {
-            double d1 = 2.0 * (b - a), d2 = d1;
-            if (dw != dx) d1 = (w - x) * dx / (dx - dw);
-            if (dv != dx) d2 = (v - x) * dx / (dx - dv);
-            const double u1 = x + d1, u2 = x + d2;
-            const bool ok1 = (a - u1) * (u1 - b) > 0.0 && dx * d1 <= 0.0;
-            const bool ok2 = (a - u2) * (u2 - b) > 0.0 && dx * d2 <= 0.0;
-            const double olde = e;
-            e = d;
-            if (ok1 || ok2) {
-                if (ok1 && ok2) d = std::fabs(d1) < std::fabs(d2) ? d1 : d2;
-                else d = ok1 ? d1 : d2;
-                if (std::fabs(d) <= std::fabs(0.5 * olde)) {
-                    const double u = x + d;
-                    if (u - a < tol2 || b - u < tol2) d = xm - x >= 0.0 ? tol1 : -tol1;
-                    bisect = false;
-                }
+    Probe p;
+    p.x = bx;
+    p.value = f(bx, &p.slope);
+    MinimumSearch s(ax, cx, p, tol);
+    for (int i = 0; i < 100 && !s.converged(); ++i) {
+        bool interpolated = false;
+        if (std::fabs(s.step_before) > s.resolution()) {
+            double shortest = kInf;
+            const Probe* others[] = {&s.third, &s.second};
+            for (const Probe* other : others) {
+                if (other->slope == s.best.slope) continue;
+                const double to = (other->x - s.best.x) * s.best.slope /
+                                  (s.best.slope - other->slope);
+                const double x = s.best.x + to;
+                if (x > s.lower && x < s.upper && s.best.slope * to <= 0.0 &&
+                    std::fabs(to) < std::fabs(shortest))
+                    shortest = to;
             }
+            interpolated = std::fabs(shortest) <= std::fabs(0.5 * s.step_before);
+            s.step_before = s.step;
+            if (interpolated) s.interpolate(shortest);
         }
-        if (bisect) {
-            e = dx >= 0.0 ? a - x : b - x;
-            d = 0.5 * e;
-        }
-        double u, fu, du = 0.0;
-        if (std::fabs(d) >= tol1) {
-            u = x + d;
-            fu = f(u, &du);
-        } else {
-            u = x + (d >= 0.0 ? tol1 : -tol1);
-            fu = f(u, &du);
-            if (fu > fx) return x;   // the smallest step is uphill: done
-        }
-        if (fu <= fx) {
-            if (u >= x) a = x; else b = x;
-            v = w; fv = fw; dv = dw;
-            w = x; fw = fx; dw = dx;
-            x = u; fx = fu; dx = du;
-        } else {
-            if (u < x) a = u; else b = u;
-            if (fu <= fw || w == x) {
-                v = w; fv = fw; dv = dw;
-                w = u; fw = fu; dw = du;
-            } else if (fu < fv || v == x || v == w) {
-                v = u; fv = fu; dv = du;
-            }
-        }
+        if (!interpolated) s.section(s.best.slope >= 0.0, 0.5);
+        const bool smallest = s.smallest_step();
+        p.x = s.next();
+        p.value = f(p.x, &p.slope);
+        if (smallest && p.value > s.best.value) break;  // uphill already at the smallest step
+        s.add(p, false);
     }
-    return x;
+    return s.best.x;
 }
 
 // ---------------------------------------------------------------------------
