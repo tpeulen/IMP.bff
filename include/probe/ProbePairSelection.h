@@ -69,43 +69,71 @@ IMPBFFEXPORT std::vector<double> expected_rmsd_after_adding(
         double inv_err_sq, int ndof, double diag_weight,
         int n_frames, int n_candidates);
 
-//! Expected mean RMSD given the chi-squared accumulated so far.
+//! The expected mean RMSD between the true frame and the frame that the measurements pick.
 /*!
-    Olga's `rmsdMeanMean(...)`: the right-tail probability of `chi2` weights the
-    pairwise RMSDs, and the column means are averaged.
+    Each two frames \f$i, j\f$ get a weight \f$w_{ij}\f$: 1 where
+    \f$\chi^2_{ij} \le 0\f$, else the chi-squared right tail
+    \f$Q(\nu/2, \chi^2_{ij}/2)\f$ for \f$\nu > 0\f$ degrees of freedom, and
+    \f$\exp(-\chi^2_{ij}/2)\f$ for \f$\nu \le 0\f$. The result is
+    \f[
+        \frac{1}{N} \sum_j \frac{\sum_i w_{ij} \, R_{ij}}{\sum_i w_{ij} - 1 + d}
+    \f]
+    with \f$N\f$ frames, the RMSD \f$R_{ij}\f$ between two frames and the
+    diagonal weight \f$d\f$. The term \f$-1 + d\f$ counts the weight of a
+    frame with itself as \f$d\f$ and not as 1. The program Olga computes the
+    same number.
 
-    \param[in] rmsds pairwise RMSD between frames, flat `n * n`
-    \param[in] chi2 accumulated chi-squared, flat `n * n`
-    \param[in] ndof degrees of freedom
-    \param[in] diag_weight Olga's diagonal correction on the denominator
-    \param[in] n_frames shape
-    \return the expected mean RMSD
+    \param[in] rmsds RMSD between each two frames, flat sequence of length
+               `n_frames * n_frames` with element `(i, j)` at
+               `i * n_frames + j`, usually in Angstrom
+    \param[in] chi2 chi-squared between the predicted measurements of each
+               two frames, same layout as `rmsds`
+    \param[in] ndof degrees of freedom \f$\nu\f$. A value of 0 or less
+               selects the weight \f$\exp(-\chi^2/2)\f$.
+    \param[in] diag_weight the diagonal weight \f$d\f$
+    \param[in] n_frames number of frames \f$N\f$
+    \return the expected mean RMSD, in the unit of `rmsds`. 0 when
+            `n_frames` is 0 or less.
 */
 IMPBFFEXPORT double expected_rmsd(
         const std::vector<double>& rmsds, const std::vector<double>& chi2,
         int ndof, double diag_weight, int n_frames);
 
-//! Olga-style greedy informative pair selection.
+//! Select, one after the other, the probe pairs that best tell the frames of an ensemble apart.
 /*!
-    Repeatedly adds the candidate pair that leaves the smallest expected mean
-    RMSD, then reports the precision decay over the selection.
+    A greedy selection, the same as in the program Olga. In each step every
+    candidate pair \f$k\f$ gets a score: the expected mean RMSD
+    (#IMP::bff::expected_rmsd) that is left when the pair is added. For this
+    the \f$\chi^2_{ij}\f$ of the pairs selected so far grows by
+    \f$(m_{ik} - m_{jk})^2 / \sigma^2\f$, with the predicted measurement
+    \f$m_{ik}\f$ of frame \f$i\f$ and the measurement error \f$\sigma\f$. The
+    pair with the smallest score is selected, on a tie the one with the
+    lowest index. With \f$s\f$ pairs selected so far the score uses
+    \f$\max(s - 1, 1)\f$ degrees of freedom.
 
-    `predicted_measurements` is expected to be finite: Olga's GUI does its NaN filtering before
-    calling the selector, and so must a caller here.
-
-    The result is published as two managed numpy views: the selected pair
-    indices in selection order, and the expected mean RMSD after each of them
-    (same length). Shapes are part of the contract, stated once here rather
-    than by a Python wrapper that split a struct into two arrays.
-
-    \param[in] predicted_measurements,n_frames,n_pairs predicted measurement per frame and pair (FRET, EPR or PRE)
-    \param[in] rmsds,n_rmsd_rows,n_rmsd_cols pairwise RMSD between frames
-    \param[in] measurement_error expected absolute measurement error, in the prediction units
-    \param[in] max_pairs how many to select; capped at `n_pairs`
-    \param[in] unique_only a candidate may be selected at most once
-    \param[in] diag_weight Olga's diagonal correction on the denominator
-    \param[out] out_pairs,n_out_pairs selected pair indices (int view)
-    \param[out] out_decay,n_out_decay expected mean RMSD after each (double view)
+    \param[in] predicted_measurements,n_frames,n_pairs predicted measurement
+               per frame and pair, array of shape `(n_frames, n_pairs)`, for
+               example FRET efficiencies or distances. The values must be
+               finite; they are not checked.
+    \param[in] rmsds,n_rmsd_rows,n_rmsd_cols RMSD between each two frames,
+               array of shape `(n_frames, n_frames)`, usually in Angstrom
+    \param[in] measurement_error expected absolute error of a measurement, in
+               the unit of the predictions. Must be larger than 0; it is not
+               checked.
+    \param[in] max_pairs number of pairs to select. At most `n_pairs` pairs
+               are selected.
+    \param[in] unique_only `true` (default): a pair is selected at most once.
+               `false`: a pair can be selected again and then counts as one
+               more measurement of it.
+    \param[in] diag_weight the diagonal weight of #IMP::bff::expected_rmsd.
+               Default 0.99.
+    \return `(pairs, decay)`. `pairs` holds the indices of the selected pairs
+            in the order of selection, int array. `decay` holds the expected
+            mean RMSD after each selected pair, double array of the same
+            length, in the unit of `rmsds`; entry \f$s\f$ (from 0) uses
+            \f$s + 1\f$ degrees of freedom. Both are empty when `n_frames`,
+            `n_pairs` or `max_pairs` is 0 or less.
+    \throw ValueException when rmsds is not of shape `(n_frames, n_frames)`
 */
 IMPBFFEXPORT void select_probe_pairs(
         double* predicted_measurements, int n_frames, int n_pairs,
@@ -115,46 +143,48 @@ IMPBFFEXPORT void select_probe_pairs(
         int** out_pairs = 0, int* n_out_pairs = 0,
         double** out_decay = 0, int* n_out_decay = 0);
 
-//! Olga-style greedy informative *labelling site* selection.
+//! Select, one after the other, the labelling sites whose pairs best tell the frames of an ensemble apart.
 /*!
-    For a monomer, a FRET pair is a double mutant and pairs are the unit worth
-    greedy over. For a homo-oligomer it is not: the labelling mix is
-    statistical, each site is mutated once, and every cross-protomer
-    combination of the chosen sites is measurable — in a dimer, sites {1, 2}
-    measure 1:1, 2:2, 1:2 and 2:1. A pair-wise greedy would credit each of
-    those as its own double mutant and buy, per mutation, roughly half the
-    experiment that is actually there.
+    A greedy selection over sites, for samples in which one mutation gives
+    several measured pairs, such as a homo-oligomer: in a dimer the sites
+    {1, 2} give the pairs 1:1, 2:2 and 1:2. A pair counts as measured when
+    both of its sites are selected. In each step every site that is not yet
+    selected gets a score: the expected mean RMSD (#IMP::bff::expected_rmsd)
+    that is left when all pairs that the site completes are added. Each such
+    pair \f$p\f$ adds \f$(m_{ip} - m_{jp})^2 / \sigma^2\f$ to
+    \f$\chi^2_{ij}\f$, as in #IMP::bff::select_probe_pairs. The site with the
+    smallest score is selected, on a tie the one with the lowest index. With
+    \f$n\f$ pairs measured so far and \f$n_{new}\f$ pairs added by the site
+    the score uses \f$\max(n + n_{new} - 2, 1)\f$ degrees of freedom. A site
+    is selected at most once. Only sites that occur in `pair_sites` are
+    candidates.
 
-    So this selector greedies over **sites**. Each step scores a candidate
-    site by the expected mean RMSD left by *all* pairs the enlarged site set
-    implies — a pair is implied when both of its sites are chosen — not by the
-    single pair the monomeric selector would add. The arithmetic per pair is
-    Olga's unchanged: the implied pairs' \f$\chi^2\f$ gains accumulate together,
-    and the right-tail probability of the sum weights the pairwise RMSDs.
-
-    Which pairs exist is the caller's statement about the biology, passed as
-    `pair_sites`: row \f$p\f$ holds the two site indices pair \f$p\f$ connects
-    (a homodimer's inter-protomer 1:2 pair is `(0, 1)`, its 1:1 pair `(0, 0)`).
-    The selector is agnostic to the oligomer order — a trimer or tetramer
-    simply offers more rows per site — and never re-selects a site: a residue
-    cannot be mutated twice, so there is no `unique_only` to turn off.
-
-    The result is published as two managed numpy views: the selected site
-    indices in selection order, and the expected mean RMSD after each of them
-    (same length). The number of *measurements* a step implies is
-    \f$|\{p : \mathrm{both\ sites\ chosen}\}|\f$, which the caller can count
-    from `pair_sites` directly.
-
-    \param[in] predicted_measurements,n_frames,n_pairs predicted measurement per frame and pair (FRET, EPR or PRE)
-    \param[in] rmsds,n_rmsd_rows,n_rmsd_cols pairwise RMSD between frames
-    \param[in] pair_sites,n_site_rows,n_site_cols the two site indices per
-               pair, `n_pairs * 2`, values in `[0, n_sites)`
-    \param[in] measurement_error expected absolute measurement error, in the prediction units
-    \param[in] max_sites how many sites to select; capped at the site count
-    \param[in] diag_weight Olga's diagonal correction on the denominator
-    \param[out] out_sites,n_out_sites selected site indices (int view)
-    \param[out] out_decay,n_out_decay expected mean RMSD after each (double
-                view)
+    \param[in] predicted_measurements,n_frames,n_pairs predicted measurement
+               per frame and pair, array of shape `(n_frames, n_pairs)`, for
+               example FRET efficiencies or distances. The values must be
+               finite; they are not checked.
+    \param[in] rmsds,n_rmsd_rows,n_rmsd_cols RMSD between each two frames,
+               array of shape `(n_frames, n_frames)`, usually in Angstrom
+    \param[in] pair_sites,n_site_rows,n_site_cols the two site indices of
+               each pair, int array of shape `(n_pairs, 2)`, values 0 or
+               larger. A pair of a site with itself (the same site on two
+               protomers) has the same index twice. The number of sites is
+               the largest index plus 1.
+    \param[in] measurement_error expected absolute error of a measurement, in
+               the unit of the predictions. Must be larger than 0; it is not
+               checked.
+    \param[in] max_sites number of sites to select. At most the number of
+               sites is selected.
+    \param[in] diag_weight the diagonal weight of #IMP::bff::expected_rmsd.
+               Default 0.99.
+    \return `(sites, decay)`. `sites` holds the indices of the selected sites
+            in the order of selection, int array. `decay` holds the expected
+            mean RMSD after each selected site, double array of the same
+            length, in the unit of `rmsds`; it uses \f$\max(n, 1)\f$ degrees
+            of freedom for the \f$n\f$ pairs measured up to this site. Both
+            are empty when `n_frames`, `n_pairs` or `max_sites` is 0 or less.
+    \throw ValueException when rmsds is not of shape `(n_frames, n_frames)`
+    \throw ValueException when pair_sites is not of shape `(n_pairs, 2)` or has a negative index
 */
 IMPBFFEXPORT void select_probe_positions(
         double* predicted_measurements, int n_frames, int n_pairs,

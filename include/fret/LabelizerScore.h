@@ -121,7 +121,17 @@ IMPBFFEXPORT const LabelizerTable& labelizer_load_table(const std::string& name)
 //! Every fitted table that ships, by name.
 IMPBFFEXPORT std::vector<std::string> labelizer_available_tables();
 
-//! Look a numeric observable up in a table: the value of the nearest bin.
+//! Gives the value of a numeric score table at the bin nearest to an observable.
+/*! Takes the entry of `table.values` whose bin centre in `table.bins` is
+    closest to `value`. The values are not interpolated. When two centres
+    are equally close, the one with the lower index is taken.
+
+    \param[in] table numeric table with bin centres and values, for example
+               from #IMP::bff::labelizer_load_table
+    \param[in] value observable in the unit of the bin centres
+    \return the table value of the nearest bin, a likelihood ratio without
+            unit; 0 when the table has no bins (a categorical table)
+*/
 IMPBFFEXPORT double labelizer_lookup(const LabelizerTable& table, double value);
 
 //! Look a categorical observable up in a table.
@@ -152,10 +162,18 @@ struct IMPBFFEXPORT LabelizerParameter {
 };
 IMP_VALUES(LabelizerParameter, LabelizerParameters);
 
-//! The published model: conservation, solvent exposure, cysteine resemblance
-//! and secondary structure at weight 1; tryptophan and charge at weight 0.
-/*! `label_score_model_paper`, `labelizer.py:40`. The tryptophan and charge
-    terms are switched off in the paper, not merely down-weighted. */
+//! Gives the terms of the label score as published in Gebhardt et al., 2025, Nat. Commun.
+/*! Six terms, each with tag, table and weight: conservation (`cs`, table
+    `N_CS2_Score`, weight 1), solvent exposure (`se`, table
+    `N_SE11_MEAN_SURFACE_DIST`, weight 1), tryptophan proximity (`tp`, no
+    table, weight 0), cysteine resemblance (`cr`, table `C_CR1_Name`,
+    weight 1), secondary structure (`ss`, table `C_SS1_SS`, weight 1) and
+    charge environment (`ce`, no table, weight 0). The weight is the number
+    of times a term enters the geometric mean of the label score.
+
+    \return list of six #IMP::bff::LabelizerParameter in the order given
+            above
+*/
 IMPBFFEXPORT std::vector<LabelizerParameter> labelizer_model_paper();
 
 //! How the `se` and `me` terms measure residue depth.
@@ -267,13 +285,17 @@ struct IMPBFFEXPORT LabelizerScore {
 };
 IMP_VALUES(LabelizerScore, LabelizerScores);
 
-//! The dictionary `score_type` a two-letter reference tag names.
-/*! `cs -> conservation`, `se -> solvent_exposure`, `ss -> secondary_structure`,
-    `ce -> charge_environment`, `tp -> tryptophan_proximity`,
-    `cr -> cysteine_resemblance`, `me -> methionine_exclusion`. The mapping is
-    the one `mmfdb_flr_ext.dic` writes down in the description of
-    `_mmfdb_label_score.score_type`; the tags themselves are that program's
-    private naming and are not dictionary values. */
+//! Gives the full name of a score for its two-letter tag.
+/*! `cs` gives `conservation`, `se` `solvent_exposure`, `ss`
+    `secondary_structure`, `ce` `charge_environment`, `tp`
+    `tryptophan_proximity`, `cr` `cysteine_resemblance`, `me`
+    `methionine_exclusion`, and `combined` gives `combined`. The full names
+    are the values of `score_type` in a #IMP::bff::LabelizerScore.
+
+    \param[in] tag two-letter tag of a term, or `combined`
+    \return the full name
+    \throw IMP::ValueException for any other tag
+*/
 IMPBFFEXPORT std::string labelizer_score_type(const std::string& tag);
 
 // ---------------------------------------------------------------------------

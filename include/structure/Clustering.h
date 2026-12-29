@@ -21,20 +21,21 @@ IMPBFFEXPORT double rmsd_no_align(
         double* coords_a, int n_coords_a,
         double* coords_b, int n_coords_b);
 
-//! RMSD between every pair of frames, as an `(n_frames, n_frames)` matrix.
-/*! The second input a greedy pair selection needs
-    (#IMP::bff::select_probe_pairs): how far apart the ensemble places
-    its conformers, against which a candidate measurement's power to tell them
-    apart is weighed. Symmetric and zero on the diagonal, so only the
-    `n_frames * (n_frames - 1) / 2` distinct pairs are computed.
+//! Gives the RMSD between every pair of frames of an ensemble as a square matrix.
+/*! \f[ RMSD_{ij} = \sqrt{ \frac{1}{N} \sum_{k=1}^{N}
+        \left| x_{i,k} - x_{j,k} \right|^2 } \f]
+    \f$ x_{i,k} \f$ is the position of atom \f$ k \f$ in frame \f$ i \f$
+    and \f$ N \f$ the number of atoms. With `superpose` frame \f$ i \f$ is
+    first fitted onto frame \f$ j \f$ by the best rigid rotation and
+    translation (Kabsch fit without reflection).
 
-    \param[in] cluster_coords,n_frames,n_atoms,n_dim the ensemble,
-               `(n_frames, n_atoms, 3)`
-    \param[in] superpose Kabsch-align each pair before measuring. False gives
-               the metric #IMP::bff::cluster_frames_leader uses, for conformers
-               that already share a frame.
-    \param[out] output,n_output1,n_output2 the matrix
-    \throw ValueException when \p n_dim is not 3
+    \param[in] cluster_coords,n_frames,n_atoms,n_dim one array of shape
+               (n_frames, n_atoms, 3), Angstrom
+    \param[in] superpose true: fit each pair before the RMSD is taken;
+               false: take the coordinates as given
+    \return matrix of shape (n_frames, n_frames), Angstrom, symmetric, with
+            zeros on the diagonal
+    \throw IMP::ValueException when the last dimension of the array is not 3
 */
 IMPBFFEXPORT void pairwise_rmsd(
         double* cluster_coords, int n_frames, int n_atoms, int n_dim,
@@ -72,16 +73,18 @@ IMPBFFEXPORT void assign_frames_to_clusters(
         int* cluster_centers, int n_cluster_centers,
         int** out_view_i, int* n_out_view_i);
 
-//! Raw transition counts to jump probabilities, rows summing to 1.
-//! \note The three functions below are Markov arithmetic over a state
-//!       index. They were named `rotamer_*` for their first caller; the
-//!       states can be rotamers, conformers, MSM microstates or anything
-//!       else counted into an `n x n` table.
-/*!
-    \param[in] counts flat `n * n`, row `i` the destinations from state `i`
-    \param[in] n the state count
-    \param[out] out_view,n_out_view flat `n * n`, row-major
-    A state with no outgoing counts becomes absorbing (jumps to itself).
+//! Gives the transition probability matrix for a table of transition counts.
+/*! Each row of the counts is divided by its sum:
+    \f[ P_{ij} = C_{ij} / \sum_k C_{ik} . \f]
+    \f$ C_{ij} \f$ is the number of steps from state \f$ i \f$ to state
+    \f$ j \f$. A state with a row sum of zero gets \f$ P_{ii} = 1 \f$: it
+    stays where it is. The states can be rotamers, conformers or any other
+    numbered states.
+
+    \param[in] counts counts, flat n x n, row-major: entry `i * n + j`
+               counts the steps from state i to state j
+    \param[in] n number of states
+    \return flat array of length n * n, row-major; every row sums to 1
 */
 IMPBFFEXPORT void transition_matrix_from_counts(
         const std::vector<double>& counts, int n,

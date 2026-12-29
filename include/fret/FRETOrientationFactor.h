@@ -161,22 +161,24 @@ IMPBFFEXPORT void sample_kappa2_diffusion_with_traps(
         int n_samples, int n_bins, double k2_min, double k2_max, int seed,
         double** out_view, int* n_out_view);
 
-//! \f$\kappa^2\f$ for every donor/acceptor dipole pair, given the separations.
-/*!
-    Flat in, flat out -- the shaped front door is
-    ``IMP.bff.photophysics.kappa2_from_dipoles``, which reshapes to
-    `(n_d, n_a)`. Two names because they are two things: this one cannot know
-    the caller's intended shape from a 1-D view, and a Python function that
-    only reshapes is exactly the thin shim this layer is supposed to be.
+//! Gives the orientation factor of every pair of a donor and an acceptor transition dipole.
+/*! For the donor dipole \f$ \mu_{D,i} \f$, the acceptor dipole
+    \f$ \mu_{A,j} \f$ and the unit vector \f$ \hat r_{ij} \f$ along their
+    separation
+    \f[ \kappa^2_{ij} = \left( \mu_{D,i} \cdot \mu_{A,j}
+        - 3 (\mu_{D,i} \cdot \hat r_{ij}) (\mu_{A,j} \cdot \hat r_{ij}) \right)^2 . \f]
+    The separation vectors are normalised by the function. The dipoles are
+    used as given: pass unit vectors. For a separation of length zero the
+    second term is zero and the result is
+    \f$ (\mu_{D,i} \cdot \mu_{A,j})^2 \f$.
 
-    \f$\kappa = \hat\mu_D\cdot\hat\mu_A - 3(\hat\mu_D\cdot\hat r)(\hat\mu_A\cdot\hat r)\f$,
-    squared. A zero-length separation contributes zero rather than a division
-    by zero: coincident states are reachable and are not an error.
-
-    \param[in] mu_donor flat `(n_d, 3)` transition dipoles
-    \param[in] mu_acceptor flat `(n_a, 3)`
-    \param[in] r_vectors flat `(n_d, n_a, 3)` donor-to-acceptor separations
-    \param[out] out_view,n_out_view the flat `(n_d, n_a)` matrix
+    \param[in] mu_donor donor dipoles, unit vectors, flat (n_d, 3)
+    \param[in] mu_acceptor acceptor dipoles, unit vectors, flat (n_a, 3)
+    \param[in] r_vectors separation vectors from donor i to acceptor j, flat
+               (n_d, n_a, 3), row-major, any length unit
+    \return flat array of length n_d * n_a: entry `i * n_a + j` is the
+            orientation factor of donor i and acceptor j, from 0 to 4 for
+            unit vectors. A pair without a vector in `r_vectors` gives 0.
 */
 IMPBFFEXPORT void kappa2_dipole_matrix(
         const std::vector<double>& mu_donor,
@@ -232,10 +234,14 @@ IMPBFFEXPORT void kappa2_distance_ratio_transform(
         const std::vector<double>& k2_amp, const std::vector<double>& k2_val,
         int n_bins, double** out_view, int* n_out_view);
 
-//! \f$\langle\kappa^2\rangle\f$ for isotropically and rapidly reorienting
-//! dipoles: 2/3.
-/*! A named constant rather than a literal, because the literal is what makes an
-    isotropic assumption invisible at a call site. */
+//! Gives the orientation factor of dyes that reorient fast and in all directions: 2/3.
+/*! \f$ \langle\kappa^2\rangle = 2/3 \f$ is the average over all orientations
+    of both transition dipoles. Forster radii are usually given for this
+    value. Pass it where a function takes an orientation factor and nothing
+    is known about the orientation of the dyes.
+
+    \return 2/3
+*/
 IMPBFFEXPORT double kappa2_isotropic();
 
 //! The order parameter of the inter-dye angle, from the residual anisotropies.
@@ -395,7 +401,7 @@ IMPBFFEXPORT double wobbling_potential_strength(double s);
 
     \param[in] window T, ns (> 0)
     \param[in] motion both dyes' motion
-    \param[in] n_trajectories, n_bins, seed, max_step as in simulate_time_averaged_kappa2()
+    \param[in] n_trajectories,n_bins,seed,max_step as in simulate_time_averaged_kappa2()
     \throws IMP::ValueException on a non-positive window, a negative coefficient,
             S outside [0, 1] or a non-positive max_step
 */
@@ -404,28 +410,47 @@ IMPBFFEXPORT Kappa2Distribution simulate_restricted_time_averaged_kappa2(
         int n_trajectories = 20000, int n_bins = 121, int seed = 0,
         double max_step = 0.005);
 
-//! \f$\bar\kappa^2(t)\f$ of every trajectory at many windows, from one simulation.
-/*!
-    The running integral of \f$\kappa^2\f$ along each trajectory, read at every
-    window: piecewise linear between steps, so a window shorter than a step or
-    between two steps is exact for the linear interpolant. This is the "time since
-    excitation" form of the paper's eq. 3: the donor survival of one molecule is
-    \f$\exp(-\frac32(R_0/R)^6\,t\,\bar\kappa^2(t)/\tau_0)\f$.
+//! Gives the time-averaged orientation factor of simulated dye pairs for a set of averaging times.
+/*! Simulates the rotational diffusion of the donor and the acceptor
+    transition dipole (#IMP::bff::Kappa2Motion) with the vector between the
+    dyes along x, and computes for every window \f$ T \f$
+    \f[ \bar\kappa^2(T) = \frac{1}{T} \int_0^T \kappa^2(t)\,dt . \f]
+    All windows are read from one walk per trajectory. The integral uses the
+    trapezoid rule, with \f$ \kappa^2 \f$ linear between two steps. Each
+    trajectory starts at equilibrium. The time step is at most
+    \f$ T_{max}/256 \f$ and at most `max_step` \f$ / (D (1 + k)) \f$ of the
+    faster dye, with the last window \f$ T_{max} \f$, the diffusion
+    coefficient \f$ D \f$ and the potential strength \f$ k \f$
+    (#IMP::bff::wobbling_potential_strength).
 
-    \param[in] windows ascending, > 0, ns
-    \param[out] out_view,n_out_view row-major `(n_trajectories, len(windows))`
+    \param[in] windows averaging times T, ns, positive and ascending
+    \param[in] motion diffusion coefficients (1/ns), order parameters and
+               axes of both dyes
+    \param[in] n_trajectories number of simulated dye pairs
+    \param[in] seed seed of the random numbers; the same seed gives the same
+               result
+    \param[in] max_step upper limit of \f$ D (1 + k) \f$ times the time
+               step, positive
+    \return flat array of length n_trajectories * len(windows): entry
+            `i * len(windows) + j` is \f$ \bar\kappa^2 \f$ of trajectory i
+            for window j, from 0 to 4
+    \throw IMP::ValueException for no window, a window that is not positive or not ascending, a negative diffusion coefficient, an order parameter outside 0 to 1, or a `max_step` that is not positive
 */
 IMPBFFEXPORT void simulate_kappa2_windows(
         const std::vector<double>& windows, const Kappa2Motion& motion,
         int n_trajectories, int seed, double max_step,
         double** out_view, int* n_out_view);
 
-//! The trained range of the time-averaged \f$\kappa^2\f$ surrogate, as
-//! \f$\log_{10}(T D)\f$: two values, lowest and highest.
-/*! Below the lowest a dye turns through less than a thousandth of a radian
-    squared in the window, and is taken at the lowest (the static limit, within
-    the histogram's resolution: tested); above the highest the surrogate refuses
-    rather than extrapolate. */
+//! Gives the range of \f$ \log_{10}(T D) \f$ that #IMP::bff::time_averaged_kappa2_distribution covers.
+/*! \f$ T \f$ is the averaging time in ns and \f$ D \f$ the rotational
+    diffusion coefficient of a dye in 1/ns. A dye below the lower limit is
+    treated at the lower limit: it does not turn within the time \f$ T \f$.
+    Above the upper limit #IMP::bff::time_averaged_kappa2_distribution
+    throws IMP::ValueException.
+
+    \return two values: the lowest (-3) and the highest (2)
+            \f$ \log_{10}(T D) \f$
+*/
 IMPBFFEXPORT std::vector<double> time_averaged_kappa2_range();
 
 //! \f$p(\bar\kappa^2)\f$ of two rotating dyes from the shipped network.
@@ -447,19 +472,36 @@ IMPBFFEXPORT std::vector<double> time_averaged_kappa2_range();
 IMPBFFEXPORT Kappa2Distribution time_averaged_kappa2_distribution(
         double window, double d_donor, double d_acceptor);
 
-//! The trained range of the order-parameter surrogate: \f$x_{min}\f$, \f$x_{max}\f$ of
-//! \f$x = \log_{10}(T/\phi_w)\f$ per dye, and the largest S.
-/*! Below \f$x_{min}\f$ (T = phi_w / 100) a dye is taken at \f$x_{min}\f$ -- with random
-    axes its dipole is then isotropic and static whatever its S; above \f$x_{max}\f$
-    (T = 1000 phi_w) and above S_max the network refuses. */
+//! Gives the input range that #IMP::bff::restricted_kappa2_distribution covers.
+/*! The inputs per dye are the order parameter \f$ S \f$ and
+    \f$ x = \log_{10}(T/\phi_w) \f$, with the averaging time \f$ T \f$ and
+    the wobbling correlation time \f$ \phi_w \f$
+    (#IMP::bff::wobbling_correlation_time), both in ns. A dye below
+    \f$ x_{min} \f$ is treated at \f$ x_{min} \f$. Above \f$ x_{max} \f$ or
+    above \f$ S_{max} \f$ #IMP::bff::restricted_kappa2_inputs throws
+    IMP::ValueException.
+
+    \return three values: \f$ x_{min} \f$ (-2), \f$ x_{max} \f$ (3) and
+            \f$ S_{max} \f$ (0.9)
+*/
 IMPBFFEXPORT std::vector<double> restricted_kappa2_range();
 
-//! The network's inputs for a window and a motion: \f$(x_1, x_2, S_1, S_2)\f$.
-/*! \f$x_i = \log_{10}(T/\phi_w(S_i, D_i))\f$ (wobbling_correlation_time()), clamped
-    below at \f$x_{min}\f$, the dyes ordered by x (then S) -- \f$\kappa^2\f$ is symmetric
-    in donor and acceptor. Public so that the training program builds its inputs with
-    the same code that evaluates them.
-    \throws IMP::ValueException for fixed axes, S outside [0, S_max] or x above x_max */
+//! Gives the four inputs of the network of #IMP::bff::restricted_kappa2_distribution for an averaging time and a motion.
+/*! For each dye
+    \f[ x_i = \max\left( x_{min}, \log_{10} \frac{T}{\phi_w(S_i, D_i)} \right) \f]
+    with \f$ \phi_w \f$ of #IMP::bff::wobbling_correlation_time; a dye with
+    \f$ D = 0 \f$ has \f$ x = x_{min} \f$. The two dyes are sorted by
+    ascending \f$ x \f$, and by ascending \f$ S \f$ when both \f$ x \f$ are
+    equal: the orientation factor does not change when donor and acceptor
+    are swapped. The limits are those of #IMP::bff::restricted_kappa2_range.
+
+    \param[in] window averaging time T, ns, positive
+    \param[in] motion diffusion coefficients (1/ns) and order parameters of
+               both dyes, with random axes
+    \return four values \f$ (x_1, x_2, S_1, S_2) \f$ with
+            \f$ x_1 \le x_2 \f$
+    \throw IMP::ValueException when the window is not positive, a diffusion coefficient is negative, the axes are fixed, an order parameter is outside 0 to 0.9, or the larger x is above 3
+*/
 IMPBFFEXPORT std::vector<double> restricted_kappa2_inputs(double window,
                                                          const Kappa2Motion& motion);
 

@@ -120,31 +120,45 @@ private:
 };
 IMP_OBJECTS(ProbeNetworkTerm, ProbeNetworkTerms);
 
-//! Structural resolution: Olga's expected RMSD.
+//! The structural resolution of a probe network: the expected RMSD as a loss in `[0, 1]`.
 /*!
-    The loss is the expected mean RMSD between the true frame and the one the
-    measurements would pick (#IMP::bff::expected_rmsd), divided by its value
-    before any measurement. The degrees of freedom follow Olga: while
-    choosing, `max(n + n_new - 2, 1)` for `n` measurements made and `n_new`
-    added by the candidate; for the loss of what was chosen, `max(n, 1)`.
-    Those are the conventions of #IMP::bff::select_probe_pairs and
-    #IMP::bff::select_probe_positions, so this term alone reproduces them.
+    A ProbeResolutionTerm scores a set of probe pairs by how well their
+    measurements tell the frames of an ensemble apart. The selected pairs
+    \f$p\f$ give, for each two frames \f$i, j\f$,
+    \f$\chi^2_{ij} = \sum_p (m_{ip} - m_{jp})^2 / \sigma^2\f$ with the
+    predicted measurement \f$m_{ip}\f$ and the measurement error
+    \f$\sigma\f$. From this follows the expected mean RMSD between the true
+    frame and the frame that the measurements pick
+    (#IMP::bff::expected_rmsd). The loss is this RMSD divided by its value
+    without a measurement, `get_initial_rmsd()`.
 
-    #set_weighting("likelihood") replaces Olga's chi-squared right tail by the
-    likelihood `exp(-chi2 / 2)` of frame l when frame k is true: the loss is
-    then the expected posterior RMSD, which has no degrees of freedom and so
-    never rises when a pair is added. Olga's tail counts a pair that adds
-    little as a degree of freedom bought, so on an ensemble that varies along
-    one coordinate (two structures and the path between them) its expected
-    RMSD rises after the first pair or two and a network stops there.
+    The weighting `"olga"` (default) weights two frames by the chi-squared
+    right tail \f$Q(\nu/2, \chi^2_{ij}/2)\f$, as the program Olga does. The
+    degrees of freedom are \f$\nu = \max(n, 1)\f$ for the loss of the \f$n\f$
+    selected pairs (`get_loss`) and \f$\nu = \max(n + n_{new} - 2, 1)\f$ for
+    the loss with \f$n_{new}\f$ more pairs (`get_loss_with`). With these
+    rules a selection with this term alone gives the result of
+    #IMP::bff::select_probe_pairs and #IMP::bff::select_probe_positions. The
+    weighting `"likelihood"` (`set_weighting`) weights two frames by
+    \f$\exp(-\chi^2_{ij}/2)\f$ and has no degrees of freedom.
 */
 class IMPBFFEXPORT ProbeResolutionTerm : public ProbeNetworkTerm {
 public:
+    //! Make the term from the predicted measurements and the RMSDs of an ensemble.
     /*!
-        \param[in] predicted_measurements,n_frames,n_pairs predicted measurement per frame and pair (FRET, EPR or PRE)
-        \param[in] rmsds,n_rmsd_rows,n_rmsd_cols pairwise RMSD between frames
-        \param[in] measurement_error expected absolute measurement error, in the prediction units
-        \param[in] diag_weight Olga's diagonal correction on the denominator
+        \param[in] predicted_measurements,n_frames,n_pairs predicted
+                   measurement per frame and pair, array of shape
+                   `(n_frames, n_pairs)`, for example FRET efficiencies or
+                   distances
+        \param[in] rmsds,n_rmsd_rows,n_rmsd_cols RMSD between each two
+                   frames, array of shape `(n_frames, n_frames)`, usually in
+                   Angstrom
+        \param[in] measurement_error expected absolute error of a
+                   measurement, in the unit of the predictions
+        \param[in] diag_weight the diagonal weight of
+                   #IMP::bff::expected_rmsd. Default 0.99.
+        \throw ValueException when rmsds is not of shape `(n_frames, n_frames)`
+        \throw ValueException when measurement_error is not larger than 0
     */
     ProbeResolutionTerm(double* predicted_measurements, int n_frames, int n_pairs,
                         double* rmsds, int n_rmsd_rows, int n_rmsd_cols,

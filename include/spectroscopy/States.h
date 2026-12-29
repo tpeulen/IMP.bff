@@ -107,8 +107,22 @@ IMPBFFEXPORT void random_distances(
         double** output, int* n_output1, int* n_output2
 );
 
-//! Weighted mean inter-point distance \f$\langle R_{DA}\rangle\f$.
-/*! \return NaN when a cloud is empty or has no weight */
+//! Weighted mean distance \f$\langle R_{DA}\rangle\f$ between the points of two clouds, Angstrom.
+/*!
+    Draws `n_samples` pairs, one point of each cloud, every point with the
+    same probability. The distance \f$R_k\f$ of pair k counts with the
+    product \f$w_k\f$ of the weights of its two points:
+    \f[ \langle R_{DA}\rangle = \frac{\sum_k w_k R_k}{\sum_k w_k} \f]
+
+    \param[in] p1,p2 the two clouds, flat, four values per point: x, y, z
+               (Angstrom) and weight
+    \param[in] n_samples number of pairs drawn (default 50000). The sampling
+               error falls with its square root.
+    \param[in] seed seed of the random number generator (default 0). The
+               same seed gives the same pairs.
+    \return the mean distance, Angstrom; NaN when a cloud is empty or has no
+            weight
+*/
 IMPBFFEXPORT double average_distance(
         const std::vector<double>& p1,
         const std::vector<double>& p2,
@@ -116,15 +130,26 @@ IMPBFFEXPORT double average_distance(
         int seed = 0
 );
 
-//! FRET-averaged distance \f$\langle R_{DA}\rangle_E\f$.
+//! FRET-averaged distance \f$\langle R_{DA}\rangle_E\f$ between the points of two clouds, Angstrom.
 /*!
-    Averages the *efficiency* over the sampled pairs and converts back, which is
+    Averages the *efficiency* over the sampled pairs and converts the mean
+    efficiency back to a distance:
+    \f[ \langle E\rangle = \frac{\sum_k w_k / (1 + (R_k/R_0)^6)}{\sum_k w_k},
+        \quad \langle R_{DA}\rangle_E = R_0 (1/\langle E\rangle - 1)^{1/6} \f]
+    The pairs and their weights are those of average_distance(). This is
     not the same as averaging the distance. Where \f$E(r)\f$ is convex (above
     about \f$0.95 R_0\f$) this is the shorter of the two averages, at short
     distances it is the longer.
 
-    \return 0 when the mean efficiency saturates at 1, infinity when it reaches 0,
-            NaN when a cloud is empty or has no weight
+    \param[in] p1,p2 the two clouds, flat, four values per point: x, y, z
+               (Angstrom) and weight
+    \param[in] forster_radius \f$R_0\f$, Angstrom (default 52)
+    \param[in] n_samples number of pairs drawn (default 50000)
+    \param[in] seed seed of the random number generator (default 0). The
+               same seed gives the same pairs.
+    \return the distance, Angstrom; 0 when the mean efficiency saturates at 1,
+            infinity when it reaches 0, NaN when a cloud is empty or has no
+            weight
 */
 IMPBFFEXPORT double mean_fret_distance(
         const std::vector<double>& p1,
@@ -144,13 +169,13 @@ IMPBFFEXPORT double mean_fret_distance(
     Note what is **not** here: \f$R_{mp}\f$, the distance between the clouds'
     mean positions. It is not a function of the distribution of pair distances
     -- \f$|\langle a\rangle - \langle b\rangle|\f$ cannot be recovered from
-    \f$|a - b|\f$ -- so it takes the clouds, not a sample of them. A slot in
-    this tuple returned the mean distance under that name until 2026-07-28;
-    on 148l E15/E90 the two were 8 % apart.
+    \f$|a - b|\f$ -- so it takes the clouds, not a sample of them
+    (distance_between_mean_positions()).
 
-    \param[in] distances sampled pair distances
-    \param[in] weights per-sample weight
-    \param[in] forster_radius \f$R_0\f$
+    \param[in] distances sampled pair distances, Angstrom
+    \param[in] weights weight of each sample; the shorter of the two arrays
+               sets the number of samples
+    \param[in] forster_radius \f$R_0\f$, Angstrom (default 52)
     \return four values: mean distance, \f$R_E\f$, mean efficiency, standard
             deviation. \f$R_E\f$ is 0 when the mean efficiency saturates at 1
             and infinity when it reaches 0; all four are NaN for zero total weight.
@@ -577,31 +602,68 @@ IMPBFF_BEGIN_NAMESPACE
     it is a default the Python surface states too. */
 const int N_DISTANCE_SAMPLES = 50000;
 
-//! \f$\langle R_{DA}\rangle\f$ -- the weighted mean inter-state distance, A.
+//! \f$\langle R_{DA}\rangle\f$ -- the weighted mean distance between the states of two labels, Angstrom.
+/*! The value of average_distance() for the points of the two labels, with
+    seed 0.
+    \param[in] s1,s2 the states of the two labels, e.g. two accessible volumes
+    \param[in] n_samples number of pairs drawn (default 50000)
+    \return the mean distance, Angstrom; NaN when a label has no point with a
+            weight
+*/
 IMPBFFEXPORT double states_average_distance(const States& s1, const States& s2,
                                             int n_samples = 50000);
 
-//! \f$R_E\f$ -- the FRET-averaged distance, A.
-/*! The *efficiency* is averaged and then inverted, not the distance. */
+//! \f$\langle R_{DA}\rangle_E\f$ -- the FRET-averaged distance between the states of two labels, Angstrom.
+/*! The *efficiency* is averaged and then inverted, not the distance; the
+    formula is that of mean_fret_distance(). The pairs are drawn with seed 0.
+    \param[in] s1,s2 the states of the two labels, e.g. two accessible volumes
+    \param[in] forster_radius \f$R_0\f$, Angstrom (default 52)
+    \param[in] n_samples number of pairs drawn (default 50000)
+    \return the distance, Angstrom; 0 when the mean efficiency saturates at 1,
+            infinity when it reaches 0, NaN when a label has no point with a
+            weight
+*/
 IMPBFFEXPORT double states_mean_fret_distance(const States& s1,
                                               const States& s2,
                                               double forster_radius = 52.0,
                                               int n_samples = 50000);
 
-//! \f$R_{mp}\f$ -- the distance between the two mean positions, A.
+//! \f$R_{mp}\f$ -- the distance between the mean positions of two labels, Angstrom.
+/*! \f[ R_{mp} = \left| \frac{\sum_i w_i \vec r_i}{\sum_i w_i}
+                       - \frac{\sum_j w_j \vec r_j}{\sum_j w_j} \right| \f]
+    with the points \f$\vec r\f$ and weights w of each label. Nothing is
+    sampled.
+    \param[in] s1,s2 the states of the two labels, e.g. two accessible volumes
+    \return the distance, Angstrom; NaN when a label has no point with a weight
+*/
 IMPBFFEXPORT double distance_between_mean_positions(const States& s1,
                                                     const States& s2);
 
-//! The width of the pair-distance distribution, A.
+//! The width \f$\sigma_{DA}\f$ of the distribution of distances between the states of two labels, Angstrom.
+/*! The weighted standard deviation of the sampled pair distances,
+    \f[ \sigma_{DA} = \sqrt{\langle R_{DA}^2\rangle - \langle R_{DA}\rangle^2} \f]
+    with the pairs and weights of states_average_distance().
+    \param[in] s1,s2 the states of the two labels, e.g. two accessible volumes
+    \param[in] n_samples number of pairs drawn (default 50000)
+    \return the standard deviation, Angstrom; NaN when a label has no point
+            with a weight
+*/
 IMPBFFEXPORT double standard_deviation_of_distances(const States& s1,
                                                     const States& s2,
                                                     int n_samples = 50000);
 
-//! \f$(R_{mp}, \langle R_{DA}\rangle, R_E, \sigma_R)\f$ in one pass.
+//! \f$(R_{mp}, \langle R_{DA}\rangle, \langle R_{DA}\rangle_E, \sigma_{DA})\f$ of two labels from one sample of pairs.
 /*! Four NaN when a cloud is empty or has no weight: there is no distance to a
     volume that does not exist. The attachment point of an empty volume is no
     replacement; with it, or with the origin where it is not known, the numbers
-    look like distances. The functions above return NaN then, too. */
+    look like distances. The functions above return NaN then, too.
+    \param[in] s1,s2 the states of the two labels, e.g. two accessible volumes
+    \param[in] forster_radius \f$R_0\f$, Angstrom (default 52)
+    \param[in] n_samples number of pairs drawn (default 50000)
+    \return four values, Angstrom: the distance between the mean positions,
+            the mean distance, the FRET-averaged distance and the standard
+            deviation of the distances
+*/
 IMPBFFEXPORT std::vector<double> av_pair_statistics(
         const States& s1, const States& s2, double forster_radius = 52.0,
         int n_samples = 50000);

@@ -47,7 +47,23 @@ IMPBFF_BEGIN_NAMESPACE
     \throws IMP::ValueException outside those ranges */
 IMPBFFEXPORT double wobbling_correlation_time(double s, double d);
 
-//! The inverse: D such that \f$\phi_w(S, D)\f$ = \p phi_w, 1/ns.
+//! Gives the rotational diffusion coefficient of a dye from its wobbling correlation time and order parameter.
+/*! The inverse of #IMP::bff::wobbling_correlation_time. For rotational
+    diffusion in the potential \f$ -k P_2(\cos\beta) \f$ the product
+    \f$ 6 D \phi_w \f$ depends only on the order parameter \f$ S \f$, so
+    \f[ D = \frac{g(S)}{6 \phi_w}, \quad
+        g(S) = \frac{6}{1 - S^2} \sum_n \frac{a_n}{\lambda_n} . \f]
+    \f$ a_n \f$ and \f$ \lambda_n \f$ are the amplitudes and reduced rates of
+    the local orientation correlation of the model,
+    \f$ C_2(t) - S^2 = \sum_n a_n \exp(-\lambda_n D t) \f$. At
+    \f$ S = 0 \f$ the result is \f$ 1/(6 \phi_w) \f$.
+
+    \param[in] phi_w wobbling correlation time, ns, positive
+    \param[in] s order parameter \f$ S = \langle P_2 \rangle \f$, from 0 to
+               0.99
+    \return the diffusion coefficient D, 1/ns
+    \throw IMP::ValueException when `phi_w` is not positive or `s` is outside 0 to 0.99
+*/
 IMPBFFEXPORT double wobbling_diffusion_coefficient(double phi_w, double s);
 
 //! The local anisotropy \f$r(t)/r_0 = \langle P_2(\hat\mu(t)\cdot\hat\mu(0))\rangle\f$ of

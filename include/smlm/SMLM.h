@@ -125,14 +125,42 @@ struct IMPBFFEXPORT SMLMAverageResult {
       out << "SMLMAverageResult(" << selected_ids.size() << " particles)");
 };
 
-//! Deposit only selected particles, rotating the FULL anisotropic covariance.
-/** Selection must be nonempty, unique, nonnegative, and present in the index.
-    Transforms contain 12 numbers per requested ID, row-major [R | t]. R must
-    be a proper orthonormal rotation (tolerance 1e-6). Rejected particles keep
-    their diagnostic ID but do not enter any normalization or half map.
-    Empty transforms means identity for every requested particle. Grid shape,
-    origin and spacing each have three entries; spacing must be positive.
-    Accumulation visits only voxels inside each rotated kernel's support box. */
+//! Gives the average density map of the selected particles and two half maps.
+/*! Each localization \f$ i \f$ of an accepted particle adds a 3D Gaussian to
+    the grid. With the particle frame \f$ [R | t] \f$, the centre is
+    \f$ \mu_i = R x_i + t \f$ and a voxel at \f$ r \f$ receives
+    \f[ \frac{w_i}{W_p} (2\pi)^{-3/2} (\sigma_{i,x}\sigma_{i,y}\sigma_{i,z})^{-1}
+        \exp(-q^2/2), \quad
+        q^2 = \sum_k \left( [R^T (r - \mu_i)]_k / \sigma_{i,k} \right)^2 \f]
+    for \f$ q \le \f$ `options.cutoff_sigma`, and nothing beyond. \f$ w_i \f$
+    is the localization weight, \f$ \sigma_{i,k} \f$ its standard deviations
+    along the source axes and \f$ W_p \f$ the total weight of the particle
+    (1 when `options.normalize_particles` is false). Accepted particles go in
+    turn to half map 1 and half map 2; the average is the sum of both. With
+    `options.normalize_density` each map is divided by its number of
+    particles (or by its total weight when particles are not normalized).
+    A particle is rejected when its number of localizations is outside
+    `options.min_localizations` and `options.max_localizations`, when its
+    score is outside the score limits (`options.use_score_gate`), or when its
+    total weight is zero. All lengths use the coordinate unit of the index.
+
+    \param[in] index localizations with particle IDs
+    \param[in] particle_ids particles to average: not empty, unique,
+               nonnegative, each present in the index
+    \param[in] transforms 12 numbers per listed particle, row-major 3 x 4
+               \f$ [R | t] \f$ from source to map coordinates, \f$ R \f$ a
+               proper rotation within 1e-6; empty means identity for all
+    \param[in] grid_shape number of voxels along x, y, z, each positive
+    \param[in] origin centre of voxel (0, 0, 0), three numbers
+    \param[in] spacing voxel size along x, y, z, positive
+    \param[in] options #IMP::bff::SMLMAverageOptions: cutoff, normalization
+               and the limits for accepting a particle
+    \return #IMP::bff::SMLMAverageResult: `values`, `half1`, `half2` as flat
+            arrays with index `x + nx*(y + ny*z)` (density per volume when
+            normalized), the grid, the accepted and rejected IDs, the frames
+            and the counts of the accepted particles
+    \throw IMP::ValueException for an empty, repeated, negative or absent ID, a wrong array length, a transform that is not a proper rotation, or grid values that are not positive and finite
+*/
 IMPBFFEXPORT SMLMAverageResult average_smlm_particles(
     const SMLMIndex& index, const std::vector<int>& particle_ids,
     const std::vector<double>& transforms, const std::vector<int>& grid_shape,

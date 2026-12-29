@@ -229,30 +229,53 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av_lattice(
         double contact_volume_thickness = 0.0,
         double contact_volume_trapped_fraction = -1.0, bool chain_weighting = false);
 
-//! An accessible volume from raw atomic coordinates.
+//! The accessible volume of a label from the coordinates and radii of the atoms around it.
 /*!
-    The **array** front door: no PDB file and no fps position definition, which
-    is what a restraint has.
+    Computes where the dye of a label can be when its flexible linker is tied
+    to `source_xyz` and the atoms are obstacles. The volume is found on a
+    cubic grid in three steps:
 
-    \param[in] atoms_xyzr,n_atoms,n_cols obstacles, `(N, 4)` of x, y, z, radius
-    \param[in] source_xyz where the linker is tied, three coordinates
-    \param[in] linker_length,linker_width the linker
-    \param[in] r1,r2,r3 dye radii; `(3.5, 0, 0)` is the AV1 single-sphere model
-    \param[in] grid_resolution voxel spacing, A
-    \param[in] allowed_sphere_radius the allowed sphere, A, on by default
-               (#IMP::bff::AV_DEFAULT_ALLOWED_SPHERE); < 0 derives it from the linker width
-               (#IMP::bff::av_derived_allowed_sphere_radius)
-    \param[in] search_stencil see #IMP::bff::resample_av
-    \param[in] lattice_on_source put a voxel centre on the attachment point
-               (LabelLib's and FPS's grid) instead of on the absolute lattice
-               `k * grid_resolution`. The obstacles are moved by less than a
-               voxel for the search and the volume is moved back, so the
-               cloud, the grid origin and the attachment point are in the
-               caller's frame. On the absolute lattice where the attachment
-               point falls inside its voxel is arbitrary and adds
-               orientation noise to a distance (half of it, measured on
-               labelizer's refinement: `okf/validation/labelizer_fret_path.md`);
-               off by default, which keeps this door's volumes as they were.
+    - A voxel is open for the linker when no atom is closer than the atom
+      radius plus half the linker width. An atom at `source_xyz` (the
+      attachment atom) is not an obstacle. Voxels within
+      `allowed_sphere_radius` of the attachment point are open in any case.
+    - The shortest path through open voxels from the attachment point to
+      each voxel is searched. A voxel is reached when its path is not longer
+      than the linker length.
+    - A reached voxel belongs to the volume when no atom is closer than the
+      atom radius plus the dye radius. With more than one dye radius the
+      weight of a voxel is the fraction of the dye radii that fit.
+
+    \param[in] atoms_xyzr,n_atoms,n_cols the atoms, array of shape
+               `(n_atoms, 4)` with x, y, z and radius, Angstrom
+    \param[in] source_xyz attachment point of the linker, three coordinates,
+               Angstrom
+    \param[in] linker_length length of the linker, Angstrom. Default 20.
+    \param[in] linker_width width (diameter) of the linker, Angstrom.
+               Default 4.5.
+    \param[in] r1 dye radius, Angstrom. Default 3.5.
+    \param[in] r2 second dye radius, Angstrom. 0 (default): not used.
+    \param[in] r3 third dye radius, Angstrom. 0 (default): not used.
+               `(3.5, 0, 0)` is a volume with one dye radius (AV1), three
+               radii above 0 give an AV3.
+    \param[in] grid_resolution edge of a voxel, Angstrom. Default 0.9.
+    \param[in] allowed_sphere_radius radius of the sphere around the
+               attachment point in which the linker ignores the atoms,
+               Angstrom. Default 2.25. A negative value uses half the linker
+               width.
+    \param[in] search_stencil number of neighbours of a voxel in the path
+               search: 74 is the fast search, 342 the same search as FPS, 26
+               the nearest neighbours only. 0 (default) uses 74, or 342 when
+               the environment variable `IMP_BFF_AV_LINK_SEARCH` is `fps`.
+    \param[in] lattice_on_source `false` (default): the voxel centres lie at
+               whole multiples of `grid_resolution`. `true`: one voxel centre
+               lies on the attachment point, so the volume does not depend
+               on where the attachment point falls in its voxel.
+    \return the accessible volume: the points as `(n, 4)` with x, y, z
+            (Angstrom) and weight, the density grid, its origin and step,
+            and the attachment point as given. `get_params()` holds the
+            arguments of the call as text.
+    \throw ValueException when `atoms_xyzr` has not 4 columns or `source_xyz` not 3 values
 */
 IMPBFFEXPORT ProbeAccessibleVolume get_av(
         double* atoms_xyzr, int n_atoms, int n_cols,
@@ -267,31 +290,39 @@ IMPBFFEXPORT ProbeAccessibleVolume get_av(
 
 
 
-//! An accessible volume from a PDB file and an attachment atom, with no IMP.
+//! The accessible volume of a label at an atom of a PDB file.
 /*!
-    The **file** front door of the core, one call the way labellib's
-    `dyeDensityAV3` is one call: the structure's atoms with IMP's radii times
-    \p radius_scale (#load_structure_with_vdw), the attachment atom's position
-    (#get_attachment_point), then #get_av. A labelling site's volume, which
-    should not collide with waters or the labelled side chain, is
-    #IMP::bff::labelizer_site_av.
+    Reads all ATOM and HETATM records of the first model of the file as
+    obstacles, each with its IMP atom radius (#IMP::bff::imp_atom_radius, by
+    residue and atom name) times `radius_scale`. Then looks up the attachment
+    atom and computes the volume with #IMP::bff::get_av. Waters and the side
+    chain of the labelled residue are obstacles here;
+    #IMP::bff::get_av_from_structure leaves them out.
 
-    #get_av_from_structure takes IMP's radii times the same scale (owner,
-    2026-10-12: one atom-radius set); it differs in which atoms it reads --
-    this door reads every record, waters and all,
-    while the structure door drops waters and strips the attachment residue.
-
-    \param[in] pdb_path the structure
-    \param[in] chain,resseq,atom_name the attachment atom
-    \param[in] linker_length,linker_width the linker
-    \param[in] r1,r2,r3 dye radii; `(3.5, 0, 0)` is the AV1 single-sphere model
-    \param[in] grid_resolution voxel spacing, A
-    \param[in] allowed_sphere_radius the allowed sphere, A, on by default
-               (#IMP::bff::AV_DEFAULT_ALLOWED_SPHERE); < 0 derives it from the linker width
-    \param[in] search_stencil see #IMP::bff::resample_av
-    \param[in] radius_scale the factor on IMP's radii as the obstacle set
-               (#IMP::bff::AV_DEFAULT_RADIUS_SCALE)
-    \throw ValueException when the attachment atom is not in the structure
+    \param[in] pdb_path path of the PDB file
+    \param[in] chain chain of the attachment atom. Empty fits every chain.
+    \param[in] resseq residue number of the attachment atom
+    \param[in] atom_name name of the attachment atom, e.g. `CB`
+    \param[in] linker_length length of the linker, Angstrom. Default 20.
+    \param[in] linker_width width (diameter) of the linker, Angstrom.
+               Default 4.5.
+    \param[in] r1 dye radius, Angstrom. Default 3.5.
+    \param[in] r2 second dye radius, Angstrom. 0 (default): not used.
+    \param[in] r3 third dye radius, Angstrom. 0 (default): not used.
+    \param[in] grid_resolution edge of a voxel, Angstrom. Default 0.9.
+    \param[in] allowed_sphere_radius radius of the sphere around the
+               attachment atom in which the linker ignores the atoms,
+               Angstrom. Default 2.25. A negative value uses half the linker
+               width.
+    \param[in] search_stencil number of neighbours of a voxel in the path
+               search, see #IMP::bff::get_av. Default 0.
+    \param[in] radius_scale factor on the IMP atom radii. Default 0.84.
+    \param[in] insertion_code insertion code of the residue of the
+               attachment atom. Empty (default) for none.
+    \return the accessible volume, as from #IMP::bff::get_av
+    \throw ValueException when the attachment atom is not in the file
+    \throw ValueException when `radius_scale` is not larger than 0
+    \throw IOException when the file cannot be opened or holds no atom coordinates
 */
 IMPBFFEXPORT ProbeAccessibleVolume get_av_from_pdb(
         const std::string& pdb_path, const std::string& chain, int resseq,
@@ -486,19 +517,78 @@ public:
 };
 IMP_VALUES(AVGrid, AVGrids);
 
-//! An accessible volume on a grid centred on its anchor.
-/*! \param[in] atoms_xyzr obstacles, (N, 4): x, y, z, radius
-    \param[in] source_xyz the anchor
-    \param[in] dye_radii one radius (AV1) or three (AV3)
-    \param[in] anchor_clearance cells this close to the anchor are free for
-               the linker whatever the atoms say (Olga's clearance; 0: off) */
+//! The accessible volume of a label on a grid that is centred on the attachment point.
+/*!
+    Makes a cubic grid around `source_xyz` with one cell centre on it and a
+    half edge of the linker length plus three cells, rounded up to whole
+    cells. The cells get their value in three steps:
+
+    - A cell is closed for the linker when an atom is closer than the atom
+      radius plus half the linker width, or when the cell is farther than
+      the linker length from the attachment point. Cells within
+      `anchor_clearance` of the attachment point are opened again.
+    - The shortest path through open cells from the attachment point to each
+      cell is searched. A cell with a path not longer than the linker length
+      is reached and gets the value 1. The cell of the attachment point
+      itself keeps 0.
+    - Where an atom is closer than the atom radius plus the dye radius the
+      value of a reached cell is 0. With three dye radii the value is the
+      fraction of the radii that fit: 0, 1/3, 2/3 or 1.
+
+    Cells that the linker does not reach have a negative value. An atom at
+    the attachment point is an obstacle like every other atom: leave it out
+    of `atoms_xyzr` or set `anchor_clearance`.
+
+    \param[in] atoms_xyzr,n_atoms,n_cols the atoms, array of shape
+               `(n_atoms, 4)` with x, y, z and radius, Angstrom
+    \param[in] source_xyz attachment point of the linker, three coordinates,
+               Angstrom
+    \param[in] linker_length length of the linker, Angstrom
+    \param[in] linker_width width (diameter) of the linker, Angstrom
+    \param[in] dye_radii one dye radius (AV1) or three (AV3), Angstrom
+    \param[in] disc_step edge of a cell, Angstrom
+    \param[in] anchor_clearance radius around the attachment point in which
+               the linker ignores the atoms, Angstrom. 0 (default): off.
+    \return the grid. The cells above 0 are the accessible volume; their
+            value is the weight of the cell.
+    \throw ValueException when `atoms_xyzr` has not 4 columns or `source_xyz` not 3 values
+    \throw ValueException when `dye_radii` has not 1 or 3 values
+*/
 IMPBFFEXPORT AVGrid get_av_grid(
         double* atoms_xyzr, int n_atoms, int n_cols,
         const std::vector<double>& source_xyz, double linker_length,
         double linker_width, const std::vector<double>& dye_radii,
         double disc_step, double anchor_clearance = 0.0);
 
-//! The shortest linker path to every cell of the anchor-centred grid.
+//! The length of the shortest linker path to every cell of a grid that is centred on the attachment point.
+/*!
+    Uses the grid and the linker rules of #IMP::bff::get_av_grid, but
+    follows the paths without a limit on their length. The value of a cell
+    is:
+
+    - 0 or larger: the length of the shortest path through open cells from
+      the attachment point, Angstrom. It can be longer than `linker_length`.
+    - -1: closed for the linker (an atom is closer than the atom radius plus
+      half the linker width), or farther than `linker_length` from the
+      attachment point in a straight line
+    - -3: an atom is closer than the atom radius plus `dye_radius`. This
+      value replaces the others.
+    - the largest float (about 3.4e38): an open cell that no path reaches
+
+    \param[in] atoms_xyzr,n_atoms,n_cols the atoms, array of shape
+               `(n_atoms, 4)` with x, y, z and radius, Angstrom
+    \param[in] source_xyz attachment point of the linker, three coordinates,
+               Angstrom
+    \param[in] linker_length length of the linker, Angstrom. It sets the size
+               of the grid.
+    \param[in] linker_width width (diameter) of the linker, Angstrom
+    \param[in] dye_radius dye radius, Angstrom
+    \param[in] disc_step edge of a cell, Angstrom
+    \param[in] anchor_clearance radius around the attachment point in which
+               the linker ignores the atoms, Angstrom. 0 (default): off.
+    \return the grid of path lengths
+    \throw ValueException when `atoms_xyzr` has not 4 columns or `source_xyz` not 3 values
+*/
 IMPBFFEXPORT AVGrid get_av_grid_path_lengths(
         double* atoms_xyzr, int n_atoms, int n_cols,
         const std::vector<double>& source_xyz, double linker_length,
@@ -509,11 +599,43 @@ IMPBFFEXPORT AVGrid get_av_grid_path_lengths(
 IMPBFFEXPORT AVGrid add_av_grid_weights(
         const AVGrid& grid, double* xyzrq, int n_rows, int n_cols);
 
-//! The mean distance between two grids' clouds (Monte Carlo); NaN if one is empty.
+//! The mean distance between the cells of two accessible volume grids, by random sampling.
+/*!
+    Draws `nsamples` pairs of cells, one cell of each grid. A cell is drawn
+    with a probability proportional to its value; only cells above 0 are
+    drawn. The result is the mean distance of the cell centres
+    \f$\vec r_{1,k}\f$ and \f$\vec r_{2,k}\f$ of the \f$n\f$ pairs,
+    \f[ \langle R \rangle = \frac{1}{n} \sum_{k=1}^{n} |\vec r_{1,k} - \vec r_{2,k}| \f]
+    The random numbers start from a new seed in each call, so two calls give
+    slightly different results.
+
+    \param[in] g1 the first grid, e.g. the donor volume of
+               #IMP::bff::get_av_grid
+    \param[in] g2 the second grid, e.g. the acceptor volume
+    \param[in] nsamples number of pairs \f$n\f$. Default 100000.
+    \return the mean distance, Angstrom. NaN when a grid has no cell above 0.
+*/
 IMPBFFEXPORT double get_av_grid_mean_distance(
         const AVGrid& g1, const AVGrid& g2, int nsamples = 100000);
 
-//! The mean FRET efficiency between two grids' clouds (Monte Carlo); NaN if one is empty.
+//! The mean FRET efficiency between the cells of two accessible volume grids, by random sampling.
+/*!
+    Draws `nsamples` pairs of cells, one cell of each grid. A cell is drawn
+    with a probability proportional to its value; only cells above 0 are
+    drawn. The result is the mean over the \f$n\f$ pairs with the distances
+    \f$R_k\f$ of the cell centres,
+    \f[ \langle E \rangle = \frac{1}{n} \sum_{k=1}^{n} \frac{1}{1 + (R_k / R_0)^6} \f]
+    The random numbers start from a new seed in each call, so two calls give
+    slightly different results.
+
+    \param[in] g1 the first grid, e.g. the donor volume of
+               #IMP::bff::get_av_grid
+    \param[in] g2 the second grid, e.g. the acceptor volume
+    \param[in] R0 Forster radius \f$R_0\f$, Angstrom
+    \param[in] nsamples number of pairs \f$n\f$. Default 100000.
+    \return the mean FRET efficiency, between 0 and 1. NaN when a grid has no
+            cell above 0.
+*/
 IMPBFFEXPORT double get_av_grid_mean_efficiency(
         const AVGrid& g1, const AVGrid& g2, double R0,
         int nsamples = 100000);

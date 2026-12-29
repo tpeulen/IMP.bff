@@ -49,18 +49,35 @@ class IMPBFFEXPORT MaxEntSolution {
   }
 };
 
-//! Maximum entropy under a quadratic chi-square.
-/*!
-    Minimises `chi^2(p) - nu/2 S(p; prior)` with
-    `chi^2(p) = 1/2 p^T H p - g^T p + chisq_constant` and `S` the entropy
-    relative to `prior` (strictly positive; the entropy peaks at p = prior).
-    `nu = 0` is the bound-constrained least squares solution.
+//! Gives the amplitudes of largest entropy for a quadratic chi-square.
+/*! Minimises
+    \f[ Q(p) = \chi^2(p) - \frac{\nu}{2} S(p), \quad
+        \chi^2(p) = \frac{1}{2} p^T H p - g^T p + c, \quad
+        S(p) = \sum_i \left[ p_i - m_i - p_i \ln(p_i / m_i) \right] \f]
+    over \f$ p_i \ge \f$ `min_prob`. \f$ H \f$ is `hessian`, \f$ g \f$ is
+    `gradient`, \f$ c \f$ is `chisq_constant` and \f$ m \f$ is `prior`. The
+    entropy \f$ S \f$ is zero at \f$ p = m \f$ and negative elsewhere. The
+    iteration starts at the prior and stops when the test value, half the
+    norm of the difference between the normalised gradients of
+    \f$ \chi^2 \f$ and \f$ S \f$, is at most `tol`.
 
-    \param[in] hessian n x n, row-major
-    \param[in] gradient the linear term g, length n
-    \param[in] prior length n
-    \param[in] max_iter, tol, min_prob the iteration cap, the tolerance on the
-               gradient angle, and the positivity floor
+    \param[in] hessian matrix H, flat n x n, row-major; its symmetric part
+               is used
+    \param[in] gradient linear term g, length n
+    \param[in] prior m, length n, strictly positive
+    \param[in] chisq_constant value c of the chi-square at p = 0
+    \param[in] nu weight of the entropy; 0 gives the least-squares solution
+               with the lower bound
+    \param[in] max_iter largest number of iterations (default 200)
+    \param[in] tol limit of the test value (default 1e-4)
+    \param[in] min_prob lower bound of every amplitude (default 1e-12)
+    \return #IMP::bff::MaxEntSolution: `amplitudes` (length n), `chisq`,
+            `entropy`, `objective` (Q), the same four values for the
+            least-squares solution without entropy (`early_stop_...`),
+            `iterations`, `gradient_angle` (the test value) and `converged`
+            (test value at most `tol`). For n = 0 the amplitudes are empty
+            and `success` is false.
+    \throw std::domain_error (ValueException in Python) when `hessian` does not have n * n values or `prior` does not have n values
 */
 IMPBFFEXPORT MaxEntSolution maxent_solve(const std::vector<double>& hessian,
                                          const std::vector<double>& gradient,
@@ -69,14 +86,30 @@ IMPBFFEXPORT MaxEntSolution maxent_solve(const std::vector<double>& hessian,
                                          int max_iter = 200, double tol = 1e-4,
                                          double min_prob = 1e-12);
 
-//! Maximum-entropy inversion of a linear model.
-/*!
-    Minimises `sum_i w_i (A x - b)_i^2 - nu^2 S(x; prior)` over `x >= 0`.
+//! Gives the maximum-entropy solution of a weighted linear model.
+/*! Minimises
+    \f[ \sum_i w_i \left( (A x)_i - b_i \right)^2 - \nu^2 S(x) \f]
+    over \f$ x_j \ge 10^{-12} \f$. \f$ S \f$ is the entropy of
+    #IMP::bff::maxent_solve relative to `prior`. The problem is passed to
+    that solver as \f$ H = 2 A^T W A \f$, \f$ g = 2 A^T W b \f$,
+    \f$ c = b^T W b \f$ with the entropy weight \f$ 2 \nu^2 \f$.
 
-    \param[in] design A, n_rows x n_cols, row-major
+    \param[in] design matrix A, flat n_rows x n_cols, row-major
     \param[in] measurements b, length n_rows
-    \param[in] weights w (1/sigma^2 per row); empty weights every row 1
-    \param[in] prior length n_cols, strictly positive; empty is uniform
+    \param[in] weights w, 1/sigma^2 per row, length n_rows; empty means 1
+               for every row
+    \param[in] prior length n_cols, strictly positive; empty means 1 for
+               every column
+    \param[in] nu weight of the entropy; 0 gives the least-squares solution
+               with the lower bound
+    \param[in] n_rows number of rows of A, positive
+    \param[in] n_cols number of columns of A, positive
+    \param[in] max_iter largest number of iterations (default 500)
+    \param[in] tol limit of the test value of the solver (default 1e-8)
+    \return #IMP::bff::MaxEntSolution as for #IMP::bff::maxent_solve, with
+            `amplitudes` of length n_cols, `chisq` the weighted sum of
+            squares and `objective` = `chisq` - nu^2 * `entropy`
+    \throw std::domain_error (ValueException in Python) when n_rows or n_cols is not positive or an array does not have the length given above
 */
 IMPBFFEXPORT MaxEntSolution maxent_invert(const std::vector<double>& design,
                                           const std::vector<double>& measurements,

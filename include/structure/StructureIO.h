@@ -265,8 +265,22 @@ IMPBFFEXPORT std::string write_points_mrc(const std::string& path,
                                           double* points, int n_points,
                                           int n_columns, double grid_step);
 
-//! Convert a dye PDB to mmCIF with `_atom_site` records.
-/*! \param[in] probe_id the data block name; empty takes the PDB's stem */
+//! Writes the atoms of a PDB file as an mmCIF file with one `_atom_site` table.
+/*! Takes all ATOM and HETATM records of the first model. Each atom gives
+    one row with running number, element, atom name, residue name and
+    coordinates with three decimals. Every row is written as `HETATM` in
+    chain `A`, entity 1, residue number 1, with occupancy 1 and B-factor 0;
+    chain, residue number, occupancy and B-factor of the PDB file are not
+    kept. The element is the first letter of the atom name. The atom name
+    of a HETATM record carries the prefix `HET:`, so its element is `H`.
+
+    \param[in] pdb_path PDB file to read
+    \param[in] cif_path mmCIF file to write
+    \param[in] probe_id name of the data block; empty (default) takes the
+               file name of `pdb_path` without directory and extension
+    \throw IMP::IOException when `pdb_path` cannot be opened or `cif_path` cannot be written
+    \throw IMP::ValueException when the PDB file holds no atom
+*/
 IMPBFFEXPORT void convert_pdb_to_cif(const std::string& pdb_path,
                                      const std::string& cif_path,
                                      const std::string& probe_id = "");

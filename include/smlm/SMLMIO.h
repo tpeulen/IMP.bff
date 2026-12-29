@@ -32,33 +32,37 @@ struct IMPBFFEXPORT SMLMCSVOptions {
       out << "SMLMCSVOptions(strict measured 3D by default)");
 };
 
-//! Read one CSV into an owning native index; no iterative Python marshalling.
-/*! Coordinate and sigma units are chosen explicitly by the caller: output
-    coordinates = coordinate_scale * (source coordinates - origin), output
-    sigmas = coordinate_scale * source sigmas. origin has three entries in
-    SOURCE coordinate units; an omitted/empty origin means zero. Scale must be
-    finite and positive. No pixel/nm
-    inference or automatic unit conversion is performed.
+//! Reads a CSV table of 3D localizations into an #IMP::bff::SMLMIndex.
+/*! Coordinates are stored as `coordinate_scale * (source - origin)` and
+    standard deviations as `coordinate_scale * source`. No unit is guessed
+    from the file: the caller sets the scale.
 
-    Header matching is case-insensitive with non-alphanumeric characters
-    removed (e.g. x_nm and quoted x [nm] both match xnm). Per-axis positional
-    uncertainty wins over scalar xy uncertainty. PSF widths and photon errors
-    are not positional sigmas. Positive sitenumbers/particle IDs are preserved;
-    negative source IDs become -1. Zero becomes -1 by default (SMAP); set
-    zero_particle_id_is_unassigned=false for zero-based groups. Missing IDs
-    become -1. Multiple aliases of the same field are rejected. Malformed
-    records, nonfinite numbers and nonpositive sigmas always raise ValueException
-    with source record context. Every row is validated, including rows outside
-    an explicitly requested selection. By default all rows are retained;
-    selection_column opts into retaining only rows whose numeric field lies
-    within selection_range = [min, max], inclusively. The column uses the same
-    canonical header matching, must exist, and is read as a finite number on
-    every row. Bounds must be finite with min <= max, and refer to the source
-    field without coordinate scaling or origin subtraction. A range without a
-    column is rejected. No protein/channel interpretation or implicit filtering
-    is performed. Selected rows keep their source order, coordinates, sigmas,
-    weights and IDs (with the explicit unit/ID conventions above); no matches
-    produces an empty owning index. Rows are never silently dropped. */
+    Column names are compared without case and without characters other than
+    letters and digits (`x_nm` and `x [nm]` both match `xnm`). Coordinates are
+    read from `xnm` or `x`, `ynm` or `y`, `znm` or `z`. Standard deviations
+    are read per axis (for example `xnmerr`, `ynmerr`, `locprecznm`); a
+    missing x or y value is taken from the lateral column (`locprecnm`,
+    `uncertaintynm`, `uncertainty`, `precisionxy`). Particle IDs are read
+    from a column such as `sitenumbers`, `particleid` or `group`: positive
+    IDs are kept, negative IDs and a missing column give -1, and 0 gives -1 unless
+    `options.zero_particle_id_is_unassigned` is false. Weights are 1 unless
+    `options.weight_column` names a column. With `options.selection_column`
+    and `options.selection_range` = [min, max] only rows whose value in that
+    column lies in the range (limits included, source values) are kept; every
+    row of the file is checked all the same. Kept rows keep the file order.
+
+    \param[in] path CSV file with a header line
+    \param[in] coordinate_scale factor from source unit to index unit, finite
+               and positive (default 1)
+    \param[in] origin three numbers in the source unit that are subtracted
+               from the coordinates; empty (default) means zero
+    \param[in] options #IMP::bff::SMLMCSVOptions: defaults for a missing z
+               column or missing standard deviations, weight column, row
+               selection, meaning of ID 0, leaf size of the index
+    \return the index of the kept rows; it has no rows when the selection
+            matches none
+    \throw IMP::ValueException when the file cannot be opened, a required column is missing or named twice, a row has another number of fields than the header, a number is not finite, a standard deviation is not positive, a weight is negative or an ID is not an integer; the message names the file and, for a row, its line
+*/
 IMPBFFEXPORT SMLMIndex read_smlm_csv(
     const std::string& path, double coordinate_scale = 1.0,
     const std::vector<double>& origin = std::vector<double>(),
@@ -73,10 +77,17 @@ IMPBFFEXPORT SMLMIndex select_smlm_region(
     const SMLMIndex& index, const std::vector<double>& lower,
     const std::vector<double>& upper, int new_particle_id = -1);
 
-//! Select saved source particle IDs without exposing the full table to Python.
-/*! IDs must be nonempty, unique, nonnegative and present in the source index.
-    Copies selected measured coordinates, sigmas, weights and IDs in source row
-    order. A single native selection pass; no alignment or quality filtering. */
+//! Gives a new index with the localizations of the listed particles.
+/*! Copies the coordinates, standard deviations, weights and IDs of all rows
+    whose particle ID is in `particle_ids`, in the row order of the source
+    index. No alignment and no quality filter is applied.
+
+    \param[in] index localizations with particle IDs
+    \param[in] particle_ids IDs to keep: not empty, unique, nonnegative, and
+               each present in the index
+    \return a new #IMP::bff::SMLMIndex with the selected rows
+    \throw IMP::ValueException when the list is empty, or an ID is negative, repeated or absent from the index
+*/
 IMPBFFEXPORT SMLMIndex select_smlm_particles(
     const SMLMIndex& index, const std::vector<int>& particle_ids);
 

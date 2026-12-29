@@ -47,29 +47,29 @@ struct IMPBFFEXPORT FRETRegimes {
 };
 IMP_VALUES(FRETRegimes, FRETRegimesList);
 
-//! The exact FRET efficiency of an exchanging ensemble.
-/*!
-    Solves the master equation of the labelled population rather than assuming a
-    limit: with \f$P\f$ the transition probability matrix over \p dt, the rate
-    matrix is \f$M = (P - I)/dt\f$ and the integrated populations
-    \f$G_j = \int_0^\infty p_j\,dt\f$ solve
-    \f$(k_{rad} I + K_{FRET} - M)^T G = w\f$. The efficiency is
-    \f$\sum_i k_{FRET,i} G_i\f$ — the fraction of excitations that leave by
-    transfer.
+//! Gives the FRET efficiency of states that exchange during the donor lifetime.
+/*! Solves the rate equations of the excited donor. With the transition
+    probability matrix \f$ P \f$ over the time step \f$ \Delta t \f$ the
+    exchange rate matrix is \f$ M = (P - I)/\Delta t \f$. The time-integrated
+    populations \f$ G \f$ solve
+    \f[ (k_0 I + K_{FRET} - M)^T G = w, \quad k_0 = 1/\tau_0, \f]
+    where \f$ K_{FRET} \f$ is the diagonal matrix of the FRET rates and
+    \f$ w \f$ the populations at excitation. The efficiency is
+    \f[ E = \sum_i k_{FRET,i} G_i , \f]
+    the fraction of excitations that leave by transfer. `p_matrix[i*n + j]`
+    is the probability of the step from state i to state j.
 
-    **The transpose is load-bearing.** `P[i][j]` is the probability of
-    \f$i \to j\f$, so populations evolve as a *row* vector and \f$G\f$ solves the
-    transposed system. Solving \f$A G = w\f$ instead is right only for a
-    symmetric \f$M\f$, and for a real transition matrix it gives the wrong
-    fast-exchange limit.
-
-    \param[in] p_matrix transition probabilities over \p dt, flat `n * n`,
-               rows summing to 1
-    \param[in] fret_rates per state, 1/ns
-    \param[in] tau0 donor lifetime without acceptor, ns
-    \param[in] dt the time step `p_matrix` was measured over, ns
-    \param[in] weights the stationary distribution; empty takes the eigenvector
-               of \f$P^T\f$ at eigenvalue 1
+    \param[in] p_matrix transition probabilities over `dt`, flat n x n,
+               row-major, each row sums to 1
+    \param[in] fret_rates FRET rate of each state, length n, 1/ns
+    \param[in] tau0 donor lifetime without acceptor, ns, positive
+    \param[in] dt time step of `p_matrix`, ns, positive (default 1)
+    \param[in] weights populations of the states at excitation, length n,
+               used as given; empty (default) takes the stationary
+               distribution of `p_matrix`, normalised to sum 1
+    \return the efficiency, between 0 and 1 for normalised weights; 0 when
+            `fret_rates` is empty
+    \throw IMP::ValueException when `p_matrix` does not have n * n values, `weights` does not have n values, or `tau0` or `dt` is not positive
 */
 IMPBFFEXPORT double fret_efficiency_exact_kinetic(
         const std::vector<double>& p_matrix,
@@ -97,11 +97,34 @@ IMPBFFEXPORT double fret_efficiency_exact_kinetic_pair(
         const std::vector<double>& weights_a, double forster_radius = 52.0,
         double tau0 = 4.0, double dt = 0.1);
 
-//! The three limits, for a pair of weighted state sets.
-/*!
-    \param[in] dist_matrix,kappa2_matrix flat `n_donor * n_acceptor`
-    \param[in] weights_d,weights_a per-state weights
-    \param[in] forster_radius \f$R_0\f$ at \f$\kappa^2 = 2/3\f$, A
+//! Gives the FRET efficiency of a set of donor and acceptor states in three averaging limits.
+/*! For donor state i and acceptor state j, with the weight
+    \f$ w_{ij} = w_{d,i} w_{a,j} \f$, the distance \f$ R_{ij} \f$ and the
+    orientation factor \f$ \kappa^2_{ij} \f$, the rate relative to the donor
+    decay rate is
+    \f[ \rho_{ij} = \frac{3}{2} \kappa^2_{ij} (R_0 / R_{ij})^6 . \f]
+    The three limits are
+    \f[ E_{static} = \sum_{ij} w_{ij} \frac{\rho_{ij}}{1 + \rho_{ij}}, \quad
+        E_{dynamic} = \sum_{ij} w_{ij} \frac{\rho'_{ij}}{1 + \rho'_{ij}}, \quad
+        E_{dynamic+} = \frac{\langle\rho\rangle}{1 + \langle\rho\rangle} \f]
+    with \f$ \rho'_{ij} = \frac{3}{2} \langle\kappa^2\rangle (R_0/R_{ij})^6 \f$,
+    \f$ \langle\kappa^2\rangle = \sum_{ij} w_{ij} \kappa^2_{ij} \f$ and
+    \f$ \langle\rho\rangle = \sum_{ij} w_{ij} \rho_{ij} \f$. Static: every
+    state keeps its rate during the donor lifetime. Dynamic: the orientation
+    averages, the distance does not. Dynamic+: the rate itself averages.
+    The weights are used as given; give weights that sum to 1 per label.
+
+    \param[in] dist_matrix distances \f$ R_{ij} \f$, flat n_donor x
+               n_acceptor, row-major, Angstrom
+    \param[in] kappa2_matrix orientation factors, same shape
+    \param[in] weights_d weight of each donor state, length n_donor
+    \param[in] weights_a weight of each acceptor state, length n_acceptor
+    \param[in] forster_radius \f$ R_0 \f$ for \f$ \kappa^2 = 2/3 \f$,
+               Angstrom (default 52)
+    \return #IMP::bff::FRETRegimes with `static_efficiency`, `dynamic`,
+            `dynamic_plus` and `kappa2_avg`; with an empty weight array the
+            three efficiencies are 0 and `kappa2_avg` is 2/3
+    \throw IMP::ValueException when a matrix does not have n_donor * n_acceptor values
 */
 IMPBFFEXPORT FRETRegimes fret_efficiency_regimes(
         const std::vector<double>& dist_matrix,

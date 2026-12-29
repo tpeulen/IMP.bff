@@ -43,6 +43,16 @@ class ProbeAccessibleVolumeDecorator;  // the decorator (connection layer) is a 
 
 class PathMap;
 
+//! The settings of a path search grid: path length, grid spacing, neighbor radius and obstacle threshold.
+/*!
+    A PathMapHeader describes the cubic grid of a #IMP::bff::PathMap. The
+    edge of the grid is twice the maximum path length, so every point that a
+    path of this length reaches from the path origin lies inside the grid.
+    Each axis has `ceil(2 * max_path_length / grid_spacing)` voxels. The
+    header also holds the path origin (the start point of the search, for a
+    label its attachment point) and the corner of the grid.
+    `set_path_origin(v)` places the grid so that `v` is its center.
+*/
 class IMPBFFEXPORT PathMapHeader {
 
 friend class IMP::bff::PathMap;
@@ -76,14 +86,20 @@ public:
 
     ~PathMapHeader() = default;
 
+    //! Make the settings of a path search grid.
     /*!
-     *
-     * @param max_path_length maximum length of path (defines also size of grid)
-     * @param grid_spacing spacing between grid tiles
-     * @param neighbor_radius defines size of box around tile where other
-     * voxels are considered a neighbor
-     * @param obstacle_threshold voxels with density larger than this
-     * threshold value are considered an obstacle.
+        The grid is a cube with the edge `2 * max_path_length` and
+        `ceil(2 * max_path_length / grid_spacing)` voxels per axis.
+
+        \param[in] max_path_length longest path from the path origin, Angstrom.
+                   It also sets the size of the grid. Default 10.
+        \param[in] grid_spacing edge of a voxel, Angstrom. Default 1.
+        \param[in] neighbor_radius radius of the neighborhood of a voxel, in
+                   voxels. A path goes in one step from a voxel to a voxel
+                   within this radius. Default 2.
+        \param[in] obstacle_threshold a voxel with a grid value above this
+                   number is an obstacle. The default is the machine epsilon
+                   of a double (about 2.2e-16).
      */
     PathMapHeader(
             double max_path_length = 10.0,
@@ -92,13 +108,15 @@ public:
             double obstacle_threshold = std::numeric_limits<double>::epsilon()
     );
 
-    //! Update the dimensions of the AV to be (nnx,nny,nnz)
-    //! The origin of the map does not change. If not values
-    //! are provided used linker length & radius to update.
+    //! Sets the number of voxels of the map on the three axes.
     /**
-        \param[in] nnx the new number of voxels on the X axis
-        \param[in] nny the new number of voxels on the Y axis
-        \param[in] nnz the new number of voxels on the Z axis
+        The origin of the map does not change. When one of the three numbers
+        is negative (default -1), all three become the edge length of the
+        grid (get_grid_edge_length()) divided by the grid step, rounded up.
+
+        \param[in] nx number of voxels on the x axis
+        \param[in] ny number of voxels on the y axis
+        \param[in] nz number of voxels on the z axis
      */
     void update_map_dimensions(int nx=-1, int ny=-1, int nz=-1);
 
@@ -583,6 +601,19 @@ IMPBFFEXPORT LinkerWeighting read_linker_weighting(const std::string& path,
 /*! `data/linker/chain_weighting.csv`, read once and cached. */
 IMPBFFEXPORT LinkerWeighting linker_weighting(double linker_length);
 
+//! A grid that finds the shortest paths from one voxel to all others around obstacles.
+/*!
+    A PathMap is a cubic grid of voxels (tiles) with the size and spacing of
+    its #IMP::bff::PathMapHeader. The grid values mark obstacles: a voxel with
+    a value above the obstacle threshold of the header blocks a path. A search
+    (`find_path`, `find_path_dijkstra`, `search_lattice`) starts at one voxel
+    and gives each voxel its cost, the length of the shortest path that goes
+    around the obstacles, in voxels. The cost times the grid spacing is the
+    path length in Angstrom. The voxels with a path length in a given range
+    are the accessible voxels, for a label the accessible volume.
+    `get_tile_values` gives one value per voxel, `get_xyz_density` the
+    positions and densities of the accessible voxels.
+*/
 class IMPBFFEXPORT PathMap : public DensityGrid {
 
 friend class PathMapTile;
@@ -1350,16 +1381,6 @@ public:
         return obstacle_radii_;
     }
 
-    /**
-
-    @brief Constructs a PathMap object.
-    *
-    @param header The PathMapHeader object.
-    @param name The name of the PathMap.
-    @param kt The kernel type.
-    @param resolution The resolution of the PathMap.
-    */
-
     //! Take the obstacles from IMP particles.
     /*! Where the obstacle spheres come from at every sample.
         The lattice owes nothing to particles: it keeps spheres (set_spheres()).
@@ -1377,6 +1398,19 @@ public:
 public:
     std::function<void(GridSpheres&)> sphere_source_;
 
+    //! Make a path map with the grid of a header.
+    /*!
+        The grid has the size, the spacing and the corner of `header`. All
+        voxels are allocated.
+
+        \param[in] header the settings of the grid, see
+                   #IMP::bff::PathMapHeader
+        \param[in] name name of the object. The default `"PathMap%1%"` gives
+                   each object a number.
+        \param[in] resolution resolution stored in the grid header, Angstrom.
+                   A negative value (the default) uses the grid spacing of
+                   `header`.
+    */
     explicit PathMap(
             const PathMapHeader &header,
             std::string name = "PathMap%1%",
@@ -1387,29 +1421,40 @@ protected:
 };
 
 
-/**
- * @brief Writes one voxel feature of a map to a density file.
- *
- * The map is a #PathMap because that is what carries per-voxel features
- * (`PM_TILE_*`, plus named ones); what is written is a single scalar field
- * chosen by @p value_type, which is why this is not `write_path_map` -- the
- * caller picks a field and gets a density file, and nothing about that is
- * particular to a path search. Anything that fills a lattice and wants to
- * look at one of its fields -- an occupancy, a learned rate, a diffusion
- * coefficient -- writes it the same way.
- *
- * Guesses the file type from the file name. The supported file formats are:
- * - .mrc/.map
- * - .em
- * - .vol
- * - .xplor
- *
- * @param m The PathMap object to write.
- * @param filename The name of the file to write to.
- * @param value_type The value type.
- * @param bounds The bounds of the path map.
- * @param feature_name The name of the feature.
- */
+//! Write one value per voxel of a path map to an MRC density file.
+/*!
+    Takes the values of `m.get_tile_values(value_type, bounds, feature_name)`
+    and writes them with the grid of `m` (size, spacing, origin) as an MRC
+    file. `value_type` selects what is written:
+
+    - `PM_TILE_PENALTY`, `PM_TILE_COST`, `PM_TILE_DENSITY`: the penalty, the
+      cost (path length in voxels) or the density, limited to `bounds`.
+    - `PM_TILE_PATH_LENGTH`: the path length in Angstrom (cost times grid
+      spacing) where it is in `bounds`, else 0.
+    - `PM_TILE_ACCESSIBLE_DENSITY`: the density where the path length is in
+      `bounds`, else 0. `PM_TILE_PATH_LENGTH_DENSITY`: the same times the
+      path length.
+    - `PM_TILE_COST_DENSITY`: cost times density where the cost is in
+      `bounds`, else 0, limited to `bounds`.
+    - `PM_TILE_FEATURE`: the named feature, limited to `bounds`.
+      `PM_TILE_ACCESSIBLE_FEATURE`: the same, set to 0 where the path length
+      is not in `bounds`.
+
+    "In bounds" means `lower <= value < upper`.
+
+    \param[in] m the path map
+    \param[in] filename name of the file. The suffix must be `.mrc`, `.mrcs`
+               or `.map`.
+    \param[in] value_type which value to write, one of the `PM_TILE_*`
+               constants
+    \param[in] bounds pair `(lower, upper)`. The default is the smallest
+               positive float and the largest float, so with the default a
+               value of 0 or less is not in bounds.
+    \param[in] feature_name name of the feature, used for `PM_TILE_FEATURE`
+               and `PM_TILE_ACCESSIBLE_FEATURE`
+    \throw ValueException when the suffix is not `.mrc`, `.mrcs` or `.map`
+    \throw IOException when the file cannot be written
+*/
 IMPBFFEXPORT
 void write_map_feature(
         PathMap *m,

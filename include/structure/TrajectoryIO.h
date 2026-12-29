@@ -31,20 +31,21 @@
 
 IMPBFF_BEGIN_NAMESPACE
 
-//! Read coordinates from a BinaryCIF trajectory.
-/*!
-    The file stores one row per (atom, frame) with `x`, `y`, `z` columns, laid
-    out atom-major -- every frame of atom 0, then atom 1 -- so that the delta
-    encoding runs along an atom's own series.
+//! Reads the coordinates of a BinaryCIF trajectory.
+/*! The file holds one row per atom and frame with the columns `x`, `y` and
+    `z`, stored atom by atom: all frames of atom 0, then all frames of atom
+    1. The result is ordered frame by frame. A coordinate that is left out
+    in the file is read as 0.
 
-    \param[in] path the `.bcif` file
-    \param[in] n_atoms atoms per frame; the frame count follows from the row
-               count, and a row count that is not a multiple of this is an error
-               rather than a silent truncation
-    \param[in] category the CIF category to read, `_rotamer_coord` by default
-    \param[out] out_view,n_out_view flat `(n_frames, n_atoms, 3)` in Angstrom
-    \throws IMP::IOException if the file cannot be read or does not parse
-    \throws IMP::ValueException if the row count is not a multiple of \p n_atoms
+    \param[in] path BinaryCIF file (`.bcif`)
+    \param[in] n_atoms number of atoms per frame, at least 1; the number of
+               frames is the number of rows divided by `n_atoms`
+    \param[in] category name of the CIF category with the coordinates; the
+               files of this package use `_rotamer_coord`
+    \return flat array of length n_frames * n_atoms * 3, Angstrom: entry
+            `(f * n_atoms + a) * 3 + k` is coordinate k of atom a in frame f
+    \throw IMP::IOException when the file cannot be opened or is not valid BinaryCIF
+    \throw IMP::ValueException when `n_atoms` is below 1 or the number of rows is not a multiple of `n_atoms`
 */
 IMPBFFEXPORT void read_bcif_trajectory(
         const std::string& path, int n_atoms,
@@ -78,26 +79,36 @@ struct IMPBFFEXPORT DCDHeader {
 };
 IMP_VALUES(DCDHeader, DCDHeaders);
 
-//! Read a DCD header without loading coordinates.
-/*!
-    DCD carries no magic number for endianness; the convention is to read the
-    leading Fortran record length and see which byte order makes it the expected
-    84.
+//! Reads the header of a DCD trajectory without its coordinates.
+/*! The byte order is found from the first record length, which must be 84
+    in one of the two orders. Only the start of the file is read. Files
+    with four-dimensional coordinates are refused.
 
-    Only what the rotamer libraries need is implemented — fixed atom counts, no
-    velocity blocks, no four-dimensional trajectories. Anything outside that
-    throws rather than guessing, because a trajectory silently read as the wrong
-    shape is worse than one that refuses.
-
-    \throw ValueException when the file is not a DCD this reader handles
-    \throw IOException when it cannot be read
+    \param[in] path DCD file
+    \return #IMP::bff::DCDHeader with `n_frames`, `n_atoms`, `first_step`,
+            `step_stride`, `time_step` (as stored in the file),
+            `charmm_version`, `has_unit_cell`, `endianness` (`<` for little
+            endian, `>` for big endian) and `offset`, the byte position of
+            the first frame
+    \throw IMP::IOException when the file cannot be opened
+    \throw IMP::ValueException when the file is too short, does not start with an 84-byte record and the text `CORD`, has four dimensions, or has a wrong atom-count record
 */
 IMPBFFEXPORT DCDHeader read_dcd_header(const std::string& path);
 
-//! Read coordinates from a DCD trajectory.
-/*! \param[in] max_frames stop after this many; negative reads all of them
-    \param[out] out_view,n_out_view `n_frames * n_atoms * 3`, in the file's own
-                units (Angstrom for the bundled libraries) */
+//! Reads the coordinates of a DCD trajectory.
+/*! Reads the header (#IMP::bff::read_dcd_header) and then the x, y and z
+    records of every frame. Unit cell records are skipped. The values are
+    stored in the file as 32-bit floats and are not scaled.
+
+    \param[in] path DCD file
+    \param[in] max_frames largest number of frames to read; negative
+               (default -1) reads all frames
+    \return flat array of length n_frames * n_atoms * 3 in the length unit
+            of the file (usually Angstrom): entry `(f * n_atoms + a) * 3 + k`
+            is coordinate k of atom a in frame f
+    \throw IMP::IOException when the file cannot be opened
+    \throw IMP::ValueException when the header is not valid, the file ends inside a frame, or a coordinate record does not have 4 * n_atoms bytes
+*/
 IMPBFFEXPORT void read_dcd(const std::string& path, int max_frames = -1,
                            double** out_view = NULL, int* n_out_view = NULL);
 

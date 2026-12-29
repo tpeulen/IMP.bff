@@ -62,13 +62,52 @@ IMP_VALUES(NPSDyeModel, NPSDyeModels);
 //! Resolve one of Fast-NPS's five dye-model selections.
 IMPBFFEXPORT NPSDyeModel nps_dye_model(int index);
 
-//! Predict direct non-distance-convolved FRET efficiency for one dye pair.
-//! \param r_iso Isotropic Förster radius, in Å, matching coordinate units.
+//! The FRET efficiency of two dyes with given positions, orientations and steady-state anisotropies.
+/*!
+    Computes
+    \f[ E = \frac{1.5\,\kappa^2}{1.5\,\kappa^2 + (R/R_{iso})^6} \f]
+    with the distance \f$R\f$ between the two dye positions and the
+    orientation factor of two dyes that wobble in a cone,
+    \f[ \kappa^2 = \tfrac{2}{3}\left[1 + q_1 P_2(\beta_1) + q_2 P_2(\beta_2)
+        + q_1 q_2 \left(P_2(\delta) + 6 P_2(\beta_1) P_2(\beta_2) + 1
+        + 2 P_2(\beta_1) + 2 P_2(\beta_2)
+        - 9 \cos\beta_1 \cos\beta_2 \cos\delta\right)\right] \f]
+    Here \f$q_i = \sqrt{r_i/0.4}\f$ follows from the steady-state anisotropy
+    \f$r_i\f$ of dye \f$i\f$, \f$\delta\f$ is the angle between the two dye
+    axes, \f$\beta_i\f$ the angle between the axis of dye \f$i\f$ and the
+    line from dye 1 to dye 2, and \f$P_2(x) = (3\cos^2 x - 1)/2\f$. The axis
+    of a dye is \f$(\sin\theta\cos\varphi, \sin\theta\sin\varphi,
+    \cos\theta)\f$ with \f$\cos\theta = -m\f$. For \f$r_1 = r_2 = 0\f$ the
+    result is \f$\kappa^2 = 2/3\f$ and \f$E = 1/(1 + (R/R_{iso})^6)\f$.
+
+    \param[in] dye1 the first dye: position `x`, `y`, `z` (Angstrom), `m`,
+               `phi` (rad) and `steady_state_anisotropy`
+    \param[in] dye2 the second dye
+    \param[in] r_iso Forster radius for \f$\kappa^2 = 2/3\f$, Angstrom
+    \return the FRET efficiency, 0 to 1. 0 when the distance is larger than
+            150 Angstrom or \f$\kappa^2\f$ is not above 0.
+    \throw ValueException when a value of a dye is not finite, `m` is outside [-1, 1] or the anisotropy outside [0, 0.4]
+    \throw ValueException when `r_iso` is not larger than 0 or both dyes are at the same position
+*/
 IMPBFFEXPORT double nps_direct_fret_efficiency(
         const NPSDirectDye& dye1, const NPSDirectDye& dye2, double r_iso);
 
-//! Predict direct transfer anisotropy for one dye pair.
-//! Dye coordinates are validated as finite but do not affect this observable.
+//! The transfer anisotropy of two dyes with given orientations and steady-state anisotropies.
+/*!
+    Computes
+    \f[ r_T = \frac{q_1 q_2}{5}\,(3\cos^2\delta - 1) \f]
+    with \f$q_i = \sqrt{r_i/0.4}\f$ from the steady-state anisotropy
+    \f$r_i\f$ of dye \f$i\f$ and the angle \f$\delta\f$ between the two dye
+    axes. The axis of a dye is \f$(\sin\theta\cos\varphi,
+    \sin\theta\sin\varphi, \cos\theta)\f$ with \f$\cos\theta = -m\f$. The
+    positions of the dyes are checked but do not enter the result.
+
+    \param[in] dye1 the first dye: `m`, `phi` (rad) and
+               `steady_state_anisotropy` are used
+    \param[in] dye2 the second dye
+    \return the transfer anisotropy, between -0.2 and 0.4
+    \throw ValueException when a value of a dye is not finite, `m` is outside [-1, 1] or the anisotropy outside [0, 0.4]
+*/
 IMPBFFEXPORT double nps_direct_transfer_anisotropy(
         const NPSDirectDye& dye1, const NPSDirectDye& dye2);
 
@@ -137,66 +176,94 @@ struct IMPBFFEXPORT NPSMeasurement {
 };
 IMP_VALUES(NPSMeasurement, NPSMeasurements);
 
-//! One Fast-NPS configuration row is \f$[x, y, z, m, \varphi]\f$ with the
-//! NPS convention \f$m=-\cos\theta\f$; dye indices address these rows.
+//! The row of a 625-row efficiency table that belongs to the orientations of two dyes.
+/*!
+    Each dye gets an azimuth slot \f$a = \lfloor 5\varphi/3.142 \rfloor\f$
+    and a polar slot \f$p = \lfloor 2.5\,(1 - m) \rfloor\f$, both limited to
+    the range 0 to 4. The row is
+    \f[ 125\,a_1 + 25\,p_1 + 5\,a_2 + p_2 \f]
+    This is the row layout of #IMP::bff::nps_convolved_efficiency_table for
+    two dyes on the orientation grid. It follows the tables of Fast-NPS.
 
-//! Fast-NPS's two-dye orientation-grid row for distance-convolved
-//! non-iso pairs (logLikelihood.cpp line 175): a 625-entry table indexed
-//! by two 5x5 grids over azimuth and polar angle. Slots that would leave
-//! the table (azimuth at \f$\pi\f$ with the reference's 3.142 constant,
-//! polar angle at the poles) clamp to the edge, where the reference
-//! indexes out of bounds.
-//! \throws IMP::ValueException when an angle is non-finite or \f$m\f$
-//!     leaves [-1, 1].
+    \param[in] m1 \f$m = -\cos\theta\f$ of dye 1 with its polar angle
+               \f$\theta\f$, in [-1, 1]
+    \param[in] phi1 azimuth \f$\varphi\f$ of dye 1, rad. A value below 0
+               gives slot 0, a value of 3.142 or more slot 4.
+    \param[in] m2 \f$m\f$ of dye 2
+    \param[in] phi2 azimuth of dye 2, rad
+    \return the row index, 0 to 624
+    \throw ValueException when `m1` or `m2` is not finite or outside [-1, 1], or an azimuth is not finite
+*/
 IMPBFFEXPORT int nps_orientation_row_index(
         double m1, double phi1, double m2, double phi2);
 
-//! Fast-NPS's single-dye orientation-grid row for mixed iso/non-iso
-//! pairs (logLikelihood.cpp line 186): a 25-entry table, clamped as in
-//! nps_orientation_row_index().
+//! The row of a 25-row efficiency table that belongs to the orientation of one dye.
+/*!
+    The dye gets an azimuth slot \f$a = \lfloor 5\varphi/3.142 \rfloor\f$
+    and a polar slot \f$p = \lfloor 2.5\,(1 - m) \rfloor\f$, both limited to
+    the range 0 to 4. The row is \f$5\,a + p\f$. This is the row layout of
+    #IMP::bff::nps_convolved_efficiency_table for one dye on the orientation
+    grid and one dye that is averaged over all orientations.
+
+    \param[in] m \f$m = -\cos\theta\f$ of the dye with its polar angle
+               \f$\theta\f$, in [-1, 1]
+    \param[in] phi azimuth \f$\varphi\f$ of the dye, rad. A value below 0
+               gives slot 0, a value of 3.142 or more slot 4.
+    \return the row index, 0 to 24
+    \throw ValueException when `m` is not finite or outside [-1, 1], or `phi` is not finite
+*/
 IMPBFFEXPORT int nps_single_orientation_row_index(double m, double phi);
 
-//! Build a distance-convolved efficiency table from two label clouds.
+//! A table of polynomial coefficients for the FRET efficiency of two labels as a function of their distance.
 /*!
-    The concept is Fast-NPS's modelMCSimulation: for each orientation slot of
-    the table layout below, average the transfer efficiency over the two
-    labels' position distributions at each mean separation 1..150 A, then
-    summarize each 150-point curve by 12 power-basis coefficients — the rows
-    nps_network_fret_efficiency() consumes. The implementation differs from
-    the original on purpose:
+    The dye of each label is spread over a cloud of positions. For each
+    distance \f$d\f$ = 1, 2, ..., 150 Angstrom cloud 2 is moved by \f$d\f$
+    along +x and the efficiency is averaged over random pairs \f$s\f$ of
+    points \f$\vec p_{1,s}\f$, \f$\vec p_{2,s}\f$ of the two clouds,
+    \f[ \langle E \rangle(d) = \frac{1}{\sum_s w_s} \sum_s w_s
+        \frac{1.5\,\kappa_s^2 R_{iso}^6}{1.5\,\kappa_s^2 R_{iso}^6 + r_s^6},
+        \quad r_s = |\vec p_{1,s} - \vec p_{2,s} - d\,\hat x| \f]
+    with the product \f$w_s\f$ of the two point weights. A polynomial of
+    degree 11 in \f$d\f$ is fitted to the 150 values. A row of the table
+    holds its coefficients \f$c_0, ..., c_{11}\f$, as
+    #IMP::bff::nps_convolved_efficiency takes them. The clouds are not
+    centred: give the coordinates of each cloud relative to its mean
+    position.
 
-    - the position average is taken over the caller's clouds (an accessible
-      volume, a rotamer library, anything that is a States cloud), not a
-      rejection-sampled sphere of hardcoded 20 A radius;
-    - pair draws are shared across all distances and slots (sample once,
-      reuse), instead of re-sampling per bin;
-    - the fit solves the least-squares system in the scaled variable
-      u = dist / 150 (condition number ~1e3, not the raw-power Vandermonde's
-      ~1e20) and rescales the solved coefficients back to the power basis,
-      so the table layout and the evaluator's Horner evaluation stay
-      exactly as committed;
-    - the orientation cosine uses the sampled separation, not the mean one
-      (the reference divides by the mean distance, biasing cTh).
+    `dep1` and `dep2` select the layout of the table. The value 1 averages a
+    dye over all orientations. A value \f$q\f$ below 1 puts the dye on a grid
+    of 25 orientations (5 azimuth times 5 polar slots) and is its
+    depolarization factor. The orientation factor is
 
-    dep arguments are the dyes' depolarization factors q; the non-iso slots
-    integrate the wobbling-in-cone orientation factor (2 - q)/3 + q cTh^2
-    with cTh from the sampled geometry, matching the committed direct branch.
+    - both dyes averaged (1 row): \f$\kappa^2 = 2/3\f$
+    - one dye on the grid (25 rows,
+      #IMP::bff::nps_single_orientation_row_index):
+      \f$\kappa^2 = (2 - q)/3 + q \cos^2\beta\f$
+    - both dyes on the grid (625 rows, #IMP::bff::nps_orientation_row_index):
+      \f$\kappa^2 = q_1 q_2 (\cos\delta - 3\cos\beta_1\cos\beta_2)^2
+      + (2 - q_1 - q_2)/3 + q_1 (1 - q_2)\cos^2\beta_1
+      + q_2 (1 - q_1)\cos^2\beta_2\f$
 
-    \param[in] cloud1, cloud2 flat (n, 4) clouds — x, y, z, weight per point
-    \param[in] dep1,dep2 table-layout selectors: 1.0 selects isotropic
-               averaging for that dye (one row when both are 1.0);
-               a value < 1 places it on the 25-slot orientation grid.
-               In contrast, physical NPSNetworkDye.dep = 1 is the rigid
-               direct-FRET limit and dep = 0 is fully depolarized. These
-               table-generator arguments must not be used to infer the
-               physical meaning of an evaluator dye's iso flag.
-    \param[in] r_iso6 the isotropic Forster distance to the sixth power, A^6
-    \param[in] n_samples pair draws per slot evaluation (shared across the
-               table); 0 selects the default (60000)
-    \param[in] seed RNG seed for the shared pair draws; a fixed seed makes
-               tables reproducible
-    \return the coefficient table: 1, 25 or 625 rows of 12 coefficients,
-            indexed by the same layout functions the evaluator uses
+    with the angle \f$\beta\f$ between the dye axis of a slot and the line
+    between the two points and the angle \f$\delta\f$ between the two axes.
+    The value 1 is a switch here. It is not the value `dep = 1` of a rigid
+    dye in `NPSNetworkDye`.
+
+    \param[in] cloud1 points of label 1: flat sequence of x, y, z (Angstrom)
+               and weight per point, length `4 * n`
+    \param[in] cloud2 points of label 2, same form
+    \param[in] dep1 1 or the depolarization factor of dye 1, in [0, 1]
+    \param[in] dep2 1 or the depolarization factor of dye 2, in [0, 1]
+    \param[in] r_iso6 sixth power of the Forster radius for
+               \f$\kappa^2 = 2/3\f$, Angstrom^6
+    \param[in] n_samples number of random pairs. They are drawn once and
+               used for all distances and rows. 0 (default) or less uses
+               200000 for 1 row, 40000 for 25 rows and 8000 for 625 rows.
+    \param[in] seed seed of the random numbers. The same seed gives the same
+               table. Default 0.
+    \return the table: 1, 25 or 625 rows of 12 coefficients
+    \throw ValueException when a cloud is empty or its length is not a multiple of 4, or the drawn pairs have no weight above 0
+    \throw ValueException when `dep1` or `dep2` is outside [0, 1] or `r_iso6` is not larger than 0
 */
 IMPBFFEXPORT std::vector<std::vector<double> > nps_convolved_efficiency_table(
         const std::vector<double>& cloud1,
@@ -204,32 +271,57 @@ IMPBFFEXPORT std::vector<std::vector<double> > nps_convolved_efficiency_table(
         double dep1, double dep2, double r_iso6,
         int n_samples = 0, int seed = 0);
 
-//! Evaluate one Fast-NPS distance-convolution polynomial at a separation.
-/*! Horner evaluation of the 12 coefficients
-    \f$E(d)=\sum_{k=0}^{11} c_k d^k\f$, exactly the polynomial Fast-NPS
-    repeats five times across its regimes. Separations beyond the 150
-    \f$\text{\AA}\f$ compatibility cutoff return exactly 0.
-    \throws IMP::ValueException when the distance is non-finite, or the
-        row does not hold exactly 12 finite coefficients. */
+//! The FRET efficiency at a distance from one row of an efficiency table.
+/*!
+    Evaluates the polynomial
+    \f[ E(d) = \sum_{k=0}^{11} c_k d^k \f]
+    for the distance \f$d\f$ in Angstrom. The coefficients are one row of
+    #IMP::bff::nps_convolved_efficiency_table.
+
+    \param[in] distance distance \f$d\f$ between the mean positions of the
+               two dyes, Angstrom
+    \param[in] coefficients the 12 coefficients \f$c_0, ..., c_{11}\f$
+    \return the FRET efficiency. 0 when the distance is larger than 150
+            Angstrom.
+    \throw ValueException when the distance is not finite
+    \throw ValueException when there are not 12 coefficients or one is not finite
+*/
 IMPBFFEXPORT double nps_convolved_efficiency(
         double distance, const std::vector<double>& coefficients);
 
-//! Network-oriented FRET efficiency for one dye pair of a configuration.
-/*! Dynamic-regime forward model of Fast-NPS's logLikelihood.cpp: the
-    non-distance-convolved branch evaluates the committed
-    wobbling_kappa2() orientation factor on the dye basis vectors (pinned
-    algebraically identical to Fast-NPS's dep-factor closed form), the
-    distance-convolved branches evaluate nps_convolved_efficiency() on
-    the row the dye models select. Separations beyond the 150
-    \f$\text{\AA}\f$ cutoff return exactly 0.
-    \param[in] config rows \f$[x, y, z, m, \varphi]\f$, one per dye
-    \param[in] dyes per-dye metadata, addressed by the same indices
-    \param[in] dye1,dye2 indices into both arrays
-    \param[in] r_iso6 isotropic Förster radius to the sixth power
-    \param[in] eff_conv_coeff coefficient table for the convolved
-        branches; unused (may be empty) for the direct branch
-    \throws IMP::ValueException on any invalid dye state, index, radius,
-        or a convolved regime without a usable coefficient row. */
+//! The FRET efficiency of one dye pair of a network of dyes.
+/*!
+    Takes the positions and orientations of the two dyes from `config` and
+    their model from `dyes`. With `dist_conv` unset for both dyes the result
+    is #IMP::bff::nps_direct_fret_efficiency with the steady-state
+    anisotropy \f$0.4\,dep^2\f$ of each dye and the Forster radius
+    `r_iso6^(1/6)`. With `dist_conv` set for one or both dyes the result is
+    #IMP::bff::nps_convolved_efficiency at the distance of the two
+    positions, with this row of `eff_conv_coeff`:
+
+    - both dyes `iso`: row 0
+    - no dye `iso`: row #IMP::bff::nps_orientation_row_index of the two
+      orientations
+    - one dye `iso`: row #IMP::bff::nps_single_orientation_row_index of the
+      other dye
+
+    \param[in] config one row `[x, y, z, m, phi]` per dye: position
+               (Angstrom), \f$m = -\cos\theta\f$ in [-1, 1] and azimuth (rad)
+    \param[in] dyes the model of each dye (`dep`, `iso`, `dist_conv`), in
+               the order of the rows of `config`
+    \param[in] dye1 index of the first dye
+    \param[in] dye2 index of the second dye
+    \param[in] r_iso6 sixth power of the Forster radius for
+               \f$\kappa^2 = 2/3\f$, Angstrom^6
+    \param[in] eff_conv_coeff table of coefficients, 12 per row, see
+               #IMP::bff::nps_convolved_efficiency_table. Not used (default:
+               empty) when no dye has `dist_conv` set.
+    \return the FRET efficiency. 0 when the distance is larger than 150
+            Angstrom.
+    \throw ValueException when an index is outside `dyes` or `config`, a row of `config` has not 5 finite values or `m` is outside [-1, 1]
+    \throw ValueException when `dep` is outside [0, 1] or `r_iso6` is not larger than 0
+    \throw ValueException when the table has no row for the pair, or both dyes are at the same position and no dye has `dist_conv` set
+*/
 IMPBFFEXPORT double nps_network_fret_efficiency(
         const std::vector<std::vector<double>>& config,
         const NPSNetworkDyes& dyes,
@@ -237,23 +329,55 @@ IMPBFFEXPORT double nps_network_fret_efficiency(
         const std::vector<std::vector<double>>& eff_conv_coeff
             = std::vector<std::vector<double>>());
 
-//! Network transfer anisotropy for one dye pair of a configuration.
-/*! \f$\hat r_T=(\delta_1\delta_2/5)(3\cos^2\theta_{12}-1)\f$ via the
-    committed nps_direct_transfer_anisotropy() leaf (dep equals its
-    \f$q=\sqrt{r_{\rm avg}/0.4}\f$ by definition), so no formula is
-    duplicated.
-    \throws IMP::ValueException on any invalid dye state or index. */
+//! The transfer anisotropy of one dye pair of a network of dyes.
+/*!
+    Computes
+    \f[ r_T = \frac{dep_1\,dep_2}{5}\,(3\cos^2\delta - 1) \f]
+    with the depolarization factors `dep` of the two dyes and the angle
+    \f$\delta\f$ between their axes. The axis of a dye is
+    \f$(\sin\theta\cos\varphi, \sin\theta\sin\varphi, \cos\theta)\f$ with
+    \f$\cos\theta = -m\f$. It is #IMP::bff::nps_direct_transfer_anisotropy
+    with the steady-state anisotropy \f$0.4\,dep^2\f$ of each dye.
+
+    \param[in] config one row `[x, y, z, m, phi]` per dye: position
+               (Angstrom), \f$m = -\cos\theta\f$ in [-1, 1] and azimuth (rad)
+    \param[in] dyes the model of each dye, in the order of the rows of
+               `config`; `dep` is used
+    \param[in] dye1 index of the first dye
+    \param[in] dye2 index of the second dye
+    \return the transfer anisotropy, between -0.2 and 0.4
+    \throw ValueException when an index is outside `dyes` or `config`, a row of `config` has not 5 finite values or `m` is outside [-1, 1]
+    \throw ValueException when `dep` is outside [0, 1]
+*/
 IMPBFFEXPORT double nps_network_transfer_anisotropy(
         const std::vector<std::vector<double>>& config,
         const NPSNetworkDyes& dyes, int dye1, int dye2);
 
-//! Fast-NPS multi-measurement log likelihood of one dye configuration.
-/*! Accumulates the normalized Gaussian log density of every active
-    observable over all measurements (logLikelihood.cpp lines 197-228)
-    through the committed normal_log_density(); a measurement may carry
-    FRET, transfer anisotropy, or both. This is the likelihood core the
-    Fast-NPS sampler maximizes; sampling itself stays IMP's.
-    \throws IMP::ValueException on any invalid state, index, or error. */
+//! The log likelihood of the measurements of a network of dyes for given dye positions and orientations.
+/*!
+    Adds up, over all measurements, the log of a normal density for each
+    active observable:
+    \f[ \ln L = \sum_{FRET} \ln N(E_{obs}; \hat E, \sigma_E)
+        + \sum_{TA} \ln N(r_{obs}; \hat r_T, \sigma_r), \quad
+        \ln N(x; \mu, \sigma) = -\frac{(x - \mu)^2}{2\sigma^2} - \ln\sigma
+        - \tfrac{1}{2}\ln 2\pi \f]
+    The model efficiency \f$\hat E\f$ is
+    #IMP::bff::nps_network_fret_efficiency with `r_iso6` and
+    `eff_conv_coeff` of the measurement, the model anisotropy
+    \f$\hat r_T\f$ is #IMP::bff::nps_network_transfer_anisotropy. A
+    measurement with `fret_active` adds the first term (`e_avg`, `e_err`),
+    one with `ta_active` the second (`r_t_avg`, `r_t_err`).
+
+    \param[in] config one row `[x, y, z, m, phi]` per dye: position
+               (Angstrom), \f$m = -\cos\theta\f$ in [-1, 1] and azimuth (rad)
+    \param[in] dyes the model of each dye, in the order of the rows of
+               `config`
+    \param[in] measurements the measurements; `dye1` and `dye2` of each are
+               indices into `dyes`
+    \return the log likelihood. 0 when no observable is active.
+    \throw ValueException when a measured value or error is not finite, an error or `r_iso6` is not larger than 0
+    \throw ValueException when a dye index, a row of `config` or a dye model is not valid, as in #IMP::bff::nps_network_fret_efficiency
+*/
 IMPBFFEXPORT double nps_network_log_likelihood(
         const std::vector<std::vector<double>>& config,
         const NPSNetworkDyes& dyes,
@@ -272,52 +396,81 @@ IMPBFFEXPORT double nps_network_chi2(
         const NPSNetworkDyes& dyes,
         const NPSMeasurements& measurements);
 
-//! BFF's legacy scalar KDE bandwidth for a weighted 3D label cloud.
-/*! Weighted RMS Euclidean spread about the weighted mean times
-    \f$n^{-1/5}\f$ for \f$n\f$ cloud points. This exponent is the current
-    BFF implementation convention; it is **not** isotropic 3D Scott
-    scaling (\f$n^{-1/7}\f$). Changing it alters position priors and must
-    be validated separately. Weights are read from the cloud, never
-    normalised in place.
-    \throws IMP::ValueException when the cloud is not a flat (n, 4)
-        x/y/z/weight array, carries non-finite entries, or has no
-        positive weight. */
+//! The width of the Gaussian kernels that turn a cloud of weighted points into a smooth density.
+/*!
+    Computes
+    \f[ h = n^{-1/5} \sqrt{\frac{\sum_i w_i\,|\vec x_i - \bar x|^2}{\sum_i w_i}} \f]
+    for the \f$n\f$ points \f$\vec x_i\f$ of the cloud with the weights
+    \f$w_i\f$ and the weighted mean position \f$\bar x\f$. The exponent is
+    -1/5; Scott's rule for three dimensions has -1/7.
+    #IMP::bff::nps_cloud_log_prior uses this width.
+
+    \param[in] cloud flat sequence of x, y, z (Angstrom) and weight per
+               point, length `4 * n`
+    \return the kernel width \f$h\f$, Angstrom
+    \throw ValueException when the cloud is empty or its length is not a multiple of 4
+    \throw ValueException when a value is not finite, a weight is negative, no weight is above 0, or all points with weight are at one position
+*/
 IMPBFFEXPORT double nps_cloud_bandwidth(
         const std::vector<double>& cloud);
 
-//! Log prior density of a dye position under a weighted label cloud.
-/*! The weighted Gaussian kernel density estimate of the cloud,
-    \f$\log p(x)=\log\sum_i w_i\,\phi_h(x-x_i)\f$ with the Scott bandwidth
-    of nps_cloud_bandwidth() and \f$\sum_i w_i\f$ normalised to 1 — the
-    smooth prior Fast-NPS's box-grid membership only approximates. It is
-    finite everywhere (the widest kernel wins in the far tails) and
-    translation-covariant with the cloud.
-    \throws IMP::ValueException on a malformed cloud or a non-finite
-        query position. */
+//! The log of the probability density of a position for a cloud of weighted points.
+/*!
+    The density is a sum of Gaussian kernels, one on each point of the
+    cloud:
+    \f[ \ln p(\vec x) = \ln \left[ \frac{1}{\sum_i w_i} \sum_i w_i\,
+        (2\pi h^2)^{-3/2} \exp\left(-\frac{|\vec x - \vec x_i|^2}{2h^2}\right) \right] \f]
+    with the points \f$\vec x_i\f$, their weights \f$w_i\f$ and the kernel
+    width \f$h\f$ of #IMP::bff::nps_cloud_bandwidth. Use it as the prior of a
+    dye position when the cloud is the accessible volume of the label.
+
+    \param[in] cloud flat sequence of x, y, z (Angstrom) and weight per
+               point, length `4 * n`
+    \param[in] x x coordinate of the position, Angstrom
+    \param[in] y y coordinate of the position, Angstrom
+    \param[in] z z coordinate of the position, Angstrom
+    \return the log density; the density is in 1/Angstrom^3
+    \throw ValueException when the position is not finite
+    \throw ValueException when the cloud is not valid, as in #IMP::bff::nps_cloud_bandwidth
+*/
 IMPBFFEXPORT double nps_cloud_log_prior(
         const std::vector<double>& cloud,
         double x, double y, double z);
 
-//! Seed one Fast-NPS configuration row [x, y, z, m, phi] from a cloud.
-/*! The position is the committed points_weighted_mean() of the cloud and
-    the angles are the isotropic seed m = 0, phi = 0; the row feeds
-    nps_network_fret_efficiency() and its siblings directly.
-    \throws IMP::ValueException when the cloud is malformed. */
+//! A start row `[x, y, z, m, phi]` for a dye from a cloud of weighted points.
+/*!
+    The position is the weighted mean of the points of the cloud,
+    \f$\bar x = \sum_i w_i \vec x_i / \sum_i w_i\f$. The orientation is
+    `m = 0` and `phi = 0`. The row has the form that
+    #IMP::bff::nps_network_fret_efficiency takes in `config`.
+
+    \param[in] cloud flat sequence of x, y, z (Angstrom) and weight per
+               point, length `4 * n`
+    \return five values `[x, y, z, m, phi]`: position in Angstrom, `m` and
+            `phi` 0
+    \throw ValueException when the cloud is empty, its length is not a multiple of 4, a value is not finite, a weight is negative or no weight is above 0
+*/
 IMPBFFEXPORT std::vector<double> nps_config_from_cloud(
         const std::vector<double>& cloud);
 
-//! The cloud position prior as a score: \f$-\lambda \log p_{\rm cloud}(x)\f$.
+//! The prior of a dye position for a cloud of weighted points, as a score to minimize.
 /*!
-    The prior term of one label site for a sampler that minimises scores:
-    nps_cloud_log_prior() scaled by \f$\lambda>0\f$ (1 by default) and negated.
-    An unscorable position (non-finite coordinates, or a density that
-    underflows) scores +infinity rather than throwing, so a sampler can
-    always reject the move.
+    Computes
+    \f[ S = -\lambda \ln p(\vec x) \f]
+    with the log density \f$\ln p\f$ of #IMP::bff::nps_cloud_log_prior and
+    the scale \f$\lambda\f$. A position that is not finite gives +infinity
+    and no exception, so a sampler can reject the move.
 
-    This replaces `NPSCloudPositionPriorRestraint`: the prior needs a
-    position, not an `IMP::Model`, and the core builds without IMP.
-    \throws IMP::ValueException when the cloud is malformed or the scale
-        is not finite and strictly positive.
+    \param[in] cloud flat sequence of x, y, z (Angstrom) and weight per
+               point, length `4 * n`
+    \param[in] x x coordinate of the position, Angstrom
+    \param[in] y y coordinate of the position, Angstrom
+    \param[in] z z coordinate of the position, Angstrom
+    \param[in] scale the factor \f$\lambda\f$, larger than 0. Default 1.
+    \return the score. +infinity when the position or the log density is
+            not finite.
+    \throw ValueException when `scale` is not finite or not larger than 0
+    \throw ValueException when the cloud is not valid, as in #IMP::bff::nps_cloud_bandwidth
 */
 IMPBFFEXPORT double nps_cloud_prior_score(
         const std::vector<double>& cloud,
@@ -386,24 +539,38 @@ public:
     virtual void evaluate() override;
 };
 
-//! Cross-entropy of a recorded chain: \f$-\langle\log p\rangle\f$.
-/*! Fast-NPS's sampler figure of merit. With MCMCSampler's records the
-    log posterior is \f$-0.5\,\chi^2 + \ln\pi\f$ (log-likelihood mode:
-    the likelihood part alone is \f$-0.5\,\chi^2\f$ exactly), so the
-    tracker needs only the two recorded vectors — no new estimator, just
-    the definition stated once. Unscorable states (\f$\chi^2=\infty\f$)
-    are skipped, not averaged as infinities.
-    \throws IMP::ValueException when the vectors differ in length, are
-        empty, or hold no finite state. */
+//! The cross-entropy of a sampled chain: the mean of minus the log posterior over its states.
+/*!
+    Computes
+    \f[ H = -\frac{1}{N} \sum_{i=1}^{N} \left(-\tfrac{1}{2}\chi^2_i + \ln \pi_i\right) \f]
+    over the \f$N\f$ states for which both \f$\chi^2_i\f$ and the log prior
+    \f$\ln \pi_i\f$ are finite. States with a value that is not finite are
+    left out. The two inputs are the records of a sampler, e.g. of
+    #IMP::bff::MCMCSampler.
+
+    \param[in] chi2 \f$\chi^2\f$ of each state (minus two times the log
+               likelihood)
+    \param[in] ln_prior log prior of each state, same length
+    \return the cross-entropy \f$H\f$
+    \throw ValueException when the two inputs differ in length or are empty, or no state is finite
+*/
 IMPBFFEXPORT double nps_cross_entropy(
         const std::vector<double>& chi2,
         const std::vector<double>& ln_prior);
 
-//! Monte-Carlo standard error of each coordinate's posterior mean.
-/*! One value per parameter through the committed mcse_mean() of
-    SamplerDiagnostics.h (Vehtari et al. 2021) on the recorded rows —
-    no new estimator.
-    \throws IMP::ValueException on an empty chain. */
+//! The Monte Carlo standard error of the mean of each parameter of a sampled chain.
+/*!
+    For each column of the chain it computes
+    \f[ \mathrm{MCSE} = s / \sqrt{N_{eff}} \f]
+    with the standard deviation \f$s\f$ of the column (divisor \f$N - 1\f$)
+    and the effective sample size \f$N_{eff}\f$ of its mean
+    (#IMP::bff::mcse_mean, with the chain split in two halves).
+
+    \param[in] chain the chain: one row per state, one column per parameter
+    \return one standard error per parameter, in the unit of the parameter.
+            NaN for a chain with fewer than 4 states.
+    \throw ValueException when the chain is empty or its rows differ in length
+*/
 IMPBFFEXPORT std::vector<double> nps_mean_mcse(
         const std::vector<std::vector<double>>& chain);
 
@@ -427,20 +594,31 @@ IMPBFFEXPORT double nps_isotropic_direct_efficiency(
         const std::vector<double>& donor, const std::vector<double>& acceptor,
         double log_r_iso);
 
-//! The direct-FRET likelihood term: \f$-\log N(E_{\rm obs}\mid\hat E_{\rm iso}+b_E,\sigma_E)\f$.
+//! The score of a measured FRET efficiency for two dye positions: minus the log of a normal density.
 /*!
-    nps_isotropic_direct_efficiency() plus the additive efficiency bias
-    \f$b_E\f$, scored against a calibrated observation with a fixed
-    \f$\sigma_E\f$. Every reachable state has a score: unscorable input maps
-    to +infinity, never a throw, so a sampler can reject it and roll back.
-    The positions, \f$b_E\f$ and \f$\eta_R\f$ are whatever the sampler
-    holds -- graph ports under MCMCSampler, say -- not particles.
+    Computes
+    \f[ S = \frac{(E_{obs} - \hat E - b)^2}{2\sigma^2} + \ln\sigma
+        + \tfrac{1}{2}\ln 2\pi, \quad
+        \hat E = \frac{1}{1 + (r/R_{iso})^6} \f]
+    with the distance \f$r\f$ between the two positions, the Forster radius
+    \f$R_{iso} = \exp(\eta_R)\f$ Angstrom for \f$\kappa^2 = 2/3\f$
+    (`log_r_iso` is \f$\eta_R\f$) and the offset \f$b\f$ of the efficiency.
+    \f$\hat E\f$ is #IMP::bff::nps_isotropic_direct_efficiency: 0 for
+    \f$r\f$ above 150 Angstrom, 1 for \f$r = 0\f$. A state that cannot be
+    scored gives +infinity and no exception, so a sampler can reject it.
 
-    This replaces `NPSIsotropicFRETEfficiencyRestraint`, which read the same
-    values from an `IMP::Model`; the core builds without IMP.
-    \throws IMP::ValueException when a position does not have three
-        coordinates, the observation is not finite, or \f$\sigma_E\f$ is not
-        finite and strictly positive.
+    \param[in] donor position of the donor dye, three coordinates, Angstrom
+    \param[in] acceptor position of the acceptor dye, three coordinates,
+               Angstrom
+    \param[in] bias offset \f$b\f$ that is added to the model efficiency
+    \param[in] log_r_iso natural log of the Forster radius in Angstrom
+    \param[in] observed_efficiency the measured efficiency \f$E_{obs}\f$
+    \param[in] sigma standard deviation \f$\sigma\f$ of the measured
+               efficiency, larger than 0
+    \return the score \f$S\f$. +infinity when a coordinate, `bias` or
+            `log_r_iso` is not finite.
+    \throw ValueException when a position has not three coordinates
+    \throw ValueException when `observed_efficiency` is not finite, or `sigma` is not finite or not larger than 0
 */
 IMPBFFEXPORT double nps_isotropic_direct_score(
         const std::vector<double>& donor, const std::vector<double>& acceptor,

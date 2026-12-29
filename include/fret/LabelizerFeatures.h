@@ -109,32 +109,27 @@ struct IMPBFFEXPORT LabelizerStructure {
 //! The twenty standard amino acids, three-letter, uppercase.
 IMPBFFEXPORT const std::vector<std::string>& labelizer_standard_residues();
 
-//! Read a structure and group it into residues.
-/*!
-    Reads through #IMP::bff::read_pdb_records, so the parse and its cache are
-    shared with the AV builder. A residue is a chain, a number and an
-    insertion code: `52`, `52A` and `52B` are three residues (they were one,
-    holding the atoms of all three, before 2026-12-20).
+//! Reads a PDB file into a #IMP::bff::LabelizerStructure: flat atom arrays grouped into residues.
+/*! A residue is a chain, a residue number and an insertion code: `52`,
+    `52A` and `52B` are three residues. Each residue lists its atoms and the
+    indices of its N, CA, C, O and CB atoms (-1 when the atom is absent). Per
+    atom the structure holds the coordinates in Angstrom, the van der Waals
+    radius, the B-factor, the atom name and the radius for the
+    solvent-excluded surface. With `protein_only` the atoms of all other
+    residues (ligands, ions, nucleic acids, modified residues, waters) are
+    stored as environment (`environment_xyz`, `environment_radius`,
+    `environment_comp_id`) and are no residues. In a file with several
+    models a new model starts where the first atom of the file appears
+    again.
 
-    \param[in] pdb_path the structure
-    \param[in] protein_only keep only the residues named by
-               #labelizer_standard_residues. This is how the reference's
-               `remove_hetatoms` (`pdbhelper.py:16`, which detaches every
-               residue whose hetflag is not blank) is reproduced: the record
-               type is not carried on a #IMP::bff::PDBAtomRecord, and for a
-               protein the two tests differ only on modified residues such as
-               MSE, which the reference also drops.
-    \param[in] model for a multi-model file, which model to take. The reference
-               takes `structure[0]` unconditionally (`pdbhelper.py:35`).
-
-    The atoms \p protein_only leaves out -- ligands, ions, nucleic acids,
-    modified residues, waters -- become the structure's environment
-    (#LabelizerStructure::environment_xyz, with MSMS's radii), which the
-    solvent-excluded depth (#LABELIZER_DEPTH_SES) counts as part of the
-    surface; every atom gets its MSMS radius (#LabelizerStructure::ses_radius).
-    Nothing else reads them, so the default scores are unchanged.
-    \return the grouped structure
-    \throw IOException when the file has no coordinates
+    \param[in] pdb_path PDB file
+    \param[in] protein_only true (default): only the twenty standard amino
+               acids are residues; false: every residue of the file is a
+               residue and the environment stays empty
+    \param[in] model index of the model to read, counted from 0 (default 0)
+    \return the structure, with the residues in file order
+    \throw IMP::IOException when the file cannot be opened or has no coordinates
+    \throw IMP::ValueException when the file has no model with this index
 */
 IMPBFFEXPORT LabelizerStructure labelizer_read_structure(const std::string& pdb_path,
                                            bool protein_only = true,
@@ -255,20 +250,22 @@ IMPBFFEXPORT std::vector<LabelizerPolymerResidue> labelizer_polymer_residues(
 IMPBFFEXPORT void labelizer_cbeta_position(const LabelizerStructure& s, int residue,
                                     double** out_view, int* n_out_view);
 
-//! Half-sphere exposure about Cbeta, the `(up, down)` neighbour counts.
-/*!
-    For each residue the CA-CB direction splits a sphere of the given radius in
-    two; `up` counts the CA atoms of other residues on the side the side chain
-    points to, `down` the rest. It is a cheap burial measure that needs no
-    surface, which is why the reference offers it as an alternative to MSMS
-    (`solvent_exposure.py:141`, `Bio.PDB.HSExposure.HSExposureCB`).
+//! Gives the half-sphere exposure of every residue: the numbers of neighbours on the side-chain side and on the other side.
+/*! For residue \f$ i \f$ the neighbours are the CA atoms of all other
+    residues closer than `radius` to its CA atom. With the vector
+    \f$ d \f$ from the CA of residue \f$ i \f$ to the CA of a neighbour and
+    the direction \f$ u \f$ from CA to CB, a neighbour counts as `up` when
+    \f$ d \cdot u > 0 \f$ and as `down` otherwise. A residue without CB (a
+    glycine) takes the CB built from N, CA and C
+    (#IMP::bff::labelizer_cbeta_position). Many `up` neighbours mean a
+    buried side chain.
 
-    \param[in] s the structure
-    \param[in] radius sphere radius in Angstrom; the reference uses 13.0 for
-               the tryptophan and charge terms and 10/13/16 for the `I_SE*`
-               solvent-exposure tables
-    \param[out] out_view,n_out_view `2 * n_residues` values, up then down for
-                each residue in `s.residues` order
+    \param[in] s structure, as read by #IMP::bff::labelizer_read_structure
+    \param[in] radius radius of the sphere around CA, Angstrom
+    \return flat array of length 2 * n_residues: `up` and `down` of residue
+            0, then of residue 1, and so on, in the order of `s.residues`.
+            A residue without CA, or without CB and without the atoms to
+            build one, has 0 and 0.
 */
 IMPBFFEXPORT void labelizer_half_sphere_exposure(const LabelizerStructure& s, double radius,
                                           double** out_view, int* n_out_view);
@@ -415,44 +412,43 @@ IMPBFFEXPORT void labelizer_residue_sasa(const LabelizerStructure& s,
                                   double probe_radius, int n_sphere_points,
                                   double** out_view, int* n_out_view);
 
-//! Relative solvent accessibility per residue, a fraction.
-/*!
-    #labelizer_residue_sasa divided by the residue's maximum. A residue type absent
-    from the scale yields a negative value, which the caller must treat as
-    "not computed" rather than as zero exposure.
+//! Gives the relative solvent accessibility of every residue.
+/*! \f[ RSA_i = A_i / A_{max}(\mathrm{type}_i) \f]
+    \f$ A_i \f$ is the solvent-accessible surface area of residue \f$ i \f$
+    in the structure (#IMP::bff::labelizer_residue_sasa) and
+    \f$ A_{max} \f$ the largest area of its residue type in the chosen
+    scale (#IMP::bff::labelizer_max_asa), both in Angstrom squared.
 
-    \param[in] s the structure
-    \param[in] scale which maximum-accessibility table
-    \param[in] probe_radius,n_sphere_points passed to #labelizer_residue_sasa
-    \param[out] out_view,n_out_view one fraction per residue
+    \param[in] s structure, as read by #IMP::bff::labelizer_read_structure
+    \param[in] scale table of the largest areas: `LABELIZER_MAXASA_WILKE`,
+               `LABELIZER_MAXASA_SANDER` or `LABELIZER_MAXASA_MILLER`
+    \param[in] probe_radius radius of the solvent probe, Angstrom
+    \param[in] n_sphere_points number of test points per atom sphere
+    \return array with one fraction per residue in the order of
+            `s.residues`; values above 1 are possible; -1 for a residue type
+            that the scale does not hold
 */
 IMPBFFEXPORT void labelizer_relative_solvent_accessibility(
         const LabelizerStructure& s, LabelizerMaxAsa scale, double probe_radius,
         int n_sphere_points, double** out_view, int* n_out_view);
 
-//! Mean distance from a residue's atoms to the solvent-excluded surface.
-/*!
-    The reference's default solvent-exposure term is MSMS residue depth
-    (`N_SE11_MEAN_SURFACE_DIST`, `solvent_exposure.py:157`), and MSMS does not
-    run on any machine this package is developed on. This computes the same
-    quantity from a numerically-built solvent-excluded surface: the probe
-    centre is rolled over the atoms on the golden-spiral point set
-    #IMP::bff::sphere_points, the points that no atom occludes are kept, and
-    each is pulled back onto the surface by one probe radius.
+//! Gives the depth of every residue: the mean distance of its atoms to the molecular surface.
+/*! The surface is a set of points. On every atom `n_sphere_points` points
+    are placed on the sphere of radius van der Waals radius plus
+    `probe_radius`. A point is kept when it lies inside no such sphere of
+    another atom, and is then moved along the radius onto the van der Waals
+    sphere of its atom. The depth of an atom is its distance to the nearest
+    surface point, and the depth of a residue is the mean over its atoms.
+    The surface has no reentrant part; #IMP::bff::labelizer_ses_depth
+    computes the depth to the full solvent-excluded surface.
 
-    It is *not* MSMS and is not claimed to be. What it is measured against is
-    the reference's own published output for 1DDB; the agreement is recorded in
-    `okf/validation/labelizer_ab.md`.
-
-    The SES itself (contact *and* reentrant parts, exterior only, with MSMS's
-    radii) is #IMP::bff::SolventExcludedSurface, which reproduces MSMS's
-    depth to 0.06 A rms (`okf/validation/ses_depth_msms.md`); this function is
-    kept as it is because the native score's pins are taken with it.
-
-    \param[in] s the structure
-    \param[in] probe_radius rolling-probe radius, Angstrom
-    \param[in] n_sphere_points points per atom used to build the surface
-    \param[out] out_view,n_out_view one depth per residue, Angstrom
+    \param[in] s structure, as read by #IMP::bff::labelizer_read_structure;
+               its atoms and `vdw` radii make the surface
+    \param[in] probe_radius radius of the solvent probe, Angstrom
+    \param[in] n_sphere_points number of points per atom sphere
+    \return array with one depth per residue in the order of `s.residues`,
+            Angstrom; 0 for a residue without atoms and for all residues
+            when the structure has no atoms or no surface point
 */
 IMPBFFEXPORT void labelizer_residue_depth(const LabelizerStructure& s, double probe_radius,
                                    int n_sphere_points, double** out_view,
@@ -506,30 +502,16 @@ IMPBFFEXPORT void labelizer_cbeta_depth(const LabelizerStructure& s, double prob
                                  int n_sphere_points, double** out_view,
                                  int* n_out_view);
 
-//! The whole protein's formal charge: net, positive and negative.
-/*!
-    A charged dye is not indifferent to the charge of what it is attached to,
-    and the reference computes this (`charge_environment.py:160`) — though
-    nothing there consumes it, so it is offered rather than used.
+//! Gives the formal charge of all residues of a structure: net, positive and negative.
+/*! Counts +1 for each ARG, LYS and HIS and -1 for each ASP and GLU; all
+    other residues count 0. Histidine counts as fully charged. Termini,
+    ligands and ions are not counted.
 
-    Formal charges only, from the same table the `ce` term counts with:
-    ARG, LYS and HIS `+1`, ASP and GLU `-1`, everything else zero. Histidine
-    counted as fully charged is the reference's choice and is wrong at
-    physiological pH, where it is mostly neutral; it is reproduced because the
-    charge environment term depends on it and the two must agree.
-
-    The reference also offers a variant reading a per-atom partial charge out
-    of the PDB **occupancy** column, for a PQR file loaded as a PDB. That is
-    not ported: `IMP::bff::PDBAtomRecord` does not carry occupancy, and reading
-    a charge out of a field that means "fraction of the site this atom
-    occupies" is the same category of abuse as the score-in-the-B-factor this
-    package's container exists to end. A caller wanting partial charges should
-    read a PQR as a PQR.
-
-    \param[in] s the structure
-    \param[out] out_view,n_out_view three values: net, positive, negative.
-                The negative total is reported as a negative number, so the
-                three sum as `net = positive + negative`.
+    \param[in] s structure, as read by #IMP::bff::labelizer_read_structure
+    \return array of three values in units of the elementary charge: the net
+            charge, the sum of the positive charges and the sum of the
+            negative charges (a negative number), so that net = positive +
+            negative
 */
 IMPBFFEXPORT void labelizer_global_charge(const LabelizerStructure& s, double** out_view,
                                    int* n_out_view);
@@ -538,26 +520,23 @@ IMPBFFEXPORT void labelizer_global_charge(const LabelizerStructure& s, double** 
 // Conservation, imported
 // ---------------------------------------------------------------------------
 
-//! A conservation grade per residue, keyed by #labelizer_residue_key.
-/*!
-    Nothing here computes conservation: an alignment and a rate estimate are a
-    different program, and the reference imports them too
-    (`conservation_score.py`, whose ConSurf call lives in the web backend, not
-    in the package). Both shapes the reference reads are supported.
+//! Reads a conservation score per residue from a ConSurf file.
+/*! Two file types are read. A file whose name ends in `.pdb` is a PDB file
+    with the score in the B-factor column: the value of the first ATOM
+    record of each residue is taken. Any other file is read as a ConSurf
+    `.grades` table: the first 15 lines are skipped, the third column names
+    the residue (`ALA123:A`, or `THR52A:A` with an insertion code) and the
+    fourth column is the normalised score (low values: conserved). Lines of
+    another form are skipped.
 
-    \param[in] path a ConSurf `.grades` table, or a PDB carrying the normalised
-               grade in the B-factor column
-    \param[in] blank_unscored for a PDB: a residue whose first ATOM record has
-               a blank B-factor has no grade. ConSurf writes blanks for the
-               residues it did not score, which otherwise read as 0.0, an
-               average grade. Off by default.
-    \return grade by residue key; an empty map when the file holds none. A
-            residue with an insertion code has its own grade (`"A52A"`): from a
-            PDB the B-factor of its first ATOM record, from a table the row
-            `THR52A:A`. Before 2026-12-20 `52`, `52A` and `52B` shared the key
-            `"A52"`, holding the first one's grade from a PDB and the last
-            one's from a table.
-    \throw IOException when the file cannot be read
+    \param[in] path `.grades` table or PDB file
+    \param[in] blank_unscored for a PDB file: true leaves out a residue
+               whose B-factor field is blank; false (default) reads a blank
+               field as 0
+    \return map from the residue key (#IMP::bff::labelizer_residue_key, for
+            example `A123` or `A52A`) to the score; empty when the file
+            holds no score
+    \throw IMP::IOException when the file cannot be opened
 */
 IMPBFFEXPORT std::map<std::string, double> labelizer_read_consurf(
         const std::string& path, bool blank_unscored = false);
@@ -622,12 +601,15 @@ IMPBFFEXPORT std::map<std::string, LabelizerConservation> labelizer_conservation
 IMPBFFEXPORT std::map<std::string, LabelizerConservation> labelizer_conservation_from_database(
         const LabelizerStructure& s, const ConsurfOptions& options = ConsurfOptions());
 
-//! The residue key the score tables and the reference CSVs are indexed by.
-/*! `"<chain><seq_id><insertion_code>"`, e.g. `"A123"`, or `"A52A"` for the
-    residue with insertion code `A` -- the reference's own convention
-    (`labeling_parameter.py:129`), kept so its output files can be compared
-    row for row, with the insertion code labelizer.org's keys carry since
-    2026-12-20. Without one the key is the reference's. */
+//! Gives the key that names a residue in the score maps: chain, residue number, insertion code.
+/*! The three parts are joined without separator: chain `A`, number 123
+    gives `A123`; with the insertion code `A`, residue 52 gives `A52A`.
+
+    \param[in] chain chain identifier
+    \param[in] seq_id residue number
+    \param[in] insertion_code insertion code; empty (default) for none
+    \return the key as text
+*/
 IMPBFFEXPORT std::string labelizer_residue_key(const std::string& chain, int seq_id,
                                                const std::string& insertion_code = "");
 

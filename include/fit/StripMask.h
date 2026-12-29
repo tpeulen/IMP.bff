@@ -99,9 +99,22 @@ IMPBFFEXPORT std::string site_strip_mask(
         const std::vector<std::string>& keep_atom_names,
         const std::string& insertion_code = "");
 
-//! The AV default strip for an attachment site, as an fps `strip_mask`.
-/*! The attachment residue's side chain minus the attachment atom; the backbone
-    stays. E.g. `chain A and resid 36 and not name N+CA+C+O+CB`. */
+//! Gives the selection text that removes the side chain of an attachment residue.
+/*! The mask selects every atom of the residue except the backbone atoms
+    N, CA, C, O and the attachment atom. It has the form
+    `chain A and resid 36 and not name N+CA+C+O+CB` and is read by
+    #IMP::bff::parse_strip_mask.
+
+    \param[in] chain chain identifier; with an empty chain the mask has no
+               chain term and matches the residue in every chain
+    \param[in] resseq residue number
+    \param[in] atom_name name of the attachment atom, which stays in the
+               structure; it is written in upper case, and an empty name or a
+               backbone name adds nothing
+    \param[in] insertion_code insertion code of the residue, appended to the
+               number (`resid 52A`); empty (default) for none
+    \return the mask as text
+*/
 IMPBFFEXPORT std::string default_strip_mask(const std::string& chain,
                                             int resseq,
                                             const std::string& atom_name,

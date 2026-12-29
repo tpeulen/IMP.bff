@@ -141,10 +141,22 @@ IMPBFFEXPORT std::string fps_rotamer_position_payload(
         int electrostatic = -1, const std::string& potential = "",
         const std::string& insertion_code = "");
 
-//! The `R1` entries describing existing ensembles, keyed as they are.
-/*! Each ensemble's own `params` -- the record of how it was screened -- fills
-    the temperature, the potential and the electrostatic flag, so a file
-    written from ensembles says how to reproduce them. */
+//! The fps.json position entries (`simulation_type` `R1`) of a set of rotamer ensembles.
+/*!
+    Makes one entry per ensemble with #IMP::bff::fps_rotamer_position_payload:
+    `chain_identifier`, `residue_seq_number`, `insertion_code` (when there is
+    one), `atom_name`, `simulation_type` and `rotamer_library` of the
+    ensemble. The parameters with which the ensemble was computed
+    (`get_params()`) give `dye_name`, `temperature` (K), `electrostatic` and
+    `potential`. A parameter that the ensemble does not hold leaves its key
+    out.
+
+    \param[in] ensembles the ensembles, keyed by the name of the position
+    \param[in] atom_name name of the attachment atom, written to every
+               entry. Default `CA`.
+    \return JSON text of an object `{position name: entry}`; `{}` for no
+            ensembles
+*/
 IMPBFFEXPORT std::string fps_rotamer_positions_payload(
         const std::map<std::string, ProbeRotamerEnsemble>& ensembles,
         const std::string& atom_name = "CA");
@@ -200,15 +212,27 @@ IMPBFFEXPORT std::map<std::string, ProbeRotamerEnsemble> fps_rotamer_ensembles(
         const ProbeRotamerSiteOptions& options = ProbeRotamerSiteOptions(),
         int frame_index = 0);
 
-//! Write (or merge into) an fps.json with rotamer (`R1`) positions.
+//! Write positions and distances to an fps.json file, alone or added to the content of another fps.json file.
 /*!
+    With `merge_into` the positions, distances, score sets and all other
+    sections of that file are read first. The given positions and distances
+    are then added; an entry with a name that is already there replaces the
+    old one. The result is written to `path` with #IMP::bff::write_fps_json.
+    The file `merge_into` itself is not changed unless it is also `path`.
+
     \param[in] path the file to write
-    \param[in] positions_json,distances_json the entries, as JSON objects
-    \param[in] merge_into an existing fps.json whose positions and distances
-               are kept; entries of the same name are replaced. Its score sets
-               and extra sections are carried over untouched.
-    \param[in] validate check against the fps.json schema before writing
-    \throw ValueException when validation fails
+    \param[in] positions_json the positions as JSON text
+               `{name: {key: value}}`, for example from
+               #IMP::bff::fps_rotamer_positions_payload. A text that is not a
+               JSON object counts as `{}`.
+    \param[in] distances_json the distances as JSON text, same form. Default
+               `{}`.
+    \param[in] merge_into path of an fps.json file to start from. Empty
+               (default) starts from an empty document.
+    \param[in] validate `true` (default): check the document against the
+               fps.json schema before it is written
+    \throw ValueException when `validate` is set and the document does not fit the schema
+    \throw IOException when `merge_into` cannot be read or `path` cannot be written
 */
 IMPBFFEXPORT void write_fps_rotamer(const std::string& path,
                                     const std::string& positions_json,

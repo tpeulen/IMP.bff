@@ -186,17 +186,15 @@ namespace IMP {
 
 namespace bff {
 
-//! Which IMP.bff this translation unit was built as.
-/*!
-    "core"      -- no IMP at all: the fitting stack, volumes, rotamer dyes.
-    "core+imp"  -- the same, plus the roads that run on an atomistic model
-                   (attach_dye_to_pdb, run_dye_langevin). IMP is linked as a
-                   private library; there is still no IMP in Python.
-    "imp"       -- the IMP module build, where IMP's own Python is there too.
+//! Gives the name of the build variant of the library.
+/*! The value is fixed when the library is compiled.
+    `core` is the package without IMP: fitting, accessible volumes and
+    rotamer dyes. `core+imp` is the same package linked against IMP as a
+    private library: the functions that need an atomistic IMP model work, and
+    IMP is not available in Python. `imp` is the IMP module build, in which
+    the Python package of IMP is available too.
 
-    A header-inline so the module build and the standalone build answer with
-    no extra file: the switch is compile-time and the whole function is the
-    switch.
+    \return the text `core`, `core+imp` or `imp`
 */
 inline std::string get_build() {
 #if defined(IMPBFF_WITH_IMP)

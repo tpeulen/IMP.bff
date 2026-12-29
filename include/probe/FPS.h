@@ -259,32 +259,58 @@ struct IMPBFFEXPORT FPSDocument {
 };
 IMP_VALUES(FPSDocument, FPSDocuments);
 
-//! Read a C# FPS labelling-positions `.txt` file.
+//! Read the labelling positions of a text file of the program FPS.
 /*!
-    Each line is `name molecule dye type ...`, the tail depending on the type:
-    `AV1` carries linker length, width, one radius and an **atom serial**; `AV3`
-    three radii and an atom serial; `XYZ` a fixed coordinate triple. Lines that
-    are blank, commented, or too short for their type are skipped — the format
-    has no version and no schema, so a line that does not parse is not an error,
-    it is a line from a dialect this does not know.
+    Each line is `name molecule dye type ...`, separated by white space. What
+    follows depends on the type:
 
-    The atom serial is resolved to chain, residue number and atom name by
-    scanning the molecule's PDB. Without one the serial is carried in
-    `residue_seq_number` as a proxy, which is what the caller gets when no PDB
-    for that molecule was found.
+    - `AV1`: linker length, linker width, one dye radius (Angstrom) and the
+      serial number of the attachment atom
+    - `AV3`: linker length, linker width, three dye radii (Angstrom) and the
+      atom serial number
+    - `ATOM`: the atom serial number
+    - `XYZ`: the coordinates x, y, z of a fixed position, Angstrom
+
+    Empty lines, lines that start with `#`, lines with another type and
+    lines with too few fields are skipped. The atom serial number is looked
+    up in the PDB file of the molecule (same file name without suffix, case
+    ignored) and gives `chain_identifier`, `residue_seq_number`,
+    `insertion_code` and `atom_name` of the position. Without a PDB file for
+    the molecule `residue_seq_number` holds the atom serial number,
+    `atom_name` is `CA` and the chain is empty. `AV1` and `AV3` positions
+    also get `linker_length`, `linker_width`, `radius1`, `radius2`,
+    `radius3` and `simulation_grid_resolution` (#IMP::bff::fps_default_grid).
+    `body_id` is the index of the molecule in `molecules`.
 
     \param[in] path the positions file
-    \param[in] pdb_paths PDBs to resolve atom serials against, matched to a
-               molecule by basename. Empty scans the positions file's own
-               directory for `*.pdb`.
+    \param[in] pdb_paths PDB files in which atom serial numbers are looked
+               up. Empty (default) takes all `.pdb` files in the folder of
+               the positions file.
+    \return a document with `positions` as JSON text `{name: {key: value}}`
+            and `molecules`, the molecule names in the order of the file.
+            `distances` stays `{}`.
+    \throw IOException when the file cannot be read
 */
 IMPBFFEXPORT FPSDocument read_old_lps_txt(
         const std::string& path,
         const std::vector<std::string>& pdb_paths = std::vector<std::string>());
 
-//! Read a C# FPS experimental-distances `.txt` file. \return the JSON text
-/*! A lone token on the first line is the file-wide `distance_type`; anything
-    else is the first distance and the file is re-read from the top. */
+//! Read the distances of a text file of the program FPS.
+/*!
+    Each line is `position1 position2 distance error_neg error_pos`, with an
+    optional sixth field, the Forster radius; all lengths in Angstrom. When
+    the first line holds a single word, this word is the `distance_type` of
+    all distances (else `RDAMean`). Empty lines, lines that start with `#`
+    and lines with fewer than five fields are skipped.
+
+    \param[in] path the distances file
+    \return JSON text of an object with one entry per distance. The key is
+            `position1_position2`. The entry holds `position1_name`,
+            `position2_name`, `distance`, `error_neg`, `error_pos`,
+            `distance_type` and `Forster_radius` (52 when the line has none).
+            The keys are sorted by name, not in the order of the file.
+    \throw IOException when the file cannot be read
+*/
 IMPBFFEXPORT std::string read_old_distances_txt(const std::string& path);
 
 //! The distance names of a legacy C# FPS distances `.txt`, **in file order**.
@@ -332,12 +358,22 @@ IMPBFFEXPORT void write_fps_json(const std::string& path,
                                  const std::string& extra_json = "{}",
                                  bool validate = false);
 
-//! Keep only the positions the C++ AV scorer understands, and their distances.
+//! Keep the positions with a simulation type that the network score knows, and the distances between them.
 /*!
-    Rotamer-ensemble positions (`simulation_type == "R1"`) are Python-only:
-    #IMP::bff::ProbeNetworkRestraint never reads `simulation_type` and would score
-    one as an AV1 with its AV parameters. A distance survives only if **both**
-    its ends do.
+    A position is kept when its `simulation_type` is one of
+    #IMP::bff::fps_av_simulation_types (`AV1`, `AV3`, `XYZ`, `ATOM`). A
+    position without `simulation_type` counts as `AV1`. All others are
+    removed, for example rotamer positions (`R1`):
+    #IMP::bff::ProbeNetworkRestraint computes an accessible volume for
+    every type other than `XYZ` and `ATOM`. A distance is kept when both
+    `position1_name` and `position2_name` name a kept position.
+
+    \param[in] positions_json the positions as JSON text
+               `{name: {key: value}}`
+    \param[in] distances_json the distances as JSON text. Default `{}`.
+    \return a document with the kept `positions` and `distances` as JSON
+            text
+    \throw ValueException when one of the two texts is not valid JSON
 */
 IMPBFFEXPORT FPSDocument fps_positions_for_docking(
         const std::string& positions_json,

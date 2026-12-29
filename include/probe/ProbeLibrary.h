@@ -262,38 +262,51 @@ IMPBFFEXPORT double forster_radius_from_curves(
 */
 IMPBFFEXPORT double spectral_overlap(const Probe& donor, const Probe& acceptor);
 
-//! R0 in **Angstrom** for a pair of dyes, in a medium.
+//! The Forster radius \f$R_0\f$ of a pair of dyes in a medium, Angstrom.
 /*!
-    The species-level entry point: everything it needs is a property of the two
-    dyes and the solvent, so nothing has to be threaded in from a call site.
+    Computes \f$R_0\f$ from the data of the two dyes: the emission spectrum
+    and the fluorescence quantum yield \f$\Phi_D\f$ of the donor, the
+    excitation spectrum and the extinction coefficient of the acceptor.
+    With the overlap integral J of spectral_overlap() (M^-1 cm^-1 nm^4),
+    the orientation factor \f$\kappa^2\f$ and the refractive index n:
+    \f[ R_0 = 0.2108 \left( \kappa^2 \Phi_D n^{-4} J \right)^{1/6} \f]
+    The wavelengths of the spectra are in nm, the result is in Angstrom.
 
-    **Angstrom, like every other length in this package.** The spectra it
-    integrates are nanometres -- that is what a spectrometer, a datasheet and
-    the overlap integral are in, and the wavelength grids stay in it -- but an
-    R0 exists to be compared with a distance, and distances here come from
-    coordinates. The conversion happens once, inside this function, rather than
-    at each of the six call sites that used to multiply by ten. It read
-    nanometres until 2026-08-25, and a caller shipped the ten-times-too-small
-    value most of the way to a program before catching it.
-
-    \param[in] donor needs a spectrum and a quantum yield
-    \param[in] acceptor needs a spectrum and an extinction coefficient
-    \param[in] k2 orientation factor; the isotropic 2/3 by default
-    \param[in] refractive_index of the medium between the dyes
+    \param[in] donor the donor; needs a spectrum and a quantum yield
+    \param[in] acceptor the acceptor; needs a spectrum and an extinction
+               coefficient
+    \param[in] k2 orientation factor \f$\kappa^2\f$ (default 2/3, dyes that
+               reorient fast and in all directions)
+    \param[in] refractive_index refractive index of the medium between the
+               dyes (default 1.4)
+    \return \f$R_0\f$, Angstrom; 0 when the spectra do not overlap
+    \throw ValueException when a probe is not fluorescent (a spin label), has no spectrum, the donor has no quantum yield or the acceptor no extinction coefficient
+    \throw ValueException when the refractive index is not positive or `k2` is negative
 */
 IMPBFFEXPORT double forster_radius(
         const Probe& donor, const Probe& acceptor, double k2 = 2.0 / 3.0,
         double refractive_index = 1.4);
 
-//! Assemble a dye from the bundled data.
+//! A probe (dye or spin label) with its data from a probe library, found by name.
 /*!
-    \param[in] name e.g. `"AlexaFluor 488"` or `"AlexaFluor488"`
-    \param[in] library_cif optional path to a dye-library CIF; empty for the
-        bundled one
-    \param[in] template_cif optional dye template, for the molecular half --
-        transition-dipole atoms, centre atom, formal charges. Reads the
-        `_cgprobe_metadata` category.
-    \throw ValueException if the dye is not in the table
+    Reads the probe library and gives the entry of `name` as a `Probe`: type,
+    quantum yield, extinction coefficient, lifetime, radius and spectra, as
+    far as the library holds them (a missing number is NaN). The name is
+    found by #IMP::bff::resolve_probe_name: an exact library name first, else
+    a comparison that ignores case, spaces and punctuation and takes
+    `Alexa...` for `AlexaFluor...`. With a template the dipole atoms, the
+    center atom of the chromophore and the atoms with a formal charge are
+    set from its `_cgprobe_metadata` category.
+
+    \param[in] name name of the probe, e.g. `"AlexaFluor 488"`,
+               `"AlexaFluor488"` or `"Alexa488"`
+    \param[in] library_cif path of a probe library CIF file. Empty (default)
+               uses the library that comes with the package.
+    \param[in] template_cif path of a probe template CIF file. Empty
+               (default) leaves the atom names of the library entry.
+    \return the probe
+    \throw ValueException when the name is not in the library or fits more than one entry
+    \throw IOException when the template file cannot be read
 */
 IMPBFFEXPORT Probe get_probe(std::string name, std::string library_cif = "",
                           std::string template_cif = "");
@@ -301,22 +314,30 @@ IMPBFFEXPORT Probe get_probe(std::string name, std::string library_cif = "",
 //! Chromophore names of every dye in a library, sorted.
 IMPBFFEXPORT std::vector<std::string> available_probes(std::string library_cif = "");
 
-//! R0 in **Angstrom** for a dye pair *named by string*.
+//! The Forster radius of a donor and an acceptor dye given by name, in Angstrom.
 /*!
-    The name-based route, kept because the rotamer code addresses dyes by
-    string. `forster_radius` is the same calculation over two `Probe` values and
-    is what new code should use.
+    Looks up both dyes in a probe library and computes
+    \f[ R_0 = 0.2108 \, (\kappa^2 \, \Phi_D \, n^{-4} \, J)^{1/6} \f]
+    in Angstrom, with the orientation factor \f$\kappa^2\f$, the quantum
+    yield \f$\Phi_D\f$ of the donor, the refractive index \f$n\f$ and the
+    overlap integral \f$J\f$ of the donor emission and the acceptor
+    excitation spectrum in M^-1 cm^-1 nm^4 (#IMP::bff::spectral_overlap).
+    #IMP::bff::forster_radius does the same for two `Probe` objects. A name
+    is found as in #IMP::bff::get_probe, so `"Alexa488"` finds
+    `AlexaFluor488`.
 
-    Names resolve through #IMP::bff::resolve_probe_name, exactly as
-    #IMP::bff::get_probe does, so `"Alexa488"` reaches `AlexaFluor488` here too.
-    It used to match on whitespace alone, which meant a spelling worked through
-    one door and not the other -- worse than neither working, because the
-    failure looked like a missing dye rather than a missing alias.
-
-    \param[in] donor,acceptor dye names, e.g. `"AlexaFluor 488"`
-    \param[in] k2 orientation factor
-    \param[in] library_cif optional path to a dye-library CIF
-    \param[in] refractive_index of the medium between the dyes
+    \param[in] donor name of the donor dye, e.g. `"AlexaFluor 488"`
+    \param[in] acceptor name of the acceptor dye
+    \param[in] k2 orientation factor \f$\kappa^2\f$; 2/3 is the average over
+               all orientations
+    \param[in] library_cif path of a probe library CIF file. Empty (default)
+               uses the library that comes with the package.
+    \param[in] refractive_index refractive index \f$n\f$ of the medium
+               between the dyes. Default 1.4.
+    \return \f$R_0\f$ in Angstrom. 0 when the spectra do not overlap.
+    \throw ValueException when a dye is not in the library or has no spectrum
+    \throw ValueException when a probe is not fluorescent, the donor has no quantum yield or the acceptor no extinction coefficient
+    \throw ValueException when `refractive_index` is not larger than 0 or `k2` is negative
 */
 IMPBFFEXPORT double forster_radius_from_spectra(
         std::string donor, std::string acceptor, double k2,
@@ -469,31 +490,29 @@ IMPBFFEXPORT std::map<std::string, Probe> probe_read_pto(const std::string& path
 IMPBFFEXPORT int probe_library_to_pto(const std::string& path,
                                     const std::string& library_cif = "");
 
-//! The Forster radius of a donor/acceptor pair named in a container, Angstrom.
+//! The Forster radius of a donor and an acceptor dye from a PTO probe container, in Angstrom.
 /*!
-    The convenience a labelling run wants: two names in, \f$R_0\f$ out, with the
-    spectra and the quantum yield coming from a file whose vocabulary is
-    checkable. Names resolve through #IMP::bff::resolve_probe_name, so
-    `"Alexa488"` works as well as `"AlexaFluor488"`.
+    Reads the dyes of the container (#IMP::bff::probe_read_pto), looks up the
+    two names and gives #IMP::bff::forster_radius of the pair:
+    \f[ R_0 = 0.2108 \, (\kappa^2 \, \Phi_D \, n^{-4} \, J)^{1/6} \f]
+    in Angstrom, with the quantum yield \f$\Phi_D\f$ of the donor and the
+    overlap integral \f$J\f$ of the donor emission and the acceptor
+    excitation spectrum in M^-1 cm^-1 nm^4. A name is first looked up as it
+    is written. Else it is compared without case, spaces and punctuation,
+    and `Alexa...` also fits `AlexaFluor...`, so `"Alexa488"` finds
+    `AlexaFluor488`.
 
-    **Angstrom**, like every length in this package --
-    #IMP::bff::LabelizerFRETOptions::forster_radius (default 52),
-    #IMP::bff::av_distance, #IMP::bff::fret_efficiency. This function used to
-    be the one place nanometres met Angstrom, because
-    #IMP::bff::forster_radius returned nm; since 2026-08-25 that conversion
-    lives inside `forster_radius` itself, so this one simply forwards. The
-    reason it mattered either way: a caller who forgets the factor of ten
-    scores every pair against an \f$R_0\f$ ten times too small, which does not
-    look like an error -- it looks like a protein where no pair is worth
-    measuring.
-
-    \param[in] path a dye container
-    \param[in] donor,acceptor the two dyes
-    \param[in] kappa2 the orientation factor; 2/3 is the isotropic average and
-               is an assumption, not a measurement
-    \param[in] refractive_index of the medium between them
-    \return \f$R_0\f$ in **Angstrom**
-    \throw ValueException when either dye is missing or lacks a spectrum
+    \param[in] path path of the PTO probe container
+    \param[in] donor name of the donor dye
+    \param[in] acceptor name of the acceptor dye
+    \param[in] kappa2 orientation factor \f$\kappa^2\f$. The default 2/3 is
+               the average over all orientations.
+    \param[in] refractive_index refractive index \f$n\f$ of the medium
+               between the dyes. Default 1.4.
+    \return \f$R_0\f$ in Angstrom. 0 when the spectra do not overlap.
+    \throw ValueException when a name is not in the container or fits more than one dye
+    \throw ValueException when a dye has no spectrum, the donor no quantum yield or the acceptor no extinction coefficient
+    \throw IOException when the file is not a PTO container or holds no probes
 */
 IMPBFFEXPORT double probe_pto_forster_radius(const std::string& path,
                                            const std::string& donor,

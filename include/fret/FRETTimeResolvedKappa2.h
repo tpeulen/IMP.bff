@@ -77,15 +77,33 @@ struct IMPBFFEXPORT Kappa2DecaySettings {
 };
 IMP_VALUES(Kappa2DecaySettings, Kappa2DecaySettingsList);
 
-//! The transfer kernel \f$K(t; R) = \langle\exp(-\frac32(R_0/R)^6\,t\,\bar\kappa^2(t)/\tau_0)\rangle_{p(\bar\kappa^2(t))}\f$.
-/*!
-    The engine's core: for a lifetime-resolved likelihood with lifetime i and distance j,
-    \f$f_{D,i}(t) K(t; R_j)\f$ replaces \f$f_{D,i}(t) e^{-k_{T,j} t}\f$. Vectorised over
-    times and distances; the grid and interpolation are those of the decay (above), per
-    distance. One distance is a one-element \p distances.
-    \param[in] times ns, >= 0
-    \param[in] distances R values (not weighted pairs), units of R0
-    \param[out] out_view,n_out_view row-major `(len(times), len(distances))`
+//! Gives the factor by which FRET lowers the donor decay, for every time and distance.
+/*! \f[ K(t; R) = \left\langle \exp\left( -\frac{3}{2}
+        \left(\frac{R_0}{R}\right)^6 \frac{t\,\bar\kappa^2(t)}{\tau_0}
+        \right) \right\rangle \f]
+    The average runs over the distribution of \f$ \bar\kappa^2(t) \f$, the
+    orientation factor averaged over the time from excitation to \f$ t \f$.
+    A donor decay \f$ f_D(t) \f$ becomes \f$ f_D(t) K(t; R) \f$ at the
+    distance \f$ R \f$. `settings.approximation` selects the distribution:
+    `time_resolved` (averaging time t), `static` (no averaging), `dynamic`
+    (complete averaging) or `window` (the averaging time `settings.window`
+    for every t; a value that is not positive takes `tau0`).
+    `settings.source` is `network` (trained networks, random axes) or
+    `simulation` (#IMP::bff::simulate_kappa2_windows). For each distance the
+    kernel is computed at `settings.points_per_decade` times per decade and
+    interpolated between them.
+
+    \param[in] times times since excitation, ns, not negative
+    \param[in] distances donor-acceptor distances R, Angstrom, positive
+    \param[in] forster_radius \f$ R_0 \f$ for \f$ \kappa^2 = 2/3 \f$,
+               Angstrom, positive
+    \param[in] tau0 donor lifetime that \f$ R_0 \f$ belongs to, ns, positive
+    \param[in] motion rotational motion of both dyes
+    \param[in] settings approximation, source and time grid
+    \return flat array of length len(times) * len(distances): entry
+            `i * len(distances) + j` is K at time i and distance j, from 0
+            to 1; 1 at t = 0
+    \throw IMP::ValueException for no distance, a negative time, a distance, forster_radius or tau0 that is not positive, an unknown approximation or source, less than one point per decade, or fixed axes with the source `network` (except `dynamic`)
 */
 IMPBFFEXPORT void time_resolved_transfer_kernel(
         const std::vector<double>& times, const std::vector<double>& distances,
@@ -115,7 +133,30 @@ IMPBFFEXPORT void time_resolved_transfer_survival(
         double forster_radius, double tau0, const Kappa2Motion& motion,
         const Kappa2DecaySettings& settings, double** out_view, int* n_out_view);
 
-//! The efficiency \f$E = 1 - \int f_{DA}/\int f_D\f$ (paper eq. 5).
+//! Gives the FRET efficiency for dyes that reorient during the donor lifetime.
+/*! \f[ E = 1 - \frac{\int_0^\infty f_{DA}(t)\,dt}{\int_0^\infty f_D(t)\,dt},
+        \quad f_D(t) = \sum_i a_i e^{-t/\tau_i},
+        \quad f_{DA}(t) = f_D(t) \sum_j p_j K(t; R_j) \f]
+    with the kernel \f$ K \f$ of #IMP::bff::time_resolved_transfer_kernel.
+    The integral of \f$ f_D \f$ is \f$ \sum_i a_i \tau_i \f$. The integral
+    of \f$ f_{DA} \f$ is computed numerically from 0 to 40 times the longest
+    donor lifetime.
+
+    \param[in] donor_spectrum donor decay without acceptor as interleaved
+               pairs (amplitude \f$ a_i \f$, lifetime \f$ \tau_i \f$ in ns),
+               lifetimes positive
+    \param[in] distances distance distribution as interleaved pairs (weight
+               \f$ p_j \f$, distance \f$ R_j \f$ in Angstrom); the weights
+               are normalised to sum 1, the distances are positive
+    \param[in] forster_radius \f$ R_0 \f$ for \f$ \kappa^2 = 2/3 \f$,
+               Angstrom, positive
+    \param[in] tau0 donor lifetime that \f$ R_0 \f$ belongs to, ns, positive
+    \param[in] motion rotational motion of both dyes
+    \param[in] settings approximation, source and time grid, as for the
+               kernel
+    \return the efficiency E
+    \throw IMP::ValueException for an array that is empty or has an odd length, weights whose sum is not positive, a lifetime, distance, forster_radius or tau0 that is not positive, or settings that the kernel rejects
+*/
 IMPBFFEXPORT double time_resolved_fret_efficiency(
         const std::vector<double>& donor_spectrum, const std::vector<double>& distances,
         double forster_radius, double tau0, const Kappa2Motion& motion,

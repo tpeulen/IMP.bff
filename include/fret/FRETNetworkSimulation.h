@@ -50,9 +50,34 @@ class IMPBFFEXPORT FRETSimulationOptions {
 };
 IMP_VALUES(FRETSimulationOptions, FRETSimulationOptionsList);
 
-//! Simulated photons of one measurement, one segment per molecule.
-/*! The true joint state at each photon is returned by
-    simulated_fret_states() for the same arguments (same seed). */
+//! Gives simulated photons of one FRET measurement, one segment per molecule.
+/*! Each molecule starts in a joint state (hidden, donor, acceptor) drawn
+    from the start distribution of the measurement, or from its joint
+    stationary distribution when `options.product_start` is false. The state
+    then follows the rate matrix of the measurement (Gillespie algorithm) for
+    the time `options.duration`. In state \f$ s \f$ channel \f$ c \f$ detects
+    signal photons at the rate \f$ \max(\lambda_c(s) - \beta_c, 0) \f$ and
+    background photons at the rate \f$ \beta_c \f$, with the detection rate
+    \f$ \lambda_c(s) \f$ and the background rate \f$ \beta_c \f$ of the
+    instrument. The microtime bin of a signal photon is drawn from the
+    emission table of the state less the background part, that of a
+    background photon from the background density of the channel. With
+    `options.focus` a signal photon at time \f$ t \f$ is kept with the
+    probability \f$ \exp(-2 ((t - T/2)/w)^2) \f$, \f$ T \f$ the duration and
+    \f$ w = T/4 \f$. Molecule \f$ m \f$ (from 0) has the macrotimes
+    \f$ 2 m T \f$ to \f$ 2 m T + T \f$. The same arguments give the same
+    photons.
+
+    \param[in] process hidden process (states and their exchange)
+    \param[in] measurement measurement with its instrument and labels
+    \param[in] options #IMP::bff::FRETSimulationOptions: number of molecules,
+               duration (time unit of the rates), focus, start distribution
+               and seed
+    \return #IMP::bff::FRETPhotonData with macrotimes, channels, microtime
+            bins (empty when the instrument has at most one bin) and one
+            segment per molecule with at least one photon
+    \throw std::invalid_argument (RuntimeError in Python) when `options.n_molecules` is negative or `options.duration` is not positive
+*/
 IMPBFFEXPORT FRETPhotonData simulate_fret_measurement(const FRETHiddenProcess& process,
                                                       const FRETMeasurement& measurement,
                                                       const FRETSimulationOptions& options);
@@ -62,11 +87,21 @@ IMPBFFEXPORT std::vector<int> simulated_fret_states(const FRETHiddenProcess& pro
                                                     const FRETMeasurement& measurement,
                                                     const FRETSimulationOptions& options);
 
-//! Burst selection by interphoton time.
-/*! A burst is a maximal run of photons inside one input segment whose
-    consecutive gaps are all at most `max_gap`, kept when it has at least
-    `min_photons`. Returns the same photons with the bursts as segments
-    (photons outside every burst stay in the arrays, in no segment). */
+//! Gives the photons with new segments found by an interphoton-time burst search.
+/*! A burst is a longest run of photons inside one segment of `data` in
+    which every gap between neighbouring photons is at most `max_gap`. A
+    burst is kept when it has at least `min_photons` photons. The photon
+    arrays are copied unchanged; photons outside every burst stay in the
+    arrays and belong to no segment.
+
+    \param[in] data photons with segments; bursts never cross a segment limit
+    \param[in] max_gap largest time between neighbouring photons of a burst,
+               in the unit of the macrotimes
+    \param[in] min_photons smallest number of photons of a burst
+    \return #IMP::bff::FRETPhotonData with the same macrotimes, channels and
+            microtime bins and one segment (first and last photon index) per
+            burst; no segments when no burst is found
+*/
 IMPBFFEXPORT FRETPhotonData select_bursts(const FRETPhotonData& data, double max_gap,
                                           int min_photons);
 

@@ -45,28 +45,25 @@ IMPBFFEXPORT extern const char* const LABELIZER_PTO_PAIRS;
 //! The complete settings the run used.
 IMPBFFEXPORT extern const char* const LABELIZER_PTO_MODEL;
 
-//! Write a scored structure as one PTO.MFDB container.
-/*!
-    The structure goes in **first and verbatim** and is never rewritten, so it
-    can be recovered byte for byte and checked against its recorded SHA-256.
-    A README object precedes it explaining, in the file, how to walk the
-    framing and get the structure back out — a container outlives the software
-    that wrote it, and the person who needs it most is the one for whom this
-    library will not build.
+//! Writes a scored structure with its scores and settings into one PTO file.
+/*! The file holds five named objects: `README` (a text that explains the
+    file), `structure.pdb` (the bytes of `pdb_path`, unchanged),
+    `label_scores.json` (one row per position and score type),
+    `label_pairs.json` (one row per pair; left out when `pairs` is empty)
+    and `label_model.json` (the settings, the SHA-256 checksums of the other
+    objects and their column descriptions). A score row has a value only
+    when its `status` is `scored`. A pair row has `distance_2` only when it
+    is not NaN.
 
-    Absence is preserved: a position whose score was not computed is written
-    with its `status` and **no value**, never a sentinel.
-
-    \param[in] path the container to write; `.mmfdb.pto` by convention, though
-               conformance is stated by the tags inside and not by the name
-    \param[in] pdb_path the structure that was scored, embedded verbatim
+    \param[in] path PTO file to write
+    \param[in] pdb_path structure file that was scored
     \param[in] scores rows from #IMP::bff::labelizer_score_structure
-    \param[in] pairs rows from #IMP::bff::labelizer_fret_pair_scores, or empty
-    \param[in] settings_json the complete settings, as JSON text; a partial
-               record is worse than none because it looks reproducible
-    \throw IOException when the structure cannot be read or the container
-           cannot be written
-    \throw ValueException when a value is not a dictionary term
+    \param[in] pairs rows from #IMP::bff::labelizer_fret_pair_scores; may be
+               empty
+    \param[in] settings_json settings of the run as JSON text, for example
+               from #IMP::bff::labelizer_settings_json
+    \throw IMP::IOException when the structure file cannot be read or the PTO file cannot be written
+    \throw nlohmann::json::parse_error (RuntimeError in Python) when `settings_json` is not valid JSON
 */
 IMPBFFEXPORT void labelizer_write_pto(const std::string& path,
                                const std::string& pdb_path,
@@ -80,8 +77,15 @@ IMPBFFEXPORT void labelizer_write_pto(const std::string& path,
     \throw IOException when the file is not a PTO document or holds no scores */
 IMPBFFEXPORT std::vector<LabelizerScore> labelizer_read_pto_scores(const std::string& path);
 
-//! Read the pair scores back out of a container.
-/*! \return the rows, or empty when the container carries none */
+//! Reads the FRET pair scores from a PTO file written by #IMP::bff::labelizer_write_pto.
+/*! Reads the object `label_pairs.json`. A row without second distance gets
+    `distance_2` = NaN. A row without insertion code gets an empty one.
+
+    \param[in] path PTO file
+    \return list of #IMP::bff::LabelizerFRETPairScore in the order of the
+            file, distances in Angstrom; empty when the file holds no pairs
+    \throw IMP::IOException when the file cannot be opened as a PTO file
+*/
 IMPBFFEXPORT std::vector<LabelizerFRETPairScore> labelizer_read_pto_pairs(
         const std::string& path);
 
@@ -96,12 +100,42 @@ IMPBFFEXPORT std::vector<LabelizerFRETPairScore> labelizer_read_pto_pairs(
 IMPBFFEXPORT std::string labelizer_extract_pto_structure(
         const std::string& path, const std::string& out_pdb_path);
 
-//! The settings JSON the run recorded.
+//! Reads the settings of a scoring run from a PTO file written by #IMP::bff::labelizer_write_pto.
+/*! Gives the member `settings` of the object `label_model.json`: the text
+    that was passed to the writer as `settings_json`, written again as
+    compact JSON.
+
+    \param[in] path PTO file
+    \return the settings as JSON text; empty text when the file holds no
+            settings
+    \throw IMP::IOException when the file cannot be opened as a PTO file
+*/
 IMPBFFEXPORT std::string labelizer_read_pto_settings(const std::string& path);
 
-//! The settings of a scoring run, as the JSON the container stores.
-/*! Every field of both options structs, so the run is reproducible from the
-    file alone. */
+//! Gives the settings of a scoring run as JSON text for #IMP::bff::labelizer_write_pto.
+/*! The JSON object has these members: `model` (per term its `tag`,
+    `score_type`, `table` and `weight`), `arithmetic` (`published` or
+    `corrected`), `probe_radius`, `n_sphere_points`, `exclusion_distance`,
+    `exclusion_exposure`, `exclusion_residue`, `hse_radius`,
+    `conservation_path` and `fret`. With `options.depth` set to
+    `LABELIZER_DEPTH_SES` it also has `depth`, `depth_environment`,
+    `exclusion_environment` and, when false, `exclusion_waters`;
+    `score_without_ca` is written when true. `fret` holds `probe_model`,
+    `refine_probe_model`, `n_refine`, `forster_radius`,
+    `label_score_threshold`, `linker_length`, `linker_width`, `r1`, `r2`,
+    `r3`, `grid_resolution`, `alpha_cone_radius` and `alpha_cone_offset`.
+    Other fields of the two option objects are not written. Lengths are in
+    Angstrom.
+
+    \param[in] model terms of the label score, for example
+               #IMP::bff::labelizer_model_paper
+    \param[in] options settings of the label score
+    \param[in] fret_options settings of the FRET pair score
+    \param[in] conservation_path path of the conservation input; may be
+               empty
+    \return the settings as compact JSON text
+    \throw IMP::ValueException when a term of `model` has an unknown tag
+*/
 IMPBFFEXPORT std::string labelizer_settings_json(
         const std::vector<LabelizerParameter>& model, const LabelizerOptions& options,
         const LabelizerFRETOptions& fret_options, const std::string& conservation_path);

@@ -321,34 +321,39 @@ IMPBFFEXPORT void labelizer_probe_mean_position(const LabelizerStructure& s,
 // The pairs
 // ---------------------------------------------------------------------------
 
-//! Score every pair of labelable sites of one structure.
-/*!
-    Sites whose combined label score is below
-    #LabelizerFRETOptions::label_score_threshold are dropped before pairing, so the
-    cost is quadratic in the *labelable* sites rather than in the residues.
+//! Gives the FRET pair score of every pair of labelling sites of one structure, best pair first.
+/*! A site is a residue whose value in `label_scores` is at least
+    `options.label_score_threshold` and for which the dye can be placed.
+    Every pair of two sites gets the score
+    \f[ PS = LS \left( 1 - 2 \left| E(R) - \tfrac{1}{2} \right| \right),
+        \quad E(R) = \frac{1}{1 + (R/R_0)^6} , \f]
+    with the joined label score \f$ LS \f$ of the two sites
+    (#IMP::bff::labelizer_joined_label_score), the distance \f$ R \f$
+    between the two dyes and \f$ R_0 \f$ = `options.forster_radius`. The
+    score is largest at \f$ R = R_0 \f$.
 
-    Pairs are screened with #LabelizerFRETOptions::probe_model and the top
-    #LabelizerFRETOptions::n_refine are then recomputed with
-    #LabelizerFRETOptions::refine_probe_model. **Each site's dye position is computed
-    once and reused**; the reference rebuilds the inner site's accessible
-    volume inside the inner loop (`fret_score.py:653`), which makes its exact
-    mode quadratic in AV builds rather than linear. That is a pure cost
-    difference and changes no number, so it is not behind #LabelizerModel.
+    The dye is placed with `options.probe_model`: on the Cbeta, on the mean
+    position of the alpha cone, or as an accessible volume
+    (#IMP::bff::labelizer_site_av). Between two accessible volumes
+    \f$ R \f$ is the distance named by `options.distance_type`; between two
+    points it is their distance. When `options.n_refine` is positive and
+    `options.refine_probe_model` differs from `options.probe_model`, the
+    best `options.n_refine` pairs are computed again with the refine model
+    and the list is sorted again. A site without accessible volume makes no
+    pair with that model. With `options.donor_chain` or
+    `options.acceptor_chain` set, only pairs with one site in the donor
+    chain and the other in the acceptor chain are kept.
 
-    **A site without an accessible volume pairs with nothing.** When the
-    volume model is the screen's, a site whose volume is empty (no dye fits)
-    is left out before pairing; when it is the refinement's, a top pair with
-    such a site is removed from the result. Until 2026-12-20 those pairs were
-    measured between the two attachment points and ranked with the volume
-    rows (flagged #PROBE_MODEL_CBETA). Every row's `probe_model` is therefore
-    the model its distance came from: the refinement's for the refined rows,
-    the screen's for the rest.
-
-    \param[in] pdb_path the structure
-    \param[in] label_scores combined scores by residue key, from
+    \param[in] pdb_path structure file (PDB)
+    \param[in] label_scores label score per residue, keyed by
+               #IMP::bff::labelizer_residue_key, as given by
                #IMP::bff::labelizer_combined_by_key
-    \param[in] options the dye, the pair filter and the arithmetic
-    \return the pairs, highest score first
+    \param[in] options dye, linker, Forster radius (Angstrom), threshold,
+               models and chain filter
+    \return list of #IMP::bff::LabelizerFRETPairScore sorted by falling
+            `value`; `distance` in Angstrom, `distance_2` is NaN,
+            `probe_model` names the model the distance comes from. The list
+            is empty when fewer than two sites remain.
 */
 IMPBFFEXPORT std::vector<LabelizerFRETPairScore> labelizer_fret_pair_scores(
         const std::string& pdb_path,
@@ -409,44 +414,32 @@ IMPBFFEXPORT int labelizer_cbeta_difference_map(const LabelizerStructure& s1,
 
 // -------- the accessible volume of a site --------
 
-//! The accessible volume of a dye at one labelling site.
-/*!
-    The volume every accessible-volume site of the pair screen is built from,
-    the same in the IMP module build and the standalone core:
+//! Gives the accessible volume of a dye at one labelling site of a structure file.
+/*! Builds the volume with #IMP::bff::get_av. The obstacles are the atoms
+    that #IMP::bff::labelling_site_obstacles keeps: first model, no water,
+    one alternate location per atom, and the side chain of the labelled
+    residue removed beyond the Cbeta. With `options.obstacle_ions` false the
+    monatomic ions in HETATM records are removed too. The radius of an atom
+    is its IMP radius times `options.radius_scale`. The attachment point is
+    the Cbeta of the residue; for a glycine or a residue without Cbeta it is
+    the ideal Cbeta built from N, CA and C
+    (#IMP::bff::labelizer_cbeta_position). The dye has the three radii
+    `options.r1`, `options.r2`, `options.r3` and the linker
+    `options.linker_length` and `options.linker_width`, on a grid of
+    `options.grid_resolution`. `options.allowed_sphere_radius` (negative:
+    half the linker width) and `options.lattice_on_source` are passed on.
 
-    * the obstacles are #IMP::bff::labelling_site_obstacles -- first model, no
-      solvent (ligands and ions stay), one alternate location per atom
-      (highest occupancy, first on a tie), the labelled residue's side chain
-      removed beyond the Cbeta -- at IMP's radii times
-      #LabelizerFRETOptions::radius_scale;
-    * the allowed sphere around the attachment point is
-      #LabelizerFRETOptions::allowed_sphere_radius, FPS's
-      `LinkerInitialSphere` (half the linker width) by default;
-    * the attachment point is the Cbeta; a glycine, or a residue whose Cbeta
-      is missing, takes the ideal Cbeta built from N, CA and C
-      (#labelizer_cbeta_position, the reference's virtual Cbeta), not the
-      C-alpha;
-    * the lattice has a node on the attachment point
-      (#LabelizerFRETOptions::lattice_on_source, on by default);
-    * the dye is the options' three radii, and the cloud keeps FPS's AV3
-      weights (a voxel reached by k of the three spheres weighs k/3) -- it is
-      not flattened to one, which would turn an AV3 into the AV1 of its
-      smallest radius.
-
-    Until 2026-12-20 the screen built its volumes through a replaceable door:
-    the core's road read *every* record (crystal waters and all alternate
-    locations as obstacles, the labelled side chain in place), and the IMP
-    road that the module build installed at load (#get_av_from_structure)
-    flattened the AV3 weights. The pip core, which is what labelizer's image
-    installs, never had the IMP road at all.
-
-    \param[in] pdb_path the structure
-    \param[in] chain,seq_id the labelled residue
-    \param[in] options the dye, the grid and the obstacle settings
-    \param[in] insertion_code the labelled residue's insertion code, empty for
-               none: `52A` is \p seq_id 52 with insertion code `A`, and `52`
-               is residue 52 without one
-    \throw ValueException when the residue has no Cbeta and lacks N, CA or C
+    \param[in] pdb_path structure file (PDB)
+    \param[in] chain chain identifier of the labelled residue; empty matches
+               any chain
+    \param[in] seq_id residue number of the labelled residue
+    \param[in] options dye, linker, grid and obstacle settings, lengths in
+               Angstrom
+    \param[in] insertion_code insertion code of the labelled residue; empty
+               (default) for none
+    \return #IMP::bff::ProbeAccessibleVolume; it has no points when no dye
+            fits at the site
+    \throw IMP::ValueException when the residue has no Cbeta and lacks N, CA or C
 */
 IMPBFFEXPORT ProbeAccessibleVolume labelizer_site_av(const std::string& pdb_path,
                                                     const std::string& chain, int seq_id,

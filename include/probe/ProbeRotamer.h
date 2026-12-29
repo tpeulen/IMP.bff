@@ -253,9 +253,19 @@ IMPBFFEXPORT std::string normalize_library_name(const std::string& name);
 //! The cutoff of a library name, or -1 when the name carries none.
 IMPBFFEXPORT int library_name_cutoff(const std::string& name);
 
-//! The bundled library registry, as JSON text.
-/*! `libraries.json` read once and cached. The whole table, for a caller that
-    wants to list what is available rather than ask about one name. */
+//! The registry of the rotamer libraries that come with the package, as JSON text.
+/*!
+    The registry is the file `libraries.json` of the rotamer library data.
+    It is read at the first call and kept in memory. Each key is the name of
+    a library, e.g. `AlexaFluor 488 C1R`. Its entry holds `filename` (the
+    file stem of the library) and the atom selectors of the probe: `mu` (the
+    transition dipole), `r` (the centre of the chromophore), `positive` and
+    `negative` (the atoms with a charge). Use it to list the libraries;
+    #IMP::bff::probe_rotamer_library_metadata gives the entry of one name.
+
+    \return JSON text of an object `{library name: entry}`
+    \throw IOException when the registry file cannot be read
+*/
 IMPBFFEXPORT std::string probe_rotamer_library_registry();
 
 //! One registry entry of `libraries.json`, plus the resolved spelling.
@@ -304,22 +314,28 @@ IMPBFFEXPORT std::string library_filename(const std::string& metadata_json,
 IMPBFFEXPORT std::string resolve_probe_rotamer_library_path(
         const std::string& name, const std::string& lib_dir = "");
 
-//! Read the library a name (or a path) resolves to, with its metadata.
+//! Read a rotamer library, given by its registry name or by a file path.
 /*!
-    The one door to a rotamer library: it resolves the name, reads whichever
-    container the resolution lands on, attaches the registry entry, and fills
-    the residue names -- from the container when it carries them, from the
-    `<stem>.pdb` beside it when it does not, and by inference from the dye and
-    linker names as a last resort. Weights come back normalised whatever the
-    file stored.
+    Finds the file of the library (#IMP::bff::resolve_probe_rotamer_library_path)
+    and reads it: a `.drot` or `.drot.pto` container, or a `.bcif` or `.dcd`
+    trajectory with the `.pdb` file of the same stem (and a
+    `<stem>_weights.txt` file, when there is one) next to it. The weights
+    are scaled to the sum 1. `metadata` is the registry entry of the library
+    as JSON text, `{}` for a file that is not in the registry. The residue
+    name of each atom comes from the file, else from the `.pdb` file next to
+    it, else it is derived from the atom names and the registry entry.
 
-    \param[in] name a registry name (`"AlexaFluor 488 C1R cutoff10"`), a
-               locator (`"dyes.drot.pto::A48_C1R_cutoff10"`) or a path
-    \param[in] lib_dir an extra directory to search; empty searches the
-               module's own
-    \throw IOException when nothing resolves, or the container cannot be read
-    \throw ValueException for a container this module does not read -- an
-           `.rmf3` template is one, because reading it needs `IMP.rmf`
+    \param[in] name a registry name with or without the cutoff, e.g.
+               `"AlexaFluor 488 C1R cutoff10"`, or the path of a library file
+    \param[in] lib_dir a folder that is searched for the file after the
+               rotamer library data of the package. Empty (default) searches
+               the rotamer template folder of the package.
+    \return the library: coordinates `n_rotamers * n_atoms * 3` (Angstrom),
+            one weight per rotamer, atom names, residue names, elements,
+            `metadata` and `path`
+    \throw ValueException when `name` is neither a file nor a registry name
+    \throw ValueException when the file is not a `.drot`, `.drot.pto`, `.bcif` or `.dcd` file
+    \throw IOException when no file is found for a registry name, or the file cannot be read
 */
 IMPBFFEXPORT ProbeRotamerLibrary load_probe_rotamer_library(const std::string& name,
                                                  const std::string& lib_dir =
