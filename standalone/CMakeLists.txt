@@ -21,7 +21,10 @@ endif()
 # What get_module_version() says and written files record: with the pre-release
 # part, so that 0.15.0a2 does not call itself 0.15.0. The .devN+g<sha> of a
 # build between tags stays out, it would make every commit a new compile.
-set(_imp_bff_module_version "${_imp_bff_version}")
+# A build without scikit-build-core, such as conda-recipe/build_core.sh, takes
+# the version written here: the one of conda-recipe/recipe-core.yaml
+# (test/test_version_numbers.py).
+set(_imp_bff_module_version "0.15.0a2")
 if(DEFINED SKBUILD_PROJECT_VERSION_FULL)
   string(REGEX MATCH "^[0-9]+(\\.[0-9]+)*((a|b|rc)[0-9]+)?" _imp_bff_module_version
     "${SKBUILD_PROJECT_VERSION_FULL}")
