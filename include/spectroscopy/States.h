@@ -711,8 +711,7 @@ IMPBFFEXPORT std::vector<double> fit_transfer_polynomial(
     \f$\varepsilon \sim N(0, \sigma^2 I_3)\f$, the first-order term averages
     away and the **two** transverse components give
     \f$\langle|\varepsilon_\perp|^2\rangle = 2\sigma^2\f$, so the correction is
-    \f$\sigma^2/R_{mp}\f$ — not half of it, which is what this returned under
-    one of its two former names until 2026-08-18.
+    \f$\sigma^2/R_{mp}\f$ — not half of it.
 
     **Zero where \p rmp is zero or negative**: the expansion is in
     \f$\sigma/R_{mp}\f$ and says nothing at coincident mean positions. Clamping
@@ -775,10 +774,27 @@ IMPBFFEXPORT double mean_position_distance(
 
 //! \f$R_{mp} \to \langle R_{DA}\rangle\f$ under a Gaussian pair model.
 /*!
-    A lookup table over centre-to-centre distance: at each one the pair distance
-    is distributed as the sum of two mirrored normals of width \p sigma, and the
-    three conventions -- mean distance, FRET-averaged distance, mean efficiency
-    -- are integrated over it once and interpolated afterwards.
+    A lookup table over the distance \f$R_{mp}\f$ between the two centres. The
+    vector from one dye to the other is the vector between the centres plus a
+    normal deviate of width \p sigma in each of the three directions. For two
+    Gaussian clouds of the widths \f$\sigma_D\f$ and \f$\sigma_A\f$ this is
+    \f$\sigma^2 = \sigma_D^2 + \sigma_A^2\f$. The distance \f$r\f$ between
+    the dyes then has the density
+
+    \f[
+    p(r) = \frac{r}{R_{mp} \sigma \sqrt{2\pi}} \left[
+        e^{-(r - R_{mp})^2 / 2\sigma^2} - e^{-(r + R_{mp})^2 / 2\sigma^2}
+    \right]
+    \f]
+
+    The mean distance, the FRET-averaged distance and the mean efficiency are
+    integrated over this density on the points of the table and interpolated
+    afterwards. Far from zero the mean distance is
+    \f$R_{mp} + \sigma^2 / R_{mp}\f$, the value of
+    #IMP::bff::gaussian_rmp_to_rda_mean. The density is cut at \p distance_min
+    and \p distance_max: choose \p distance_max at least three widths above
+    the largest distance that you ask for. With a width of zero the three values
+    are those of the distance itself.
 
     This is what a docking run needs when it has an \f$R_{mp}\f$ and an
     experiment that measured something else.
@@ -792,6 +808,15 @@ class IMPBFFEXPORT FRETDistanceConverter {
     void update_lookup();
 
 public:
+    //! Build the table.
+    /*!
+        \param[in] forster_radius Förster radius (Angstrom)
+        \param[in] sigma width of each component of the vector between the
+                   dyes (Angstrom)
+        \param[in] distance_min first distance of the table (Angstrom)
+        \param[in] distance_max last distance of the table (Angstrom)
+        \param[in] n_distances number of points of the table
+    */
     FRETDistanceConverter(double forster_radius = 52.0, double sigma = 6.0,
                           double distance_min = 1.0, double distance_max = 100.0,
                           int n_distances = 128);

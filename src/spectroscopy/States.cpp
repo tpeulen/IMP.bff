@@ -1172,17 +1172,32 @@ void FRETDistanceConverter::update_lookup() {
     d_mean_fret_.assign(n, 0.0);
     e_mean_.assign(n, 0.0);
 
-    const double norm = 1.0 / (sigma_ * std::sqrt(2.0 * M_PI));
     for (std::size_t k = 0; k < n; ++k) {
         const double dcc = distances_[k];
-        // Two mirrored normals: the separation of two isotropic clouds is
-        // symmetric about zero, and only its magnitude is observable.
+        if (!(sigma_ > 0.0)) {
+            // No width: the distance between the dyes is the distance between
+            // the centres.
+            d_mean_[k] = dcc;
+            e_mean_[k] = efficiencies_[k];
+            d_mean_fret_[k] = dcc;
+            continue;
+        }
+        // The vector from one dye to the other is the vector between the
+        // centres plus a normal deviate of width sigma in each of the three
+        // directions. Its length r then has the density
+        //   p(r) ~ (r / dcc) [exp(-(r - dcc)^2 / 2 sigma^2)
+        //                     - exp(-(r + dcc)^2 / 2 sigma^2)],
+        // which goes to r^2 exp(-r^2 / 2 sigma^2) for dcc -> 0.
+        const double s2 = sigma_ * sigma_;
         std::vector<double> p(n);
         double total = 0.0;
         for (std::size_t i = 0; i < n; ++i) {
-            const double a = (distances_[i] + dcc) / sigma_;
-            const double b = (distances_[i] - dcc) / sigma_;
-            p[i] = norm * (std::exp(-0.5 * a * a) + std::exp(-0.5 * b * b));
+            const double r = distances_[i];
+            const double b = (r - dcc) / sigma_;
+            const double x = 2.0 * r * dcc / s2;
+            p[i] = x > 1e-8
+                    ? r / dcc * std::exp(-0.5 * b * b) * -std::expm1(-x)
+                    : 2.0 * r * r / s2 * std::exp(-0.5 * b * b);
             total += p[i];
         }
         if (total > 0.0) {

@@ -919,6 +919,22 @@ distance between the two mean positions. For ``RDAMean`` and ``RDAMeanE`` a
 ``FRETDistanceConverter`` with the width ``sigma_da`` turns this distance into
 the model distance. For ``Rmp`` it is used as it is.
 
+The converter takes the two dyes as Gaussian clouds in three dimensions. With
+the widths :math:`\sigma_D` and :math:`\sigma_A` of the clouds along one axis,
+``sigma_da`` is :math:`\sigma = \sqrt{\sigma_D^2 + \sigma_A^2}`. The distance
+between a point of one cloud and a point of the other has the density
+
+.. math::
+
+   p(r) \propto \frac{r}{R_\mathrm{mp}} \left[
+   e^{-(r - R_\mathrm{mp})^2 / 2\sigma^2} - e^{-(r + R_\mathrm{mp})^2 / 2\sigma^2}
+   \right]
+
+The converter averages the distance and the transfer efficiency over this
+density. For :math:`R_\mathrm{mp} \gg \sigma` the mean distance is
+:math:`R_\mathrm{mp} + \sigma^2 / R_\mathrm{mp}`, the value of
+``gaussian_rmp_to_rda_mean``.
+
 This mode is fast. It does not see that a volume changes its shape when
 another part comes close. Score the result again with full volumes.
 

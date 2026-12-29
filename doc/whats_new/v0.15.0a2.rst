@@ -253,6 +253,17 @@ Coming from 0.15.0a1. Results that change, the largest change first:
   by 0.4 % at 1 photon in 5 pulses and 256 channels, by 5 % at 1 photon in 5 pulses and 16
   channels. The function is a copy of the one in tttrlib; both are corrected and give the
   same numbers.
+* **The converter of the mean-position mode uses the distance between two clouds in
+  three dimensions.** ``FRETDistanceConverter`` turns the distance between two mean
+  positions into :math:`\langle R_{DA} \rangle` and :math:`\langle R_{DA} \rangle_E`.
+  It took a Gaussian in one dimension around this distance, which gives no shift. It
+  takes the density of the distance between two Gaussian clouds, as
+  ``gaussian_rmp_to_rda_mean`` and the rest of the library. With the default width
+  ``sigma_da`` of 6 angstrom :math:`\langle R_{DA} \rangle` is larger by 1.8 angstrom
+  at 20 angstrom, by 1.2 at 30, by 0.72 at 50 and by 0.4 at 90. This changes the scores
+  of docking and screening in mean-position mode for the measures ``RDAMean`` and
+  ``RDAMeanE``. ``Rmp`` and the scores with full volumes stay the same. A width of zero
+  gives the distance itself; it gave NaN.
 * ``get_av(..., lattice_on_source=True)``, the grid of the labelizer, puts a grid
   point on the attachment point exactly. Builds of the development branch did so in
   single precision; their coordinates differ by up to 2e-6 angstrom.
