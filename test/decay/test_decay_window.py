@@ -50,7 +50,7 @@ def test_an_impulse_in_channel_0_gives_the_decay_itself(mode, tau):
     got = _decay(_impulse(200), [tau], mode)
     np.testing.assert_allclose(got[1:] / got[:-1], np.exp(-DT / tau), rtol=1e-10)
     tail = 1.0 / (1.0 - np.exp(-PERIOD / tau)) if mode == "periodic" else 1.0
-    assert got[0] == pytest.approx(0.5 * DT * (1.0 + np.exp(-DT / tau)) * tail, rel=1e-12)
+    assert got[0] == pytest.approx(tau * -np.expm1(-DT / tau) * tail, rel=1e-12)
     if mode == "periodic":
         np.testing.assert_allclose(_decay(_impulse(200), [tau], basis=True)[:, 0], got, rtol=1e-12)
 
@@ -118,10 +118,12 @@ def test_the_lifetime_distribution_without_a_response_returns_the_lifetimes(n):
 
 
 def _steady_state(tau, response):
-    """One period under periodic excitation, by the trapezoid rule of the kernel and all earlier pulses."""
+    """One period under periodic excitation, collected over the channels, with all earlier pulses."""
     k = np.arange(CHANNELS)
     q = np.exp(-DT / tau)
-    lag = DT * (np.where(k == 0, 0.5, 1.0) * q ** k + q ** (CHANNELS + k) / (1.0 - q ** CHANNELS))
+    later = tau ** 2 / DT * (1.0 - q) ** 2 / q
+    lag = later * q ** k / (1.0 - q ** CHANNELS)
+    lag[0] = later * q ** CHANNELS / (1.0 - q ** CHANNELS) + tau * (1.0 - tau / DT * (1.0 - q))
     return np.array([np.dot(response, lag[(i - k) % CHANNELS]) for i in range(CHANNELS)])
 
 
@@ -147,7 +149,7 @@ def test_the_next_pulse_comes_after_the_period_not_after_whole_channels():
     pulse = lambda k: np.exp(-0.5 * ((t - 1.5 - k * PERIOD) / 0.1) ** 2)
     unit = pulse(0) / pulse(0).sum()
     light = sum(pulse(k) for k in range(-16, 2)) / pulse(0).sum()
-    lag = dt * np.exp(-np.arange(t.size) * dt / 4.0)
-    lag[0] *= 0.5
+    lag = 4.0 ** 2 / dt * (2.0 * np.sinh(dt / 8.0)) ** 2 * np.exp(-np.arange(t.size) * dt / 4.0)
+    lag[0] = 4.0 * (1.0 + 4.0 / dt * np.expm1(-dt / 4.0))
     expected = np.fft.irfft(np.fft.rfft(light, 2 * t.size) * np.fft.rfft(lag, 2 * t.size))[6250:6250 + n]
     np.testing.assert_allclose(_decay(unit[6250:], [4.0], dt=dt), expected, rtol=0, atol=4e-3 * expected.max())

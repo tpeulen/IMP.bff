@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 
+- **The convolution with the response is the integral over the channels.** The trapezoid rule gave the channel of a pulse too much light: 0.1 ns came out as 0.103 ns with channels of 50 ps. New copy of tttrlib's `DecayConvolution.h` (`exponential_channel_shares`, one recursion for all variants); the weights are those of `PeriodicDecayKernel.h` and of `ChannelAverage`, so a lifetime model and an equation model give the same curve. `internal/WindowConvolution.h` no longer corrects for the light of channel 0 in the kernel; it takes that light out and puts the decay of a pulse at the start of the window, `tau (1 - q) q^i`. `ChannelQuadrature` and `acceptor_density_channels` write lags of their own for the light later in the period (`T - d dt`), after those of the window: with a period of 781.25 channels an equation and a lifetime differed by 8e-4 before the pulse. `TTTRLIB_COMMIT` moved with it.
 - **ptolib v0.3.2-52-gc2e85c5, as in tttrlib 65dd91eaf.** A container stays readable when its writer is killed at any moment: a write that decides how the file is read never crosses a 4096-byte block, and the header comes last, in one write. Another program opens a growing file faster. `TTTRLIB_COMMIT` in the CI workflow and the note for pocketfft name the commit; the shared headers are the same.
 
 ## 2026-12-28

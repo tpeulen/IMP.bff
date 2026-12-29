@@ -662,20 +662,26 @@ response to later channels. The shifted response is then scaled to the sum 1:
 
 .. rubric:: Convolution
 
-The convolution of the response with one exponential is computed channel by
-channel. With :math:`q = e^{-\Delta t / \tau}`, :math:`c_0 = 0` and
-:math:`k \ge 1`:
+A response is a histogram: its light is spread evenly over each channel. The
+decay is collected over each channel, too. With :math:`v = \Delta t / \tau` and
+:math:`q = e^{-v}`, the light of a response channel leaves the share :math:`s_0`
+in its own channel and :math:`s_1 q^{k-1}` in the :math:`k`-th channel after it:
 
 .. math::
 
-   c_k = \left( c_{k-1} + \frac{\Delta t}{2} \rho_{k-1} \right) q
-   + \frac{\Delta t}{2} \rho_k
+   s_0 = \Delta t \, \frac{v - 1 + q}{v^2}, \qquad
+   s_1 = \Delta t \left( \frac{1 - q}{v} \right)^2
 
-This is the trapezoid rule for
-:math:`\int_0^{t_k} \rho(t') \, e^{-(t_k - t') / \tau} \, dt'`. Light in the
-first channel of the response is taken to come at the start of the window. It
-adds :math:`\tfrac{\Delta t}{2} \rho_0 \, (1 + q) \, q^k` to channel
-:math:`k` in total. The model decay is the sum over the lifetimes:
+This is the integral over both channels, exact for every lifetime. The
+convolution is computed channel by channel, with :math:`b_0 = 0`:
+
+.. math::
+
+   c_k = s_1 \, b_k + s_0 \, \rho_k , \qquad b_{k+1} = q \, b_k + \rho_k
+
+Light in the first channel of the response is taken to come at the start of
+the window. It adds :math:`\rho_0 \, \tau (1 - q) \, q^k` to channel :math:`k`
+instead. The model decay is the sum over the lifetimes:
 
 .. math::
 
@@ -691,7 +697,8 @@ each exponential gets the decay that is left from all earlier pulses:
 
    c_k^\mathrm{per} = c_k + q^k \, \frac{c(T)}{1 - e^{-T / \tau}}
 
-:math:`c(T)` is the value at the end of the first period. A window that is
+:math:`c(T)` is what the light of the first period gives one period after the
+start of the window. A window that is
 longer than the period repeats the first period. The mode ``"single"`` leaves
 this term out. ``set_timing`` sets :math:`\Delta t` and :math:`T`.
 
@@ -785,10 +792,9 @@ with ``set_pile_up_parameters``. The default dead time is 85.0 ns.
 
 .. rubric:: Channel averaging
 
-A histogram channel collects the decay over its width. For a smooth
-decay law the trapezoid rule of the convolution above is close to this
-average. A decay law that is steep at :math:`t = 0`, such as a stretched
-exponential, is averaged first. The node ``ChannelTimes`` writes the times at which the law is needed.
+A histogram channel collects the decay over its width. For exponentials the
+convolution above has this average in closed form. Every other decay law is
+averaged first. The node ``ChannelTimes`` writes the times at which the law is needed.
 The node ``ChannelAverage`` returns for every channel :math:`k`
 
 .. math::

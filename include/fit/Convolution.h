@@ -37,13 +37,15 @@ IMPBFF_BEGIN_NAMESPACE
       excitation, repeated every #set_period samples (fractional periods are
       interpolated) -- a repetitively excited measurement. The curve's own
       periodicity is the curve's to carry.
-    - `cyclic`: the curve is the steady state of a repetitive excitation, one
-      period long or more, and what a response sample after `i` adds is the end
-      of the period: `out[i] = sum_{j<=i} r[j] * curve[i-j] +
-      sum_{j>i} r[j] * curve[i-j+P]`, with P = #set_period in whole samples.
-      `periodic` cannot do that for a window shorter than the period, because
-      its curve ends with the window. In a window longer than the period one
-      period of the response is used and the result repeats.
+    - `cyclic`: the curve is the steady state of a repetitive excitation at the
+      lags 0, 1, ... of the window and then at the lags -P .. -1, with P =
+      #set_period in whole samples; one period of a curve that repeats after P
+      samples is both. What a response sample after `i` adds comes from the
+      period's end: `out[i] = sum_{j<=i} r[j] * curve[i-j] +
+      sum_{j>i} r[j] * curve[i-j+size]`. `periodic` cannot do that for a
+      window shorter than the period, because its curve ends with the window. In
+      a window longer than the period one period of the response is used and the
+      result repeats.
     - `centered`: the response centred on each sample,
       `np.convolve(curve, r, "same")` -- a symmetric kernel smoothing a
       spectrum or an image line, which has no time direction.

@@ -71,17 +71,13 @@ inline void repeat_one_period(std::vector<double>& response, double period, bool
 }
 
 //! Convolve a lifetime spectrum with a response of unit sum; \p fit is `n_points` long and zero.
-/*! fconv_per_cs_ad (\p periodic) or fconv_ad, and two corrections of them:
+/*! fconv_per_cs_ad (\p periodic) or fconv_ad, the integral over every channel, with
 
-    - The light of response channel 0 gets the weight dt in every channel. The
-      recursions start from 0 instead of from half of it, so it counted half, but
-      fully in channel 0 of the periodic one. It is taken to come at the start of the
-      window: an impulse in channel 0, which is how "no response" is written, gives
-      the decay itself, `dt (1 + q)/2 q^i` with `q = exp(-dt/tau)`.
-    - Under periodic excitation a window longer than the period repeats. The
-      recursion took the light of the earlier pulses at the end of the window
-      instead of the end of the period. \p response has to be that of
-      #repeat_one_period.
+    - the light of response channel 0 at the start of the window, not anywhere within the
+      channel: an impulse in channel 0, which is how "no response" is written, gives the
+      decay itself, `tau (1 - q) q^i` with `q = exp(-dt/tau)`.
+    - Under periodic excitation a window longer than the period repeats. The kernel
+      would keep on decaying. \p response has to be that of #repeat_one_period.
 
     \p stop and \p conv_stop are inclusive, as in fconv_per_cs_ad. */
 template <typename T, typename L = double>
@@ -96,29 +92,27 @@ void convolve_lifetimes(T* fit, const T* x, const L* response, int numexp, bool 
       last = std::min(stop, n - 1);
       conv_stop = std::min(conv_stop, n - 1);
     }
-    fconv_per_cs_ad<T, L>(fit, x, response, numexp, last, n, period, conv_stop, dt);
   } else {
     last = std::min(conv_stop, n - 1);
-    fconv_ad<T, L>(fit, x, response, numexp, 0, last + 1, dt);
+  }
+  std::vector<L> later(response, response + n);
+  later[0] = L(0.0);
+  if (periodic) {
+    fconv_per_cs_ad<T, L>(fit, x, later.data(), numexp, last, n, period, conv_stop, dt);
+  } else {
+    fconv_ad<T, L>(fit, x, later.data(), numexp, 0, last + 1, dt);
   }
   if (response[0] != L(0.0)) {
-    const L half = 0.5 * dt * response[0];
     for (int ne = 0; ne < numexp; ++ne) {
-      const T q = exp(-dt / x[2 * ne + 1]);
-      T light = half * x[2 * ne] * q;  // at channel 0
-      if (!periodic) fit[0] += light;
-      T first = light;
-      for (int i = 1; i <= last; ++i) {
-        light = light * q;
+      const T tau = x[2 * ne + 1], q = exp(-dt / tau);
+      T same, next;
+      exponential_channel_shares(tau, dt, same, next);
+      // dt - same dt / tau = tau (1 - q), without the loss of digits for long lifetimes
+      T light = response[0] * x[2 * ne] * (dt - same * dt / tau);
+      if (periodic) light = light / (1.0 - exp(-period / tau));
+      for (int i = 0; i <= last; ++i) {
         fit[i] += light;
-      }
-      if (periodic) {
-        const T tau = x[2 * ne + 1];
-        T earlier = first * exp(-(period_channels(period, dt) * dt) / tau) / (1.0 - exp(-period / tau));
-        for (int i = 0; i <= last; ++i) {
-          fit[i] += earlier;
-          earlier = earlier * q;
-        }
+        light = light * q;
       }
     }
   }

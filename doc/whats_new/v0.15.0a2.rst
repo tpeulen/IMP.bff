@@ -89,12 +89,16 @@ Coming from 0.15.0a1. Results that change, the largest change first:
   twice in the first channel of the decay. Decays of 1.0 and 4.5 ns, 1e6 photons, came
   back as 0.92 and 4.31 ns with two lifetimes and as 1.85 and 5.28 ns from the lifetime
   distribution; now as 1.02 and 4.52 ns, and 1.02 and 4.53 ns. A measured response
-  that starts after the first channel gives the same results as before.
+  that starts after the first channel did not have this error.
 * **The donor-only fraction of the self-avoiding and the Ising chain is the one you set.**
   ``tcspc_fret_saw_nu`` and ``tcspc_fret_ising_chain`` mixed it with distance weights that
   did not sum to 1. With the default distance axis a fraction of 0.30 acted as 0.48 and
   0.37, with other axes as other values. Fit such data again. The amplitude ``n0`` changes
   as well.
+* **Lifetimes that are short against a channel** came out too long: 0.1 ns as 0.103 ns
+  with channels of 50 ps and as 0.110 ns with 100 ps, 0.3 ns as 0.301 and 0.305 ns. From
+  1 ns on the error was below 0.05 % with 50 ps. The convolution with the response is now
+  the integral over the channels and right for every width. Fit such decays again.
 * **Decays from an equation are averaged over the channels** (``equations_convolved``,
   ChiSurf's Parse model). The equation was computed at the start of each channel. For a
   law that falls steeply there, that is not what the channel counts: a stretched
@@ -607,9 +611,10 @@ Changed
   as long as the vector of the start values.
 
 * :class:`AcceptorDensityDecay` writes what each channel collects
-  (``acceptor_density_channels``), over one period if that is longer than the window; it
-  wrote the values at the channel edges. :class:`Convolution` has the mode ``cyclic`` for
-  such a curve, and the input ``curve_from_start`` for the light in the first channel of
+  (``acceptor_density_channels``), and after that the light that comes later in the period
+  than it is counted; it wrote the values at the channel edges. :class:`Convolution` has
+  the mode ``cyclic`` for such a curve, also with a period that is not a whole number of
+  channels, and the input ``curve_from_start`` for the light in the first channel of
   the response. :class:`ChannelTimes` and :class:`ChannelAverage` do the same for any
   law. ``acceptor_transfer_efficiency`` is accurate to 1e-9 with 401 points; in
   one dimension it was 1.2e-4 off with 200001.

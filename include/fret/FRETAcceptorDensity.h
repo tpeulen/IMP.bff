@@ -83,14 +83,14 @@ IMPBFFEXPORT std::vector<double> acceptor_density_decay(
     factor at t = 0 is infinite, and a fit with them gives C/C0 5 to 20 % too low
     at channels of 50 ps.
 
-    With \p period > 0 the result is the steady state of a periodic excitation
-    over one period, or over \p n_points channels when these are more: the lags of
-    a "cyclic" Convolution. The donor's decay is summed over all earlier pulses,
+    With \p period > 0 the result is the steady state of a periodic excitation: \p
+    n_points lags from 0 on and then those of the light later in the period, as a
+    "cyclic" Convolution takes them. The donor's decay is summed over all earlier pulses,
     what the acceptors take from it over \p folded_periods of them. At
     `c_over_c0 = 0` the convolved result is TCSPCDecay's lifetime model.
 
     With \p from_start the light comes at the start of channel 0 instead of spread
-    over a response channel: the lags of the response's first channel. */
+    over a response channel: the \p n_points lags of the response's first channel. */
 IMPBFFEXPORT std::vector<double> acceptor_density_channels(
     const std::vector<double>& donor_spectrum, int n_points, double dt, double tau0,
     double c_over_c0, int dimension, double period = 0.0, int folded_periods = 8,

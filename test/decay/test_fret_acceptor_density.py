@@ -120,17 +120,21 @@ def _collected(spectrum, n, dt, tau0, c_over_c0, dimension, period, pulses=40):
 @pytest.mark.parametrize("dimension", [1, 2, 3])
 def test_a_channel_collects_the_integral_of_the_law(dimension, dt, period):
     n, spectrum = 250, [0.4, 1.5, 0.6, 4.0]
-    period = round(period / dt) * dt
+    pulses = round(period / dt)
 
     def channels(c_over_c0):
         got = np.asarray(bff.acceptor_density_channels(spectrum, n, dt, 4.0, c_over_c0, dimension, period, 12))
-        assert got.size == max(n, round(period / dt))
+        assert got.size == n + pulses
         return got[:n]
 
-    # The donor alone is the lifetime model's sum, the trapezoid rule; what the acceptors take is integrated.
-    t = np.arange(n) * dt
-    donor = sum(a * np.exp(-t / tau) * (np.where(t > 0, 1.0, 0.5) + (1 / np.expm1(period / tau) if period else 0.0))
-                for a, tau in ((0.4, 1.5), (0.6, 4.0)))
+    # The donor alone has a closed form; what the acceptors take is integrated.
+    donor = np.zeros(n)
+    for a, tau in ((0.4, 1.5), (0.6, 4.0)):
+        v = dt / tau
+        donor[0] += a * (v + np.expm1(-v)) / v ** 2
+        donor[1:] += a * (np.expm1(-v) / v) ** 2 * np.exp(-np.arange(n - 1) * v)
+        if period:
+            donor += a * (2 * np.sinh(v / 2) / v) ** 2 * np.exp(-(np.arange(n) * dt + period) / tau) / -np.expm1(-period / tau)
     np.testing.assert_allclose(channels(0.0), dt * donor, rtol=1e-12)
     taken = _collected(spectrum, n, dt, 4.0, 0.0, dimension, period) - _collected(
         spectrum, n, dt, 4.0, 1.0, dimension, period)
@@ -189,7 +193,7 @@ def test_without_acceptors_it_is_the_lifetime_model(dt, period, n, periodic):
         density = _curve("tcspc_fret_acceptor_density", "tcspc_fret_acceptor_density.dimensions.%d" % dimension,
                          {"donor.tau.0": 4.0, "donor.amplitude.0": 1.0, "acceptor.c_over_c0": 0.0, **instrument},
                          **settings)
-        np.testing.assert_allclose(density, lifetime, rtol=0, atol=1e-5 * lifetime.max())
+        np.testing.assert_allclose(density, lifetime, rtol=0, atol=1e-11 * lifetime.max())
     before = lifetime[: int(1.0 / dt)].mean() - 0.3
     assert before > 0.5 if periodic else before < 0.05    # the earlier pulses are there
 

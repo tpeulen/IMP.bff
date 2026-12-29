@@ -110,7 +110,7 @@ void Convolution::evaluate() {
   }
   const std::vector<double>& curve = curve_port->get_values_ref();
   const bool may_be_longer = mode_ == "causal" || mode_ == "cyclic";
-  if (curve.size() < response_.size() ||
+  if ((curve.size() < response_.size() && mode_ != "cyclic") ||
       (curve.size() > response_.size() && !may_be_longer)) {
     std::ostringstream m;
     m << "Convolution '" << get_name() << "' convolves a curve of "
@@ -148,27 +148,30 @@ void Convolution::evaluate() {
     add_light_at_start(curve, n);
   } else if (mode_ == "cyclic") {
     const int period = internal::period_channels(period_, 1.0);
-    if (period < 1 || curve.size() < static_cast<std::size_t>(period)) {
+    const int window = std::min(n, period);
+    // the lags -period .. -1 are the last ones; a curve of one whole period is its own
+    const int length = static_cast<int>(curve.size());
+    if (period < 1 || (length != period && length < window + period)) {
       std::ostringstream m;
       m << "Convolution '" << get_name() << "' is cyclic with a period of " << period
-        << " samples and needs a curve at least that long, not " << curve.size();
+        << " samples and needs a curve that long, or one with " << window
+        << " lags and then those of a period, not " << curve.size();
       throw std::domain_error(m.str());
     }
     // a window longer than the period repeats
     internal::repeat_one_period(prepared_, period_, normalize_response_);
-    const int m = std::min(n, period);
     std::fill(out_.begin(), out_.end(), 0.0);
     double* out = out_.data();
-    for (int j = 0; j < m; ++j) {
+    for (int j = 0; j < window; ++j) {
       const double r = prepared_[static_cast<std::size_t>(j)];
       if (r == 0.0) continue;
       const double* now = curve.data() - j;
-      const double* before = now + period;
+      const double* before = now + length;
       for (int i = 0; i < j; ++i) out[i] += r * before[i];
-      for (int i = j; i < m; ++i) out[i] += r * now[i];
+      for (int i = j; i < window; ++i) out[i] += r * now[i];
     }
-    add_light_at_start(curve, m);
-    internal::repeat_first_period(out, m, period_, n);
+    add_light_at_start(curve, window);
+    internal::repeat_first_period(out, window, period_, n);
   } else {
     full_.resize(static_cast<std::size_t>(2 * n - 1));
     convolve_full_ad<double>(full_.data(), curve.data(), n, prepared_.data(), n);

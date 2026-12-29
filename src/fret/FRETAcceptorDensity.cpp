@@ -6,6 +6,7 @@
  */
 #include <IMP/bff/fret/FRETAcceptorDensity.h>
 #include <IMP/bff/internal/ChannelQuadrature.h>
+#include <IMP/bff/internal/DecayConvolution.h>
 
 #include <algorithm>
 #include <cmath>
@@ -137,11 +138,13 @@ std::vector<double> acceptor_density_channels(const std::vector<double>& donor_s
   if (!(dt > 0.0)) throw std::domain_error("acceptor_density_channels: dt must be positive");
   const double eta = acceptor_reduced_density(c_over_c0, d);
   const internal::ChannelQuadrature channels(n_points, dt, period, folded_periods);
-  const int n = channels.get_number_of_lags(), shift = channels.get_period_channels();
-  std::vector<double> out(static_cast<std::size_t>(n), 0.0);
+  const int shift = channels.get_period_channels();
+  if (n_points <= 0) return {};
+  std::vector<double> out(static_cast<std::size_t>(from_start ? n_points : n_points + shift), 0.0);
 
-  // What the acceptors take away, donor (factor - 1): zero at t = 0, with an
-  // infinite slope there. The donor itself follows below.
+  // The donor's own part is known in closed form and the acceptors' is not. So it is
+  // what they take away, donor (factor - 1), that is integrated, and a density of
+  // zero is the lifetime model to the last digits.
   const auto taken = [&](double t) {
     double donor = 0.0;
     for (std::size_t c = 0; c < donor_spectrum.size(); c += 2) {
@@ -159,21 +162,30 @@ std::vector<double> acceptor_density_channels(const std::vector<double>& donor_s
     } else {
       channels.reduce(values, out);
     }
+    for (double& v : out) v *= dt;
   }
-  // The donor as TCSPCDecay convolves a lifetime, so that a density of zero is
-  // the lifetime model: the trapezoid rule, all earlier pulses as a series.
+  // The donor as TCSPCDecay convolves a lifetime, all earlier pulses as a series.
   for (std::size_t c = 0; c < donor_spectrum.size(); c += 2) {
-    const double tau = donor_spectrum[c + 1];
+    const double a = donor_spectrum[c], tau = donor_spectrum[c + 1];
     if (!(tau > 0.0)) continue;
-    const double tail =
-        shift > 0 ? std::exp(-shift * dt / tau) / -std::expm1(-period / tau) : 0.0;
-    const double start = 0.5 * (1.0 + std::exp(-dt / tau));
-    for (int i = 0; i < n; ++i) {
-      const double weight = from_start ? start * (1.0 + tail) : (i == 0 ? 0.5 : 1.0) + tail;
-      out[static_cast<std::size_t>(i)] += donor_spectrum[c] * std::exp(-i * dt / tau) * weight;
+    double same, next;  // what a channel collects at lag 0 and lag 1, in units of time
+    exponential_channel_shares(tau, dt, same, next);
+    const double all = shift > 0 ? -1.0 / std::expm1(-period / tau) : 1.0;
+    const auto later = [&](double t) { return next * std::exp(-(t - dt) / tau); };
+    for (int i = 0; i < n_points; ++i) {
+      double& v = out[static_cast<std::size_t>(i)];
+      if (from_start) {
+        v += a * all * -tau * std::expm1(-dt / tau) * std::exp(-i * dt / tau);
+      } else if (i > 0) {
+        v += a * all * later(i * dt);
+      } else {
+        v += a * (same + (shift > 0 ? all * later(period) : 0.0));
+      }
+    }
+    for (int k = 0; k < shift && !from_start; ++k) {
+      out[static_cast<std::size_t>(n_points + k)] += a * all * later(std::max(dt, period - (shift - k) * dt));
     }
   }
-  for (double& v : out) v *= dt;
   return out;
 }
 

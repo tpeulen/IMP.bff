@@ -235,12 +235,8 @@ def test_an_exponential_equation_is_the_lifetime_model(n, dt, periodic, center):
         node.get_input_port(key).value = value
     node.update()
     lifetime = np.asarray(node.get_output_port("decay").value)
-    # At lag 0 the lifetime kernel's trapezoid rule has dt / 2, the average over the channel dt / 2 (1 - dt / (3 tau)).
-    if center is None:
-        np.testing.assert_allclose(equation, lifetime, rtol=1e-4)
-    else:
-        lag0 = 1000.0 * dt * dt / (6 * 4.0) * response / (response.sum() if not periodic else response[x < 12.5].sum())
-        np.testing.assert_allclose(equation + lag0, lifetime, rtol=0, atol=2e-5 * lifetime.max())
+    # both collect the decay over the channels; the equation by quadrature
+    np.testing.assert_allclose(equation, lifetime, rtol=0, atol=1e-8 * lifetime.max())
 
 
 def test_scattered_light_beside_an_equation_is_a_number_of_photons():
@@ -317,14 +313,15 @@ def test_the_periodic_mode_folds_the_spill_of_earlier_pulses(period):
     assert got.sum() > causal.sum()
 
 
-@pytest.mark.parametrize("length", [150, 200])
+@pytest.mark.parametrize("length", [150, 300])
 def test_the_cyclic_mode_continues_with_the_end_of_the_period(length):
-    """The curve is one period or more of a steady state; the result is as long as the response."""
+    """The curve is one period, or the window's lags and then those of one period."""
     _, response = _response(center=4.5, width=0.4)
     period = 150
-    curve = np.tile(np.exp(-np.arange(period) / 30.0), 2)[:length]
+    one = np.exp(-np.arange(period) / 30.0)
+    curve = one if length == period else np.concatenate([one[:length - period], one])
     unit = response / response.sum()
-    expected = [sum(unit[j] * curve[(i - j) % period] for j in range(N)) for i in range(N)]
+    expected = [sum(unit[j] * one[(i - j) % period] for j in range(N)) for i in range(N)]
     got = _mode_node(response, curve, mode="cyclic", period=period + 0.3)    # whole samples
     np.testing.assert_allclose(got, expected, rtol=1e-12, atol=1e-15)
 
@@ -334,7 +331,7 @@ def test_in_a_window_longer_than_the_period_the_cyclic_mode_repeats():
     x, response = _response(center=1.0, width=0.1)
     period = 90
     response = response + np.exp(-0.5 * ((x - 1.0 - period * DT) / 0.1) ** 2)
-    curve = np.exp(-np.arange(N) / 30.0)
+    curve = np.exp(-np.arange(period) / 30.0)
     unit = response[:period] / response[:period].sum()
     one = [sum(unit[j] * curve[(i - j) % period] for j in range(period)) for i in range(period)]
     got = _mode_node(response, curve, mode="cyclic", period=period)

@@ -56,8 +56,8 @@ class IMPBFFEXPORT ChannelTimes : public GraphNode {
 //! What each channel collects of a decay law, from its values at ChannelTimes.
 /*!
     Reads the input port `law` and writes the averages to the output keyed by its
-    own name: `n_points` values, or one period of them if that is longer. They are
-    in the unit of the law. A Convolution node (`causal`, or `cyclic` with a
+    own name: `n_points` values, with a period also the lags of the light later in the
+    period (internal/ChannelQuadrature.h). They are in the unit of the law. A Convolution node (`causal`, or `cyclic` with a
     period) convolves them with the response. Channel k holds the mean over the
     lag k between a response channel and a detection channel, so channel 0 holds
     half of a law that starts at t = 0. For an exponential that is the convolution

@@ -21,7 +21,7 @@ IMPBFF_BEGIN_NAMESPACE
     scalars `c_over_c0` and `tau0`. Settings (#configure): `dimension` (1, 2, 3),
     `n_points`, `dt`, `period` (0 for single excitation), `folded_periods`
     (default 8). Writes the unconvolved decay, per channel, to the output keyed by
-    its name: `n_points` values, or one period of them if that is longer. A
+    its name: the lags of #acceptor_density_channels. A
     Convolution node (`causal`, or `cyclic` with a period) convolves it and a
     TCSPCDecay with `curve_from_port` adds the instrument.
     Output ports that are filled where they exist: `transfer_efficiency`
