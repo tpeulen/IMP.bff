@@ -43,3 +43,7 @@ released under the `GNU Lesser General Public License, version 2.1 or (at your
 option) any later version <https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html>`_
 (SPDX ``LGPL-2.1-or-later``), the licence of IMP's LGPL modules. The full text
 is in ``COPYING.LGPL``.
+
+Code and data of other projects keep their own licences. The file ``NOTICE``
+lists each part with its program, its licence and what was taken. The licence
+texts are in the folder ``licenses`` and beside the vendored sources.

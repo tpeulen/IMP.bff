@@ -74,7 +74,10 @@ tests:
 about:
   homepage: https://github.com/fluorescence-tools/imp.bff
   license: LGPL-2.1-or-later
-  license_file: COPYING.LGPL
+  license_file:
+    - COPYING.LGPL
+    - NOTICE
+    - licenses/*
   summary: Bayesian Framework for Fluorescence -- the IMP-free core, importable as IMP.bff
   description: |
     The Bayesian Framework for Fluorescence (BFF) without the Integrative

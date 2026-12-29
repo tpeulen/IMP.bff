@@ -42,3 +42,57 @@ def test_no_document_names_another_licence_for_the_module():
         assert "MPL-2.0" not in text, rel
         assert "LGPL-3" not in text, rel
         assert "lgpl-3.0" not in text, rel
+
+
+# --------------------------------------------------------------------------
+# Code and data of other projects: NOTICE and licenses/
+# --------------------------------------------------------------------------
+
+def _notice():
+    return (ROOT / "NOTICE").read_text(encoding="utf-8")
+
+
+def test_every_licence_text_that_notice_names_is_there():
+    named = set(re.findall(r"licenses/[A-Za-z0-9_.+-]+\.txt", _notice()))
+    assert len(named) >= 20
+    for rel in sorted(named):
+        assert (ROOT / rel).is_file(), rel
+
+
+def test_every_licence_text_is_named_in_notice():
+    notice = _notice()
+    for path in sorted((ROOT / "licenses").iterdir()):
+        assert "licenses/" + path.name in notice, path.name
+
+
+def test_notice_names_every_file_with_a_foreign_licence_line():
+    """A source file with an SPDX line of another licence, or one that says
+    it is vendored or ported, is in NOTICE by its name."""
+    notice = _notice()
+    for rel in ("include/internal/pcg_random.h", "include/internal/json.h",
+                "include/internal/CLI11.h", "gpu/webgpu.h",
+                "include/internal/ptolib.h", "pyext/include/numpy.i",
+                "src/internal/ProteinSidechainFaspr.h",
+                "src/internal/Lbfgsb.cpp", "src/internal/Lsoda.cpp",
+                "include/internal/MlpMath.h", "include/internal/GgufIo.h",
+                "src/fit/FitMinimizer.cpp",
+                "src/spectroscopy/KineticNetwork.cpp",
+                "include/internal/AVLatticeKernel.h",
+                "src/structure/TrajectoryIO.cpp",
+                "data/olga_vdw_radii.csv", "data/dyes.mmfdb.pto"):
+        assert (ROOT / rel).exists(), rel
+        assert rel in notice or rel.rsplit("/", 1)[1] in notice, rel
+    for path in sorted((ROOT / "include" / "internal").iterdir()):
+        head = path.read_text(encoding="utf-8", errors="replace")[:600]
+        if "SPDX-License-Identifier" in head:
+            assert path.name in notice, path.name
+
+
+def test_packages_carry_notice_and_the_licence_texts():
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    files = re.search(r"wheel\.license-files\s*=\s*\[(.*?)\]", text, re.S).group(1)
+    assert '"NOTICE"' in files and '"licenses/*"' in files
+    for name in ("recipe.yaml", "recipe-core.yaml"):
+        recipe = (ROOT / "conda-recipe" / name).read_text(encoding="utf-8")
+        assert re.search(r"^\s*- NOTICE\s*$", recipe, re.M), name
+        assert re.search(r"^\s*- licenses/\*\s*$", recipe, re.M), name

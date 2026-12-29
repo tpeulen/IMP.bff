@@ -117,9 +117,12 @@ cmake.args = [
 wheel.packages = []
 # The wheel is a binary of this library and of the code compiled into it, so
 # it carries their licence texts: <name>.dist-info/licenses/ keeps the paths.
+# NOTICE says which part comes from which project.
 wheel.license-files = [
     "COPYING.LGPL",
     "AUTHORS",
+    "NOTICE",
+    "licenses/*",
     "thirdparty/*/LICENSE*",
     "thirdparty/ptolib/thirdparty/*/LICENSE*",
     "standalone/thirdparty/ihm/LICENSE",

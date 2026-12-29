@@ -1,0 +1,391 @@
+IMP.bff
+Copyright 2007-2026 IMP Inventors and the IMP.bff developers (AUTHORS).
+Licensed under the GNU Lesser General Public License, version 2.1 or later
+(COPYING.LGPL).
+
+This file lists the code and the data in IMP.bff that come from other
+projects. For each part it says the program, its licence and what was
+taken: code, a formula, a table, or nothing (only compared). The licence
+texts are in the licenses/ folder and beside the vendored sources.
+
+Section 1 lists code of other projects that is in this repository.
+Section 2 lists code of IMP.bff that was written after another program.
+Section 3 lists data. Section 4 lists libraries of the build environment.
+Section 5 lists programs that results were only compared with.
+
+
+1. Code of other projects in this repository
+============================================
+
+These files are compiled into every package unless a line says otherwise.
+
+PCG random number generators
+  include/internal/pcg_random.h, pcg_extras.h, pcg_uint128.h
+  https://github.com/imneme/pcg-cpp
+  Copyright 2014-2017 Melissa O'Neill and the PCG Project contributors
+  Apache-2.0 OR MIT; used under the MIT licence (licenses/pcg-MIT.txt)
+
+JSON for Modern C++ 3.6.1
+  include/internal/json.h, include/internal/ordered_map.h (taken from a
+  later version of the same library)
+  https://github.com/nlohmann/json
+  Copyright (c) 2013-2019 Niels Lohmann
+  MIT (licenses/nlohmann_json-MIT.txt). json.h holds code of Florian
+  Loitsch (Grisu2, MIT) and of Bjoern Hoehrmann (UTF-8 decoder, MIT); their
+  notices are in the file.
+
+CLI11 2.7.2
+  include/internal/CLI11.h; compiled into the program imp_bff
+  https://github.com/CLIUtils/CLI11
+  Copyright (c) 2017-2026 University of Cincinnati, developed by Henry
+  Schreiner under NSF AWARD 1414736
+  BSD 3-Clause (licenses/CLI11-BSD-3-Clause.txt)
+
+WebGPU header
+  gpu/webgpu.h; compiled into libimp_bff_wgpu
+  https://github.com/webgpu-native/webgpu-headers
+  Copyright 2019-2023 WebGPU-Native developers
+  BSD 3-Clause (licenses/webgpu-headers-BSD-3-Clause.txt)
+
+ptolib
+  thirdparty/ptolib/, include/internal/ptolib.h
+  https://github.com/tpeulen/ptolib
+  MIT (thirdparty/ptolib/LICENSE). ptolib carries Zstandard (BSD 3-Clause),
+  LZ4 (BSD 2-Clause), Brotli (MIT), miniz (MIT) and JSON for Modern C++
+  (MIT); their texts are in thirdparty/ptolib/thirdparty/*/LICENSE*.
+
+pocketfft
+  thirdparty/pocketfft/
+  Copyright (C) 2010-2018 Max-Planck-Society
+  BSD 3-Clause (thirdparty/pocketfft/LICENSE.md)
+
+xsf, the special functions of SciPy
+  thirdparty/xsf/
+  Copyright (c) 2024, SciPy
+  BSD 3-Clause (thirdparty/xsf/LICENSE)
+
+python-ihm, mmCIF and BinaryCIF reader
+  standalone/thirdparty/ihm/ihm_format.c, ihm_format.h; compiled into the
+  packages that are built without IMP
+  Copyright (c) 2018-2025 IHM Working Group
+  MIT (standalone/thirdparty/ihm/LICENSE)
+  standalone/thirdparty/ihm/cmp.c, cmp.h (MessagePack reader)
+  Copyright (c) 2020 Charles Gunyon
+  MIT (the notice is in the two files)
+
+tttrlib
+  include/internal/Dual.h, GradVec.h, Mat.h, LatticeDiffusion.h,
+  DecayConvolution.h, PeriodicDecayKernel.h, DampedNewton.h, PoissonScore.h,
+  RegistryCore.h, MlpCore.h, info.h, pyext/include/registry_access.py, and
+  src/fret/FRETLandscape*.cpp, src/fret/FRETNetwork{States,Fit,Emission,
+  Filter}.cpp, src/probe/DiffusionSolverKrylov.cpp
+  https://github.com/Fluorescence-Tools/tttrlib
+  Copyright 2018-2023 tttrlib developers
+  BSD 3-Clause (licenses/tttrlib-BSD-3-Clause.txt). The first nine headers
+  and registry_access.py are copies that are kept identical to tttrlib's
+  files.
+
+numpy.i
+  pyext/include/numpy.i; SWIG typemaps, compiled into the Python extension
+  Copyright (c) 2005-2015, NumPy Developers
+  BSD 3-Clause (licenses/numpy-BSD-3-Clause.txt)
+
+FASPR, version 20200309
+  src/internal/ProteinSidechainFaspr.h, ProteinSidechainFaspr.cpp
+  https://github.com/tommyhuangthu/FASPR
+  Copyright (c) 2020 Xiaoqiang Huang
+  MIT (licenses/FASPR-MIT.txt). The code is FASPR's with mechanical changes
+  (namespace, include guards, errors as exceptions). It holds FASPR's
+  CHARMM19 parameters.
+
+
+2. Code of IMP.bff written after another program
+================================================
+
+The changes and additions of the IMP.bff developers are licensed under
+the LGPL, version 2.1 or later.
+
+SciPy 1.18
+  src/internal/Lbfgsb.cpp, include/internal/Lbfgsb.h: L-BFGS-B 3.0, code,
+  from scipy/optimize/src/lbfgsb.c. L-BFGS-B is by Ciyou Zhu, Richard Byrd,
+  Peihuang Lu and Jorge Nocedal (BSD 3-Clause).
+  src/internal/Lsoda.cpp, include/internal/Lsoda.h: LSODA, code, from
+  scipy/integrate/src/lsoda.c. LSODA is part of ODEPACK by Alan Hindmarsh
+  and Linda Petzold (public domain).
+  https://github.com/scipy/scipy
+  Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers
+  BSD 3-Clause (licenses/scipy-BSD-3-Clause.txt)
+
+Cephes Math Library 2.8 and fdlibm
+  include/internal/MlpMath.h: the coefficients of tanh (Cephes tanh.c) and
+  the constants and the argument reduction of exp (fdlibm e_exp.c).
+  Cephes: Copyright 1984, 1995, 2000 by Stephen L. Moshier; used under the
+  BSD 3-Clause licence that SciPy distributes it with
+  (licenses/scipy-BSD-3-Clause.txt).
+  fdlibm: Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  Developed at SunSoft, a Sun Microsystems, Inc. business. Permission to
+  use, copy, modify, and distribute this software is freely granted,
+  provided that this notice is preserved.
+
+MINPACK
+  src/fit/FitMinimizer.cpp, include/fit/FitMinimizer.h: lmdif and its
+  helpers (More, Garbow and Hillstrom), code, transcribed line by line.
+  Minpack Copyright Notice (1999) University of Chicago
+  (licenses/minpack-notice.txt). This product includes software developed
+  by the University of Chicago, as Operator of Argonne National Laboratory.
+
+aGrUM / pyAgrum
+  src/spectroscopy/KineticNetwork.cpp, include/spectroscopy/KineticNetwork.h:
+  port of pyagrum.ctbn (CIM.py, CTBN.py, CTBNInference.py), code.
+  include/fit/InferenceCanonicalForm.h, InferenceGaussianElimination.h and
+  their sources: port of the CLG package (clg/canonicalForm.py,
+  clg/variableElimination.py), code.
+  https://gitlab.com/agrumery/agrum
+  Copyright (c) 2005-2026 by Pierre-Henri Wuillemin and Christophe Gonzales
+  LGPL-3.0-or-later OR MIT; used under the MIT licence
+  (licenses/aGrUM-MIT.txt)
+
+ggml, llama.cpp, BitNet
+  include/internal/GgufIo.h, MlpFp4Kernels.h, MlpTernary.h: the GGUF file
+  format, the quantised number formats and their kernels, written after
+  the reference code (ggml-common.h, ggml-quants.c); formulas, tables and
+  layouts.
+  ggml and llama.cpp: Copyright (c) 2023-2026 The ggml authors, MIT
+  (licenses/ggml-MIT.txt)
+  BitNet b1.58 (microsoft/unilm) and bitnet.cpp (microsoft/BitNet):
+  Copyright (c) Microsoft Corporation, MIT (licenses/unilm-MIT.txt,
+  licenses/BitNet-MIT.txt)
+
+Stan
+  include/bayesian/NutsKernel.h, SamplerWarmup.h and their sources: the
+  no-U-turn sampler, written after base_nuts.hpp of Stan (CmdStan 2.39.0)
+  and its step-size adaptation; algorithm and constants, no code copied.
+  https://github.com/stan-dev/stan
+  Copyright (c) 2011--2020, Stan Developers and their Assignees
+  BSD 3-Clause (licenses/stan-BSD-3-Clause.txt)
+
+xdrfile
+  src/structure/TrajectoryIO.cpp: reader of GROMACS XTC files, written
+  after xdrfile.c; the table of magic integers and the bit reader.
+  Copyright (c) 2009-2014, Erik Lindahl & David van der Spoel
+  BSD 2-Clause (licenses/xdrfile-BSD-2-Clause.txt)
+
+Biopython 1.84
+  src/structure/VdwRadii.cpp, include/structure/VdwRadii.h: the atom
+  typing and the radii of MSMS (pdb_to_xyzr, atmtypenumbers) as
+  Bio/PDB/ResidueDepth.py writes them; table and rules, in the same order.
+  https://github.com/biopython/biopython
+  Biopython License Agreement (licenses/biopython-LICENSE.txt)
+
+ChiSurf
+  src/bayesian/MCMCSampler.cpp, SamplerKernels.cpp (ensemble samplers),
+  src/fit/FitMinimizer.cpp (bounds of the least-squares fit),
+  include/internal/MaxEntQp.h (maximum entropy), include/spectroscopy/FCS.h
+  (confocal detection volume) and include/fit/InferenceCanonicalForm.h are
+  ports of functions of ChiSurf; code.
+  https://github.com/Fluorescence-Tools/chisurf
+  Copyright (c) 2026 Thomas-Otavio Peulen
+  MIT (licenses/ChiSurf-MIT.txt)
+
+Labelizer
+  include/fret/LabelizerScore.h, LabelizerFeatures.h, LabelizerFRET.h,
+  LabelizerIO.h, their sources and src/fret/CommandLineLabelizer.cpp: port
+  of the label score of Gebhardt et al., Nat. Commun. 16, 4147 (2025);
+  code and the tables in data/labelizer/ (section 3).
+  https://github.com/ChristianGebhardt/labelizer
+  Copyright (c) 2023 ChristianGebhardt
+  MIT (licenses/labelizer-MIT.txt)
+
+LabelLib
+  include/internal/AVLatticeKernel.h, include/probe/PathMap.h,
+  src/probe/PathMap.cpp, src/imp/ProbeAccessibleVolumeDecorator.cpp: the
+  accessible volume (AV1, AV3) is a port of the algorithm of LabelLib; the
+  rules for the shells of the three radii are taken from
+  FlexLabel/src/FlexLabel.cxx. Algorithm and rules, written again.
+  https://github.com/Fluorescence-Tools/LabelLib
+  Mykola Dimura and Thomas-Otavio Peulen
+  MPL-2.0 (licenses/MPL-2.0.txt)
+
+FPS
+  src/probe/FPS.cpp, include/probe/FPS.h,
+  include/probe/ProbeAccessibleVolumeDefaults.h, src/imp/Docking.cpp,
+  src/imp/FPSProject.cpp, src/spectroscopy/States.cpp: the file formats,
+  the linker presets, the default values and the rules of docking and
+  screening are those of the program FPS (AVEngine.cs, ProjectData.cs,
+  SpringEngine.cs, FilterEngine.cs, LabelingPositions.cs); tables, default
+  values and formulas, written again.
+  https://github.com/Fluorescence-Tools/FPS
+  LGPL-2.1 (COPYING.LGPL is the same text)
+
+Olga
+  include/probe/PathMap.h, src/probe/PathMap.cpp,
+  include/imp/ProbeAccessibleVolumeDecorator.h: the weights of the contact
+  volume (path2points and deltaIlist of Olga/src/AV/fretAV.cpp) and the
+  rule for missing distances; rules read from the source and written again.
+  src/structure/VdwRadii.cpp, include/structure/VdwRadii.h: the table of
+  128 radii of Olga/src/vdWRadii.json, the scaling of
+  Olga/src/AV/Position.cpp and its fallback radius; table and constants
+  (section 3, data/olga_vdw_radii.csv).
+  https://github.com/Fluorescence-Tools/Olga
+  Mykola Dimura et al.
+  GPL-3.0 (licenses/GPL-3.0.txt)
+
+FRETpredict
+  include/probe/ProbeRotamer.h, src/probe/ProbeRotamer.cpp: the placement
+  and the scoring of rotamer libraries (Lennard-Jones or Gaussian,
+  Debye-Hueckel, the cutoff of the partition function, R0 per frame) follow
+  FRETpredict and keep its parameter names and default values; method,
+  names and default values, written again. Results are compared with
+  FRETpredict in test/cgprobe/rotamer/.
+  https://github.com/KULL-Centre/FRETpredict
+  GPL-3.0 (licenses/GPL-3.0.txt)
+
+Fast-NPS
+  include/probe/NPS.h, src/probe/NPS.cpp: the five dye models, the grids of
+  the orientation and the likelihood follow Fast-NPS (logLikelihood.cpp);
+  formulas, constants and conventions, written again.
+  Eilert, Beckers, Drechsler and Michaelis;
+  https://data.mendeley.com/datasets/7ztzj63r68/1
+  Apache-2.0 (licenses/Apache-2.0.txt)
+
+Rate4Site and ConSurf
+  include/sequence/SequenceConservation.h and its source: the method of
+  Rate4Site (Pupko et al. 2002, Mayrose et al. 2004), implemented
+  independently, with the default values, tolerances and conventions of
+  Rate4Site 3.0; method and default values, no code.
+  Rate4Site is distributed under the GPL.
+
+Numerical Recipes
+  src/sequence/SequenceConservation.cpp: the six coefficients of the
+  Lanczos approximation of ln Gamma (Press et al. 1992, section 6.1);
+  numbers only.
+
+mmfdb dictionary
+  src/structure/MMFDBProfile.cpp: the categories and items of
+  mmfdb_flr_ext.dic, version 1.18; table.
+  Copyright (c) 2026 Thomas-Otavio Peulen, MIT
+
+Kabsch and Sander (DSSP), Shrake and Rupley, OpenMM, PyMOL
+  The secondary structure, the accessible surface, the interface of the
+  minimizer and the selection language follow the published methods and
+  the conventions of these programs. No code and no table was taken.
+
+
+3. Data
+=======
+
+In the repository, the sdist, the wheel and the conda packages
+--------------------------------------------------------------
+
+data/olga_vdw_radii.csv
+  The van der Waals radii of Olga, 128 entries, from Olga/src/vdWRadii.json
+  (https://github.com/Fluorescence-Tools/Olga, GPL-3.0), converted from
+  nanometre to angstrom. The same numbers are a table in
+  src/structure/VdwRadii.cpp and so in the compiled library. The file is
+  written from that table.
+
+data/dyes.mmfdb.pto
+  Spectra and photophysical values of dyes. The tables come from the
+  compilation of vendor data and FPbase data in FRETpredict
+  (https://github.com/KULL-Centre/FRETpredict, GPL-3.0).
+
+data/labelizer/probabilities/*.json (29 files)
+  The probability tables of the Labelizer (MIT, section 2).
+
+data/potentials.pto
+  The contact matrix of Miyazawa and Jernigan, the UNRES side-chain
+  centroid table, a hydrogen-bond table and Ramachandran maps, converted
+  from the .npy tables of ChiSurf (MIT, section 2) with
+  `imp_bff potentials2pto`.
+
+data/sequence_registry.json
+  Names, addresses and checksums of files that a user can download: the
+  ESM-2 weights (facebook/esm2, MIT) and UniRef50 (CC BY 4.0). The files
+  are in no package.
+
+examples/ and test/
+  Structures of the Protein Data Bank, models of the AlphaFold database
+  (CC BY 4.0) and curves of SASBDB are inputs of examples and tests.
+
+Not in the repository: fetched data
+-----------------------------------
+
+data/registry.json lists 284 files with their checksums. They are not in
+git, not in the sdist and not in the wheel. They are on
+https://www.peulen.xyz/downloads/imp.bff/.
+
+  Who downloads them, and when:
+  - A wheel downloads a file on first use into the cache of the user
+    (~/.cache/imp.bff); `IMP.bff.fetch_data()` downloads all of them.
+  - The conda recipes download all of them when the package is built
+    (utility/data_registry.py --fetch in conda-recipe/build.sh,
+    build_core.sh, build_core.bat, imp/build.sh, imp/bld.bat). The conda
+    packages imp.bff, bff and imp contain them.
+
+  rotamer_library/<name>.pdb, <name>_cutoff{10,20,30}.bcif,
+  <name>_cutoff{10,20,30}_weights.txt for 33 dyes with their linkers
+  (A35_C1R ... Tth_C3R), libraries.json, Clusters_populations.csv,
+  R0/probe_library.cif
+    The rotamer libraries of FRETpredict
+    (https://github.com/KULL-Centre/FRETpredict, GPL-3.0). libraries.json
+    names the authors of each library: Montepietra, Tesei, Martins, Kunze,
+    Best and Lindorff-Larsen, doi 10.1038/s42003-024-05910-6 (30
+    libraries); Walczewska-Szewc and
+    Corry, doi 10.1039/C4CP01222D (2); Klose, Holla, Gmeiner, Nettels,
+    Ritsch, Bross, Yulikov, Allain, Schuler and Jeschke,
+    doi 10.1016/j.bpj.2021.09.021 (2). R0/probe_library.cif is converted
+    from the CSV tables of FRETpredict.
+
+  rotamer_library/dyes.drot.pto
+    The same 95 ensembles of dyes with linkers in the container format of
+    IMP.bff. GPL-3.0, as above.
+
+  rotamer_library/spinlabels.drot.pto
+    Ten spin-label rotamer libraries of DEER-PREdict
+    (https://github.com/KULL-Centre/DEERpredict, GPL-3.0).
+
+  rotamer_library/sidechains.drot.pto
+    The backbone-dependent rotamer library of 2010 (Shapovalov and
+    Dunbrack, Structure 19, 844 (2011)), converted from the file
+    dun2010bbdep.bin of FASPR. The Dunbrack laboratory states the terms of
+    the library on https://dunbrack.fccc.edu/lab/bbdep2010.
+
+  cgprobe/* (55 files)
+    Inputs of the coarse-grained probe examples: structures, conformers
+    and force-field files of dyes, and structures of the Protein Data
+    Bank.
+
+  academic/dun2010bbdep.bin
+    The same library of 2010 as FASPR distributes it. It is fetched only
+    with BFF_ACADEMIC=1 and is in no package.
+
+
+4. Libraries of the build environment
+=====================================
+
+The source of these libraries is not in this repository. Parts of them are
+compiled into the binaries.
+
+  Eigen           MPL-2.0 (licenses/MPL-2.0.txt), https://eigen.tuxfamily.org
+  Boost           Boost Software License 1.0 (licenses/BSL-1.0.txt)
+  cereal          BSD 3-Clause (licenses/cereal-BSD-3-Clause.txt)
+  IMP             LGPL-2.1-or-later (the conda packages imp.bff and imp)
+  RMF             Apache-2.0 (the conda packages; licenses/Apache-2.0.txt)
+
+A wheel that a repair tool has made self-contained holds the OpenMP
+runtime of the compiler: libgomp (GPL-3.0-or-later with the GCC Runtime
+Library Exception 3.1; licenses/GPL-3.0.txt and
+licenses/libgomp-GCC-exception-3.1.txt) or the LLVM OpenMP runtime
+(Apache-2.0 with LLVM exceptions;
+licenses/llvm-openmp-Apache-2.0-WITH-LLVM-exception.txt).
+
+libimp_bff_wgpu loads wgpu-native (MIT OR Apache-2.0) at run time when it
+is installed. It is in no package.
+
+
+5. Programs that results are only compared with
+===============================================
+
+Tests and validation notes compare results with these programs. Nothing of
+them is in IMP.bff: MSMS, mkdssp, mdtraj, ArviZ, CmdStan, scikit-learn,
+pyAgrum, SciPy, ConSurf, FRETpredict and the program FPS.

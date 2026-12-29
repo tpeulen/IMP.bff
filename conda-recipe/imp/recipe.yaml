@@ -108,6 +108,8 @@ about:
   license_file:
     - COPYING.LGPL
     - COPYING.GPL
+    - modules/bff/NOTICE
+    - modules/bff/licenses/*
   summary: "The Integrative Modeling Platform with the current BFF module"
 
 extra:

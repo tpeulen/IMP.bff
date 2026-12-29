@@ -111,7 +111,10 @@ about:
   license: LGPL-2.1-or-later
   # Relative to the source root (source: path: ../ copies the repo flat into
   # the work dir), not the recipe directory.
-  license_file: COPYING.LGPL
+  license_file:
+    - COPYING.LGPL
+    - NOTICE
+    - licenses/*
   summary: Bayesian Framework for Fluorescence for the integrative modeling platform
   description: |
     The Bayesian Framework for Fluorescence (BFF) for the integrative modeling

@@ -716,9 +716,9 @@ version 2.1 of the License, or (at your option) any later version.
 The full text is in `COPYING.LGPL`. This is the licence IMP gives its
 LGPL modules, and the one every package of this module declares
 (`pyproject.toml`, `conda-recipe/recipe.yaml`, `conda-recipe/recipe-core.yaml`).
-Files under `thirdparty/` and the vendored headers in `include/internal/`
-keep their own permissive licences (MIT, BSD, Apache-2.0), all of which may
-be combined into an LGPL library.
+Code and data of other projects keep their own licences. `NOTICE` lists
+each part with its program, its licence and what was taken. The licence
+texts are in `licenses/` and beside the vendored sources.
 
 _Publications_:
 - None
