@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 #ifndef IMPBFF_INTERNAL_MLPCORE_H
 #define IMPBFF_INTERNAL_MLPCORE_H
 

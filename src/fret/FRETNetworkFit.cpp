@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 /**
  * Parameters, priors, gradient, MAP fit and Laplace uncertainty of a FRET
  * network model. See FRETNetwork.h.

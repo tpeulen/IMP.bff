@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 //
 // A deliberately reduced copy of tttrlib's `modules/util/include/info.h`,
 // carrying only the three environment-variable helpers that the vendored

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 /**
  * The factored state of a FRET network measurement: the shared hidden
  * process, the dyes' photophysics, and their joint generator through

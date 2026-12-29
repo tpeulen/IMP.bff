@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 /**
  * The photon-by-photon filter of a FRET network measurement: segments,
  * arrival models, uniformization between photons, per-segment likelihoods,

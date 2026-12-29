@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 /**
  * Per-state emission of a FRET network measurement: detection rates and
  * microtime densities from the excited-state kinetics

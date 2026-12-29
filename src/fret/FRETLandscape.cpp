@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 /**
  * The photon-by-photon landscape likelihood and its exact gradient
  * (Dingeldein & Covino, arXiv:2608.21061). See FRETLandscape.h.

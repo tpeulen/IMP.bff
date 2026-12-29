@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 /**
  * Synthetic photon streams from a landscape model and the data-driven start
  * values of a fit (Dingeldein & Covino, arXiv:2608.21061, Sec. III C and F).

@@ -80,8 +80,8 @@ tttrlib
   src/fret/FRETLandscape*.cpp, src/fret/FRETNetwork{States,Fit,Emission,
   Filter}.cpp, src/probe/DiffusionSolverKrylov.cpp
   https://github.com/Fluorescence-Tools/tttrlib
-  Copyright 2018-2023 tttrlib developers
-  BSD 3-Clause (licenses/tttrlib-BSD-3-Clause.txt). The first nine headers
+  Copyright (c) 2018-2026 Thomas-Otavio Peulen and the tttrlib developers
+  MIT (licenses/tttrlib-MIT.txt). The first nine headers
   and registry_access.py are copies that are kept identical to tttrlib's
   files.
 

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 /**
  * The discretisation of the photon-by-photon landscape likelihood: SqRA
  * generator, its symmetrisation, the tridiagonal eigensolver and the natural
