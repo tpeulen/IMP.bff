@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-29
+
+- **ptolib v0.3.2-52-gc2e85c5, as in tttrlib 65dd91eaf.** A container stays readable when its writer is killed at any moment: a write that decides how the file is read never crosses a 4096-byte block, and the header comes last, in one write. Another program opens a growing file faster. `TTTRLIB_COMMIT` in the CI workflow and the note for pocketfft name the commit; the shared headers are the same.
+
 ## 2026-12-28
 
 - **One door for a labelling plan, and the restraint strips what the dictionary says.** `position_strip_mask` (`probe/FPS.h`) is the one rule for the atoms a position removes: its `strip_mask` with the document's, the side chain of the labelled residue when it has none, nothing for `"none"`. `ProbeNetworkRestraint` had removed nothing without a mask, against `data/fps_json_schema.json` and the structure doors. HIV-RT example 70.369176 → 70.998009 (`"none"` gives the first); T4L, 33 pairs: rms 0.08 A, largest 0.20 A; plans that write the mask are unchanged. A masked position can share the occupancy raster now: the raster has all atoms and each volume subtracts its own (`PathMap::subtract_atom`), bit-identical to a raster of its own. `get_av_from_structure` and `get_avs_for_structure` are core and read every field of a position; `get_av_position_unused_fields` lists those without an effect on the volume, misspelled ones included, for a caller that wants to say so (ChiSurf does).

@@ -4,7 +4,7 @@ Vendored 2026-11-10, updated 2026-12-28.
 
 - `include/pocketfft/pocketfft_hdronly.h`: byte-identical copy of
   `tttrlib/thirdparty/pocketfft/pocketfft_hdronly.h` (tttrlib commit
-  e8916eb9586b3fe8ad441a802e473f9f32dc0ae3, which adds
+  65dd91eaf0910ca5e17859d561220e96acb5110b, which adds
   `#include <exception>`: libc++ 23 no longer brings it along).
   Upstream: https://gitlab.mpcdf.mpg.de/mtr/pocketfft (C++ header-only branch),
   Martin Reinecke and Peter Bell.
