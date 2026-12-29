@@ -565,10 +565,10 @@ IMPBFFEXPORT std::vector<double> grid_axis(int ng, double dg);
 /*!
     \f$f\f$ is a profile of the distance from the grid anchor, sampled once per
     integer Angstrom: \p radial[k] is the value at \f$r = k\f$. Every voxel gets
-    \f$\p radial[\operatorname{round}(|r|)]\f$, clamped to the table -- the old
+    `radial[round(|r|)]`, clamped to the table -- the old
     Python took a *callable* and there is no C++ spelling of one that does not
     call back into the interpreter per voxel, so the caller lands \f$f\f$ on a
-    radius grid first. This is what a turnover lamp (``stretched linker'')
+    radius grid first. This is what a turnover lamp ("stretched linker")
     mobility looks like before #slow_near_atoms adds the local crowding.
 
     \param[in] density binary occupancy, flat ng^3, whose grid side gives ng
