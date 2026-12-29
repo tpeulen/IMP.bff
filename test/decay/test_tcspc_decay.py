@@ -42,7 +42,7 @@ if _SIBLING.is_dir() and str(_SIBLING) not in sys.path:
 
 N = 512
 DT = 0.032
-PERIOD = 1000.0 / 80.0
+PERIOD = 20.0  # longer than the axis: beyond a period the node adds the next pulse, tttrlib does not
 
 
 def response(n=N, dt=DT, centre=1.0, width=0.08, height=1000.0):
