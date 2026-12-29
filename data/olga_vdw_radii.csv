@@ -8,7 +8,6 @@
 #                   modelling program by Mykola Dimura et al., the program that
 #                   produced the Zenodo 3376527 T4L screening table
 #                   (Sanabria et al., Nat. Commun. 11, 1231 (2020)).
-#   local checkout: ../ucfret/thirdparty/olga/src/vdWRadii.json
 #   loader        : Olga/src/AV/Position.cpp:79-110, loadvdWRadii/pterosVDW.
 #   licence       : Olga is GPL-3.0. Only the numeric table is vendored here,
 #                   as data; no Olga code is copied into this module.

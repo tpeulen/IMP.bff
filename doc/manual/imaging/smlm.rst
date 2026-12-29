@@ -46,9 +46,9 @@ Its gradient is analytic except at the finite-support boundary. Background is a
 positive density floor in inverse volume units; it must be rescaled when changing
 units. Low scores do not prove the full measured distribution is explained.
 
-ChiMOL exposes ``smlm_average file.smlm.npz, name [, particle IDs]`` and its NPC
-density demo. The average measures Nup96 labels; the human structural scaffold
-is context, not a claim that every modeled protein is localized by that label.
+An average of nuclear pore particles measures the Nup96 labels. A structural
+scaffold shown with it is context, not a claim that every modeled protein is
+localized by that label.
 
 Structural modelling with IMP
 -----------------------------

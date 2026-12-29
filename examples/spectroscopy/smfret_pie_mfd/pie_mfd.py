@@ -24,15 +24,15 @@ a Laplace approximation at each node of a grid over the roughness penalty
 weight, mixed by their evidences.  There is no sampler anywhere.
 
 THE PHYSICS IS THE PROTOTYPE'S.  Both the simulation and the fit call the
-same forward model (`s88_laplace_posterior` in the ucfret investigation), so
+same forward model (the Python prototype `s88_laplace_posterior`), so
 this example measures the inference, not a disagreement between two
 independently written physics implementations.  What the simulation adds on
 top, and the fit does not know, is the experiment: molecules drawn one at a
 time, Poisson burst sizes, uncorrelated background, scattered light, and a
 burst search that decides which photons are used at all.
 
-Point `UCFRET_S88` at the prototype directory if it is not at
-`~/dev/ucfret/investigation/pinn_pR_anisotropy`.
+Set `UCFRET_S88` to the directory that holds the prototype. It is not part of
+IMP.bff.
 
 Author: written for the bff examples, 2026-09-08.
 """
@@ -96,13 +96,12 @@ def prototype_dir() -> Path:
     cand = []
     if os.environ.get('UCFRET_S88'):
         cand.append(Path(os.environ['UCFRET_S88']))
-    cand.append(Path.home() / 'dev' / 'ucfret' / 'investigation' / 'pinn_pR_anisotropy')
     here = Path(__file__).resolve()
     cand += [p / 'ucfret' / 'investigation' / 'pinn_pR_anisotropy' for p in here.parents]
     for c in cand:
         if (c / 's88_laplace_posterior.py').exists():
             return c
-    raise RuntimeError('the ucfret prototype s88_laplace_posterior.py was not found; '
+    raise RuntimeError('the prototype s88_laplace_posterior.py was not found; '
                        'set UCFRET_S88 to the directory that holds it')
 
 

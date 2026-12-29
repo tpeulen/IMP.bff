@@ -194,11 +194,10 @@ def test_cli_reports_invalid_initial_quaternion(example, synthetic, monkeypatch,
 def test_cached_paper_site920_with_explicit_terminal_proxy_prior(example, tmp_path, record_property):
     csv_path = ROOT / ".omx/reference/locmofit/data/210121_U2OS_Nup96-SNAP-AF647_cell1_sml.csv"
     specified = os.environ.get("IMP_BFF_NPC_PROXY_NPZ")
-    cache_candidates = ([Path(specified)] if specified else []) + [
-        Path.home()/".chimol/chimol_demos/npc_human_scaffold.ihm.npz"]
-    cache_path = next((path for path in cache_candidates if path.is_file()), None)
+    cache_path = Path(specified) if specified and Path(specified).is_file() else None
     if not csv_path.is_file() or cache_path is None:
-        pytest.skip("Cached paper CSV and human NPC metadata prior absent; no downloads")
+        pytest.skip("Cached paper CSV absent, or IMP_BFF_NPC_PROXY_NPZ does not name "
+                    "the human NPC metadata prior; no downloads")
     with np.load(cache_path, allow_pickle=False) as archive:
         # Deliberately do NOT access archive['coords'] or any scaffold array.
         metadata = archive["__meta__"].item()

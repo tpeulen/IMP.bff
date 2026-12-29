@@ -138,6 +138,8 @@ install.components = ["python", "data"]
 sdist.exclude = [
     "doc/", "benchmark/", "conda-recipe/", ".github/", "data/rotamer_library/", "data/cgprobe/", "prototypes/",
     "okf/", "junk/", "AGENTS.md", ".zed/",
+    # 17 MB of results of one example run; the example writes them again.
+    "examples/structure/GBP/mGBP2_AF_dimer.result.zip",
 ]
 
 # The Pyodide wheel (wasm32-emscripten, tools/pyodide/build_wheel.sh).

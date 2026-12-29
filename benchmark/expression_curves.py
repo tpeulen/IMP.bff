@@ -17,7 +17,7 @@ Scalars are passed as scalars, not as ``np.full(n, v)``. Materialising them
 as columns makes the engine memcpy a whole array per operand, is not what a
 real model does, and flattered numpy by ~30% in an earlier round of this.
 
-    PYTHONPATH=~/dev/imp/cmake-build-arm64/lib python benchmark/expression_curves.py
+    PYTHONPATH=<IMP build>/lib python benchmark/expression_curves.py
 """
 
 import os

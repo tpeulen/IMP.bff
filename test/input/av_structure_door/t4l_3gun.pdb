@@ -3,7 +3,6 @@ TITLE     T4 LYSOZYME, THE STRUCTURE THE SHIPPED FRET NETWORK WAS BUILT ON
 REMARK   1 Coordinates: PDB entry 3GUN, chain A.
 REMARK   1 Shipped with t4l_network.fps.json -- a published FRET screening
 REMARK   1 network of 17 labelling positions and 99 measured distances.
-REMARK   1 See chimol/data/demos/README.md.
 ATOM      1  N   MET A   1       0.233   8.831 -15.129  1.00  0.00          N
 ATOM      2  CA  MET A   1       0.116   7.916 -13.950  1.00  0.00          C   
 ATOM      3  CB  MET A   1      -0.372   6.507 -14.390  1.00  0.00          C   

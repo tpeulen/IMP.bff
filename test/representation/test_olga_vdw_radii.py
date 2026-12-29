@@ -35,11 +35,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 SHIPPED = os.path.join(REPO, "data", "olga_vdw_radii.csv")
 
-#: Olga's upstream table, if the sibling checkout is here. It is the source
-#: this was vendored from; the vendored copy is what the module actually uses,
-#: so its absence is not a failure.
-UPSTREAM = os.path.abspath(os.path.join(
-    REPO, "..", "ucfret", "thirdparty", "olga", "src", "vdWRadii.json"))
+#: Olga's upstream table `Olga/src/vdWRadii.json`, if OLGA_VDW_RADII_JSON names
+#: it. It is the source this was vendored from; the vendored copy is what the
+#: module actually uses, so its absence is not a failure.
+UPSTREAM = os.path.abspath(os.environ.get("OLGA_VDW_RADII_JSON", "") or os.path.join(
+    REPO, "..", "Olga", "src", "vdWRadii.json"))
 
 
 def _shipped_rows():

@@ -1,24 +1,23 @@
 """Bias of the static, dynamic and one-window kappa^2 approximations against the time-resolved
 donor decay, with restricted dye motion (paper Figs. 7 and 8).
 
-Setup shared with ucfret's free-rotation study (ucfret/investigation/kappa2_time_resolved/
-s01_kappa2_window_bias.py, commit 3b7658a) so the numbers compare: Gaussian p(R) 50 +- 4 A,
+Setup of the free-rotation study, so the numbers compare: Gaussian p(R) 50 +- 4 A,
 R0 52 A, tau0 4 ns, 400 TCSPC bins of 64 ps, 13 values of rho/tau0 in [0.03, 30], each
 approximation fitted (mean and width of p(R), Poisson deviance at 1e6 counts) to the exact
 time-resolved decay, noise-free (the asymptotic bias) and as Poisson realisations (--reps). What this adds: restricted rotation,
 S = <P2> in {0, 0.3, 0.5, 0.7} (S^(2), r_inf/r0 = S^2; random axes), and the one-window
 T = tau0 approximation. Here rho is the local wobbling time phi_w of both dyes,
 D = wobbling_diffusion_coefficient(phi_w, S). The S = 0 curves are recomputed with the same
-settings (not read from ucfret's npz: its static model is the network at D = 1e-9, ours the
-exact isotropic density); the script prints both for comparison when ucfret's tsv is found.
+settings; the static model here is the exact isotropic density. With --reference the script
+prints the S = 0 numbers beside those of a table of the free-rotation study.
 
 All decays come from IMP.bff (time_resolved_transfer_kernel: C++, network source); Python only
 fits and plots.
 
-    python kappa2_time_resolved_bias.py [--out DIR] [--quick]
+    python kappa2_time_resolved_bias.py [--out DIR] [--quick] [--reference TSV]
 
 writes DIR/kappa2_tr_decays.png (a), kappa2_tr_bias.png (b), kappa2_tr_regime_map.png (c)
-and kappa2_tr_bias.tsv; default DIR ~/dev/probepredict/paper/fig.
+and kappa2_tr_bias.tsv; default DIR is the current folder.
 """
 import argparse
 import pathlib
@@ -115,7 +114,9 @@ def bias(rho, s, approxs=APPROX, reps=0, seed=0):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", default=str(pathlib.Path.home() / "dev/probepredict/paper/fig"))
+    ap.add_argument("--out", default=".")
+    ap.add_argument("--reference", default=None,
+                    help="table of the free-rotation study (columns rho_over_tau0, model, dR_mean_asym)")
     ap.add_argument("--quick", action="store_true", help="coarse grids (pipeline check)")
     ap.add_argument("--reps", type=int, default=5, help="Poisson realisations per point at 1e6 counts")
     a = ap.parse_args()
@@ -225,14 +226,13 @@ def main():
     fig.savefig(out / "kappa2_tr_regime_map.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
-    ucfret = sorted((pathlib.Path.home() / "dev/ucfret/investigation/kappa2_time_resolved/data").glob("*_s01.tsv"))
-    if ucfret:
+    if a.reference:
         import csv
         ref = {}
-        with open(ucfret[-1]) as fh:
+        with open(a.reference) as fh:
             for r in csv.DictReader(fh, delimiter="\t"):
                 ref[(round(float(r["rho_over_tau0"]), 4), r["model"])] = float(r["dR_mean_asym"])
-        print(f"S = 0 against ucfret {ucfret[-1].name} (dR_mean, here vs there):")
+        print(f"S = 0 against {pathlib.Path(a.reference).name} (dR_mean, here vs there):")
         for rho in rhos:
             q = round(rho / TAU0, 4)
             here = res[(0.0, rho)]

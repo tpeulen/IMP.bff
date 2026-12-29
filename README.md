@@ -439,8 +439,7 @@ corpora where that does not hold. DCD and XTC are both read by the library
 Converts a trajectory (`.bcif`, `.dcd` or `.xtc`) plus a
 template PDB into a `.drot` rotamer library -- the internal-coordinate store
 the shipped libraries use, written as `<stem>.drot.pto` in the PTO
-container this stack shares with tttrlib's photon streams and chimol's
-structures. `--bundle` files several of them into one container per family,
+container this stack shares with tttrlib's photon streams. `--bundle` files several of them into one container per family,
 which is how the libraries ship: `dyes.drot.pto` (95 dye+linker ensembles),
 `spinlabels.drot.pto` (10 spin labels) and `sidechains.drot.pto` (the
 Dunbrack-2010 backbone-dependent table), each library addressed as

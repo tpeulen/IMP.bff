@@ -2,6 +2,9 @@
 //
 //   node tools/pyodide/smoke_test.mjs <imp_bff wheel> [tttrlib wheel] [chisurf checkout]
 //
+// Without the two optional arguments the tttrlib wheel and the chisurf checkout
+// are looked for beside this repository (../tttrlib, ../chisurf).
+//
 // Needs the npm `pyodide` package at the version the wheel was built for,
 // resolved from PYODIDE_NODE_DIR (default ~/opt/pyodide-node, a directory with
 // `npm install pyodide@0.28.0` done in it) so node_modules stays out of the
@@ -10,9 +13,10 @@
 //
 // It loads what the ndXplorer page loads -- numpy, the tttrlib wheel, this
 // wheel -- imports IMP and IMP.bff, and runs tools/pyodide/port_checks.py: the
-// GraphPort calls chisurf.core.parameter makes. With a chisurf checkout (default
-// ~/dev/chisurf, plus ~/dev/mmfdb and ~/dev/chimol beside it, which chisurf's
-// core imports) the same round trip also runs through chisurf's
+// GraphPort calls chisurf.core.parameter makes. With a chisurf checkout, and
+// beside it the checkouts that chisurf's core imports (their folder names in
+// CHISURF_BESIDE, separated by commas; default "mmfdb"), the same round trip
+// also runs through chisurf's
 // FittingParameter, and through ndXplorer's constants group and curve fit
 // (chisurf's modules/ndxplorer).
 // The report is printed as JSON; compare it with
@@ -24,12 +28,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const dev = path.join(homedir(), "dev");
+const siblings = path.resolve(here, "..", "..", "..");
 const [
   wheel,
-  tttrlibWheel = path.join(dev, "tttrlib", "dist", "pyodide",
+  tttrlibWheel = path.join(siblings, "tttrlib", "dist", "pyodide",
                            "tttrlib-0.27.0-cp313-cp313-pyodide_2025_0_wasm32.whl"),
-  chisurfDir = path.join(dev, "chisurf"),
+  chisurfDir = path.join(siblings, "chisurf"),
 ] = process.argv.slice(2);
 if (!wheel) {
   console.error("usage: node smoke_test.mjs <imp_bff wheel> [tttrlib wheel] [chisurf checkout]");
@@ -51,15 +55,14 @@ await pyodide.loadPackage(path.resolve(wheel));
 
 pyodide.FS.writeFile("/tmp/port_checks.py", readFileSync(path.join(here, "port_checks.py")));
 let withChisurf = false;
-const mmfdbDir = path.join(path.dirname(chisurfDir), "mmfdb");
-// chisurf.core's structure and trajectory readers import chimol at module
-// level, and chisurf.core.fitting reaches them, so the curve fit needs it too
-const chimolDir = path.join(path.dirname(chisurfDir), "chimol");
-if (existsSync(path.join(chisurfDir, "chisurf", "core", "parameter.py")) && existsSync(mmfdbDir)
-    && existsSync(chimolDir)) {
+// chisurf.core imports packages at module level that the Pyodide CDN does not
+// have. They are mounted from checkouts beside the chisurf checkout.
+const beside = (process.env.CHISURF_BESIDE || "mmfdb").split(",").map((s) => s.trim())
+  .filter(Boolean).map((name) => [path.join(path.dirname(chisurfDir), name), `/src/${name}`]);
+if (existsSync(path.join(chisurfDir, "chisurf", "core", "parameter.py"))
+    && beside.every(([dir]) => existsSync(dir))) {
   // read-only in spirit: nothing below writes into the checkouts
-  for (const [dir, at] of [[chisurfDir, "/src/chisurf"], [mmfdbDir, "/src/mmfdb"],
-                           [chimolDir, "/src/chimol"]]) {
+  for (const [dir, at] of [[chisurfDir, "/src/chisurf"], ...beside]) {
     pyodide.FS.mkdirTree(at);
     pyodide.FS.mount(pyodide.FS.filesystems.NODEFS, { root: path.resolve(dir) }, at);
   }
@@ -68,7 +71,7 @@ if (existsSync(path.join(chisurfDir, "chisurf", "core", "parameter.py")) && exis
 
 const script = String.raw`
 import json, sys
-sys.path[:0] = ["/tmp", "/src/chisurf", "/src/chisurf/modules/ndxplorer", "/src/mmfdb", "/src/chimol"] if ${withChisurf ? "True" : "False"} else ["/tmp"]
+sys.path[:0] = ["/tmp", "/src/chisurf", "/src/chisurf/modules/ndxplorer", ${beside.map(([, at]) => JSON.stringify(at)).join(", ")}] if ${withChisurf ? "True" : "False"} else ["/tmp"]
 import numpy as np, tttrlib
 import IMP, IMP.bff
 print("numpy", np.__version__, "tttrlib", tttrlib.__version__, "IMP.bff", IMP.bff.get_module_version(), IMP.bff.get_build())

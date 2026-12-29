@@ -23,7 +23,7 @@ outputs. The package has its own decay analysis, `inference_fitting` on a
 ## What it needs
 
 * `tttrlib` ≥ 0.27 — the photon stream object and the burst search
-* the ucfret prototype `s88_laplace_posterior.py`, which carries the forward
+* the Python prototype `s88_laplace_posterior.py`, which carries the forward
   model and the Laplace posterior. **It is not part of IMP.bff**, and the
   notebook does not run without it. Set `UCFRET_S88` to the directory that holds
   it. Its physics maps are cached beside it on first use.

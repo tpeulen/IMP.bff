@@ -10,7 +10,7 @@ the standalone build had no structure door at all -- so contact volumes (a
 weighting only this door applies) were unreachable there.
 
 The reference below is that removed route, rebuilt from the decorator's own
-pieces, on every position of the T4L network the chimol demo draws (3GUN,
+pieces, on every position of the T4L network (3GUN,
 seventeen accessible *contact* volumes, plus the plain volume of three). The
 two must agree voxel for voxel, weight for weight.
 """

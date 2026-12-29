@@ -31,7 +31,7 @@ def test_a_missing_file_or_section_is_the_defaults(tmp_path):
 
 def test_a_full_section_reads_and_relative_paths_follow_the_file(tmp_path):
     path = _write(tmp_path, {"sequence_search": {
-        "databases": {"uniref90": "/Volumes/SD1TB/uniref90.pto", "small": "db/small.pto"},
+        "databases": {"uniref90": "/data/sequences/uniref90.pto", "small": "db/small.pto"},
         "default_database": "uniref90",
         "indexes": {"uniref90": "~/idx.pto"},
         "servers": {"colabfold": {"url": "https://example.org", "poll_seconds": 2}},
@@ -40,7 +40,7 @@ def test_a_full_section_reads_and_relative_paths_follow_the_file(tmp_path):
         "memory_budget_mb": 512}})
     s = bff.get_sequence_search_settings(path)
     assert list(s.get_database_names()) == ["small", "uniref90"]
-    assert s.get_database("uniref90") == "/Volumes/SD1TB/uniref90.pto"
+    assert s.get_database("uniref90") == "/data/sequences/uniref90.pto"
     assert s.get_database("small") == str(tmp_path / "db" / "small.pto")
     assert s.get_index("uniref90").endswith("/idx.pto") and not s.get_index("uniref90").startswith("~")
     assert s.get_index("small") == ""

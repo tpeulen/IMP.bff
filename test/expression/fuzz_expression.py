@@ -23,7 +23,7 @@ show up, so no amount of structural fuzzing would ever have reached them.
 Both are deterministic in the seed, so a failure is reproducible by rerunning
 with the seed it prints.
 
-    PYTHONPATH=~/dev/imp/cmake-build-arm64/lib python test/expression/fuzz_expression.py --seed 1
+    PYTHONPATH=<IMP build>/lib python test/expression/fuzz_expression.py --seed 1
     ... --mode structural --cases 200000
     ... --mode grammar --cases 20000
 

@@ -12,9 +12,9 @@
  * \code{.json}
  * {
  *   "sequence_search": {
- *     "databases": {"uniref90": "/Volumes/SD1TB/sequences/uniref90.pto"},
+ *     "databases": {"uniref90": "/data/sequences/uniref90.pto"},
  *     "default_database": "uniref90",
- *     "clusters": {"uniref90": "/Volumes/SD1TB/sequences/uniref50.pto"},
+ *     "clusters": {"uniref90": "/data/sequences/uniref50.pto"},
  *     "servers": {
  *       "colabfold": {"url": "https://api.colabfold.com",
  *                     "protocol": "colabfold-v1",

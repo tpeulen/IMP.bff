@@ -9,7 +9,7 @@ byte-mask path against the double path, against pandas' ``DataFrame.eval``
 
 Run with the bff build on PYTHONPATH::
 
-    PYTHONPATH=~/dev/imp/cmake-build-arm64/lib python benchmark/expression_mask.py
+    PYTHONPATH=<IMP build>/lib python benchmark/expression_mask.py
 
 Timings are min-of-N, because the interesting quantity is the floor and on
 a loaded machine the mean measures the other processes instead. The load

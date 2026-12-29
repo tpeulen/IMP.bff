@@ -10,11 +10,11 @@ molecule at a time.
 `THEORY.md` beside this file carries the probability calculus; every notebook
 points into it by section.
 
-The physics and the posterior are the ucfret prototype
-`s88_laplace_posterior` (investigation `pinn_pR_anisotropy`), imported
+The physics and the posterior are the Python prototype
+`s88_laplace_posterior`, imported
 through `pie_mfd` in the sibling example folder so that there is one
-implementation and not two.  Point `UCFRET_S88` at the prototype directory if
-it is not at `~/dev/ucfret/investigation/pinn_pR_anisotropy`.
+implementation and not two.  Set `UCFRET_S88` to the directory that holds the
+prototype. It is not part of IMP.bff.
 
 Author: written for the bff examples, 2026-09-08.
 """
@@ -291,9 +291,8 @@ def window(dE=0.01):
 
 
 def figure(name, fig=None, caption=None):
-    """Save a figure beside the notebooks with its caption, the way the
-    ucfret investigation does it: one file per result, named after the step
-    that made it, and never overwritten silently."""
+    """Save a figure beside the notebooks with its caption: one file per
+    result, named after the step that made it, and never overwritten silently."""
     import matplotlib.pyplot as plt
     from datetime import datetime
     d = HERE / 'figures'
