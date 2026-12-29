@@ -212,9 +212,11 @@ IMPBFFEXPORT void get_attachment_point(const std::string& pdb_path,
     and the contact weighting, then the read-out. `source_radius` is the
     radius of the sphere at the attachment site (0 when none is there), the
     one the raster subtracts around the source so the linker is not blocked
-    by the atom it is tied to. `search_stencil` is 342 (the default, FPS's
-    link search: the 3-voxel cube hop from every node), 74 (the seed-only
-    "fast" search, the reference metric) or 26; `allowed_sphere_radius` defaults to #IMP::bff::AV_DEFAULT_ALLOWED_SPHERE
+    by the atom it is tied to. `search_stencil` is 74 (the seed-only "fast"
+    search, the reference metric), 342 (FPS's link search: the 3-voxel cube
+    hop from every node) or 26; 0, the default, takes the search of
+    #IMP::bff::av_default_search_stencil, which is 74 unless the environment
+    variable `IMP_BFF_AV_LINK_SEARCH` is "fps". `allowed_sphere_radius` defaults to #IMP::bff::AV_DEFAULT_ALLOWED_SPHERE
     and < 0 derives the clearance as the decorator does. `chain_weighting`
     weights the reached voxels by the linker's chain statistics
     (#IMP::bff::linker_weighting). get_av() is this over a caller's `(N, 4)` array. */

@@ -617,9 +617,11 @@ public:
     /**
      * @brief Neighbour stencil of the path search (lattice path only).
      *
-     * 342 (default): FPS's link search, the 7x7x7 cube of three-voxel hops
-     * from every node (set_link_search("fps")).
-     * 74: the seed-only "fast" search's stencil, LabelLib's reference metric.
+     * 74 (default): the seed-only "fast" search's stencil, LabelLib's
+     * reference metric (set_link_search("fast")).
+     * 342: FPS's link search, the 7x7x7 cube of three-voxel hops
+     * from every node (set_link_search("fps")); the default when the
+     * environment variable `IMP_BFF_AV_LINK_SEARCH` is "fps".
      * 26: face, edge and corner neighbours (radius sqrt 3), no
      * length-2 jumps, so a path cannot tunnel through a one-voxel wall.
      * 30: the historical stencil -- radius 2 built by loops running
@@ -634,7 +636,7 @@ public:
     static IntKey get_search_stencil_key();
 
     /**
-     * @brief The link search by name: "fps" (default) or "fast".
+     * @brief The link search by name: "fast" (default) or "fps".
      *
      * "fps": FPS's own search -- the linker hops up to `LinkSearchNodes = 3`
      * voxels from *every* node it reaches (the 7x7x7 cube, stencil 342,
@@ -1046,9 +1048,10 @@ IMPBFFEXPORT IMP::ParticleIndex search_labeling_site(
                split, when one is wanted; see
                #IMP::bff::PathMap::apply_contact_weighting for the rule
     \param[in] search_stencil Dijkstra neighbour stencil. `0` leaves the
-               decorator's own default, which is **342** — FPS's link search,
-               the 3-voxel cube hop from every node. `74` is the seed-only
-               "fast" search (the LabelLib reference metric); `26` is faster
+               decorator's own default, which is **74**, the seed-only
+               "fast" search (the LabelLib reference metric), unless the
+               environment variable `IMP_BFF_AV_LINK_SEARCH` is "fps". `342`
+               is FPS's link search, the 3-voxel cube hop from every node; `26` is faster
                still: ~1.9x over 74 for ~20 % less volume, because a {1,2,3}
                stencil's isopath surface is cubic rather than spherical. `30`
                is the historical variant.

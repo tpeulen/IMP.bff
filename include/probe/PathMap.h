@@ -1241,12 +1241,11 @@ public:
      *   `trapped_fraction` of its time in contact*. Olga instead overwrites
      *   the chain weight of every trapped point, which drops the weighting it
      *   was asked for.
-     * - The contact neighbourhood is a true sphere of radius \p thickness
-     *   (`|d| * step <= thickness`), where Olga rounds the radius down to
-     *   whole voxels first (`deltaIlist(contactR / step)` truncates) and
+     * - The contact neighbourhood is a sphere of `floor(thickness / step)`
+     *   grid steps, as in Olga (`deltaIlist(contactR / step)` truncates): a
+     *   \p thickness below one grid step gives no contact layer. Olga
      *   guards its 1-D offsets by range alone, so its shell wraps around the
-     *   grid faces. The difference is sub-voxel except at the faces, where
-     *   Olga's is wrong.
+     *   grid faces; here it does not.
      *
      * Must be called **after** carve_lattice()/carve_lattice_fractional() and
      * after the search: the normalisation is over the voxels that actually

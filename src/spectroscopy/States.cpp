@@ -156,7 +156,8 @@ double mean_fret_distance(const std::vector<double>& p1,
         const double r = d[2 * i + 0];
         const double w = d[2 * i + 1];
         // Average the *efficiency*, not the distance: 1/r^6 weights close pairs
-        // far more heavily, so this is always the shorter of the two averages.
+        // far more heavily. The result is shorter than the mean distance above
+        // about 0.945 R0 and longer below.
         const double e = 1.0 / (1.0 + std::pow(r / forster_radius, 6.0));
         w_sum += w;
         mean_e += e * w;

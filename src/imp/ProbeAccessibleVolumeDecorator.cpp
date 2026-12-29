@@ -304,8 +304,8 @@ int ProbeAccessibleVolumeDecorator::get_search_stencil() const{
 void ProbeAccessibleVolumeDecorator::set_search_stencil(int stencil){
     IMP_USAGE_CHECK(stencil == AV_SEARCH_STENCIL_FPS || stencil == 26
                     || stencil == 30 || stencil == 74,
-                    "AV: search stencil must be 342 (default, FPS's link "
-                    "search: the 3-voxel cube hop from every node), 74 (the "
+                    "AV: search stencil must be 342 (FPS's link "
+                    "search: the 3-voxel cube hop from every node), 74 (the default: the "
                     "seed-only \"fast\" search, the LabelLib reference metric), "
                     "26 (~1.9x faster than 74 for ~20 % less volume) or 30 "
                     "(historical)");

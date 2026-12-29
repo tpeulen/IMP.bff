@@ -228,8 +228,9 @@ public:
     //! \param[in] av the donor's accessible volume
     /*! \param[in] atoms the obstacles
         \param[in] tau0 unquenched donor lifetime, ns
-        \param[in] quenching_table per-residue interaction table; the defaults of
-                   #IMP::bff::amino_acid_quenching_defaults when empty
+        \param[in] quenching_table per-residue interaction table. With an empty
+                   table no residue quenches or slows the dye; pass
+                   #IMP::bff::amino_acid_quenching_defaults for the table of the library
         \param[in] critical_distance contact radius inherited by residues whose
                    table entry leaves `quench_radius` unset
         \param[in] slow_radius radius of each residue's sticky sphere
