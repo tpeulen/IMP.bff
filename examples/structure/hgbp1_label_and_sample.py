@@ -90,11 +90,9 @@ assert not (set(site_residue_atoms) - backbone), "sidechain was not stripped"
 
 # --- 4. where can the dye go? -----------------------------------------------
 # The dye's reachable volume is what an AV or a FRET efficiency is computed
-# from. Here we simply report the labelled system; the sampling scripts under
-# junk/cgdye-scripts (dof_walk_hgbp1_site481, rrt_hgbp1_site481) walk the
-# dye's internal degrees of freedom and write a trajectory, driven by the
-# linker samplers the module publishes flat: IMP.bff.RRTTree, resample_av and
-# the FFSampling family.
+# from. Here we simply report the labelled system. The example
+# langevin_hgbp1_site481.py beside this file moves the dye and writes a
+# trajectory.
 dye_atoms = IMP.atom.get_by_type(dye, IMP.atom.ATOM_TYPE)
 centroid = IMP.algebra.get_centroid(
     [IMP.core.XYZ(a).get_coordinates() for a in dye_atoms])

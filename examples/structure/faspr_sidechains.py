@@ -17,9 +17,9 @@ steric and quenching environment the dye feels. Packing them properly --
 instead of trusting crystal coordinates that mutation or modelling may have
 invalidated -- is part of an accurate dye-quencher geometry.
 
-The Dunbrack library is not redistributed with IMP.bff; this example finds
-FASPR's ``dun2010bbdep.bin`` through ``$IMP_BFF_FASPR_ROT_LIB`` or the
-``junk/FASPR`` clone and exits with a pointer otherwise.
+The Dunbrack library is not part of IMP.bff. Get ``dun2010bbdep.bin`` from
+FASPR and set ``IMP_BFF_FASPR_ROT_LIB`` to the path of this file. Without it
+the example stops and says so.
 """
 
 import os
@@ -35,10 +35,6 @@ def find_rotamer_library():
     env = os.environ.get("IMP_BFF_FASPR_ROT_LIB")
     if env and Path(env).exists():
         return Path(env)
-    clone = Path(__file__).resolve().parents[2] / "junk" / "FASPR" / \
-        "dun2010bbdep.bin"
-    if clone.exists():
-        return clone
     return None
 
 
@@ -65,8 +61,9 @@ def dihedral(p0, p1, p2, p3):
 def main():
     rotlib = find_rotamer_library()
     if rotlib is None:
-        sys.exit("dun2010bbdep.bin not found -- set IMP_BFF_FASPR_ROT_LIB "
-                 "or clone FASPR into junk/FASPR")
+        sys.exit("dun2010bbdep.bin not found: set IMP_BFF_FASPR_ROT_LIB to "
+                 "the path of this file (it is part of FASPR, "
+                 "https://github.com/tommyhuangthu/FASPR)")
 
     here = Path(__file__).resolve().parent
     backbone = here / "T4L" / "3GUN.pdb"

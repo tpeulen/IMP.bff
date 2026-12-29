@@ -5,8 +5,7 @@ The reference explicit-dye workflow (1DG3 chain A, residue 481) run through
 ``IMP.bff.AttachedProbeDynamics``: real stochastic dynamics on the dye force
 field with the protein as soft-sphere obstacles, the anchor fixed on the
 residue. ``--integrator md`` (Langevin-thermostat MD, 2 fs) or ``bd``
-(Brownian dynamics, 0.5 fs). The collision-gated random walk lives in
-``dof_walk_hgbp1_site481.py``.
+(Brownian dynamics, 0.5 fs).
 """
 
 from __future__ import annotations

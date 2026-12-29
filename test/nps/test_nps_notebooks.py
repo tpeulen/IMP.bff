@@ -122,7 +122,8 @@ def test_paper_structure_pdb_provenance_and_atoms():
     import gzip
     import hashlib
     import io
-    from Bio.PDB import PDBParser
+    PDBParser = pytest.importorskip(
+        "Bio.PDB", reason="needs Biopython to read the structure").PDBParser
 
     path = NB_DIR / "data" / "1Y1W.pdb.gz"
     with gzip.open(path, "rb") as stream:
@@ -149,6 +150,7 @@ def test_paper_structure_pdb_provenance_and_atoms():
 
 def test_paper_structure_notebook_executes_in_clean_kernel():
     """The offline paper example runs from a fresh kernel and emits its checks."""
+    pytest.importorskip("Bio.PDB", reason="the notebook reads the structure with Biopython")
     from nbclient import NotebookClient
     from nbclient.exceptions import CellExecutionError
 

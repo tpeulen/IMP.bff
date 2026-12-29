@@ -29,7 +29,6 @@ import IMP.bayesianem
 import IMP.bayesianem.restraint
 import IMP.pmi.restraints
 import IMP.pmi.restraints.crosslinking
-import IMP.pmi.restraints.saxs
 import IMP.pmi.restraints.basic
 import IMP.pmi.restraints.stereochemistry
 
@@ -95,48 +94,37 @@ output_objects.append(evr)
 ###############################
 # SAXS
 ###############################
-# The SAXS restraint scores structures against the experimental
-# scattering curve. Computing the scattering curve is computaionally
-# costly. Thus, here for sampling the BayesianEM restraint is used
-# and where structures are scored against the
-use_saxs_density = False
+# The SAXS data enter as a density: computing a scattering curve for every
+# structure is costly. The Bayesian EM restraint scores the structures
+# against the density that was computed from the scattering curve.
 
 # %%
 #
-if use_saxs_density:
-    # FP not discriminated
-    saxs_file = str(root_dir / "saxs" / "hGBP1_dimer+GDPAlFx_dimer.dat")
-    molecules = list(bs.get_molecules()[0].values())
-    saxs_restraint = IMP.pmi.restraints.saxs.SAXSRestraint(
-        molecules, saxs_file, weight=1.0, ff_type=IMP.saxs.RESIDUES)
-    saxs_restraint.add_to_model()
-    output_objects.append(saxs_restraint)
-else:
-    # SAXS was without FP: only select protein
-    sel = IMP.atom.Selection(
-        hierarchy=hier, molecule="mGBP2_eGFP",
-        residue_indexes=range(261, 839),
-        representation_type=IMP.atom.DENSITIES
-    )
-    sel |= IMP.atom.Selection(
-        hierarchy=hier,
-        molecule="mGBP2_mCh",
-        residue_indexes=range(250, 827),
-        representation_type=IMP.atom.DENSITIES
-    )
-    target_gmm_file = str(root_dir / "saxs" / "SASDEG8.gmm.txt")
-    densities = sel.get_selected_particles()
-    gem = IMP.bayesianem.restraint.GaussianEMRestraintWrapper(
-        densities,
-        target_fn=target_gmm_file,
-        scale_target_to_mass=True,
-        slope=0.01,
-        target_radii_scale=3.0,
-        target_is_rigid_body=True
-    )
-    gem.set_label("GaussianSAXS")
-    IMP.pmi.tools.add_restraint_to_model(mdl, gem.rs, True)
-    output_objects.append(gem)
+# SAXS was without FP: only select protein
+sel = IMP.atom.Selection(
+    hierarchy=hier, molecule="mGBP2_eGFP",
+    residue_indexes=range(261, 839),
+    representation_type=IMP.atom.DENSITIES
+)
+sel |= IMP.atom.Selection(
+    hierarchy=hier,
+    molecule="mGBP2_mCh",
+    residue_indexes=range(250, 827),
+    representation_type=IMP.atom.DENSITIES
+)
+target_gmm_file = str(root_dir / "saxs" / "SASDEG8.gmm.txt")
+densities = sel.get_selected_particles()
+gem = IMP.bayesianem.restraint.GaussianEMRestraintWrapper(
+    densities,
+    target_fn=target_gmm_file,
+    scale_target_to_mass=True,
+    slope=0.01,
+    target_radii_scale=3.0,
+    target_is_rigid_body=True
+)
+gem.set_label("GaussianSAXS")
+IMP.pmi.tools.add_restraint_to_model(mdl, gem.rs, True)
+output_objects.append(gem)
 
 # ###############################
 # # XL-MS
