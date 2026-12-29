@@ -227,7 +227,7 @@ void ACV::update_contact_density() {
     const double c_scale = n_contact > 0 ? trapped_fraction_ / n_contact : 0.0;
     const double f_scale =
             n_free > 0 ? (1.0 - trapped_fraction_) / n_free : 0.0;
-    for (int i = 0; i < n_label; ++i) {
+    for (std::size_t i = 0; i < n_labels; ++i) {
         if (label[i] == AV_VOXEL_CONTACT) {
             contact_density_[i] = density_[i] * c_scale;
             merged[i] = contact_density_[i];

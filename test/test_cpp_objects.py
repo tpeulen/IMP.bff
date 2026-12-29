@@ -254,6 +254,32 @@ def test_an_av_carries_no_grid_when_it_was_built_from_points():
     assert av.get_points().reshape(-1, 4).shape == (40, 4)
 
 
+def test_a_contact_volume_weights_every_voxel_of_its_volume():
+    """The voxels in contact carry the trapped fraction together, the other
+    voxels the rest, and no voxel of the volume is lost."""
+    density = np.ones((5, 5, 5))
+    origin = np.zeros(3)
+    centre = np.zeros((1, 3))
+    av = IMP.bff.ProbeAccessibleVolume(
+        density=density, grid_origin=origin, grid_step=1.0)
+    acv = IMP.bff.ACV.from_accessible_volume(
+        av, slow_centers=centre, slow_radius=2.5, trapped_fraction=0.5)
+    contact, free = IMP.bff.split_contact_volume_masks(
+        density, 1.0, np.array([2.5]), centre, origin)
+    contact = np.asarray(contact).astype(bool).ravel()
+    free = np.asarray(free).astype(bool).ravel()
+    assert contact.sum() > 1 and free.sum() > 1
+    assert contact.sum() + free.sum() == 125
+    weights = np.asarray(acv.get_density()).ravel()
+    assert weights.size == 125
+    assert acv.get_n_points() == 125
+    np.testing.assert_allclose(weights[contact], 0.5 / contact.sum())
+    np.testing.assert_allclose(weights[free], 0.5 / free.sum())
+    in_contact = np.asarray(acv.get_contact_density()).ravel()
+    np.testing.assert_allclose(in_contact[contact].sum(), 0.5)
+    assert not in_contact[free].any()
+
+
 if __name__ == "__main__":
     import sys
     sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

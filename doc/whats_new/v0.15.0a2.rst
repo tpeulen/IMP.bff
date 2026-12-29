@@ -223,6 +223,13 @@ Coming from 0.15.0a1. Results that change, the largest change first:
   grids crashed. A score over pairs is infinite then (:class:`ProbeNetworkRestraint`,
   :class:`SimpleProbeNetworkRestraint`); screening counts the pair as missing
   (``maximum_NaNs_allowed``).
+* **A contact volume made with** :class:`ACV` **keeps all its points.** ``ACV`` and
+  ``ACV.from_accessible_volume`` gave a weight to the first row of the grid only and set
+  every other point to zero: a volume of 5 x 5 x 5 points came back with 5 of its 125
+  points and without a contact part. The points in contact now carry
+  ``trapped_fraction`` together, the other points the rest. Contact volumes from a
+  position (``contact_volume_thickness``, ``contact_volume_trapped_fraction``) and
+  ``split_contact_volume_masks`` were right. Compute volumes made with ``ACV`` again.
 * **A contact volume with one** ``slow_radius`` **for several centres has this radius at
   every centre.** :class:`ACV` copied the radius in a way that C++ leaves undefined. In the
   builds for macOS every centre got the radius 0, so the volume had no contact layer. With
