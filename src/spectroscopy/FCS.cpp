@@ -24,6 +24,7 @@
 #include <cstdlib>
 #include <sstream>
 #include <stdexcept>
+#include <utility>
 
 IMPBFF_BEGIN_NAMESPACE
 
@@ -92,56 +93,58 @@ void axial_grid(double w0, double r0, double lambda_ex, double lambda_em,
 void hermgauss(int n, std::vector<double>& nodes,
                std::vector<double>& weights) {
   if (n < 1) throw std::invalid_argument("hermgauss: n must be positive");
-  nodes.assign(static_cast<std::size_t>(n), 0.0);
-  weights.assign(static_cast<std::size_t>(n), 0.0);
-  // Roots come in +/- pairs; find the positive half by Newton over the
-  // *orthonormal* recurrence h_{k+1} = x sqrt(2/(k+1)) h_k
-  // - sqrt(k/(k+1)) h_{k-1}, which stays O(1) where the plain physicists'
-  // recurrence overflows past n ~ 20. Weight: w_i = 2 / h'_n(x_i)^2.
-  const int m = (n + 1) / 2;
-  const double pim4 = 0.7511255444649425;  // pi^(-1/4), h_0's value
-  double x = 0.0;
-  for (int i = 0; i < m; ++i) {
-    // Standard initial guesses (largest root first, then stepping down).
-    if (i == 0) {
-      x = std::sqrt(2.0 * n + 1.0) -
-          1.85575 * std::pow(2.0 * n + 1.0, -1.0 / 6.0);
-    } else if (i == 1) {
-      x -= 1.14 * std::pow(static_cast<double>(n), 0.426) / x;
-    } else if (i == 2) {
-      x = 1.86 * x - 0.86 * nodes[static_cast<std::size_t>(n - 1)];
-    } else if (i == 3) {
-      x = 1.91 * x - 0.91 * nodes[static_cast<std::size_t>(n - 2)];
-    } else {
-      x = 2.0 * x - nodes[static_cast<std::size_t>(n - i + 1)];
+  const std::size_t size = static_cast<std::size_t>(n);
+  nodes.assign(size, 0.0);
+  weights.assign(size, 0.0);
+
+  // The normalised Hermite functions without their weight, order n and n-1:
+  // f_0 = pi^(-1/4), f_(k+1) = (sqrt(2) x f_k - sqrt(k) f_(k-1)) / sqrt(k+1).
+  // They stay of order one; the derivative of f_n is sqrt(2n) f_(n-1).
+  const auto functions = [n](double x) {
+    double now = std::pow(kPi, -0.25), before = 0.0;
+    for (int k = 0; k < n; ++k) {
+      const double next =
+          (std::sqrt(2.0) * x * now - std::sqrt(double(k)) * before) /
+          std::sqrt(double(k + 1));
+      before = now;
+      now = next;
     }
-    double pp = 0.0;
-    for (int iteration = 0; iteration < 100; ++iteration) {
-      double p1 = pim4;
-      double p2 = 0.0;
-      for (int j = 0; j < n; ++j) {
-        const double p3 = p2;
-        p2 = p1;
-        p1 = x * std::sqrt(2.0 / (j + 1.0)) * p2 -
-             std::sqrt(static_cast<double>(j) / (j + 1.0)) * p3;
-      }
-      pp = std::sqrt(2.0 * n) * p2;  // h'_n(x) via the recurrence identity
-      const double dx = p1 / pp;
+    return std::make_pair(now, before);
+  };
+
+  // All roots are real and lie within +-sqrt(2n + 1). Newton's method from
+  // the right of the largest root runs down to it and never past it. With the
+  // roots found so far divided out, the same holds for the next one.
+  const double slope = std::sqrt(2.0 * n);
+  std::vector<double> roots;
+  double x = std::sqrt(2.0 * n + 1.0);
+  for (int r = 0; r < n / 2; ++r) {
+    for (int step = 0; step < 200; ++step) {
+      const auto f = functions(x);
+      double log_slope = slope * f.second / f.first;
+      for (double known : roots) log_slope -= 1.0 / (x - known);
+      const double dx = 1.0 / log_slope;
+      if (!std::isfinite(dx)) break;
       x -= dx;
-      if (std::fabs(dx) <= 1e-15 * std::max(1.0, std::fabs(x))) break;
+      if (std::fabs(dx) < 1e-10) break;
     }
-    // Ascending order, mirrored: the i-th largest positive root sits at the
-    // top, its negative twin at the bottom (numpy's ordering).
-    nodes[static_cast<std::size_t>(n - 1 - i)] = x;
-    nodes[static_cast<std::size_t>(i)] = -x;
-    const double w = 2.0 / (pp * pp);
-    weights[static_cast<std::size_t>(n - 1 - i)] = w;
-    weights[static_cast<std::size_t>(i)] = w;
+    // Two steps without the division, which costs digits near a known root.
+    for (int step = 0; step < 2; ++step) {
+      const auto f = functions(x);
+      x -= f.first / (slope * f.second);
+    }
+    roots.push_back(x);
+    x -= 1e-3 / std::sqrt(double(n));  // off the root, still right of the next
   }
-  if (n % 2 == 1) {
-    // The middle root of an odd order is exactly zero; the Newton loop
-    // above found it from a nonzero guess, but pin it regardless.
-    nodes[static_cast<std::size_t>(n / 2)] = 0.0;
+
+  // Ascending, symmetric about 0; an odd n has a node at 0 itself.
+  for (std::size_t r = 0; r < roots.size(); ++r) {
+    nodes[size - 1 - r] = roots[r];
+    nodes[r] = -roots[r];
+  }
+  for (std::size_t i = 0; i < size; ++i) {
+    const double f = functions(nodes[i]).second;
+    weights[i] = 1.0 / (n * f * f);
   }
 }
 

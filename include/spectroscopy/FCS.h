@@ -27,8 +27,8 @@
  *  volume built from a Gaussian excitation beam and a Gaussian-imaged
  *  pinhole, giving the effective volume (hence absolute concentrations) and
  *  the diffusion autocorrelation without the 3-D Gaussian approximation.
- *  Port of chisurf's `core/fluorescence/fcs/enderlein.py` (itself a port of
- *  Fretica's FEnderleinMDF / FVeffEnderlein / FGdiffEnderlein), moved here
+ *  Written from the equations of Enderlein et al., ChemPhysChem 6, 2324
+ *  (2005) and Dertinger et al., ChemPhysChem 8, 433 (2007). It is here
  *  because it is a *forward model* -- parameters in, model curve out, no
  *  measured data touched -- which the placement rule (owner, 2026-09-02)
  *  sends to bff rather than to the photon library. The photon library's
@@ -60,11 +60,9 @@ IMPBFF_BEGIN_NAMESPACE
 
 //! Gauss--Hermite nodes and weights for \f$\int e^{-x^2} f(x)\,dx\f$.
 /*!
-    Newton-refined roots of the physicists' Hermite polynomial over the
-    orthonormal recurrence (no overflow at any practical n), agreeing with
-    the usual numpy reference to machine precision. Exposed because the
-    quadrature is useful beyond this file and the library deliberately
-    carries no numerical-recipes dependency.
+    Roots of the Hermite polynomial by Newton's method, each found root
+    divided out, over the normalised recurrence (no overflow at any practical
+    n). Agrees with numpy's hermgauss to machine precision.
 
     \param[in] n number of nodes
     \param[out] nodes,weights filled with n entries each, ascending nodes
