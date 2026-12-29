@@ -13,7 +13,7 @@ the tensors themselves; `bayesian_decay_experiment_load` then builds them with
 
 On the CBM56 measurement the fit from C++-built tensors lands on the polished
 Python mode (evidence 0.001 nats, p(R/R0) 6.4e-6 of its peak, D/dof 1e-5):
-ucfret `s89_cpp`, `CBM56_TENSORS=cpp`. Written 2026-09-15 (ucfret prompt 448).
+the C++ prototype with `CBM56_TENSORS=cpp`. Written 2026-09-15.
 """
 
 import json

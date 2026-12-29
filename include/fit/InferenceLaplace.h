@@ -36,7 +36,7 @@ IMPBFFEXPORT std::vector<int> inference_free_coordinates(const InferenceFactorGr
 /*! `H_ij = -(g_i(theta + h e_j) - g_i(theta - h e_j)) / 2h`, `h = rel * max(1, |theta_j|)`,
     symmetrised; `2 n_free` gradient evaluations. The factors' information is Fisher's (expected)
     where a likelihood gives it; this is the observed curvature, which defines the Laplace
-    approximation -- they differ where a mode is not a perfect fit (PRD-143 A4.9: 11.7 nats of
+    approximation -- they differ where a mode is not a perfect fit (11.7 nats of
     evidence on CBM56). */
 IMPBFFEXPORT std::vector<double> inference_hessian(const InferenceFactorGraph& graph,
                                                    const std::vector<double>& theta,
@@ -94,7 +94,7 @@ struct IMPBFFEXPORT InferenceTierneyKadane {
   std::vector<double> dlogdet;
   //! the smallest eigenvalue of the mode's curvature, and per power the tilt's curvature along that
   //! direction relative to it; where this ratio is not small the correction is the volume of a
-  //! direction the data do not constrain, not a better moment (ucfret 2026-09-06; PRD-149)
+  //! direction the data do not constrain, not a better moment
   double flat_curvature = 0.0;
   std::vector<double> flat_ratio;
   //! the fraction of that direction's curvature supplied by the PRIOR and HYPER factors alone

@@ -17,8 +17,7 @@
  * - Stan's initial step-size search, and dual averaging of the step size during warm-up
  *   (SamplerWarmup.h).
  *
- * Benchmarked against CmdStan 2.39.0 (imp.bff PRD-146 amendments B1/B2; ucfret
- * investigation/pinn_pR_anisotropy/s89_cpp/nuts_vs_stan): tree-depth histograms, acceptance,
+ * Benchmarked against CmdStan 2.39.0: tree-depth histograms, acceptance,
  * divergences, moments, adapted step and ESS per gradient agree on a correlated Gaussian (unit and
  * dense metric), a Poisson regression, eight schools and Neal's funnel. That benchmark found a wrong
  * end momentum in the cross-subtree checks; test/sampler/test_nuts_kernel.py holds the tree-depth

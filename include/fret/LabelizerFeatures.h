@@ -145,7 +145,7 @@ IMPBFFEXPORT bool labelizer_is_water(const std::string& comp_id);
 
 //! A monatomic ion, by its residue name: the wwPDB chemical component
 //! dictionary's one-atom ions of a metal or a halogen.
-/*! Owner, 2026-12-23: an ion is never an obstacle or part of a surface where
+/*! An ion is never an obstacle or part of a surface where
     a water is not -- labelizer.org counts neither. The list is explicit:
     the CCD components whose `_chem_comp.formula` is a single metal or halogen
     atom and whose `_chem_comp.name` is an ion (`NA` sodium, `CL` chloride,
@@ -459,7 +459,7 @@ IMPBFFEXPORT void labelizer_residue_depth(const LabelizerStructure& s, double pr
 //! exterior only, MSMS's radii).
 /*!
     MSMS's residue depth, as labelizer.org computes it (probe 1.5 A, the
-    united-atom radii; `okf/validation/ses_depth_msms.md`), and the opt-in
+    united-atom radii), and the opt-in
     depth of the `se` and `me` terms (#LabelizerOptions::depth).
 
     The surface is built on every atom of `s` with #LabelizerStructure::ses_radius

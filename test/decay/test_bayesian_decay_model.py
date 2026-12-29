@@ -13,7 +13,7 @@ generic point:
   donor-only scope must change its amplitudes (the mis-keying that once cost a
   fit 590,000 nats), and must leave the donor-only sample's alone.
 
-Written 2026-09-14 (ucfret prompt 432).
+Written 2026-09-14.
 """
 
 import os

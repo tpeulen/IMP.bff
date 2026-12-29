@@ -8,8 +8,8 @@
  * `out[d, item] = sum_i sources[i, item] * M[i, d]` -- a chromophore's light (or a
  * pulse's excitation) distributed over detectors (or chromophores) by the rows of
  * `M`. `PhotophysicsCrosstalkMatrix.h`'s `crosstalk_apply_mixing` and the Bayesian
- * decay model's emission step both evaluate it here (PRD-143 #13, A4.5, 2026-09-15;
- * tpeulen: "the crosstalk mdl for excitation and emission should be only there once").
+ * decay model's emission step both evaluate it here, so the crosstalk model for
+ * excitation and emission exists once.
  * Templated on the number type so dual numbers pass through.
  */
 #ifndef IMPBFF_INTERNAL_CROSSTALK_MIXING_H

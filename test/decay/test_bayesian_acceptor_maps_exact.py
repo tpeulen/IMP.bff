@@ -1,4 +1,4 @@
-"""PRD-143 A4.3: the acceptor maps built exactly (tpeulen: "convolution periodic").
+"""The acceptor maps built exactly, with the periodic convolution.
 
 `bayesian_transfer_acceptor_maps_exact` builds the sensitised acceptor decay from the
 one-way transfer kinetics (`PhotophysicsTransferKinetics.h`'s components) through the
@@ -16,7 +16,7 @@ What is checked, against an INDEPENDENT construction written here:
   convolution) does not equal it (the control);
 * the maps are the projection of those columns and total the efficiency.
 
-Written 2026-09-15 (ucfret prompt 452).
+Written 2026-09-15.
 """
 
 import pytest

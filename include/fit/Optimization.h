@@ -6,9 +6,8 @@
  * Copyright 2007-2023 IMP Inventors. All rights reserved.
  *
  * The algorithms live in tttrlib (`modules/math/include/DampedNewton.h`), carried
- * here as the verbatim copy `internal/DampedNewton.h` (tpeulen, 2026-09-15:
- * "Optimizer (the algos) should sit in tttrlib, if header only. I do not want
- * duplication"). This header keeps the names imp.bff callers use; it holds no
+ * here as the verbatim copy `internal/DampedNewton.h`, so there is no second
+ * implementation. This header keeps the names imp.bff callers use; it holds no
  * arithmetic of its own. See the copy for `CholeskyFactor`, `cholesky_solve`,
  * `log_det_spd` and `DampedNewton` (with `line_search_below`).
  */

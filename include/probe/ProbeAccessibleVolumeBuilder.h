@@ -83,9 +83,7 @@ IMPBFFEXPORT double vdw_radius(const std::string& element);
 IMPBFFEXPORT std::string element_symbol_from_pdb_line(const std::string& line);
 
 //! One ATOM/HETATM record: where it is, how big, and what names it.
-/*! Every field a reader in this package wanted of one. There were **two** such
-    records until 2026-08-20 — this one, and a serial/element-carrying twin the
-    MOL2 writer used — with two parsers behind them, only one of them cached. */
+/*! Every field that a reader in this package needs of one. */
 struct IMPBFFEXPORT PDBAtomRecord {
     //! The atom serial, columns 7-11. What `CONECT` records refer to.
     int serial;
@@ -154,8 +152,7 @@ IMPBFFEXPORT std::vector<PDBAtomRecord> read_pdb_records(
 
     The labelled residue is \p chain, \p resseq and \p insertion_code: in a
     file that holds `52`, `52A` and `52B`, `(52, "")` is residue 52 and
-    `(52, "A")` is 52A. (Until 2026-12-20 it was the first residue numbered
-    \p resseq, whatever its insertion code.)
+    `(52, "A")` is 52A.
 
     \param[in] rows the records, as #read_pdb_records reads them
     \param[in] chain,resseq the labelled residue; an empty \p chain matches
@@ -172,7 +169,7 @@ IMPBFFEXPORT std::vector<PDBAtomRecord> labelling_site_obstacles(
 /*! Every ATOM/HETATM record of the first model (#read_pdb_records), its radius **IMP's**
     (#IMP::bff::imp_atom_radius, by residue and atom name) times
     \p radius_scale -- the one atom-radius set an accessible volume uses at
-    every door (owner, 2026-10-12), so this file door and the structure door
+    every door, so this file door and the structure door
     (#get_av_from_structure) inflate the same atoms by the same numbers. It
     used to be Bondi's element table (#vdw_radii), FPS's set, a second radii
     set the scale was fitted to replace.
@@ -484,7 +481,7 @@ IMPBFFEXPORT DensityGrid* get_linker_path_lengths(
 /*! A scalar cube, x fastest. For an accessible volume the occupied cells
     carry the dye's weight; for #get_av_grid_path_lengths they carry the
     shortest linker path, negative where the linker cannot go. The
-    anchor-centred mode of PRD-158 -- one grid, one search, no path map or
+    anchor-centred mode -- one grid, one search, no path map or
     occupancy raster; #get_av is the grid-aligned door. */
 class IMPBFFEXPORT AVGrid {
     std::vector<float> grid_;

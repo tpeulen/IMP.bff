@@ -1,5 +1,4 @@
-"""PRD-143 A4.6: the P-spline's penalty weight lambda as a free node (tpeulen: "should
-be free node that is varied, afterall it is not known a priori").
+"""The P-spline's penalty weight lambda as a free node: it is not known a priori.
 
 With `log10_lam` a variable (logit on [lo, hi], uniform) instead of a fixed value, the
 prior carries the P-spline's normaliser `(rank/2) log lambda` and its derivatives in
@@ -14,7 +13,7 @@ the new coordinate, including the cross terms with the spline coefficients. Chec
 * the posterior gradient on the lambda coordinate against differences;
 * a manifest that fixes lambda AND frees it is refused.
 
-Written 2026-09-15 (ucfret prompt 452).
+Written 2026-09-15.
 """
 
 import json

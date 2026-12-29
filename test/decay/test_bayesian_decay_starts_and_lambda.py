@@ -12,7 +12,7 @@ On the synthetic experiment with data drawn from the model:
   least the weighted within-node sd (the law of total variance) -- equality only if the
   nodes agree, which the control shows they do not.
 
-Written 2026-09-15 (ucfret prompt 452). On CBM56 (ucfret `s89_cpp/cbm56_best.cpp`): three of
+Written 2026-09-15. On CBM56 (the prototype's `cbm56_best.cpp`): three of
 four declared starts reach the polished mode, the plain data start the second mode.
 """
 

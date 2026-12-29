@@ -99,9 +99,8 @@ IMPBFF_BEGIN_NAMESPACE
     that dropped. For a point outside the molecule the value is not a
     distance: it is negative inside any probe placed at an accessible centre.
 
-    Measured against MSMS 2.6.1 (labelizer's surface, probe 1.5 A,
-    density 1) on labelizer's 53-structure sample: see
-    `okf/validation/ses_depth_msms.md`.
+    Compared with MSMS 2.6.1 (labelizer's surface, probe 1.5 A, density 1) on
+    labelizer's 53-structure sample.
 */
 class IMPBFFEXPORT SolventExcludedSurface {
   public:

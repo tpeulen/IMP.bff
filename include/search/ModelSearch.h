@@ -467,8 +467,7 @@ class IMPBFFEXPORT FittingModelSearchProblem
       inherit whichever optimum its *route* landed in: the same structure,
       the same data and the same free parameters score differently depending
       on the order of the moves that reached them -- measured at 2528.9 in
-      reward across two orderings of two commuting moves
-      (okf/validation/model-search-strategy.md). A candidate that has no
+      reward across two orderings of two commuting moves. A candidate that has no
       score of its own cannot be compared with another, which is the one
       thing model selection does.
 

@@ -8,7 +8,7 @@ unequal scales, few draws, and ties (an indicator-like quantity). Agreement to 1
 every one. The header implements the algorithm of Vehtari et al. (2021) as arviz does; this is
 the check that it does.
 
-Written 2026-09-15 (ucfret prompt 461).
+Written 2026-09-15.
 """
 
 import json

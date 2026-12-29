@@ -25,7 +25,7 @@ DATA_URL = _os.environ.get("IMP_BFF_DATA_URL", "https://www.peulen.xyz/downloads
 
 def _academic_on():
     """BFF_ACADEMIC set to anything but an explicit negative: the user
-    asserts the academic-use terms of the opt-in data set (PRD-118)."""
+    asserts the academic-use terms of the opt-in data set."""
     return _os.environ.get("BFF_ACADEMIC", "").strip().lower() not in (
         "", "0", "false", "no")
 
@@ -270,7 +270,7 @@ if hasattr(_IMP_bff, "set_data_fetcher"):
 
 # IMP's own data (top.lib, par.lib, the element table) where this build links
 # IMP and carries it: the C++ side reads IMP_DATA, so a wheel points it at
-# what it ships unless the caller has already chosen (PRD-139).
+# what it ships unless the caller has already chosen.
 _IMP_DATA = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "imp_data")
 if _os.path.isdir(_IMP_DATA) and not _os.environ.get("IMP_DATA"):
     _os.environ["IMP_DATA"] = _IMP_DATA

@@ -41,9 +41,7 @@ IMPBFF_BEGIN_NAMESPACE
  * ``include/internal/ptolib.h``, and this class is a `GraphNode` wrapper over
  * it. That is not an accident of history: tttrlib's `DataStore` gates burst
  * columns with the same evaluator, neither library may depend on the other,
- * so the one implementation lives in the header both carry. imp.bff had
- * its own copy until 2026-08-31 and a stale byte-copy of the engine until
- * 2026-09-08; two evaluators of the same language is one too many.
+ * so the one implementation lives in the header both carry.
  *
  * An equation the engine cannot compile is refused as ``std::domain_error``
  * (which bff surfaces to Python as ``ValueError``) so a caller can fall

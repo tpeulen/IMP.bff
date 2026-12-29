@@ -32,7 +32,7 @@ IMPBFF_BEGIN_NAMESPACE
  * mean the same thing. Evaluated by the Cox-de Boor recursion (de Boor, *A
  * Practical Guide to Splines*, 1978, ch. X). The points are clipped to
  * `[0, 1 - 1e-12]` so the last one falls inside the final interval, as
- * `scipy.interpolate.BSpline.design_matrix` needs; ucfret's `s86.pspline_basis`
+ * `scipy.interpolate.BSpline.design_matrix` needs; the Python prototype (`pspline_basis`)
  * builds the same matrix that way (gated equal on the CBM56 grid).
  */
 inline std::vector<double> bayesian_pspline_basis(std::size_t n_points, std::size_t n_coef, int degree = 3) {

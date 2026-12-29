@@ -18,7 +18,7 @@ evidence and p(R/R0) with its delta-method band. On the synthetic experiment of
   control here: the free lifetime spectrum re-weights the grid and absorbs the
   stretch, z +2.1.)
 
-Written 2026-09-14 (ucfret prompt 432).
+Written 2026-09-14.
 """
 
 import tempfile

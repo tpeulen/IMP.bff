@@ -164,7 +164,6 @@ IMPBFFEXPORT void diffusion_propagate(
     four thousand -- 31-62x fewer -- and **more accurate**, not less:
     diffusion_propagate() carries a forward-Euler and a first-order Lie
     splitting error of about 2e-6 that this does not.
-    See `okf/validation/larger_time_steps.md`.
 
     **This does not reproduce diffusion_propagate()'s numbers.** It solves the
     semi-discrete equation; the other solves its own discretisation of it. The

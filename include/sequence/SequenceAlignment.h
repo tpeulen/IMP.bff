@@ -77,9 +77,8 @@ IMP_VALUES(SequenceSegment, SequenceSegments);
 
 //! The bundled fluorescent-protein library (`data/cgprobe/fp_library.json`).
 /*! A copy of fpsim's registry, as JSON text. **fpsim is the home of this
-    algorithm**; the copy exists so `imp_bff dye label-fp` works without it,
-    and the drift between them is tracked in chisurf PRD-96. Do not extend it
-    here. */
+    algorithm**; the copy exists so `imp_bff dye label-fp` works without it.
+    Do not extend it here. */
 IMPBFFEXPORT std::string fp_library_json();
 
 //! Which fluorescent proteins a fusion sequence contains, and where.

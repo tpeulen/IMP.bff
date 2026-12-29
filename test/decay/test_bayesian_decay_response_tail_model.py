@@ -3,10 +3,10 @@
 The synthetic experiment with `tail_fraction_<det>` and `tail_log10_tau_<det>` variables in its
 responses table: the count Jacobian equals central differences on every column (the tail
 coordinates included; the same driver as `test_bayesian_decay_model.py`), and the tail changes
-the expected counts (it is not silently ignored). ucfret's CBM56 gates, without a tail, are
+the expected counts (it is not silently ignored). the prototype's CBM56 gates, without a tail, are
 unchanged.
 
-Written 2026-09-15 (ucfret prompt 455).
+Written 2026-09-15.
 """
 
 import json

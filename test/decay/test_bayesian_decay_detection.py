@@ -1,5 +1,4 @@
-"""Pile-up and DNL in the Bayesian decay model (PRD-143 #22; tpeulen, 2026-09-15:
-"bayesian way better, but pileup missing").
+"""Pile-up and DNL in the Bayesian decay model.
 
 `bayesian_decay_expected_counts` applies the shared instrument stage's detection
 per histogram -- Coates pile-up on fluorescence and scatter, the uncorrelated
@@ -15,7 +14,7 @@ experiment:
 * the count Jacobian with pile-up and DNL is the derivative on every column
   (central differences, best of four steps), and pile-up does change the counts.
 
-Written 2026-09-15 (ucfret prompt 443).
+Written 2026-09-15.
 """
 
 import tempfile

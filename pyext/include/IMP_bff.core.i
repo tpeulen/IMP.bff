@@ -1459,7 +1459,7 @@ IMP_SWIG_VALUE(IMP::bff, MfdbAttribution, MfdbAttributions);
 /* where a kernel runs, and how an accelerator is found */
 %include "IMP_bff.computebackend.i"
 
-/* the shape every simulation shares (PRD-139) */
+/* the shape every simulation shares */
 %include "IMP_bff.probesimulation.i"
 %include "IMP_bff.sampling.i"
 

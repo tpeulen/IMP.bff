@@ -6,8 +6,7 @@
  *
  * Copyright 2007-2023 IMP Inventors. All rights reserved.
  *
- * Ported 2026-09-14 from ucfret's `investigation/pinn_pR_anisotropy/s89_cpp`
- *, where it was gated against the Python prototype
+ * Ported from a C++ prototype, where it was gated against the Python prototype
  * (`s88_laplace_posterior.InstrumentModel`, torch) at 5e-15 per basis column on
  * the CBM56 measurement.
  */
@@ -135,8 +134,8 @@ struct BayesianResponseBasis {
 enum class BayesianResponseFloor {
   hard,  //!< clamp at zero (the forward model gated against the torch prototype)
   none,  //!< no floor; for diagnosis only (PRD-148 step 1: NUTS diverges without it as well)
-  //! `s log(1 + exp(t / s))`, smooth, with derivative `1 / (1 + exp(-t / s))` (PRD-155;
-  //! tpeulen 2026-11-10). At zero shift the FFT returns the bins outside the pulse as
+  //! `s log(1 + exp(t / s))`, smooth, with derivative `1 / (1 + exp(-t / s))`.
+  //! At zero shift the FFT returns the bins outside the pulse as
   //! +-1e-20, so the hard clamp's choice of which to cut, and its zero derivative there,
   //! is round-off; softplus has one smooth answer. Its price is a positive offset of
   //! about `s ln 2` per bin where the response is zero, before the unit sum.

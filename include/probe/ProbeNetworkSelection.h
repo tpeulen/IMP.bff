@@ -437,8 +437,8 @@ IMP_OBJECTS(ProbePairCostTerm, ProbePairCostTerms);
     With a predicted structure (an AlphaFold model, pLDDT per residue), a site
     below the threshold has no reliable position, so neither its distances nor
     the elastic network's view of it can guide the design; on AlphaFold models
-    the low-pLDDT residues also took over the network's softest modes
-    (okf/esm-contacts.md). NaN confidence counts as below.
+    the low-pLDDT residues also took over the network's softest modes.
+    NaN confidence counts as below.
     \param[in] site_confidence per site (e.g. from #IMP::bff::labelizer_confidence_by_key)
     \param[in] pair_sites,n_site_rows,n_site_cols two site indices (0-based) per pair
     \param[in] min_confidence the threshold (pLDDT 70 by default)

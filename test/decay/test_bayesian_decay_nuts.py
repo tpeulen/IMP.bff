@@ -14,7 +14,7 @@ On the synthetic experiment with data drawn from the model:
 * a run whose chains are stopped after 5 draws without warm-up is not declared converged (the
   control: R-hat or ESS must flag it).
 
-Written 2026-09-15 (ucfret prompt 463).
+Written 2026-09-15.
 """
 
 import tempfile

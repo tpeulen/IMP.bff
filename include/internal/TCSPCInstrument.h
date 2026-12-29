@@ -5,9 +5,8 @@
  *         to a convolved decay.
  *
  *  One implementation for every model that turns a convolved decay into expected
- *  counts -- `TCSPCDecay` (ChiSurf's descriptions) and the Bayesian decay model
- *  (PRD-143 #22, tpeulen 2026-09-15: "bayesian way better, but pileup missing,
- *  chisurf changes"). Only what a fit evaluates is here; deriving a linearisation
+ *  counts -- `TCSPCDecay` (ChiSurf's descriptions) and the Bayesian decay model.
+ *  Only what a fit evaluates is here; deriving a linearisation
  *  table, autoscaling and reporting stay with the callers.
  *
  *  **The parameterisation: fractions of the fluorescence total.** With `F` the

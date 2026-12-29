@@ -64,7 +64,7 @@ public:
         per photon, so a longer record is exactly what it wants. They run on
         `std::thread` rather than OpenMP, because this build's
         `OpenMP_CXX_FLAGS` is empty and every `#pragma omp` in the module is
-        inert (see okf/validation/openmp_is_not_enabled.md).
+        inert.
 
         \return the number of frames, or 0 when no walk found a starting point
                 -- an empty accessible volume

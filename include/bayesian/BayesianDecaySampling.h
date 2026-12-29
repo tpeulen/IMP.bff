@@ -5,9 +5,8 @@
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
- * PRD-146 (2026-09-15, ucfret prompt 463) sampled this posterior with a NUTS chain of its own; PRD-147
- * step 5 replaced that chain loop and its convergence summary by the one sampler interface: this
- * header now only says what the decay posterior is as a target. The posterior is unconstrained (every
+ * This header says what the decay posterior is as a target of the one sampler
+ * interface. The posterior is unconstrained (every
  * variable carries its own transform) and has an analytic gradient, so every kernel whose registry
  * entry declares `requires_gradient` can run on it.
  */

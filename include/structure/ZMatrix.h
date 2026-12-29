@@ -11,7 +11,7 @@
  *  (continuous sampling, not just stored bins).
  *
  *  This is general over the molecule: an amino-acid side chain, a dye+linker
- *  (the `.drot` store of PRD-118), any connected graph of atoms. Bond
+ *  (the `.drot` store), any connected graph of atoms. Bond
  *  connectivity can be perceived from coordinates and elements (validated
  *  against a MOL2 bond table on Alexa488+linker: identical 87 bonds) or
  *  supplied by the caller.
@@ -121,7 +121,7 @@ IMPBFFEXPORT std::vector<std::pair<int, int> > perceive_bonds(
  *  and angles. A conformer whose bonds stretch (real MD does, by ~0.004 A)
  *  encodes and decodes to the torsion-equivalent rigid-geometry conformer.
  *  For a lossless store of such ensembles keep per-conformer angles too
- *  (the `.drot` v2 layout, PRD-118). */
+ *  (the `.drot` v2 layout). */
 class IMPBFFEXPORT ZMatrix {
 public:
     ZMatrix() {}

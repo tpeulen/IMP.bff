@@ -6,10 +6,10 @@ on the synthetic experiment with data from the model: against second differences
 posterior's VALUES on a set of coordinate pairs (an independent route that shares no
 gradient code); symmetric; and different from the Fisher information by the dropped term
 `(y/m - 1) d2m` (the control -- if the two agreed the check would not be testing that term).
-The evidence with it is `bayesian_laplace_log_evidence` on H. On CBM56 (ucfret
-`s89_cpp/cbm56_evidence_exact.cpp`) it equals the Python autograd evidence to 1e-4 nats.
+The evidence with it is `bayesian_laplace_log_evidence` on H. On CBM56 (the prototype's
+`cbm56_evidence_exact.cpp`) it equals the Python autograd evidence to 1e-4 nats.
 
-Written 2026-09-15 (ucfret prompt 452).
+Written 2026-09-15.
 """
 
 import tempfile

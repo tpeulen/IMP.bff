@@ -100,8 +100,7 @@ class IMPBFFEXPORT FRETHiddenProcess {
   //! `k_ij = s_ij / pi_i` with `pi = w / sum(w)` from unnormalised weights
   //! `w`; the parameters are `population[k]` (`log w`, one scale gauge left
   //! to a prior or a fixed weight) and `flux[i-j]` (`log s`), so Gaussian
-  //! priors on them are an MSM's population and flux priors
-  //! (prototypes/fret_network_landscape/ensemble_prior.py). `false`
+  //! priors on them are an MSM's population and flux priors. `false`
   //! converts back to the rates.
   void set_reversible(bool reversible);
   bool get_is_reversible() const { return reversible_; }

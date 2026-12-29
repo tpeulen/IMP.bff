@@ -119,8 +119,7 @@ class TorchSpectralForward:
         #: responses, each with its own fitted background, and refusing them
         #: sent the first real measurement through the prototype's plain
         #: autograd -- the slowest of the four routes in this folder, where the
-        #: accelerated one is eight times faster (tpeulen, 2026-09-14: "why is
-        #: it using torch not bff?").
+        #: accelerated one is eight times faster.
         #:
         #: What survives is the structure: everything from the response to the
         #: reconvolution kernel is LINEAR in the response, so the kernel can be

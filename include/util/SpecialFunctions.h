@@ -26,19 +26,11 @@ IMPBFF_BEGIN_NAMESPACE
     no runtime dependency: the standalone build links `Boost::headers` and
     nothing else of Boost.
 
-    **This changed on 2026-09-14 and the change is visible in fitted
-    numbers.** It was the Abramowitz & Stegun polynomial (Numerical Recipes'
-    `bessi0`), kept deliberately because ChiSurf used it and parity mattered
-    more than accuracy -- and kept with a transposed digit, 3.5156299 where
-    A&S prints 3.5156229, because the published fits in this stack were made
-    with that. Measured against `scipy.special.i0` before the swap: 9.6e-7
-    maximum relative difference, and 8.5e-7 across a worm-like-chain axis,
-    roughly eighty-five times what the optimiser calls converged.
-
-    So a worm-like-chain distribution computed now differs from one computed
-    before by about a part in a million, and refits are the expected
-    consequence. Anything comparing against numbers produced by the older
-    code should expect that difference rather than treat it as a regression.
+    **Numbers computed with the Abramowitz & Stegun polynomial differ.** The
+    polynomial (Numerical Recipes' `bessi0`) differs from the exact function by
+    up to 9.6e-7 (relative), and by 8.5e-7 across a worm-like-chain axis. A
+    worm-like-chain distribution computed with the polynomial differs by about
+    a part in a million from the one computed with this function.
 
     \f$I_0\f$ is **even**, which is the property the worm-like chain depends
     on: its argument is negative, and \f$I_0(-x) = I_0(x)\f$ grows where

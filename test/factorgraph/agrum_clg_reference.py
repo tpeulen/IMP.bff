@@ -38,7 +38,7 @@ Brute force, for the exactness half: the joint of a linear-Gaussian BN is
 covariance are closed-form, and every posterior is a textbook Gaussian
 conditional of that joint.
 
-Deliberately NOT importing IMP.bff (prototyping rule, tpeulen 2026-09-14): this
+Deliberately NOT importing IMP.bff: this
 is the reference, the C++ is what is checked against it.
 
 Run with the arm64 env's python; writes

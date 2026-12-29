@@ -169,7 +169,7 @@ def test_toy_evidence_is_over_the_free_coordinate_only(toy):
 
 
 def test_the_stop_reason_tells_tolerance_from_the_fallbacks(toy):
-    """drieger's review (ucfret F1, 2026-11-11): `converged` also counts a stop below decrement 1e-3
+    """`converged` also counts a stop below decrement 1e-3
     on a rejected step or at the iteration cap; `stop_reason` and `converged_at_tolerance` say which."""
     assert toy["stop"] == "tolerance" and toy["at_tol"] == 1
     assert toy["capped_stop"] == "max_iterations" and toy["capped_at_tol"] == 0

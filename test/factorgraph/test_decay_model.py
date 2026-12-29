@@ -1,7 +1,7 @@
 """PRD-139: the factor graph carrying a Bayesian decay analysis.
 
 The fixture is not a caricature written here. `graph_spec_ensemble.json` was
-emitted by the consumer (`../ucfret`, commit 52e616e) **by measurement** --
+emitted by the consumer **by measurement** --
 perturb each variable, recompute each histogram's expected counts, record what
 actually changed -- so the scopes are what the model has rather than what
 anyone believed it had. Its own first draft said every likelihood reads every

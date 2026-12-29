@@ -18,7 +18,7 @@
  * parameters), 1500 full-gradient Adam steps from a start in a poor basin followed
  * by Fisher scoring ended 0-6 nats below the best optimum of three starts where
  * Fisher scoring alone ended 46-78 nats below -- an escape, not a solution, and
- * about twenty times the cost of the scoring fit (ucfret, 2026-09-15).
+ * about twenty times the cost of the scoring fit.
  *
  * Written 2026-09-15.
  */

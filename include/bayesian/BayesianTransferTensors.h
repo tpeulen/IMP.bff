@@ -6,8 +6,8 @@
  *
  * Copyright 2007-2023 IMP Inventors. All rights reserved.
  *
- * PRD-143 #18, written 2026-09-15 (ucfret prompt 448), replacing ucfret's Python
- * builders (`s80_analytic_stage2.build`, `s79_fret_stage2`, `s53_phase1_pseudolik.Basis`)
+ * Replaces the Python
+ * builders of the prototype (`s80_analytic_stage2.build`, `s79_fret_stage2`, `s53_phase1_pseudolik.Basis`)
  * step by step. Step 18a: the basis. 18b: the ridge projection onto it. 18c: the
  * donor quenching and rotational maps. 18d: the sensitised and direct acceptor maps,
  * as the prototype built them and (A4.3) exactly.
@@ -70,7 +70,7 @@ inline std::vector<double> bayesian_gaussian_response(std::size_t n, double dt, 
   return h;
 }
 
-//! What the transfer basis is built from (the defaults are ucfret's `s80.build`).
+//! What the transfer basis is built from (the defaults are those of the prototype's `s80.build`).
 struct BayesianTransferBasisSpec {
   BayesianDecayAxis axis;                 //!< the instrument's axis and period
   double response_position = -1.0;        //!< ns; negative: 0.10 of the window n dt
@@ -118,7 +118,7 @@ constexpr double BAYESIAN_TRANSFER_RIDGE = 1e-8;
  * A map's coefficients are signed and unconstrained; the ridge keeps them bounded
  * where neighbouring lifetime columns are nearly collinear -- a plain least squares
  * gives large cancelling coefficients, harmless until a rotational map multiplies
- * them. `lambda = BAYESIAN_TRANSFER_RIDGE * trace(B^T B) / K`, as ucfret's `s79._ridge`.
+ * them. `lambda = BAYESIAN_TRANSFER_RIDGE * trace(B^T B) / K`, as the prototype's `s79._ridge`.
  * Solved by Householder QR of `[B; sqrt(lambda) I]`: on the CBM56 basis the
  * normal equations carry 3e-7 of error in the coefficients, QR 4e-13 (50-digit reference).
  */
@@ -222,7 +222,7 @@ namespace internal {
 /**
  * \brief `dt (sum_{j<=i} x[j] h[i-j] - h[i] x[0] / 2)`, clamped at zero, for one
  *        response `h` and many `x`: the causal convolution with the trapezoid's
- *        half weight on the first sample -- ucfret's `SpectrumDecoder._conv`.
+ *        half weight on the first sample -- the prototype's `SpectrumDecoder._conv`.
  *
  * By FFT as `_conv` does it: `x` and `h` zero-padded to `L >= 2n` (a power of two),
  * so the full convolution (length `2n - 1`) does not wrap and its first `n` values
@@ -265,8 +265,8 @@ inline double bayesian_bin_factor(double tau, double dt) { return tau * -std::ex
 /**
  * \brief The acceptor's maps: sensitised emission after transfer, and direct excitation.
  *
- * Built as ucfret's `s79_fret_stage2.sens_maps_grid` and `direct_maps` build them
- * (PRD-143 #18d, a faithful port): point-sampled exponentials times the bin factor,
+ * Built as the prototype's `s79_fret_stage2.sens_maps_grid` and `direct_maps` build them
+ * (a faithful port): point-sampled exponentials times the bin factor,
  * convolved by `internal::BayesianTrapezoidConvolver` -- NOT the exact periodic
  * kernel the basis and the donor maps use. That inconsistency is the prototype's and
  * is kept here so that the port can be gated; an exact construction is a separate,
@@ -325,13 +325,13 @@ inline std::vector<BayesianDecayTerm> bayesian_sensitised_terms(double tau_d, do
 
 //! How the acceptor maps are built.
 enum class BayesianAcceptorConstruction {
-  faithful,  //!< as ucfret's prototype: sampled exponentials, non-periodic trapezoid convolution
+  faithful,  //!< as the prototype: sampled exponentials, non-periodic trapezoid convolution
   exact      //!< as the basis: exact bin-integrated periodic kernels
 };
 
 /**
  * \brief The acceptor maps built exactly: every decay through the basis's own
- *        periodic construction (PRD-143 A4.3, tpeulen: "convolution periodic").
+ *        periodic construction.
  *
  * **Sensitised.** The acceptor's excited population after the donor (lifetime
  * `tau_c`, quenched by `k_j`) is excited is `m^T exp(K t) p0` of the one-way transfer

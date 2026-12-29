@@ -31,8 +31,7 @@ so on.  The six cases that interleaved excitation produces are a CONSEQUENCE of
 that rule, and `check_against_prototype()` asserts that the rule reproduces the
 hand-written table it replaces, key by key, without having been shown it.
 
-Author: written for the bff examples, 2026-09-09.
-See `okf/prd-experiment-specification.md` in the ucfret repository for why.
+Written for the bff examples, 2026-09-09.
 """
 from __future__ import annotations
 

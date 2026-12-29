@@ -99,8 +99,7 @@ public:
     /*! On 178 ProteinGym deep mutational scans (X to cysteine variants, ESM-2
         650M) the general tolerance correlates better with the measured
         fitness (median Spearman 0.36) than the cysteine-specific score
-        (0.27; 0.31 with the site masked): a label site's cost
-        (okf/esm-contacts.md). */
+        (0.27; 0.31 with the site masked). */
     Floats get_site_tolerance(const std::string& sequence, const std::string& residue = "") const;
 
 #ifndef SWIG

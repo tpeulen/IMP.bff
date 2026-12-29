@@ -10,7 +10,7 @@ each of which can fail:
 - max_depth 1 (the control): a far smaller ESS per draw;
 - Neal's funnel at a fixed, too large step: divergences reported;
 - **against Stan**: 20 independent normals (sds 0.1..10), unit metric, fixed step 0.15, 4 x 5000 draws:
-  the tree-depth histogram matches CmdStan 2.39.0's (ucfret s89_cpp/nuts_vs_stan/emit_depth_reference.py)
+  the tree-depth histogram matches CmdStan 2.39.0's (the prototype's emit_depth_reference.py)
   by chi-square at p > 1e-3, and the mean acceptance within 0.01. This is the check that caught the
   wrong end momentum in the cross-subtree U-turn test; the moments alone did not;
 - a target without a gradient is refused, and independent_chains() refuses ensemble rows;

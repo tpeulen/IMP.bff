@@ -6,7 +6,7 @@ the terms rather than the sum, because **the model is linear in the
 amplitudes given the basis** -- so the derivative with respect to all of them
 is that matrix, and a Jacobian is one matrix product instead of one finite
 difference per parameter. The consumer that asked for this
-(`../ucfret`) has 113 parameters and a Fisher-scoring loop; without the
+has 113 parameters and a Fisher-scoring loop; without the
 basis it would evaluate the curve 113 times per iteration to learn what one
 matrix already says.
 

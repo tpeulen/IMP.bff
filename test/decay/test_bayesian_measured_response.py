@@ -17,7 +17,7 @@ would make each check fail:
   -- and a kernel sampled at channel centres is not;
 * a shift by whole channels is a circular roll.
 
-Written 2026-09-14 (ucfret prompt 432).
+Written 2026-09-14.
 """
 
 import pytest

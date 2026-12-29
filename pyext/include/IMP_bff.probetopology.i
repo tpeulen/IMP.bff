@@ -7,7 +7,7 @@
  *    one-component calls of it, the second adding the probe's `N`/`CA`/`C`/`O`
  *    anchor group. All three are in `ProbeTopology.h`. The impropers are the
  *    templates': a builder that fills `impropers = []` costs 81 of them on the
- *    shipped components (okf/validation/impropers_are_dropped.md).
+ *    shipped components.
  *  - Building, writing and reporting a system from `name=X,mol2=Y` strings is
  *    CLI, and lives in `bin/imp_bff`.
  *  - GraphNode numbering belongs with the graph, not with the caller: a

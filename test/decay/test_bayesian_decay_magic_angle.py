@@ -14,8 +14,8 @@ applies: the channel weight of `PhotophysicsPolarisation.h` is 0. A part with
 
 A `pol` outside 0, 1, 2 is refused on load.
 
-Written 2026-12-17 (ucfret: LiF eTCSPC, magic-angle detection; owner request
-"magic angle is common, so code should always be able to work with magic angle").
+Written 2026-12-17 for LiF eTCSPC with magic-angle detection: the magic angle is
+common, so the code must always work with it.
 """
 
 import json

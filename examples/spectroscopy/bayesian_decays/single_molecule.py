@@ -28,8 +28,7 @@ each photon from whichever state the molecule was in at that instant. At an
 exchange time much longer than a burst it must reproduce the existing static
 simulation, and `check_slow_limit()` is that gate.
 
-Author: written for the bff examples, 2026-09-09.
-See `okf/prd-single-molecule-sorting.md` in the ucfret repository for why.
+Written for the bff examples, 2026-09-09.
 """
 from __future__ import annotations
 

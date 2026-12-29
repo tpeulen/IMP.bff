@@ -110,10 +110,8 @@ IMP_VALUES(ProbeDiffusionTrajectory, ProbeDiffusionTrajectories);
     \param[in] t_max,t_step total time and step, ns
     \param[in] D diffusion coefficient, A^2/ns, in the standard convention: the
                per-Cartesian-component step variance is `2 D dt`, so
-               \f$\langle dx^2\rangle = 2Dt\f$. The width was
-               `sqrt(2D * 3 * dt)` per component until 2026-08-18 -- the
-               three-dimensional MSD used as one component's width, so the walk
-               diffused at 3D. No calibration of D exists anywhere in this
+               \f$\langle dx^2\rangle = 2Dt\f$. No calibration of D exists
+               anywhere in this
                stack; the documents call these uncalibrated transferable
                starting values.
     \param[in] slow_fact scalar or per-voxel field, see the mobility rule above

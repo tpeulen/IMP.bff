@@ -143,7 +143,7 @@ IMPBFFEXPORT std::string olga_vdw_radii_csv();
     IMP's own mapping, regenerated from IMP by
     `utility/imp_atom_radii.py`, so the IMP-free core and the
     IMP-linked doors inflate an accessible volume's obstacles by the same
-    numbers (owner, 2026-10-12: one atom-radius set for accessible volumes
+    numbers (one atom-radius set for accessible volumes
     everywhere, IMP's radii times #IMP::bff::AV_DEFAULT_RADIUS_SCALE). A key
     the table does not carry takes IMP's own default for an untyped atom,
     #IMP::bff::get_imp_atom_default_radius() (1.7 A) -- waters, and ligands

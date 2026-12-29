@@ -3,7 +3,7 @@
 The delta method linearises a summary at the mode and pushes the covariance through it, so its error is
 `O(n^-1)`; Tierney & Kadane (*J. Amer. Statist. Assoc.* 81:82, 1986) write the posterior mean as a ratio of
 two Laplace integrals -- the numerator tilted by `log f` -- whose leading errors cancel, leaving `O(n^-2)`.
-ucfret's prototype (`s88_laplace_posterior.py`, `tk_moments`) applies it to the nodes of the lambda grid that
+the prototype (`s88_laplace_posterior.py`, `tk_moments`) applies it to the nodes of the lambda grid that
 carry weight, with one rule this ports exactly: the tilted integral's curvature is the mode's own matrix plus
 the exact Hessian of the tilt at the tilted mode, because two independent scoring runs do not agree to the
 1e-4 nats the ratio of their log-determinants needs (measured there: 0.026 nats moved a mean by three sds).
@@ -316,7 +316,7 @@ def test_the_default_summary_method_is_unchanged(result):
 
 
 def test_the_flattest_directions_diagnostics_are_reported(result):
-    """TK's correction is a change in the log-VOLUME of the Laplace Gaussian, and ucfret rejected TK on
+    """TK's correction is a change in the log-VOLUME of the Laplace Gaussian, and the prototype rejected TK on
     CBM56 in 2026-09-06 because that volume change lived in a spline direction with no data in it
     (`okf/log.md` 23:55). These diagnostics report that mechanism; they do NOT decide it, and the numbers
     measured on both sides say why no scale-free threshold was shipped:

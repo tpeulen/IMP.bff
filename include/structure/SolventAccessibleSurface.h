@@ -47,8 +47,7 @@ IMPBFFEXPORT std::vector<double> sphere_points(int n);
     this was ported from tested a *squared* distance against an *unsquared* sum,
     and against the van der Waals radius rather than the sampling radius --
     a 2.45 A cutoff where 6.0 A was meant, so nearly every occluding neighbour
-    was missed and the area came back far too large. Fixed in PRD-109; nothing
-    downstream moved, because nothing consumed the result.
+    was missed and the area came back far too large.
 
     \param[in] xyz atom coordinates, flat, three per atom
     \param[in] vdw per-atom van der Waals radii; the area is scaled by its square

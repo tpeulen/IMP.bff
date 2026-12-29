@@ -212,13 +212,13 @@ struct IMPBFFEXPORT LabelizerOptions {
     bool depth_environment;
     //! Under #LABELIZER_DEPTH_SES: the exposure of the `me` term's excluded
     //! residues is measured on a surface that includes the environment. On by
-    //! default; labelizer.org measured it on the residues alone until 2026-12-21.
+    //! default.
     bool exclusion_environment;
     //! With #exclusion_environment: the waters of the environment are part of
     //! the `me` term's surface too. On by default; labelizer.org leaves them
-    //! out (owner, 2026-12-21: DNA, ligands and bound peptides count, waters
-    //! do not). The environment's monatomic ions (#labelizer_is_ion) follow
-    //! the waters (owner, 2026-12-23).
+    //! out: DNA, ligands and bound peptides count, waters
+    //! do not. The environment's monatomic ions (#labelizer_is_ion) follow
+    //! the waters.
     bool exclusion_waters;
     //! Score the terms that do not need a C-alpha (`cs`, `cr`, `ss`, and `se`
     //! by mean depth or accessibility) for a residue without one, as

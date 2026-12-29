@@ -16,7 +16,7 @@ and the Bayesian decay model share. Checked:
   linearisation -- against a write-out of that order by hand, and adding the
   background BEFORE pile-up must give a different curve.
 
-Written 2026-09-15 (ucfret prompt 443).
+Written 2026-09-15.
 """
 
 import pytest

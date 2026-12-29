@@ -114,10 +114,10 @@ IMPBFFEXPORT void read_dcd(const std::string& path, int max_frames = -1,
 
 //! Coordinates from a trajectory, whatever format it is in.
 /*!
-    **BinaryCIF is the format this package stores.** The rotamer libraries were
-    re-encoded on 2026-08-19: 44.78 MB of DCD and XTC became 17.99 MB of
-    `.bcif`, verified exact on a 0.1 A grid, and read through the C parser IMP
-    already vendors. `.dcd` still reads, because the format is not gone from the
+    **BinaryCIF is the format this package stores.** The rotamer libraries are
+    17.99 MB of `.bcif` where DCD and XTC took 44.78 MB, exact on a 0.1 A grid,
+    and read through the C parser IMP already vendors. `.dcd` still reads,
+    because the format is not gone from the
     world — a user's own library may be one. It is simply not what is shipped.
 
     \param[in] n_atoms required for BinaryCIF, which stores one row per

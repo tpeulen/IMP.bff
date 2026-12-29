@@ -11,7 +11,7 @@ the fitted means, and the runs test on the residual signs. Checked:
 * a model whose means are 5 % off fails the deviance test, and a model with a
   slow 3 % wave in it fails the runs test (at these counts the deviance too).
 
-Written 2026-09-14 (ucfret prompt 432).
+Written 2026-09-14.
 """
 
 import numpy as np

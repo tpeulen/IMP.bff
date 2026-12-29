@@ -223,9 +223,8 @@ class IMPBFFEXPORT TCSPCDecay : public GraphNode {
       | `1e-6` | 26 | 2.1e-7 | 28.4 us |
 
       **The default is `0`, which drops only amplitudes that are exactly
-      zero and is therefore bit-exact.** A library that silently drops terms
-      is the failure this module spent 2026-09-01 fixing at a different
-      layer; the caller that knows what its data are worth chooses the
+      zero and is therefore bit-exact.** A library must not drop terms
+      silently; the caller that knows what its data are worth chooses the
       threshold. At `1e-14` the change to the curve is smaller than the
       change from summing the same species in a different order, which is why
       that is the value ChiSurf asks for.
@@ -268,7 +267,7 @@ class IMPBFFEXPORT TCSPCDecay : public GraphNode {
       A caller that has a spectrum in hand can write it either as `2K` scalar
       ports or as this one vector, and the curve is bitwise identical either
       way -- so the choice looks like taste and is not. Measured at `K = 33`
-      over 1 563 channels, 2026-09-09:
+      over 1 563 channels:
 
       | how the spectrum goes in | per evaluation |
       |---|---|

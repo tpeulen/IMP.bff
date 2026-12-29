@@ -126,8 +126,8 @@ struct BayesianTierneyKadane {
  * `eps` cancels out of the variance exactly: `Var[f] = m2 - m1^2`.
  *
  * **The two curvatures have to be consistent.** The ratio needs the log-determinants to
- * about `1e-4` nats, and two independent scoring runs do not deliver that -- in ucfret's
- * prototype (`s88_laplace_posterior.py`, 2026-09-06) a tilted mode that sat exactly on the
+ * about `1e-4` nats, and two independent scoring runs do not deliver that -- in the
+ * prototype (`s88_laplace_posterior.py`) a tilted mode that sat exactly on the
  * untilted one still differed by 0.026 nats beyond `log f`, which moved a mean by 2.6 %,
  * three of its standard deviations. So `H_tilted` is built as the mode's own matrix plus the
  * exact Hessian of the tilt at the tilted mode, never as a second independent estimate of

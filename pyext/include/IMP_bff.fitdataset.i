@@ -22,9 +22,8 @@ def sync_dataset(dataset, y, ey=None, x=None, mask=None, shape=None,
 
     The noise family is chosen rather than demanded: given errors, the data
     carries a stored variance of `ey**2`; given none, it is counts. Say so
-    afterwards with `set_noise_family` if that is wrong -- and see PRD-140 for
-    why storing `sqrt(y)` in `ey` and calling it a variance is Neyman, and
-    biased.
+    afterwards with `set_noise_family` if that is wrong -- storing `sqrt(y)` in `ey`
+    and calling it a variance is Neyman, and biased.
     """
     import numpy as _np
     y = _np.ascontiguousarray(_np.asarray(y, dtype=float).ravel())

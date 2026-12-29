@@ -2,7 +2,7 @@
 own quantiles. Written 2026-09-16.
 
 The P-spline weight lambda is integrated over a grid of nodes weighted by their Laplace evidence (Rue, Martino &
-Chopin 2009). ucfret's Python prototype (s88_laplace_posterior.py) carries three rules this ports:
+Chopin 2009). the Python prototype (s88_laplace_posterior.py) carries three rules this ports:
 * the weights are the TILTED evidences, `evidence + prior_slope * log10 lambda` ("smooth unless the data insist");
 * after the coarse pass, nodes `refine_step` apart are added across the range where the tilted evidence is within
   `refine_window` nats of its maximum, half a decade beyond, each warm-started from the nearest fitted node;

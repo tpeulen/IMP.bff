@@ -7,7 +7,7 @@
  * module that wraps `IMP::atom::Hierarchy` has to `%import` IMP's kernel
  * interface, and the extension then calls
  * `PyImport_ImportModule("_IMP_kernel")` at load; behind a table, none of
- * that follows (PRD-139).
+ * that follows.
  */
 
 %feature("kwargs") IMP::bff::read_structure_table;

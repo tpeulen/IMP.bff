@@ -422,8 +422,7 @@ class IMPBFFEXPORT FitMinimizer {
       This is the covariance of a *weighted* least-squares problem, so it is
       the parameter covariance only when the weights are real standard
       deviations. It must be scaled by the residual variance when they are
-      not -- the defect okf/log.md 2026-09-01 (7) records, where unweighted
-      data reported error bars 22x too large.
+      not: without it, unweighted data gave error bars 22x too large.
 
       Empty when the run did not converge, or when `R` is singular.
   */

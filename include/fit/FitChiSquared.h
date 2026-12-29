@@ -75,7 +75,7 @@ class IMPBFFEXPORT FitChiSquared : public FitObjective {
       \p noise_model path's `"poisson"` residuals have the opposite sign to
       its own `"default"` ones; that is a defect of long standing which
       chisurf plots today, so it is left alone rather than flipped underneath
-      it. See PRD-140.
+      it.
   */
   void set_dataset(const FitDataset& dataset);
   //! Whether a dataset was given.

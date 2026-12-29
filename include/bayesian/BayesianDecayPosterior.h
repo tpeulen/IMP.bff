@@ -6,7 +6,7 @@
  *
  * Copyright 2007-2023 IMP Inventors. All rights reserved.
  *
- * Ported 2026-09-14 from ucfret's `s89_cpp/cbm56_fit.h`, where it
+ * Ported from a C++ prototype (`cbm56_fit.h`), where it
  * was gated against the Python prototype (`s88_laplace_posterior`: the prior and
  * posterior at 3e-14 / 4e-7 nats of 1.7e8, the gradient at 4e-9 of its peak) and,
  * fitted from the same start, landed on the Newton-polished Python mode: evidence
@@ -31,8 +31,7 @@
  *
  * A caveat that travels with every band from here: on CBM56 the Gaussian at the
  * mode is not the posterior in its flattest directions (the far-tail spline
- * coefficients fell 74-177 nats within one sd where the Gaussian predicts 0.5;
- * ucfret `okf/prd-cbm56-mode-mixture.md`, M4b).
+ * coefficients fell 74-177 nats within one sd where the Gaussian predicts 0.5).
  */
 
 #ifndef IMPBFF_BAYESIANDECAYPOSTERIOR_H
@@ -601,8 +600,8 @@ struct BayesianDecayTkSummary {
     //! that same direction; `flat_ratio` is their ratio per power. Where the ratio approaches one the
     //! log-determinant change -- which IS the correction, once the tilted mode barely moves -- is a change
     //! of order one in the log-volume of a direction the data do not constrain and where the posterior is
-    //! not Gaussian at all. ucfret measured exactly that and rejected TK on those grounds
-    //! (`okf/log.md` 2026-09-06 23:55: an eigenvalue of 2.7e-3 in a spline direction where p(R) is empty,
+    //! not Gaussian at all. The prototype measured exactly that and rejected TK on those grounds
+    //! (an eigenvalue of 2.7e-3 in a spline direction where p(R) is empty,
     //! a tilt curvature of 7e-3 there, and a 4 % shift of the mean that belongs to the volume, not to the
     //! mean). A TK number whose `flat_ratio` is not small is not a better moment; it is an artefact.
     double flat_curvature = std::nan("");
@@ -617,7 +616,7 @@ struct BayesianDecayTkSummary {
     //! curvature supplied by the PRIOR alone, `v' (-H_prior) v / flat_curvature`. At one, the data say
     //! nothing there and the direction's width is whatever the roughness prior chose; a correction that
     //! lives in it is a property of the prior and the Gaussian approximation, not of the posterior mean.
-    //! ucfret's 2026-09-06 rejection of TK is exactly this case ("a direction of the spline coefficients
+    //! The prototype's rejection of TK is exactly this case ("a direction of the spline coefficients
     //! where p(R) is empty and only the roughness prior at lambda 1 holds the coefficient").
     double flat_prior_share = std::nan("");
 };
@@ -823,7 +822,7 @@ struct BayesianDecayLambdaGrid {
 };
 
 /**
- * \brief How the lambda grid is laid out and weighted -- the rules of ucfret's Python prototype
+ * \brief How the lambda grid is laid out and weighted -- the rules of the Python prototype
  *        (`s88_laplace_posterior.py`), which this is the C++ side of.
  */
 struct BayesianDecayLambdaOptions {

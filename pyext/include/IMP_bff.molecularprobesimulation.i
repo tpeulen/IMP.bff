@@ -10,7 +10,7 @@
  * `PyImport_ImportModule("_IMP_kernel")` at load
  * (IMP_kernel.exceptions.i). Behind arrays, none of that follows, so a
  * package that carries IMP as a private C++ library can offer the dye
- * dynamics with no IMP in Python at all (PRD-139).
+ * dynamics with no IMP in Python at all.
  */
 
 %feature("kwargs") IMP::bff::MolecularProbeSimulation::MolecularProbeSimulation;

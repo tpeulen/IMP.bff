@@ -49,10 +49,8 @@ struct IMPBFFEXPORT AtomBond {
 IMP_VALUES(AtomBond, AtomBonds);
 
 // The ATOM/HETATM records of a PDB are #IMP::bff::read_pdb_records, in
-// `ProbeAccessibleVolumeBuilder.h`. It is cached on (path, mtime, size), which the reader this
-// replaced was not, and it now carries the serial, the residue name and the
-// element that reader carried -- there were two records and two parsers for one
-// file format until 2026-08-20.
+// `ProbeAccessibleVolumeBuilder.h`. It is cached on (path, mtime, size) and carries
+// the serial, the residue name and the element.
 
 //! The bonds a PDB's `CONECT` records declare. Empty when it has none.
 IMPBFFEXPORT std::vector<AtomBond> parse_conect_bonds(const std::string& path);

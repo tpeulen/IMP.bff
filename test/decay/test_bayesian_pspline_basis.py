@@ -3,11 +3,11 @@
 `bayesian_pspline_basis` builds the design matrix the distance distribution is
 expanded in: cubic (or any degree) B-splines on equally spaced knots extended past
 the domain. Checked against scipy's `BSpline.design_matrix` on the same knots (the
-reference ucfret's prototype used), for several sizes and degrees; the rows are a
+reference the prototype used), for several sizes and degrees; the rows are a
 partition of unity and non-negative; and a clamped knot sequence -- the
 interpolation construction the P-spline deliberately avoids -- does not give it.
 
-Written 2026-09-15 (ucfret prompt 452).
+Written 2026-09-15.
 """
 
 import json

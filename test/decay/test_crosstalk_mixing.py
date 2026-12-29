@@ -5,9 +5,9 @@
 dual numbers its derivative by a matrix entry is the source that entry multiplies
 (the bilinear form `crosstalk_apply_mixing_jacobian` documents). A transposed matrix
 must not give the same result (the control). The Bayesian decay model's emission step
-runs through it; ucfret's CBM56 fit output is byte-identical before and after.
+runs through it; the prototype's CBM56 fit output is byte-identical before and after.
 
-Written 2026-09-15 (ucfret prompt 452).
+Written 2026-09-15.
 """
 
 import numpy as np

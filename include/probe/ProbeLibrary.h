@@ -776,7 +776,7 @@ public:
     /** Bonds give 1-2, angle ends 1-3, dihedral ends 1-4. Impropers contribute
         their a-c, a-d and b-d pairs when `include_impropers` is true. That
         flag is moot for a combined system today, because no builder of one
-        fills `impropers`: okf/validation/impropers_are_dropped.md.
+        fills `impropers`.
 
         A `std::set`, not a vector: its caller tests membership and takes
         subsets, and a deduplicated, sorted container is what the answer is. */

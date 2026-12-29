@@ -5,10 +5,10 @@
  *
  * One grid, one bucket-queue path search, one dye exclusion -- no path map,
  * occupancy raster or tiles. It is what IMP.bff's LabelLib mode runs
- * (`IMP.bff.labellib`, PRD-158) and gives LabelLib's volumes cell for cell.
+ * (`IMP.bff.labellib`) and gives LabelLib's volumes cell for cell.
  * IMP.bff does not depend on LabelLib: this is a port of its algorithm
  * (FlexLabel, Fluorescence-Tools/LabelLib, MPL-2.0, M. Dimura and
- * T.-O. Peulen) with the speed-ups of 2026-12-01 (bucket queue, the search
+ * T.-O. Peulen) with speed-ups (bucket queue, the search
  * stopped at the linker length, the dye exclusion over the shell outside each
  * linker core, spheres inside the grid addressed without bounds checks) and
  * Olga's anchor clearance (`sourceClearRadius`).

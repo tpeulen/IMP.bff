@@ -7,7 +7,7 @@
  *
  *  Every maximum-entropy solve in the stack runs here: MaxEntSpectrum (TCSPC
  *  lifetime and distance distributions) and the public maxent_solve /
- *  maxent_invert (FCS, DEER, 2D FLC and ucfret's inversions). It started as
+ *  maxent_invert (FCS, DEER, 2D FLC and the decay inversions). It started as
  *  tttrlib's engine, ported from ChiSurf's Skilling & Bryan (1984) solver, and
  *  moved here with maximum entropy itself; tttrlib no longer carries it.
  *

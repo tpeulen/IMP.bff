@@ -5,7 +5,7 @@
  *
  * Copyright 2007-2026 IMP Inventors. All rights reserved.
  *
- * PRD-147 (2026-09-15, tpeulen: "cant you design a common sampler interface?"). Every sampler bff
+ * The common sampler interface. Every sampler bff
  * has is a kernel behind this interface, and every kernel is an entry in the registry (category
  * `sampler`, Registry.h), so a caller -- chisurf's selector, a script, MCMCSampler -- finds what
  * exists and what each one needs by reading data, not a list.

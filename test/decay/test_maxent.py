@@ -1,7 +1,7 @@
 """Maximum entropy on a linear problem: `maxent_solve` and `maxent_invert`.
 
 The engine under MaxEntSpectrum, public for inversions that are not a decay
-(FCS, DEER and 2D FLC in ChiSurf, ucfret). None of the checks reads the
+(FCS, DEER and 2D FLC in ChiSurf). None of the checks reads the
 engine's arithmetic: the returned point is tested against the objective the
 header documents, with SciPy's L-BFGS-B as the independent minimiser (the
 objective is convex, so KKT at the point is sufficient and there is one answer

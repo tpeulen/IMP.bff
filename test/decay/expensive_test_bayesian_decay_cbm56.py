@@ -1,7 +1,7 @@
 """PRD-142 test 5: the CBM56 measurement, fitted through bff's headers, against
 the Python prototype's mode.
 
-The fixture is ucfret's (`investigation/pinn_pR_anisotropy/s89_cpp/
+The fixture is the prototype's (`investigation/pinn_pR_anisotropy/s89_cpp/
 emit_cbm56_fixture.py` writes it: the frozen CBM56 model -- donor-only, FRET and
 Rh110 samples in two polarised green detectors, both pulse windows -- its data,
 its start, and the torch prototype's Newton-polished mode). Named by
@@ -12,9 +12,9 @@ From the fixture's start, one penalty node, the fit must land on the Python mode
 evidence within 0.05 nats, p(R/R0) and its delta-method sd within 1e-4 of the
 peak, every histogram's deviance per dof within 1e-3. Its wall time is reported
 (2.2 s on an M-series Mac with 4 threads, 2026-09-14). The acceptance values were
-declared in ucfret's `okf/prd-cpp-real-data.md` before the port.
+declared in the prototype's `okf/prd-cpp-real-data.md` before the port.
 
-Written 2026-09-14 (ucfret prompt 432).
+Written 2026-09-14.
 """
 
 import os
@@ -60,7 +60,7 @@ int main(int, char** argv) {
 def result():
     fx = os.environ.get("BFF_CBM56_FIXTURE")
     if not fx or not os.path.isfile(os.path.join(fx, "manifest.json")):
-        pytest.skip("BFF_CBM56_FIXTURE does not name a CBM56 fixture (ucfret s89_cpp/emit_cbm56_fixture.py writes one)")
+        pytest.skip("BFF_CBM56_FIXTURE does not name a CBM56 fixture (the prototype's emit_cbm56_fixture.py writes one)")
     return run_driver(DRIVER, args=[fx], timeout=1200)
 
 

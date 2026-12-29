@@ -12,7 +12,7 @@ with an exponential diffusion tail -- and keeps the scatter column `u`. Checked:
   the background and shift tangents stay right with a tail present;
 * a tangent with a planted 1e-3 error is caught (the check can fail).
 
-Written 2026-09-15 (ucfret prompt 455).
+Written 2026-09-15.
 """
 
 import pytest

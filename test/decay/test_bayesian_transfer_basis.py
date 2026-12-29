@@ -22,7 +22,7 @@ check fail:
   and a quenched column carries the light the donor keeps, tau_s / tau =
   1 / (1 + k tau) -- a map that forgot that scaling would carry all of it.
   Against the Python maps (CBM56, 128 distances, 11 rotational times) the decays
-  agree to 4.8e-12 of their peaks: ucfret `transfer_gate.cpp`;
+  agree to 4.8e-12 of their peaks: the prototype's `transfer_gate.cpp`;
 * A4.2: the acceptor maps' convolution by FFT equals the direct causal sum with the
   trapezoid's half weight to round-off (dropping the half weight must not);
 * 18d: the sensitised acceptor light totals the transfer efficiency k/(1/tau + k),
@@ -32,10 +32,10 @@ check fail:
   floor numpy's own LU vs Cholesky reaches on those cancelling maps. (the algorithm itself is tested in tttrlib's `test_damped_newton.cpp`).
 
 The C++ basis also equals the Python prototype's (`s53_phase1_pseudolik.Basis`,
-cached CBM56 environment) to 1.2e-13 of each column's peak: ucfret
-`investigation/pinn_pR_anisotropy/s89_cpp/transfer_gate.cpp`.
+cached CBM56 environment) to 1.2e-13 of each column's peak: the prototype's
+`transfer_gate.cpp`.
 
-Written 2026-09-15 (ucfret prompt 448).
+Written 2026-09-15.
 """
 
 import pytest

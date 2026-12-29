@@ -480,7 +480,7 @@ IMP_VALUES(ProbeRotamerSiteOptions, ProbeRotamerSiteOptionsList);
     type (`SE`). ATOM records are untouched, and so are waters
     (#labelizer_is_water: `WAT`; the reader drops `HOH` and `DOD`) and
     monatomic ions (#labelizer_is_ion), which stay `HET:` and so masked with
-    the hydrogens: a water or an ion is never an obstacle (owner, 2026-12-23). */
+    the hydrogens: a water or an ion is never an obstacle. */
 IMPBFFEXPORT ProteinFrame probe_frame_hetatm_names(const ProteinFrame& frame);
 
 //! A frame with its protein residues alone.
@@ -575,7 +575,7 @@ public:
         rotamer count does not show this -- a site can keep twenty rotamers and
         put three quarters of the weight on one of them.
 
-        Measured on the bundled pins (2026-08-24): at Hsp90 residue 637 the
+        Measured on the bundled pins: at Hsp90 residue 637 the
         cutoff-30 library carries **1.7**, and the answer it gives differs from
         the cutoff-10 library's by 0.068 in E and 0.32 in
         \f$\langle\kappa^2\rangle\f$. At the pp11 sites, which are open, the
@@ -813,9 +813,7 @@ public:
         \param[in] ign_H mask hydrogens out of the steric term
         \param[in] sigma_scaling,epsilon_scaling dye-probe LJ scaling
         \param[in] fixed_R0 keep \p r0 rather than computing one per frame
-        \param[in] r0 the Förster radius, **Angström** (it was nanometres
-                   until 2026-08-25, when R0 became one unit across the
-                   package: a fixed 5.5 nm is 55 here)
+        \param[in] r0 the Förster radius, **Angström** (a fixed 5.5 nm is 55 here)
         \param[in] r0lib a dye-library CIF to take the spectra from
         \param[in] z_cutoff frames where either partition function falls below
                    this report NaN rather than a number the screening does not

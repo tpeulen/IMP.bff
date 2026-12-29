@@ -66,7 +66,7 @@ description.
 
 * `tttrlib` ≥ 0.27 — the photon stream, the burst search, and the HDBSCAN used
   in notebook 8
-* the ucfret prototype `s88_laplace_posterior.py`, which carries the physics
+* the Python prototype `s88_laplace_posterior.py`, which carries the physics
   and the posterior. **It is not part of IMP.bff.** Without it only notebook 0
   runs; the others can be read with their stored outputs. Set `UCFRET_S88` to the
   directory that holds it.
@@ -114,8 +114,7 @@ populations may be before the answer stops being about them.
 
 Written for the bff examples, 2026-09-08. The forward model, the
 Laplace-on-a-factor-graph posterior and the evidence mixture over the penalty
-weight are the ucfret prototype `s88_laplace_posterior` (investigation
-`pinn_pR_anisotropy`); the figures in `figures/` that are dated before
+weight are the Python prototype `s88_laplace_posterior`; the figures in `figures/` that are dated before
 2026-09-08 are that investigation's own results, reproduced here with their
 captions. The notebooks, the photon-stream simulation and the burst analysis
 are the material around it.

@@ -1,4 +1,4 @@
-"""The scored factor graph from Python -- what a caller such as ucfret uses.
+"""The scored factor graph from Python -- what a caller in Python uses.
 
 * a Python subclass of `InferenceFactorScore` (a director) makes a toy graph that
   `inference_fitting` fits to its closed-form mode and evidence -- any model can be written this way;

@@ -21,7 +21,7 @@ line references into ../chisurf/junk/aGrUM at 9f2905b60
   uniform initial distribution over the `#i` variables, sum out the `#i`;
   `posterior(v)` sums in `v#j`.
 
-Deliberately NOT importing IMP.bff (prototyping rule, tpeulen 2026-09-14): this
+Deliberately NOT importing IMP.bff: this
 is the reference, the C++ is what is checked against it. It lives beside the
 test rather than in prototypes/ (git-ignored) so the fixture stays reproducible.
 

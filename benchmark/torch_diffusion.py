@@ -1,8 +1,8 @@
 """The same propagation in PyTorch, against the C++ core and the WGSL prototype.
 
-torch is the obvious thing to reach for: it is already installed wherever the
-`quench_pinn` surrogate is worked on, it has MPS on this machine and CUDA on
-the compute box, and it needs no plugin, no shader and no C ABI. So before
+torch is the obvious thing to reach for: it is installed where a neural-network
+surrogate is trained, it has MPS on a Mac and CUDA on a compute box, and it
+needs no plugin, no shader and no C ABI. So before
 writing a wgpu backend it is worth knowing what it would be competing with.
 
 Both routes are implemented here on the same fields as

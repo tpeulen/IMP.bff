@@ -28,8 +28,7 @@ than the laser period** -- 32.768 ns against 31.249 ns -- so the last two dozen
 channels are outside the period, no photon can arrive in them, and they are the
 cleanest background estimate in the file.
 
-Author: written for the bff examples, 2026-09-14.
-See `okf/prd-cbm56-real-data.md` in the ucfret repository for the plan.
+Written for the bff examples, 2026-09-14.
 """
 from __future__ import annotations
 
@@ -351,8 +350,7 @@ def responses(loaded, which='h20', pad=(15, 150), n=None, red_from='red', red_pe
     background is the fit's job (`irf_bg_<detector>`), not this function's.
     It runs from 15 channels before the peak to 150 after (10.8 ns). The raw
     histogram is the full 512 channels and flat at 80-90 counts per channel
-    outside its pulse (tpeulen, prompt 415: "why is the water meas half the
-    length"), so the window loses nothing but flat channels -- and widening
+    outside its pulse, so the window loses nothing but flat channels -- and widening
     it to the red pulse (`pad=(15, 215)`) was MEASURED to make the fit worse,
     not better: the donor-only fit that passes at 1.219 under this window
     reaches 1.367 and does not converge under the wide one, with the
@@ -573,8 +571,7 @@ def environment(n_coef=25, n=488, cache=True, verbose=True, rho_grid=None, maps=
 #: dye's decay is the response
 TAU_RH110_NS = 4.00
 
-#: THE REFERENCE DYES' PRIORS, declared and cited (tpeulen, 2026-09-14: "for
-#: reference dyes, like Rh110, you could/should define a prior").  A field is a
+#: THE REFERENCE DYES' PRIORS, declared and cited.  A field is a
 #: (value, sd, unit, source) tuple or None; None means no citable value is to
 #: hand and the model's generic prior stands -- deliberately, rather than a
 #: number that looks like a measurement.  `apply_reference_priors` applies it.
@@ -582,7 +579,7 @@ REFERENCE_DYES = {
     'rhd110': dict(
         name='Rhodamine 110 in water',
         tau=(4.00, 0.05, 'log10 decades', 'Magde, Rojas & Seybold, Photochem. Photobiol. 75, 327 (2002)'),
-        rho=(0.10, 0.20, 'ns, range', 'tpeulen, 2026-09-14 (prompt 425)'),
+        rho=(0.10, 0.20, 'ns, range', 'experimenter, 2026-09-14'),
         r0=None,           # fundamental anisotropy: no citable value supplied
     ),
 }
@@ -622,8 +619,7 @@ def apply_reference_priors(m, dye='rhd110', verbose=True):
 
 
 def pulse_bins(E, peak_channels, offset, growth=1.05):
-    """THE ADAPTIVE BINNING, restarted at each pulse (tpeulen, 2026-09-14:
-    "where is the adaptive binning?").
+    """THE ADAPTIVE BINNING, restarted at each pulse.
 
     The prototype's `widening_bins` (s80) keeps full resolution across a
     response's rise and peak and widens the bins geometrically through the
@@ -663,7 +659,7 @@ def rl_deconvolve(R, tau, dt, n_iter=500, eps=1e-12, f0=None):
     """The instrument response from a reference dye's decay by Richardson-Lucy
     deconvolution with a single-exponential kernel of lifetime `tau`
     (Richardson, J. Opt. Soc. Am. 62, 55, 1972; Lucy, Astron. J. 79, 745,
-    1974) -- the 'decon' route of tpeulen's prompt 409; tttrlib carries the
+    1974) -- the 'decon' route; tttrlib carries the
     same algorithm for images (`richardson_lucy_2d`), not for a 1-D decay.
 
     WHY NOT THE DELTA-FUNCTION IDENTITY.  The model carries Zuker's exact
@@ -733,8 +729,7 @@ def emg_pulse(t, loc, sigma, tau):
 
 
 def peak_fit_response(h, dt, stop_after_peak=1.0, start_fraction=0.05, pre=8, pulse='gn'):
-    """chisurf's way with a contaminated water measurement (tpeulen, prompt
-    414): a skewed Gaussian fitted to the PEAK REGION only -- from where the
+    """chisurf's way with a contaminated water measurement: a skewed Gaussian fitted to the PEAK REGION only -- from where the
     rise passes `start_fraction` of the peak to `stop_after_peak` ns after it --
     where scattered laser light dominates and the dirt's fluorescence has not
     yet had time to matter; the tail is then the fitted shape's own, not the
@@ -802,8 +797,7 @@ def model(loaded=None, n_coef=25, which='h20', verbose=True,
     irf_h20 = {k: v.copy() for k, v in irf.items()}
     y_np, mask_np = histograms(d, n=n, mask_edges=mask_edges)
     if d0_from is not None:
-        #: THE REFERENCE DYE AS THE DONOR-ONLY SAMPLE (tpeulen, prompt 418: "try
-        #: Rh110 and see if you can get l1,l2").  A free dye is one lifetime and
+        #: THE REFERENCE DYE AS THE DONOR-ONLY SAMPLE.  A free dye is one lifetime and
         #: a rotation of a few hundred picoseconds, so what its two polarised
         #: channels disagree about after that is the detection: g, l1 and l2.
         #: Its histograms stand in for the D0 sample's under the D0 scope --
@@ -842,10 +836,9 @@ def model(loaded=None, n_coef=25, which='h20', verbose=True,
     E['win_green'] = L.tt(win_g); E['win_red'] = L.tt(1.0 - win_g)
 
     dets = tuple(DETECTORS) if detectors is None else tuple(detectors)
-    #: WHAT THE RESPONSE IS (tpeulen, 2026-09-14: "there seem to be issues with
-    #: the IRF. for the donor, use Rh110 as additional information for the IRF,
-    #: eg, either by decon (see tttrlib) or by a skewed gaussian, the
-    #: experimental irf will only serve as prior").  The water measurement has a
+    #: WHAT THE RESPONSE IS.  For the donor, Rh110 is additional information for
+    #: the response, by deconvolution or by a skewed Gaussian; the measured
+    #: response serves as a prior only.  The water measurement has a
     #: tail at 1e-3 of its peak out to 8 ns that no background correction
     #: removes, and a tail in the response is a long lifetime to a fit.
     #:
@@ -1378,8 +1371,8 @@ def g_from_reference(loaded, which='rhd110', windows=((10, 40), (40, 90), (90, 1
     **Paris quotes the reciprocal.** The measurement is 0.93 to 0.96 in every
     window of both repeats and both colours, while the calibration file states
     1.0720 and 1.1056 -- whose reciprocals are 0.9328 and 0.9045. All eight
-    measurements sit at the reciprocal (tpeulen, 2026-09-14: "Paris may have
-    some funky inverse g factor"), and that also settles which half of each file
+    measurements sit at the reciprocal (the setup uses the inverse g factor),
+    and that also settles which half of each file
     is which: the first is the parallel channel, as the water measurement's
     twofold excess already said.
 

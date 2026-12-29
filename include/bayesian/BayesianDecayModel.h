@@ -6,8 +6,7 @@
  *
  * Copyright 2007-2023 IMP Inventors. All rights reserved.
  *
- * Ported 2026-09-14 from ucfret's `investigation/pinn_pR_anisotropy/s89_cpp`
- *, where every quantity here was gated against the Python
+ * Ported from a C++ prototype, where every quantity here was gated against the Python
  * prototype (`s88_laplace_posterior`, torch) on the CBM56 measurement:
  * amplitudes 9e-16, the amplitude Jacobian 6e-16, expected counts 2e-15, the
  * count Jacobian 4e-15, each relative to its peak.
@@ -198,7 +197,7 @@ inline BayesianTransferBasisSpec bayesian_transfer_spec_from_json(const nlohmann
  * (`exact`, the default: periodic, PRD-143 A4.3; `faithful`: the prototype's
  * construction before 2026-09-15, kept to reproduce maps built then). Written: `tau_c`, `E_base`
  * (`K x Kint`, the interior identity), `E_S_R`, `E_S_rho`, `E_S_Ag`, `E_S_Ag_rot_r`,
- * `E_A_dir`, `E_A_dir_rot_r` -- in the shapes ucfret's emitter writes them. An
+ * `E_A_dir`, `E_A_dir_rot_r` -- in the shapes the prototype's emitter writes them. An
  * experiment that carries both the block and any of those arrays is refused: two
  * sources for one tensor is how a fixture ends up gating the wrong one.
  */
@@ -245,8 +244,8 @@ inline void bayesian_decay_build_transfer_tensors(const nlohmann::json& t, Bayes
  * `fixed_values`, `pspline`, `spec_smooth`, `dim`, and optionally `transfer`, from
  * which the transfer tensors are built (`bayesian_decay_build_transfer_tensors`); a
  * `pspline.basis_degree` builds the spline matrix `spl` on the `rel` grid
- * (`bayesian_pspline_basis`). ucfret's
- * `s89_cpp/emit_cbm56_fixture.py` writes this format. Returns the parsed manifest
+ * (`bayesian_pspline_basis`). The prototype's
+ * `emit_cbm56_fixture.py` writes this format. Returns the parsed manifest
  * too, for a caller that stores more in it.
  */
 //! The experiment from a parsed manifest, its arrays read by `read_array(name, file, out)`

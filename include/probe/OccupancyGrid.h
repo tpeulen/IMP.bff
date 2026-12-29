@@ -47,8 +47,8 @@ IMPBFF_BEGIN_NAMESPACE
     forced, or too many atoms moved for a delta to pay).
 
     Windows are read out with `read_window()`: lattice points inside the extent
-    return their count, points outside return zero. This is the "one shared
-    occupancy raster per (spacing, extra-radius) class" of PRD-105 when the
+    return their count, points outside return zero. This is one shared
+    occupancy raster per (spacing, extra-radius) class when the
     extent covers several AV windows, and the private per-AV raster when the
     extent is a single window.
  */
@@ -178,7 +178,7 @@ public:
         the carve reads reached cells): an atom whose inflated sphere ends
         before it -- centre distance >= radius + inflated radius -- changes
         no count that is read. About half a window cube lies outside its
-        inscribed sphere (2026-12-01). radius < 0 (the default) turns it off;
+        inscribed sphere. radius < 0 (the default) turns it off;
         it applies to every raster after it is set, adding and removing
         alike. */
     void set_clip_sphere(const IMP::algebra::Vector3D &center, double radius) {

@@ -2,7 +2,7 @@
 
 `diffusion_propagate` runs four thousand explicit Euler sweeps because the
 stability bound `dt <= dg^2/(6D)` says it must. That bound is what makes the
-solver cost `dg^-5`, and it is the reason `quench_pinn` exists as a surrogate.
+solver cost `dg^-5`, and it is the reason for a neural-network surrogate.
 This script asks what can be done about the bound itself.
 
 Two properties of the operator decide the answer, and both are worth stating

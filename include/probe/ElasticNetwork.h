@@ -29,7 +29,7 @@
  * protein, lactoferrin, guanylate kinase. Leaving one protein out, the AUC
  * for pairs changing by more than 5 Å was 0.86–0.96 for six of them and 0.70
  * for lactoferrin, whose softest modes move its two lobes while the change
- * is within one (okf/esm-contacts.md, "Elastic network").
+ * is within one.
  *
  * The Hessian is diagonalised in full: 3n × 3n, seconds at a few hundred
  * residues.
