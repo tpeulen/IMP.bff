@@ -1,12 +1,4 @@
-.. Places global toc into the sidebar
-
-:globalsidebartoc: True
-
 .. _tutorial_menu:
-
-
-.. include:: ../includes/big_toc_css.rst
-.. include:: ../tune_toc.rst
 
 =================
 User manual

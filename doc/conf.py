@@ -225,7 +225,7 @@ release_highlights_dir = Path(__file__).parent / ".." / "examples" / "release_hi
 # Finds the highlight with the latest version number
 _highlights = sorted(release_highlights_dir.glob("plot_release_highlights_*.py"))
 # templates/index.html dereferences both unconditionally.
-html_context["release_highlights"] = "contents"
+html_context["release_highlights"] = "whats_new"
 html_context["release_highlights_version"] = version
 if _highlights:
     latest_highlights = _highlights[-1].with_suffix('').name
@@ -260,8 +260,8 @@ trim_doctests_flags = True
 intersphinx_mapping = {
     'python': ('https://docs.python.org/{.major}'.format(sys.version_info), None),
     'numpy': ('https://numpy.org/doc/stable', None),
-    'scipy': ('https://docs.scipy.org/doc/scipy/reference', None),
-    'matplotlib': ('https://matplotlib.org/', None),
+    'scipy': ('https://docs.scipy.org/doc/scipy', None),
+    'matplotlib': ('https://matplotlib.org/stable', None),
     'pandas': ('https://pandas.pydata.org/pandas-docs/stable/', None),
     'joblib': ('https://joblib.readthedocs.io/en/latest/', None),
     'seaborn': ('https://seaborn.pydata.org/', None),

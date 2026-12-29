@@ -2,8 +2,6 @@
 Analysis of correlation curves
 ==========================================================================
 
-.. include:: ../../includes/big_toc_css.rst
-
 |
 
 .. toctree::

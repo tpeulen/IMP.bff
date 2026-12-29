@@ -3,8 +3,6 @@ Structural modeling
 ==========================================================================
 
 
-.. include:: ../../includes/big_toc_css.rst
-
 |
 
 .. toctree::

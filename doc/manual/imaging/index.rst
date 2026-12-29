@@ -8,8 +8,6 @@ register and average structures.
 Lifetime images and image correlation are computed with tttrlib, see its page on
 `images <https://fluorescence-tools.github.io/tttrlib/dev/clsm-flim-guide.html>`__.
 
-.. include:: ../../includes/big_toc_css.rst
-
 |
 
 .. toctree::

@@ -10,8 +10,6 @@ For bursts that are given as arrival times and channels, ``IMP.bff`` computes th
 likelihood photon by photon: :code:`FRETNetworkModel` for a network of states and
 :code:`FRETLandscapeModel` for diffusion on a free energy.
 
-.. include:: ../../includes/big_toc_css.rst
-
 |
 
 .. toctree::

@@ -82,8 +82,6 @@ Documentation
 .. toctree::
    :hidden:
 
-   preface
-   contents
    zreferences
 
 External resources
