@@ -540,10 +540,36 @@ if(IMPBFF_PYTHON)
   else()
     set_target_properties(_IMP_bff PROPERTIES SUFFIX ".so" INSTALL_RPATH "$ORIGIN/../../lib;$ORIGIN" BUILD_RPATH "${CMAKE_BINARY_DIR}")
   endif()
-  # the shadow module is the package
-  add_custom_command(TARGET _IMP_bff POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy "${_pydir}/IMP_bff.py" "${_pydir}/__init__.py"
-    COMMENT "IMP/bff/__init__.py from the SWIG shadow module")
+  # The shadow module is the package. SWIG gives a name either its signature
+  # or the comment of its header as docstring, not both;
+  # utility/swig_docstrings.py runs SWIG a second time with -doxygen and puts
+  # the comment behind the signature. A failure there leaves the signatures
+  # and does not stop the build.
+  option(IMPBFF_PYTHON_DOCSTRINGS "Docstrings with the comments of the headers (a second SWIG run)" ON)
+  if(IMPBFF_PYTHON_DOCSTRINGS)
+    set(_swig_doc_args -python -c++ -module IMP_bff -interface _IMP_bff)
+    foreach(_d ${_swig_defs})
+      list(APPEND _swig_doc_args "-D${_d}")
+    endforeach()
+    get_property(_swig_doc_options SOURCE "${_entry}" PROPERTY COMPILE_OPTIONS)
+    list(APPEND _swig_doc_args ${_swig_doc_options})
+    get_property(_swig_doc_includes SOURCE "${_entry}" PROPERTY INCLUDE_DIRECTORIES)
+    foreach(_d ${_swig_doc_includes})
+      list(APPEND _swig_doc_args "-I${_d}")
+    endforeach()
+    add_custom_command(TARGET _IMP_bff POST_BUILD
+      COMMAND "${Python3_EXECUTABLE}" "${IMPBFF_ROOT}/utility/swig_docstrings.py" build
+              --plain "${_pydir}/IMP_bff.py" --out "${_pydir}/__init__.py"
+              --work "${CMAKE_BINARY_DIR}/swig_doc" --include "${IMPBFF_GEN_INCLUDE}"
+              --swig "${SWIG_EXECUTABLE}" --swig-lib "${SWIG_DIR}"
+              -- ${_swig_doc_args} "${_entry}"
+      COMMENT "IMP/bff/__init__.py from the SWIG shadow module, with the comments of the headers"
+      VERBATIM)
+  else()
+    add_custom_command(TARGET _IMP_bff POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy "${_pydir}/IMP_bff.py" "${_pydir}/__init__.py"
+      COMMENT "IMP/bff/__init__.py from the SWIG shadow module")
+  endif()
   # In the build tree only: an IMP/__init__.py so that this IMP/ wins over an
   # installed IMP on PYTHONPATH (a regular package beats a namespace one). It
   # is not installed -- an installed core is a namespace portion of IMP/.
