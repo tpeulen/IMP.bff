@@ -44,11 +44,25 @@
 #define IMP_BFF_HAS_IMP_KERNEL 0
 
 namespace IMP { namespace bff {
-//! The version of the standalone build, set by its CMake.
+//! The version of this package, for example "0.15.0a2".
+/*! \return the version as text, with the pre-release part */
 IMPBFFEXPORT std::string get_module_version();
-//! A file under the module's data directory (IMP's tooling generates these; here src/standalone/Config.cpp).
+//! The full path of a data file of the library.
+/*! The directories of the environment variable `IMP_BFF_DATA` are searched
+    first, then the installed data. A file or directory that is in neither and
+    is named in the data registry is downloaded into the cache of the user.
+    \param[in] file_name path below the data directory, for example
+               `"potentials.pto"` or `"rotamer_library"`
+    \return the full path
+    \throw IOException when the file is neither installed nor in the registry */
 IMPBFFEXPORT std::string get_data_path(std::string file_name);
-//! A file under the module's examples directory.
+//! The full path of a file of the examples.
+/*! The directories of the environment variable `IMP_BFF_EXAMPLES` are
+    searched first, then the installed examples.
+    \param[in] file_name path below the examples directory, for example
+               `"structure/T4L/148l.pdb"`
+    \return the full path
+    \throw IOException when the file does not exist */
 IMPBFFEXPORT std::string get_example_path(std::string file_name);
 
 //! What get_data_path() asks when a data file or directory is not where it looks.

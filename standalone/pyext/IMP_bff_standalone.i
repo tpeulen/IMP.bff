@@ -137,9 +137,19 @@ _IMP_BFF_WITH_IMP = False
 
 %pythoncode %{
 def get_module_version():
+    """The version of this package, for example ``"0.15.0a2"``.
+
+    :return: the version as text, with the pre-release part
+    :rtype: str
+    """
     return _IMP_bff.get_module_version()
 
 def get_module_name():
+    """The name of the module in C++.
+
+    :return: ``"IMP::bff"``
+    :rtype: str
+    """
     return "IMP::bff"
 
 def _warn_if_this_replaced_the_imp_module():

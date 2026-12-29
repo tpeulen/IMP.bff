@@ -125,13 +125,21 @@ def get_data_registry():
 
 
 def fetch_data(file_names=None, progressbar=False):
-    """Fetch registry files into the cache (all of them when `file_names` is
-    None) and return their paths (urllib; each file checked against its
-    registered sha256). `progressbar` is accepted and ignored.
+    """Download data files of the registry into the cache of the user.
 
-    `academic/` files are refused -- and left out of an all-fetch -- unless
-    BFF_ACADEMIC is set: their licence lets a user take them for academic
-    use, not this package redistribute or auto-download them."""
+    Each file is checked against the sha256 of the registry. A file that is
+    in the cache already is not downloaded again.
+
+    `academic/` files are refused, and left out when all files are fetched,
+    unless the environment variable BFF_ACADEMIC is set: their licence
+    allows academic use, but not that this package passes them on.
+
+    :param file_names: names from `get_data_registry()`; None fetches all
+    :param progressbar: accepted and ignored
+    :return: the full paths of the files, in the order of `file_names`
+    :rtype: list of str
+    :raises IOException: for a name that is not in the registry
+    """
     registry = get_data_registry()
     if not registry:
         return []
@@ -360,12 +368,18 @@ def _download_resumable(url, target, size, progressbar=False, block=1 << 22, ret
 
 
 def fetch_sequence_data(name, directory=None, progressbar=False):
-    """Fetch a sequence database or a protein language model by name
-    (get_sequence_data_registry()) and return its local path.
+    """Download a sequence database or a protein language model.
 
-    A file already there with the right size and checksum is not fetched
-    again; an interrupted download resumes. `directory` defaults to
-    get_sequence_data_dir().
+    A file that is there with the right size and checksum is not fetched
+    again; an interrupted download resumes.
+
+    :param name: a name from `get_sequence_data_registry()`
+    :param directory: where the file goes; None takes `get_sequence_data_dir()`
+    :param progressbar: print the progress
+    :return: the full path of the file
+    :rtype: str
+    :raises IOException: for a name that is not in the registry, or one
+        without a published file
 
     >>> o = IMP.bff.ConsurfOptions()
     >>> o.database = IMP.bff.fetch_sequence_data("uniref_consurf")   # 25 GB, once

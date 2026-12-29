@@ -18,11 +18,15 @@ IMP_SWIG_VALUE(IMP::bff, NeuralNetTraining, NeuralNetTrainings);
 
 %pythoncode %{
 def train_neural_net_arrays(X, Y, options=None):
-    """Fit a network to 2D arrays `X` (samples x features) and `Y`.
+    """Fit a neural network to arrays.
 
-    A convenience over `train_neural_net`: shapes are read from the arrays
-    and a 1D `Y` is one target. Returns the `NeuralNetTraining`, whose
-    `get_network()` is the `bff.neural_net` msgpack document (`bytes`).
+    The same as `train_neural_net`, with the shapes read from the arrays.
+
+    :param X: inputs, shape (samples, features)
+    :param Y: targets, shape (samples, targets) or (samples,) for one target
+    :param options: a `NeuralNetTrainOptions`; None takes the defaults
+    :return: a `NeuralNetTraining`; its `get_network()` is the network as a
+        `bff.neural_net` msgpack document (`bytes`)
     """
     import numpy as np
     X = np.ascontiguousarray(X, dtype=float)
