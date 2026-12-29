@@ -245,6 +245,14 @@ Coming from 0.15.0a1. Results that change, the largest change first:
   single distance. It gave too little weight, and NaN for a width of zero.
 * **The newest object of a** ``.pto`` **container** is found after space in the file was used
   again. An older object of the same name could be returned.
+* **Pile-up counts the pulses that are left before a channel.** The pile-up of Coates
+  (1968), ``set_pile_up`` of :class:`TCSPCDecay` and ``pile_up`` of the Bayesian decay
+  model, took the photons of a channel off the pulses that can still give a photon in this
+  same channel. The shape of the model curve changes by about the fraction of all pulses
+  that gave a photon in one channel: by 5e-5 at 1 photon in 100 pulses and 1024 channels,
+  by 0.4 % at 1 photon in 5 pulses and 256 channels, by 5 % at 1 photon in 5 pulses and 16
+  channels. The function is a copy of the one in tttrlib; both are corrected and give the
+  same numbers.
 * ``get_av(..., lattice_on_source=True)``, the grid of the labelizer, puts a grid
   point on the attachment point exactly. Builds of the development branch did so in
   single precision; their coordinates differ by up to 2e-6 angstrom.
