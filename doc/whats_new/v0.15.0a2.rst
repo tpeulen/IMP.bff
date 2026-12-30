@@ -55,6 +55,11 @@ Coming from 0.15.0a1. Results that change, the largest change first:
   -7.26 kT. In the UNRES table 15 pairs, such as Glu-Glu, attracted each other near 3.5
   angstrom; they repel now. Repeat scores and simulations made with either table. The
   hydrogen bond and Ramachandran terms are the same as before.
+* **A second sequence database could give rows of the first.** When a program closed one
+  sequence database or set of clusters and opened another, single entries could come from
+  the closed file, or be decoded with its code. Repeat searches of a program that opened
+  more than one. A program that opens one is not affected. Damaged files give an error
+  now, not a crash (ptolib 0.5.0).
 * **Worm-like chains are longer: their formula had a wrong sign.** In the formula of Becker,
   Rosa and Everaers (2010) one coefficient is +23/64; it was -23/64 here, and the factor
   d was 1 + kappa in place of 1 for kappa below 1/8 (kappa is the persistence length over
